@@ -5,6 +5,8 @@ import { GUIDES } from '@/lib/seo-landings';
 import { GUIDE_FAQS } from '@/lib/faq';
 import { ogCard } from '@/lib/og';
 import SiteTop from '@/app/_components/SiteTop';
+import BossCard from '@/app/_components/BossCard';
+import { TYCOONS } from '@/lib/tycoon';
 
 const BASE = 'https://nakchalsaju.com';
 const bySlug = (slug: string) => GUIDES.find(g => g.slug === decodeURIComponent(slug));
@@ -48,6 +50,7 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
             <p style={{ fontSize: 15, lineHeight: 1.78, color: '#33383f', margin: 0, fontWeight: 500 }}>{s.p}</p>
           </div>
         ))}
+        <BossCard total={TYCOONS.length} place="guide" head={{ eye: '무료 · 30초', title: '나는 어떤 대표일까', sub: '생년월일만 넣으면 닮은 거장, 대표 유형, 오늘과 2027년 흐름이 카드 한 장으로 나옵니다.' }} />
         <Link href={g.ctaHref} style={cta}>{g.ctaText}<span style={{ display: 'block', fontSize: 13, fontWeight: 600, marginTop: 3 }}>성함·생년월일만 · 30초 무료로 시작</span></Link>
         {faqs.length > 0 && (<>
           <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '24px 0 10px' }}>자주 묻는 질문</div>

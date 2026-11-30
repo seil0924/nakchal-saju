@@ -1,0 +1,56 @@
+/* 대표 카드(BossCard). 홈과 본문(용어·가이드·칼럼·일간 글) 어디에 놓아도 같은 모양이 나오게 색을 여기서 정한다(2026-11-30).
+   처음엔 home6.css 안에 있어서 홈 밖에서는 색 변수가 비었다. */
+.bc { --h6-ink: #1e2124; --h6-sub: #58616a; --h6-mut: #636d77; --h6-line: #e6e8ea; --h6-gray: #f4f5f7; --h6-blue: #3f6be0; --h6-blue-d: #2f56c4; --h6-good: #1f7a55; --h6-bad: #b3382c;
+  scroll-margin-top: 16px; min-width: 0; color: var(--h6-ink); font-size: 15px; line-height: 1.6; font-family: var(--sans, inherit); text-align: left; }
+.bc a { color: inherit; text-decoration: none; }
+.bc p, .bc h2, .bc ul { font-family: inherit; }
+.bc-form { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--h6-line); border-radius: 16px; background: #fbfcff; box-shadow: 0 6px 20px rgba(30, 33, 36, .06); }
+.bc-cal { display: flex; gap: 6px; }
+.bc-cal button { min-height: 40px; padding: 0 14px; border: 1px solid var(--h6-line); border-radius: 999px; background: #fff; color: var(--h6-sub); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.bc-cal button.on { border-color: var(--h6-blue); color: var(--h6-blue-d); background: #eef2fd; }
+.bc-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--h6-blue); color: #fff !important; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.bc-go:disabled { background: #5f80dc; cursor: progress; }
+@media (hover: hover) { .bc-go:not(:disabled):hover { background: var(--h6-blue-d); } }
+.bc-err { margin: 0; font-size: 14px; font-weight: 700; color: var(--h6-bad); }
+.bc-assure { margin: 0; text-align: center; font-size: 13px; color: var(--h6-mut); }
+.bc-out { display: grid; gap: 10px; scroll-margin-top: 12px; }
+.bc-card { position: relative; overflow: hidden; padding: 24px 18px 6px; border: 1px solid var(--h6-line); border-radius: 16px; background: #fff; box-shadow: 0 8px 26px rgba(30, 33, 36, .08); }
+.bc-band { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, #2e8b57 0 20%, #b5402f 20% 40%, #b58a2f 40% 60%, #6b7280 60% 80%, #2e5aa8 80%); }
+.bc-me { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--h6-sub); }
+.bc-me b, .bc-twin > b, .h6-faces b { flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; color: #fff; font-weight: 800; line-height: 1; }
+.bc-me b { height: 30px; padding: 0 8px; font-size: 17px; }
+.bc-k { margin: 0; font-size: 13px; font-weight: 700; color: var(--h6-blue-d); }
+.bc-type { margin: 2px 0 8px; font-size: 30px; line-height: 1.25; font-weight: 800; letter-spacing: -.03em; }
+.bc-one { margin: 0 0 12px; color: #3a3f47; word-break: keep-all; }
+.bc-two { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.bc-two li { display: grid; grid-template-columns: 58px 1fr; gap: 8px; word-break: keep-all; }
+.bc-two span { font-size: 13px; font-weight: 700; color: var(--h6-sub); padding-top: 1px; }
+.bc-sig { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 0 14px; font-size: 14px; }
+.bc-sig a { margin-left: auto; min-height: 36px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 700; color: var(--h6-blue-d) !important; }
+.bc-dots { display: inline-flex; gap: 4px; }
+.bc-dots i { width: 10px; height: 10px; border-radius: 50%; background: #d5dae0; }
+.bc-dots i.ok { background: var(--h6-blue); }
+.bc-twin, .bc-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--h6-line); }
+.bc-twin > b { width: 64px; height: 64px; border-radius: 14px; font-size: 24px; }
+.bc-twin span, .bc-row span { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.bc-twin em, .bc-row em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--h6-sub); }
+.bc-twin strong { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.bc-row strong { font-size: 17px; font-weight: 800; word-break: keep-all; }
+.bc-row strong.t-go { color: var(--h6-good); }
+.bc-row strong.t-hold { color: var(--h6-bad); }
+.bc-twin small, .bc-row small { font-size: 13px; color: var(--h6-sub); word-break: keep-all; }
+.bc-twin > i, .bc-row > i { flex: none; font-style: normal; color: var(--h6-blue-d); font-weight: 800; }
+.bc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }
+.bc-chips span { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 6px; background: var(--h6-gray); font-size: 13px; font-weight: 700; color: var(--h6-sub); }
+.bc-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bc-acts button { min-height: 44px; border: 1px solid var(--h6-line); border-radius: 10px; background: #fff; color: var(--h6-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.bc-note { margin: 0; font-size: 12px; color: var(--h6-mut); line-height: 1.6; }
+.bc button:focus-visible, .bc a:focus-visible { outline: 3px solid var(--h6-blue); outline-offset: 3px; }
+.bc .bdate select { border-color: #cfd4da; }
+
+/* 본문에 끼워 넣는 모양: 제목이 카드 안에 들어간다. */
+.bc.embed { margin: 22px 0; }
+.bc-head { margin: 0 0 4px; }
+.bc-head b { display: block; font-size: 13px; font-weight: 700; color: var(--h6-blue-d); }
+.bc-head strong { display: block; margin: 2px 0 4px; font-size: 20px; line-height: 1.35; font-weight: 800; letter-spacing: -.02em; word-break: keep-all; }
+.bc-head span { display: block; font-size: 14px; color: var(--h6-sub); word-break: keep-all; }

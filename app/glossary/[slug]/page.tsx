@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { ogCard, ogCardUrl } from '@/lib/og';
 import { GLOSSARY, glossaryBySlug } from '@/lib/glossary';
 import SiteTop from '@/app/_components/SiteTop';
+import BossCard from '@/app/_components/BossCard';
+import { TYCOONS } from '@/lib/tycoon';
 
 const BASE = 'https://nakchalsaju.com';
 
@@ -60,6 +62,8 @@ export default function TermPage({ params }: { params: { slug: string } }) {
           {t.cat === '입찰·조달' ? '투찰을 앞두셨다면, 오늘이 내 일간에게 넣기 편한 날인지 보기' : '2027년 정미년, 내 일간의 움직일 달과 조심할 달 보기'}
           <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#58616a', marginTop: 3 }}>입력 없이 바로 · 무료</span>
         </Link>
+        {/* 들어온 사람 열에 아홉은 이 한 장만 보고 나간다(GA 28일, 세션당 1.26장). 다른 화면으로 보내지 않고 여기서 바로 뽑게 한다(2026-11-30). */}
+        <BossCard total={TYCOONS.length} place="glossary" head={{ eye: '무료 · 30초', title: '나는 어떤 대표일까', sub: '생년월일만 넣으면 닮은 거장, 대표 유형, 오늘과 2027년 흐름이 카드 한 장으로 나옵니다.' }} />
         <Link href="/reading" style={cta}>오늘의 투찰 택일 무료로 보기 →<span style={{ display: 'block', fontSize: 13, fontWeight: 600, marginTop: 3 }}>성함·생년월일만 · 30초 무료로 시작</span></Link>
         <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '20px 0 10px' }}>다른 용어</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: 22 }}>

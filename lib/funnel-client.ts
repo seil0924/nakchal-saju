@@ -1,6 +1,7 @@
 'use client';
 import { cleanJourney, encodeEvent, type Journey, type FunnelEvent } from './funnel';
 import { SKIP_KEY } from './track';
+import { gaEvent } from './ga';
 const sent = new Set<string>();
 export function newJourney(source: Journey['source'], cat: string): Journey | null {
   if (typeof window === 'undefined' || !['daepyo', 'sajeong'].includes(cat)) return null;
@@ -12,6 +13,7 @@ export function trackFunnel(j: Journey | null | undefined, event: FunnelEvent, a
   try { if (localStorage.getItem(SKIP_KEY) || sessionStorage.getItem('nf:' + key)) return; } catch { /* 메모리 중복 방지 유지 */ }
   if (sent.has(key)) return;
   sent.add(key);
+  gaEvent('funnel_' + event, { source: j.source, cat: j.cat });
   void fetch('/api/funnel', { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ journey: j, event }), keepalive: true }).then(r => {
       if (!r.ok) { sent.delete(key); return; }

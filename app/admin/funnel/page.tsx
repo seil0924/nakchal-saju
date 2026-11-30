@@ -1,7 +1,7 @@
 import { getFunnelStats } from '@/lib/admin-funnel';
 import { kstStamp } from '@/lib/admin-format';
 export const dynamic = 'force-dynamic';
-const SOURCE = { home: '홈 대표 카드', ceo: '닮은 CEO', sajang: '대표가 될 사주일까', direct: '직접 진입·기타' };
+const SOURCE = { home: '대표 카드(홈·본문)', ceo: '닮은 CEO', sajang: '대표가 될 사주일까', direct: '직접 진입·기타' };
 const STAGES = [
   ['entry_result','유입 결과'], ['bridge_click','이어 보기'], ['input_view','정보 확인'], ['free_result','무료 결과'],
   ['preview_view','미리보기 노출'], ['checkout_open','구매 확인창'], ['payment_start','결제 시도'], ['paid','결제 완료'], ['paid_open','유료 풀이 열림'],

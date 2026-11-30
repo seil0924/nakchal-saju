@@ -10,6 +10,8 @@ import { birthDateError } from '@/lib/reading-input';
 import { migrateLegacy, peopleOf, savePerson } from '@/lib/people';
 import { shareLink } from '@/lib/share-client';
 import { EL_HEX } from '@/lib/preview';
+import { gaEvent } from '@/lib/ga';
+import './boss-card.css';
 
 type Tone = 'go' | 'mid' | 'hold';
 type Card = {
@@ -73,7 +75,10 @@ async function drawCard(c: Card, total: number): Promise<Blob | null> {
   return await new Promise<Blob | null>(r => cv.toBlob(b => r(b), 'image/png', 0.95));
 }
 
-export default function BossCard({ total }: { total: number }) {
+// place: 어느 화면에 놓였는가(GA 에 남긴다). head 를 주면 본문에 끼우는 모양이 되고, 제목이 카드 안에 들어간다.
+// 본문에서는 되살린 카드를 먼저 펼치지 않는다. 글을 읽으러 온 사람 앞에 긴 카드가 끼어들면 방해가 된다. 날짜만 채워 둔다.
+export default function BossCard({ total, place = 'home', head }: { total: number; place?: string; head?: { eye: string; title: string; sub: string } }) {
+  const embed = !!head;
   const STEPS = steps(total);
   const [f, setF] = useState<Input>({ birth: '', cal: 'solar', leap: false });
   const [res, setRes] = useState<Card | null>(null);
@@ -97,6 +102,7 @@ export default function BossCard({ total }: { total: number }) {
       await wait;
       setRes(j); setActive(!silent);
       if (!silent) {
+        gaEvent('card_generate', { place, boss_type: j.boss.name, twin_level: j.twin.level });
         try { if (!peopleOf('self').some(p => p.date === input.birth)) savePerson({ kind: 'self', date: input.birth, cal: input.cal, leap: input.leap, timeMode: 'N' }); } catch { /* 저장이 막혀도 카드는 보여 준다 */ }
         setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
       }
@@ -111,7 +117,7 @@ export default function BossCard({ total }: { total: number }) {
       const me = peopleOf('self')[0];
       if (me?.date && /^\d{4}-\d{2}-\d{2}$/.test(me.date)) {
         const input: Input = { birth: me.date, cal: me.cal === 'lunar' ? 'lunar' : 'solar', leap: !!me.leap };
-        setF(input); void run(input, true);
+        setF(input); if (!embed) void run(input, true);
       }
     } catch { /* 저장소를 못 읽으면 빈 입력으로 시작 */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -129,6 +135,7 @@ export default function BossCard({ total }: { total: number }) {
       text: `[낙찰사주] 저는 ${res.boss.name}, 거장 ${total}인 중에서는 ${res.twin.name} 쪽과 닮았다고 나옵니다. 대표님도 생년월일로 뽑아 보세요.`,
       url: `${location.origin}/`,
     });
+    gaEvent('card_share', { place });
   }
   async function save() {
     if (!res) return;
@@ -136,12 +143,14 @@ export default function BossCard({ total }: { total: number }) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'nakchalsaju-card.png'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    gaEvent('card_save', { place });
   }
 
   return (
-    <div className="bc" id="card">
+    <div className={embed ? 'bc embed' : 'bc'} id={embed ? undefined : 'card'}>
       {!res && (
         <div className="bc-form">
+          {head && <p className="bc-head"><b>{head.eye}</b><strong>{head.title}</strong><span>{head.sub}</span></p>}
           <div className="bc-cal" role="group" aria-label="달력">
             <button type="button" className={f.cal === 'solar' ? 'on' : undefined} aria-pressed={f.cal === 'solar'} onClick={() => setF(s => ({ ...s, cal: 'solar', leap: false }))}>양력</button>
             <button type="button" className={f.cal === 'lunar' && !f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && !f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: false }))}>음력</button>
@@ -195,7 +204,7 @@ export default function BossCard({ total }: { total: number }) {
             </Link>
           </div>
 
-          <Link className="bc-go" href={bridge} onClick={() => trackFunnel(journey, 'bridge_click')}>내 강점과 주의점 자세히 보기</Link>
+          <Link className="bc-go" href={bridge} onClick={() => { trackFunnel(journey, 'bridge_click'); gaEvent('card_bridge', { place }); }}>내 강점과 주의점 자세히 보기</Link>
           <p className="bc-assure">대표 사주 무료 결과부터 확인 · 생년월일이 이어집니다</p>
           <div className="bc-acts">
             <button type="button" onClick={share}>카드 공유</button>
