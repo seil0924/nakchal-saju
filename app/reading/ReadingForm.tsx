@@ -110,7 +110,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const [err, setErr] = useState('');
   const [journey, setJourney] = useState<Journey | null>(null);
   const [focusId, setFocusId] = useState<string | undefined>(undefined);
-  const [entrySource, setEntrySource] = useState<'ceo' | 'sajang' | ''>('');
+  const [entrySource, setEntrySource] = useState<'home' | 'ceo' | 'sajang' | ''>('');
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; birth?: string; time?: string }>({});
   const [dateNotice, setDateNotice] = useState('');
   const [savedResult, setSavedResult] = useState(false);
@@ -194,7 +194,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         setF(s => ({ ...s, birth: b, name: n || s.name, cal, leap, time, timeMode: time ? 'Y' : 'N', sijin: -1, gender: gender === 'M' || gender === 'F' ? gender : s.gender }));
         const [yy, mm, dd] = b.split('-').map(Number); setBp({ y: yy, m: mm, d: dd });
         const source = p.get('from');
-        setEntrySource(p.get('cat') === 'daepyo' && (source === 'ceo' || source === 'sajang') ? source : '');
+        setEntrySource(p.get('cat') === 'daepyo' && (source === 'home' || source === 'ceo' || source === 'sajang') ? source : '');
       }
       // 다른 화면(발주처 지도 등)에서 이미 넣은 대표 생년월일이 있으면 채워 둔다. 같은 걸 두 번 넣게 하지 않는다(2026-10-23).
       else {
@@ -212,7 +212,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       // 접속마다 서버 렌더가 되고, 그게 Vercel CPU 로 그대로 나간다(2026-09-21).
       const ct = p.get('cat');
       setFocusId(p.get('q') || undefined);
-      const source = p.get('from') === 'ceo' ? 'ceo' : p.get('from') === 'sajang' ? 'sajang' : 'direct';
+      const from = p.get('from');
+      const source = from === 'home' || from === 'ceo' || from === 'sajang' ? from : 'direct';
       const storageKey = 'nf:input:' + source + ':' + ct;
       let incoming = cleanJourney({ id: p.get('j'), source, cat: ct });
       try { if (!incoming) incoming = cleanJourney(JSON.parse(sessionStorage.getItem(storageKey) || 'null')); } catch {}
@@ -517,7 +518,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {err && !modal && <div id="rd-request-error" className="errbox" role="alert" tabIndex={-1}>{err}</div>}
         {!res && !confirm && !prog && (<>
         {/* 0. 컨셉 훅: 카테고리별 몰입 배너 */}
-        {entrySource && <div className="rd-hook"><b>{entrySource === 'sajang' ? '내 강점을 살리고, 조심할 점을 이해하는 방법' : '내가 대표가 된다면, 나의 강점과 일하는 방식'}</b><span>{entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 확인 후 무료 성향과 유료 풀이 일부를 볼 수 있습니다.</span></div>}
+        {entrySource && <div className="rd-hook"><b>{entrySource === 'ceo' ? '내가 대표가 된다면, 나의 강점과 일하는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '대표 카드' : entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 확인 후 무료 성향과 유료 풀이 일부를 볼 수 있습니다.</span></div>}
         {!entrySource && cat && HOOK[cat] && (
           <div className="rd-hook">
             <b>{HOOK[cat].t}</b>

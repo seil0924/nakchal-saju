@@ -1,6 +1,7 @@
 // 한 번의 풀이 여정만 묶는 무작위 값. 이름·생일·전화번호·접근 토큰은 담지 않는다.
 export const FUNNEL_KIND = 'funnel_v1';
-export const SOURCES = ['ceo', 'sajang', 'direct'] as const;
+// 'home' 은 홈 대표 카드(2026-11-30). 맨 뒤에 둔다: 'direct' 뒤에 와도 집계는 이름으로 묶는다.
+export const SOURCES = ['home', 'ceo', 'sajang', 'direct'] as const;
 export const EVENTS = ['entry_result', 'bridge_click', 'input_view', 'free_result', 'preview_view', 'checkout_open', 'checkout_close', 'payment_start', 'payment_cancel', 'payment_pending', 'payment_error', 'paid_open'] as const;
 export type FunnelEvent = typeof EVENTS[number];
 export type Journey = { id: string; source: typeof SOURCES[number]; cat: string };

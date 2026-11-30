@@ -140,3 +140,79 @@
   .h6-purpose { padding: 20px; }
   .h6-purpose > p { min-height: 48px; }
 }
+
+/* ── 대표 카드(2026-11-30). 첫 화면이 입력이고 결과다. ── */
+.h6-gets { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.h6-gets li { padding: 12px 14px; border-radius: 12px; background: var(--h6-gray); font-size: 13px; color: var(--h6-sub); }
+.h6-gets b { display: block; font-size: 15px; color: var(--h6-ink); }
+/* 카드가 나온 뒤에는 같은 말을 되풀이하지 않는다. */
+.bc:has(.bc-out) + .h6-gets { display: none; }
+.bc { scroll-margin-top: 16px; min-width: 0; }
+.bc-form { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--h6-line); border-radius: 16px; background: #fbfcff; box-shadow: 0 6px 20px rgba(30, 33, 36, .06); }
+.bc-cal { display: flex; gap: 6px; }
+.bc-cal button { min-height: 40px; padding: 0 14px; border: 1px solid var(--h6-line); border-radius: 999px; background: #fff; color: var(--h6-sub); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.bc-cal button.on { border-color: var(--h6-blue); color: var(--h6-blue-d); background: #eef2fd; }
+.bc-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--h6-blue); color: #fff !important; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.bc-go:disabled { background: #5f80dc; cursor: progress; }
+@media (hover: hover) { .bc-go:not(:disabled):hover { background: var(--h6-blue-d); } }
+.bc-err { margin: 0; font-size: 14px; font-weight: 700; color: var(--h6-bad); }
+.bc-assure { margin: 0; text-align: center; font-size: 13px; color: var(--h6-mut); }
+.bc-out { display: grid; gap: 10px; scroll-margin-top: 12px; }
+.bc-card { position: relative; overflow: hidden; padding: 24px 18px 6px; border: 1px solid var(--h6-line); border-radius: 16px; background: #fff; box-shadow: 0 8px 26px rgba(30, 33, 36, .08); }
+.bc-band { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, #2e8b57 0 20%, #b5402f 20% 40%, #b58a2f 40% 60%, #6b7280 60% 80%, #2e5aa8 80%); }
+.bc-me { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--h6-sub); }
+.bc-me b, .bc-twin > b, .h6-faces b { flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; color: #fff; font-weight: 800; line-height: 1; }
+.bc-me b { height: 30px; padding: 0 8px; font-size: 17px; }
+.bc-k { margin: 0; font-size: 13px; font-weight: 700; color: var(--h6-blue-d); }
+.bc-type { margin: 2px 0 8px; font-size: 30px; line-height: 1.25; font-weight: 800; letter-spacing: -.03em; }
+.bc-one { margin: 0 0 12px; color: #3a3f47; word-break: keep-all; }
+.bc-two { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.bc-two li { display: grid; grid-template-columns: 58px 1fr; gap: 8px; word-break: keep-all; }
+.bc-two span { font-size: 13px; font-weight: 700; color: var(--h6-sub); padding-top: 1px; }
+.bc-sig { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 0 14px; font-size: 14px; }
+.bc-sig a { margin-left: auto; min-height: 36px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 700; color: var(--h6-blue-d) !important; }
+.bc-dots { display: inline-flex; gap: 4px; }
+.bc-dots i { width: 10px; height: 10px; border-radius: 50%; background: #d5dae0; }
+.bc-dots i.ok { background: var(--h6-blue); }
+.bc-twin, .bc-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--h6-line); }
+.bc-twin > b { width: 64px; height: 64px; border-radius: 14px; font-size: 24px; }
+.bc-twin span, .bc-row span { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.bc-twin em, .bc-row em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--h6-sub); }
+.bc-twin strong { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.bc-row strong { font-size: 17px; font-weight: 800; word-break: keep-all; }
+.bc-row strong.t-go { color: var(--h6-good); }
+.bc-row strong.t-hold { color: var(--h6-bad); }
+.bc-twin small, .bc-row small { font-size: 13px; color: var(--h6-sub); word-break: keep-all; }
+.bc-twin > i, .bc-row > i { flex: none; font-style: normal; color: var(--h6-blue-d); font-weight: 800; }
+.bc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }
+.bc-chips span { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 6px; background: var(--h6-gray); font-size: 13px; font-weight: 700; color: var(--h6-sub); }
+.bc-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bc-acts button { min-height: 44px; border: 1px solid var(--h6-line); border-radius: 10px; background: #fff; color: var(--h6-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.bc-note { margin: 0; font-size: 12px; color: var(--h6-mut); line-height: 1.6; }
+.home6 .bc button:focus-visible { outline: 3px solid var(--h6-blue); outline-offset: 3px; }
+.home6 .bc .bdate select { border-color: #cfd4da; }
+
+/* 거장 얼굴 여덟 */
+.h6-faces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.h6-faces a { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border: 1px solid var(--h6-line); border-radius: 12px; }
+.h6-faces b { width: 44px; height: 44px; font-size: 17px; }
+.h6-faces span { display: grid; min-width: 0; }
+.h6-faces strong { font-size: 15px; font-weight: 800; line-height: 1.3; word-break: keep-all; }
+.h6-faces small { font-size: 13px; color: var(--h6-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 다섯 갈래 */
+.h6-types { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+.h6-types li { padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid var(--h6-line); }
+.h6-types b { font-size: 16px; }
+.h6-types p { margin: 4px 0 0; font-size: 14px; color: var(--h6-sub); word-break: keep-all; }
+.h6-gray .h6-cta { max-width: 410px; }
+@media (min-width: 900px) {
+  .h6-faces { grid-template-columns: repeat(4, 1fr); }
+  .h6-types { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1160px) {
+  .h6-intro { align-items: start; }
+  .h6-intro .bc { grid-column: 2; grid-row: 1 / span 2; }
+  .h6-intro .h6-gets { grid-column: 1; grid-row: 2; }
+  .bc:has(.bc-out) + .h6-gets { display: grid; }
+  .h6-types { grid-template-columns: repeat(5, 1fr); }
+}

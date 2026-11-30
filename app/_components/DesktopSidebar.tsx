@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { bizFooterLine } from '@/lib/bizinfo';
 import { usePathname } from 'next/navigation';
 import BrandMark from './BrandMark';
-import { IC, FREE_START, GROUPS, MINE } from '@/lib/nav';
+import { IC, CARD_START, GROUPS, MINE } from '@/lib/nav';
 
 // 데스크톱(≥900px) 전용 좌측 내비. 모바일에서는 CSS로 숨김.
 // 홈·전체 메뉴와 같은 이름·아이콘·묶음을 쓴다. 현재 페이지가 속한 묶음은 펼친다.
@@ -70,12 +70,12 @@ export default function DesktopSidebar() {
   );
   return (
     <aside className="dsidebar">
-      <Link href="/" className="dbrand"><span className="ds"><BrandMark size={44} /></span><span className="dbt">낙찰사주<small>공공입찰 대표를 위한 사주</small></span></Link>
-      <Link href={FREE_START.href} className="dcta dcta-start">{FREE_START.label} →</Link>
+      <Link href="/" className="dbrand"><span className="ds"><BrandMark size={44} /></span><span className="dbt">낙찰사주<small>대표를 위한 사주</small></span></Link>
+      <Link href={CARD_START.href} className="dcta dcta-start">{CARD_START.label} →</Link>
       <nav className="dnav dnav-g" aria-label="서비스 메뉴">
         <Link href="/" className={'dnavi' + (path === '/' ? ' on' : '')} aria-current={path === '/' ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={IC.home} /></svg>홈</Link>
         {GROUPS.map(g => (
-          <details key={path + g.key} className="dnav-group" open={g.items.some(n => active(n.href)) || (path === '/' && g.key === 'day')}>
+          <details key={path + g.key} className="dnav-group" open={g.items.some(n => active(n.href)) || (path === '/' && g.key === 'boss')}>
             <summary>{g.title}</summary>
             {g.items.map(n => (
               <Link key={n.href} href={n.href} className={'dnavi' + (active(n.href) ? ' on' : '')} aria-current={active(n.href) ? 'page' : undefined}>

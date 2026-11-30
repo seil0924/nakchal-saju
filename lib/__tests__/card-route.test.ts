@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { POST } from '@/app/api/card/route';
+import { chartFromBirth } from '../engine';
+import { chartFromInput } from '../preview';
+import { judgeSajang, TYPES } from '../sajang';
+import { TYCOONS } from '../tycoon';
+
+const post = (body: unknown) => POST(new Request('http://localhost/api/card', { method: 'POST', body: JSON.stringify(body) }));
+
+describe('홈 대표 카드', () => {
+  it('생년월일 하나로 네 칸이 모두 채워진다', async () => {
+    const r = await post({ birth: '1971-07-16', cal: 'solar', leap: false });
+    expect(r.status).toBe(200);
+    const j = await r.json();
+    expect(j.pills).toBe('壬寅');
+    expect(j.ilgan.slug).toBe('임수');
+    expect(Object.values(TYPES).map(t => t.name)).toContain(j.boss.name);
+    expect(j.boss.signals).toHaveLength(5);
+    expect(j.boss.passed).toBe(j.boss.signals.filter((s: { ok: boolean }) => s.ok).length);
+    expect(TYCOONS.map(t => t.name)).toContain(j.twin.name);
+    expect(['go', 'mid', 'hold']).toContain(j.today.tone);
+    expect(j.year.year).toBe(2027);
+    expect(j.year.go + j.year.hold).toBeLessThanOrEqual(12);
+    expect(JSON.stringify(j)).not.toMatch(/undefined|NaN/);
+  });
+  it('없는 날짜와 빈 값은 거부한다', async () => {
+    expect((await post({ birth: '1990-02-30' })).status).toBe(400);
+    expect((await post({})).status).toBe(400);
+  });
+  it('음력 입력도 받는다', async () => {
+    const r = await post({ birth: '1984-10-15', cal: 'lunar', leap: true });
+    expect(r.status).toBe(200);
+  });
+  // 카드의 대표 유형은 /sajang 화면과 같은 답을 내야 한다. 서버(engine)와 브라우저(preview)가 따로 세운 명식이 어긋나면 안 된다.
+  it('대표 유형이 /sajang 과 같다', () => {
+    for (const b of ['1955-02-24', '1971-07-16', '1975-03-15', '1990-02-04', '1984-12-31', '2001-06-06']) {
+      const a = judgeSajang(chartFromBirth(b, null, 'solar', false));
+      const p = judgeSajang(chartFromInput(b, null, 'solar', false)!);
+      expect([b, a.type.name, a.passed]).toEqual([b, p.type.name, p.passed]);
+    }
+  });
+});

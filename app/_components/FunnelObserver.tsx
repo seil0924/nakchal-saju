@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { newJourney, trackFunnel } from '@/lib/funnel-client';
 import type { Journey, FunnelEvent } from '@/lib/funnel';
-export function useEntryJourney(source: 'ceo' | 'sajang', readyKey: string | null) {
+export function useEntryJourney(source: 'home' | 'ceo' | 'sajang', readyKey: string | null) {
   const [journey, setJourney] = useState<Journey | null>(null);
   const current = useRef<{ key: string; journey: Journey | null } | null>(null);
   useEffect(() => {

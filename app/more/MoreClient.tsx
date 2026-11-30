@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import SiteTop from '@/app/_components/SiteTop';
-import { FREE_START, GROUPS, MINE, type NavItem } from '@/lib/nav';
+import { CARD_START, GROUPS, MINE, type NavItem } from '@/lib/nav';
 import './menu.css';
 
 function MenuLinks({ items }: { items: NavItem[] }) {
@@ -25,8 +25,8 @@ export default function MoreClient({ initial }: { initial: { loggedIn: boolean; 
     <div className="app menu-page">
       <SiteTop />
       <div className="menu-content">
-        <header className="menu-heading"><h1>전체 메뉴</h1><p>궁금한 내용에 맞춰 골라보세요. 처음이라면 오늘의 흐름부터 무료로 확인할 수 있습니다.</p></header>
-        <Link className="menu-start" href={FREE_START.href}>{FREE_START.label}<span aria-hidden="true">→</span></Link>
+        <header className="menu-heading"><h1>전체 메뉴</h1><p>궁금한 내용에 맞춰 골라보세요. 처음이라면 생년월일로 대표 카드부터 뽑아 보세요.</p></header>
+        <Link className="menu-start" href={CARD_START.href}>{CARD_START.label}<span aria-hidden="true">→</span></Link>
         <nav className="menu-jumps" aria-label="분야 바로가기">
           {GROUPS.map(g => <a key={g.key} href={'#' + g.key}>{g.title}</a>)}
           <a href="#reports">내 리포트</a><a href="#help">이용안내·문의</a>

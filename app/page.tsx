@@ -5,11 +5,14 @@ import { GUIDES, REGIONS, INDUSTRIES } from '@/lib/seo-landings';
 import { CONCEPTS } from '@/lib/seo-concepts';
 import LangNudge from '@/app/_components/LangNudge';
 import ReviewStrip from '@/app/_components/ReviewStrip';
-import TaekilAccess from '@/app/_components/TaekilAccess';
 import { bizFooterLine } from '@/lib/bizinfo';
-import { GAN, ZHI, EL_HEX, GAN_ELc, ZHI_ELc } from '@/lib/preview';
+import { EL_HEX } from '@/lib/preview';
+import BossCard from '@/app/_components/BossCard';
+import { TYCOONS, tycoonSlug } from '@/lib/tycoon';
+import { tycoonFacts } from '@/lib/tycoon-facts';
+import { TYPES } from '@/lib/sajang';
 import BrandMark from '@/app/_components/BrandMark';
-import { FREE_START, GROUPS } from '@/lib/nav';
+import { CARD_START, GROUPS } from '@/lib/nav';
 
 export const metadata: Metadata = {
   alternates: {
@@ -20,12 +23,13 @@ export const metadata: Metadata = {
 };
 // 공개 후기는 등록 즉시 갱신하며, 10분 주기로도 갱신한다.
 export const revalidate = 600;
-// 실제 명식(1971-07-16생)을 사용한 화면 예시. 오늘의 실시간 결과가 아니다.
-const SAMPLE = [
-  { pos: '년주', g: 7, z: 11 }, { pos: '월주', g: 1, z: 7 }, { pos: '일주', g: 8, z: 2 },
-];
+// 홈 첫 화면에 얼굴로 세우는 거장 여덟. 국내 창업주를 앞에 둔다(관리자 조회수에서 많이 읽힌 순서를 참고했다).
+const FACES = ['정주영', '이병철', '스티브 잡스', '코코 샤넬', '이건희', '존 록펠러', '월트 디즈니', '마쓰시타 고노스케'];
+const TYPE_ORDER = ['bi', 'sik', 'jae', 'gwan', 'in'] as const;
 
 export default function Home() {
+  const total = TYCOONS.length;
+  const faces = FACES.map(n => TYCOONS.find(t => t.name === n)).filter((t): t is NonNullable<typeof t> => !!t).map(t => ({ t, f: tycoonFacts(t) }));
   return (
     <div className="app home6">
       <LangNudge />
@@ -37,45 +41,43 @@ export default function Home() {
       </header>
       <section className="h6-intro" aria-labelledby="h6-title">
         <div className="h6-intro-copy">
-          <p className="h6-eye">입찰·수주 대표를 위한 사주</p>
-          <h1 id="h6-title">대표와 회사의 사주,<br />오늘의 흐름부터 확인하세요</h1>
-          <p className="h6-lead">생년월일로 오늘의 명리 해석과 7일 흐름을 봅니다. 대표·회사 분석과 관계 궁합도 살펴볼 수 있습니다.</p>
-          <Link className="h6-cta" href={FREE_START.href}>{FREE_START.label}<span aria-hidden="true">→</span></Link>
-          <p className="h6-assure">회원가입 없이 시작 · 무료 결과를 본 뒤 구매 선택</p>
-          <Link href="/samples" className="h6-textlink">리포트 예시 먼저 보기 →</Link>
+          <p className="h6-eye">대표를 위한 사주</p>
+          <h1 id="h6-title">나는 어떤 대표일까</h1>
+          <p className="h6-lead">생년월일을 넣으면 대표 카드 한 장이 나옵니다. 정주영, 이병철, 잡스, 샤넬 같은 거장 {total}인 중 나와 닮은 사람, 내 대표 유형, 오늘과 2027년 흐름을 담았습니다.</p>
         </div>
-        <figure className="h6-sample" aria-label="결과 화면 예시">
-          <figcaption><span className="h6-tag">결과 예시</span>1971년 7월 16일생 대표</figcaption>
-          <div className="h6-smain">
-            <div className="h6-pils" aria-label="명식 辛亥 乙未 壬寅">
-              {SAMPLE.map(p => (
-                <div key={p.pos} className={'h6-pil' + (p.pos === '일주' ? ' day' : '')}>
-                  <span className="h6-pp">{p.pos}</span>
-                  <b style={{ background: EL_HEX[GAN_ELc[p.g]] }}>{GAN[p.g]}</b>
-                  <b style={{ background: EL_HEX[ZHI_ELc[p.z]] }}>{ZHI[p.z]}</b>
-                </div>
-              ))}
-            </div>
-            <div className="h6-sig"><span className="h6-sl">명리 해석 점수</span><span className="h6-sn">65<small>점</small></span><span className="h6-sv">기운을 돕는 흐름</span></div>
-          </div>
-          <p className="h6-snote">점수는 명리 해석의 참고 지표입니다.<br />사정률이나 낙찰 확률을 뜻하지 않습니다.</p>
-          <p className="h6-scaption">화면 이해를 위한 예시이며, 내 결과는 입력 후 확인합니다.</p>
-        </figure>
+        <BossCard total={total} />
+        <ul className="h6-gets">
+          <li><b>닮은 거장</b>{total}인 중 한 사람</li>
+          <li><b>대표 유형</b>다섯 갈래 중 하나</li>
+          <li><b>오늘</b>날마다 바뀌는 한 줄</li>
+          <li><b>2027년</b>움직일 달과 조심할 달</li>
+        </ul>
       </section>
-      <section className="h6-sec h6-gray" aria-labelledby="h6-start">
-        <p className="h6-eye">처음 이용하시나요?</p>
-        <h2 id="h6-start" className="h6-h">이렇게 시작하면 됩니다</h2>
-        <ol className="h6-steps">
-          <li><span>1</span><div><b>생년월일 입력</b><p>태어난 시간을 모르면 ‘모름’을 골라주세요.</p></div></li>
-          <li><span>2</span><div><b>무료 결과 확인</b><p>오늘의 해석과 오늘부터 7일 흐름을 봅니다.</p></div></li>
-          <li><span>3</span><div><b>필요한 상세 풀이 선택</b><p>30일 전체가 궁금할 때 결제 후 열어보세요.</p></div></li>
+      <section className="h6-sec" aria-labelledby="h6-faces">
+        <div className="h6-section-head"><h2 id="h6-faces" className="h6-h">거장들은 어떤 사주를 타고났을까</h2><Link href="/ceo">{total}인 전체 보기 →</Link></div>
+        <ul className="h6-faces">
+          {faces.map(({ t, f }) => (
+            <li key={t.name}>
+              <Link href={'/ceo/' + encodeURIComponent(tycoonSlug(t.name))}>
+                <b style={{ background: EL_HEX[f.el] }}>{f.pills}</b>
+                <span><strong>{t.name}</strong><small>{f.type} · {t.co.split(' · ')[0]}</small></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="h6-note">공개된 출생일로 세운 명식입니다. 태어난 시간은 알려지지 않아 넣지 않았습니다.</p>
+      </section>
+      <section className="h6-sec h6-gray" aria-labelledby="h6-types">
+        <h2 id="h6-types" className="h6-h">대표는 다섯 갈래로 나뉩니다</h2>
+        <ol className="h6-types">
+          {TYPE_ORDER.map(k => <li key={k}><b>{TYPES[k].name}</b><p>{TYPES[k].one}</p></li>)}
         </ol>
-        <TaekilAccess />
+        <Link className="h6-cta" href={CARD_START.href}>나는 어느 쪽인지 보기<span aria-hidden="true">→</span></Link>
       </section>
       <section className="h6-sec" aria-labelledby="h6-purpose">
-        <div className="h6-section-head"><h2 id="h6-purpose" className="h6-h">다른 내용이 궁금하다면</h2><Link href="/more">전체 메뉴 →</Link></div>
+        <div className="h6-section-head"><h2 id="h6-purpose" className="h6-h">카드 다음에 볼 것</h2><Link href="/more">전체 메뉴 →</Link></div>
         <div className="h6-purposes">
-          {GROUPS.filter(g => g.key !== 'light').map(g => (
+          {GROUPS.filter(g => g.key !== 'light' && g.key !== 'boss').map(g => (
             <section key={g.key} className="h6-purpose" aria-labelledby={'h6-' + g.key}>
               <span className="h6-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={g.items[0].d} /></svg></span>
               <h3 id={'h6-' + g.key}>{g.title}</h3><p>{g.sub}</p>
@@ -89,15 +91,16 @@ export default function Home() {
       <ReviewStrip />
       <section className="h6-sec h6-faq" aria-labelledby="h6-faq">
         <h2 id="h6-faq" className="h6-h">시작 전에 궁금한 점</h2>
-        <details><summary>무료로 어디까지 볼 수 있나요?</summary><p>오늘의 투찰 택일은 기본 명식, 오늘의 해석과 시진, 오늘부터 7일 흐름, 30일 안의 길일 개수를 무료로 제공합니다. 나머지 23일과 길일별 시진은 구매를 선택하면 열립니다. <Link href="/pricing">이용안내·요금 보기</Link></p></details>
-        <details><summary>태어난 시간을 몰라도 되나요?</summary><p>시간을 모르면 입력 화면에서 ‘모름’을 선택하세요. 확인할 수 있는 정보로 풀이하며, 시간에 따라 달라지는 해석에는 제한이 있습니다.</p></details>
+        <details><summary>대표 카드는 무료인가요?</summary><p>카드 한 장은 전부 무료이고 회원가입도 필요 없습니다. 닮은 거장, 대표 유형, 오늘과 2027년 흐름까지 나옵니다. 강점과 주의점을 길게 풀어 주는 대표 사주 리포트는 무료 결과를 본 뒤 구매를 선택할 수 있습니다. <Link href="/pricing">이용안내·요금 보기</Link></p></details>
+        <details><summary>닮은 거장은 어떻게 고르나요?</summary><p>일간 오행, 음양, 가장 강한 기운과 약한 기운, 주도하는 십성, 신살까지 여섯 가지를 거장 {total}인의 명식과 하나씩 견줍니다. 가장 많이 겹치는 사람이 카드에 나옵니다. 재미로 보는 유형 비교이며 같은 성과를 뜻하지 않습니다. <Link href="/ceo">닮은 CEO 자세히 보기</Link></p></details>
+        <details><summary>태어난 시간을 몰라도 되나요?</summary><p>대표 카드는 생년월일만으로 만듭니다. 리포트를 볼 때 시간을 모르면 입력 화면에서 ‘모름’을 선택하세요. 시간에 따라 달라지는 해석에는 제한이 있습니다.</p></details>
         <details><summary>사정률이나 낙찰을 예측하나요?</summary><p>사정률이나 낙찰 확률을 예측하지 않습니다. 생년월일과 날짜를 명리 기준으로 해석하는 참고 정보이며, 투찰금액 산정 근거가 아닙니다. 실제 입찰은 공고와 마감 시간을 우선해 판단하세요. <Link href="/method">계산 방법 보기</Link></p></details>
         <div className="h6-help"><Link href="/pricing#steps">처음 이용하는 방법 →</Link><Link href="/faq">자주 묻는 질문 더 보기 →</Link><Link href="/contact">문의하기 →</Link></div>
       </section>
       <section className="h6-sec h6-close" aria-labelledby="h6-ready">
-        <BrandMark size={60} /><h2 id="h6-ready" className="h6-h">내 생년월일로 확인해보세요</h2>
-        <p>오늘의 해석과 7일 흐름은 무료입니다.</p>
-        <Link className="h6-cta" href={FREE_START.href}>{FREE_START.label}<span aria-hidden="true">→</span></Link>
+        <BrandMark size={60} /><h2 id="h6-ready" className="h6-h">내 대표 카드를 뽑아 보세요</h2>
+        <p>생년월일만 넣으면 30초 안에 나옵니다. 무료입니다.</p>
+        <Link className="h6-cta" href={CARD_START.href}>{CARD_START.label}<span aria-hidden="true">→</span></Link>
       </section>
       <section className="h6-sec h6-resources" aria-label="더 읽을거리">
         <details><summary>입찰 사주 가이드·용어사전</summary><nav className="h6-chips" aria-label="입찰 사주 가이드">
@@ -111,7 +114,7 @@ export default function Home() {
         </nav></details>
       </section>
       <footer className="h6-foot">
-        <p>명리 기반 참고 정보입니다. 투찰금액 산정 근거가 아닙니다.</p>
+        <p>명리 기반 참고 정보입니다. 사업 성과를 약속하지 않으며 투찰금액 산정 근거가 아닙니다.</p>
         <p className="h6-flinks"><Link href="/terms">이용약관</Link><Link href="/privacy">개인정보처리방침</Link><Link href="/refund">청약철회·환불</Link><Link href="/pricing">이용안내·요금</Link></p>
         <p className="h6-biz">{bizFooterLine()}</p>
       </footer>

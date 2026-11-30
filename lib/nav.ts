@@ -26,6 +26,9 @@ export type NavItem = { href: string; label: string; sub: string; d: string };
 export type NavGroup = { key: string; title: string; sub: string; items: NavItem[] };
 
 export const FREE_START = { href: '/reading?cat=sajeong', label: '오늘의 흐름 무료로 보기' };
+// 첫걸음은 홈의 대표 카드다(2026-11-30). 투찰 택일 입력으로 바로 보내던 때는 이용이 적었고,
+// 실제로 읽히는 건 닮은 CEO와 일간 이야기였다. FREE_START 는 이용안내(택일 흐름 설명)에서만 쓴다.
+export const CARD_START = { href: '/#card', label: '내 대표 카드 무료로 뽑기' };
 
 // 처음 이용할 때 안내하는 두 서비스. 각 목적별 묶음의 첫 항목이다.
 export const FEATURED: NavItem[] = [
@@ -34,6 +37,11 @@ export const FEATURED: NavItem[] = [
 ];
 
 export const GROUPS: NavGroup[] = [
+  { key: 'boss', title: '나는 어떤 대표인가', sub: '거장과 견주고 내 대표 유형을 알고 싶을 때', items: [
+    { href: '/ceo', label: '닮은 CEO', sub: '국내외 거장 중 명식이 닮은 사람 찾기', d: IC.ceo },
+    { href: '/sajang', label: '대표가 될 사주일까', sub: '대표 신호 다섯 가지와 맞는 대표 유형', d: IC.boss },
+    FEATURED[1],
+  ] },
   { key: 'day', title: '오늘·날짜 보기', sub: '오늘의 흐름이나 개업·계약 날짜가 궁금할 때', items: [
     FEATURED[0],
     { href: '/taekil', label: '개업·계약 택일', sub: '개업·설립·계약·이전·입찰 날짜 고르기', d: IC.day },
@@ -41,8 +49,7 @@ export const GROUPS: NavGroup[] = [
     { href: '/product/calendar', label: '사업운 캘린더', sub: '한 달의 사업 흐름을 달력으로 확인', d: IC.cal },
     { href: '/saeobunse/2027', label: '2027 사업운', sub: '일간별 열두 달의 사업 흐름 읽기', d: IC.year },
   ] },
-  { key: 'saju', title: '대표·회사 분석', sub: '나의 성향과 회사의 흐름을 알고 싶을 때', items: [
-    FEATURED[1],
+  { key: 'saju', title: '회사 분석', sub: '회사의 성향과 긴 흐름을 알고 싶을 때', items: [
     { href: '/hoesa', label: '회사 사주', sub: '설립일로 보는 회사의 성향과 흐름', d: IC.company },
     { href: '/product/daeun', label: '회사 대운', sub: '대표와 회사의 장기적인 흐름 함께 보기', d: IC.trend },
   ] },
@@ -50,9 +57,7 @@ export const GROUPS: NavGroup[] = [
     { href: '/balju', label: '발주처 사주', sub: '발주처를 찾아 성향과 나와의 궁합 확인', d: IC.client },
     { href: '/product/gunghap', label: '협정·궁합 사주', sub: '협정·동업 상대와의 성향과 관계 살펴보기', d: IC.pair },
   ] },
-  { key: 'light', title: '가볍게 보기·읽을거리', sub: '사주를 더 알아보고 싶을 때', items: [
-    { href: '/ceo', label: '닮은 CEO', sub: '거장 111인 중 명식이 닮은 사람', d: IC.ceo },
-    { href: '/sajang', label: '대표가 될 사주일까', sub: '대표가 된다면 어떤 대표가 맞는지까지', d: IC.boss },
+  { key: 'light', title: '자리·읽을거리', sub: '사주를 더 알아보고 싶을 때', items: [
     { href: '/jari', label: '사무실 자리', sub: '사무실 방위와 이전 날짜 살펴보기', d: IC.compass },
     { href: '/column', label: '칼럼', sub: '입찰·수주 명리 이야기', d: IC.column },
   ] },
