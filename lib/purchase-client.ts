@@ -1,4 +1,5 @@
 import { trackFunnel } from './funnel-client';
+import { gaPurchaseStart, gaPurchaseDone, gaPurchaseClear } from './ga';
 import type { Journey } from './funnel';
 import { openKcpPay, KCP_CLIENT_ENABLED } from '@/app/_components/kcpPay';
 import { PURCHASE_PENDING } from './payment-status';
@@ -29,11 +30,13 @@ export async function startPurchase(body: unknown, journey?: Journey | null): Pr
       : prep.message || '결제를 준비하지 못했습니다. 입력 내용을 확인하고 다시 시도해주세요.', prep.error === 'already_paid');
     if (KCP_CLIENT_ENABLED) {
       mayHaveCharged = true;
+      gaPurchaseStart(prep.paymentId, prep.amount, prep.orderName ?? '낙찰사주 리포트');
       const auth = await openKcpPay({ paymentId: prep.paymentId, amount: prep.amount, goodName: prep.orderName ?? '낙찰사주 리포트' });
       if (auth === 'redirect') return 'redirect';
-      if (!auth) { trackFunnel(journey, 'payment_cancel'); return 'cancelled'; }
+      if (!auth) { gaPurchaseClear(); trackFunnel(journey, 'payment_cancel'); return 'cancelled'; }
       const approval = await requestJSON('/api/payment/kcp/approve', { paymentId: prep.paymentId, ...auth });
       if (!approval.ok || !approval.data.ok) throw new PurchaseError(PURCHASE_PENDING, true);
+      gaPurchaseDone(prep.paymentId);
     } else {
       const demo = await requestJSON('/api/payment/mock-confirm', { paymentId: prep.paymentId });
       if (!demo.ok || !demo.data.ok) throw new PurchaseError('결제창을 열 수 없습니다. 잠시 후 다시 시도하거나 문의해주세요.');

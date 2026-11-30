@@ -5,7 +5,7 @@
 'use client';
 import { SKIP_KEY } from './track';
 
-type Params = Record<string, string | number | boolean | undefined>;
+type Params = Record<string, unknown>;
 
 // GA4 측정 ID(공개 값). 태그를 GTM 이 싣기 때문에 gtag('config') 가 불린 적이 없어서, 받는 곳을 적지 않은 이벤트는 아무 데도 안 간다.
 // 처음엔 send_to 없이 넣었다가 dataLayer 에만 쌓이고 전송이 0건이었다(2026-11-30 네트워크로 확인).
@@ -24,4 +24,28 @@ export function gaEvent(name: string, params: Params = {}) {
     // gtag 는 배열이 아니라 arguments 객체를 넣어야 알아듣는다.
     (function gtag(..._a: unknown[]) { w.dataLayer!.push(arguments); })('event', name, { ...params, send_to: GA_ID });
   } catch { /* 계측 실패는 화면에 영향을 주지 않는다 */ }
+}
+
+// ── 결제 완료(purchase) ──
+// GA 에는 purchase 가 주요 이벤트로 잡혀 있었는데 사이트가 한 번도 보낸 적이 없어 28일 수익이 0원으로 찍혔다(2026-11-30).
+// 휴대폰 결제는 카드사 화면으로 넘어갔다가 ?paid=1 로 돌아온다. 그래서 결제창을 열 때 주문을 적어 두고, 승인되거나 돌아온 자리에서 보낸다.
+// 주문번호(transaction_id)가 같으면 GA 가 한 번만 센다. 여기서도 보낸 뒤 바로 지워 두 번 보내지 않는다.
+const PAY_KEY = 'nv:ga:pay';
+
+export function gaPurchaseStart(id: string, amount: number, name: string) {
+  try { localStorage.setItem(PAY_KEY, JSON.stringify({ id, amount, name, at: Date.now() })); } catch { /* 저장이 막히면 이번 결제는 GA 에 안 남는다 */ }
+}
+
+export function gaPurchaseClear() {
+  try { localStorage.removeItem(PAY_KEY); } catch { /* 없음 */ }
+}
+
+export function gaPurchaseDone(id?: string) {
+  try {
+    const p = JSON.parse(localStorage.getItem(PAY_KEY) || 'null');
+    if (!p || typeof p.id !== 'string' || (id && p.id !== id)) return;
+    localStorage.removeItem(PAY_KEY);
+    if (Date.now() - Number(p.at) > 30 * 60 * 1000) return;   // 30분 넘은 주문은 끝내지 않고 떠난 결제일 수 있다
+    gaEvent('purchase', { transaction_id: p.id, value: Number(p.amount) || 0, currency: 'KRW', items: [{ item_name: String(p.name || '낙찰사주 리포트'), price: Number(p.amount) || 0, quantity: 1 }] });
+  } catch { /* 계측 실패는 결제 흐름에 영향을 주지 않는다 */ }
 }

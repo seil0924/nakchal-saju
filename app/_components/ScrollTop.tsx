@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { track } from '@/lib/track';
+import { gaPurchaseDone, gaPurchaseClear } from '@/lib/ga';
 
 // 라우트(경로) 변경 시 두 가지를 한다.
 // ① 스크롤을 상단으로 초기화 — 이동 후 이전 스크롤이 남아 빈 화면처럼 보이던 문제 방지
@@ -19,6 +20,12 @@ export default function ScrollTop() {
       else window.scrollTo(0, 0);
     });
     return () => cancelAnimationFrame(frame);
+  }, [pathname]);
+
+  // 휴대폰 결제에서 돌아온 자리(?paid=1)에서 GA 에 결제 완료를 남긴다. 실패로 돌아오면(?paid=0) 적어 둔 주문을 지운다.
+  useEffect(() => {
+    const m = /[?&]paid=([01])/.exec(window.location.search);
+    if (m) (m[1] === '1' ? gaPurchaseDone : gaPurchaseClear)();
   }, [pathname]);
 
   useEffect(() => {
