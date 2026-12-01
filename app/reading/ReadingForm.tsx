@@ -131,6 +131,9 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const ui = catUI(cat);   // 카테고리별 UI 스키마(단일 소스)
   // 카테고리 개별 결제가 (카테고리 모드면 단일가, 아니면 sku 기준가)
   const unlockPrice = catInfo ? catInfo.price : 0;   // 카테고리 전용: 무카테고리는 개별 상품으로만 결제
+  // 브라우저 탭 제목을 상품 이름으로 맞춘다(2026-12-01). 이 화면은 정적 파일이라 서버 제목은 늘 투찰 택일이다.
+  // 그래서 발주처 사주·대표 사주로 들어와도 탭에는 '오늘, 넣을 날인가: 투찰 택일'이 떴다. 검색에 나가는 제목은 그대로 둔다.
+  useEffect(() => { if (catInfo && cat !== 'sajeong') document.title = `${catInfo.name} · 낙찰사주`; }, [cat, catInfo]);
   const set = (k: string, v: any) => setF(s => ({ ...s, [k]: v }));
   const focusField = (id: string) => requestAnimationFrame(() => {
     const el = document.getElementById(id);
