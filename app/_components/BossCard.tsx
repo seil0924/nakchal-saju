@@ -203,6 +203,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           <div className="bc-card">
             <div className="bc-band" aria-hidden="true" />
             <p className="bc-me"><b style={{ background: EL_HEX[res.el] }}>{res.pills}</b>{res.ilgan.name} 일간 · {res.ilgan.image}</p>
+            <div className="bc-flow">
             <p className="bc-k">{boss ? '우리 대표님의 지금 흐름' : '지금 내 흐름'}</p>
             <Link className="bc-row" href={`/today/${enc(res.ilgan.slug)}`}>
               <span><em>오늘 {res.today.label} · 일진 {res.today.ganji}</em><strong className={'t-' + res.today.tone}>{TODAY[res.today.tone]}</strong><small>{res.today.line}{res.week ? ' ' + weekLine(res.week) : ''}</small></span>
@@ -218,6 +219,8 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
               <i aria-hidden="true">→</i>
             </Link>
 
+            </div>
+            <div className="bc-is">
             <p className="bc-k bc-k2">{boss ? '우리 대표님은' : '나의 대표 유형'}</p>
             <h2 className="bc-type">{res.boss.name}</h2>
             <p className="bc-one">{res.boss.one}</p>
@@ -241,14 +244,17 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
               <i aria-hidden="true">→</i>
             </Link>
             {res.twin.matched.length > 0 && <p className="bc-chips">{res.twin.matched.map(m => <span key={m}>{m}</span>)}</p>}
+            </div>
           </div>
 
+          <div className="bc-next">
           <Link className="bc-go" href={bridge} onClick={() => { trackFunnel(journey, 'bridge_click'); gaEvent('card_bridge', { place, who }); }}>{boss ? '대표님 강점과 주의점 자세히 보기' : '내 강점과 주의점 자세히 보기'}</Link>
           <p className="bc-assure">대표 사주 무료 결과부터 확인 · 생년월일이 이어집니다</p>
           <div className="bc-acts">
             <button type="button" onClick={share}>{boss ? '대표님께 보내기' : '카드 공유'}</button>
             <button type="button" onClick={save}>이미지로 저장</button>
             <button type="button" onClick={() => { setRes(null); setActive(false); setF({ birth: '', cal: 'solar', leap: false }); }}>다른 생일로 보기</button>
+          </div>
           </div>
           <p className="bc-note">일간과 여섯 글자로 본 명리 기반 참고 정보입니다. 날과 달의 흐름은 택일 신호이며 낙찰을 약속하지 않습니다. 태어난 시간은 넣지 않았습니다. 거장은 공개된 출생일 기준입니다.</p>
         </div>

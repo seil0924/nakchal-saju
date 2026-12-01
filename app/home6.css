@@ -174,7 +174,15 @@
   .h6-intro { align-items: start; }
   .h6-intro .bc { grid-column: 2; grid-row: 1 / span 2; }
   .h6-intro .h6-gets { grid-column: 1; grid-row: 2; }
-  .bc:has(.bc-out) + .h6-gets { display: grid; }
+  .h6-intro:has(.bc-out) { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .h6-intro:has(.bc-out) .bc { grid-column: 1; grid-row: auto; }
+  .h6-intro .bc-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; padding: 28px 28px 14px; }
+  .h6-intro .bc-me { grid-column: 1 / -1; }
+  .h6-intro .bc-k2 { margin-top: 0; padding-top: 0; border-top: 0; }
+  .h6-intro .bc-is { padding-left: 40px; border-left: 1px solid var(--h6-line); }
+  .h6-intro .bc-next { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 16px; }
+  .h6-intro .bc-next .bc-assure { grid-column: 1; grid-row: 2; }
+  .h6-intro .bc-next .bc-acts { grid-column: 2; grid-row: 1; }
   .h6-types { grid-template-columns: repeat(5, 1fr); }
   .h6-types.h6-whens { grid-template-columns: repeat(4, 1fr); }
 }

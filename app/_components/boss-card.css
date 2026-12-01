@@ -18,6 +18,7 @@
 .bc-err { margin: 0; font-size: 14px; font-weight: 700; color: var(--h6-bad); }
 .bc-assure { margin: 0; text-align: center; font-size: 13px; color: var(--h6-mut); }
 .bc-out { display: grid; gap: 10px; scroll-margin-top: 12px; }
+.bc-next { display: grid; gap: 10px; }
 .bc-card { position: relative; overflow: hidden; padding: 24px 18px 6px; border: 1px solid var(--h6-line); border-radius: 16px; background: #fff; box-shadow: 0 8px 26px rgba(30, 33, 36, .08); }
 .bc-band { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, #2e8b57 0 20%, #b5402f 20% 40%, #b58a2f 40% 60%, #6b7280 60% 80%, #2e5aa8 80%); }
 .bc-me { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--h6-sub); }
