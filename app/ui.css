@@ -495,7 +495,10 @@ button.bjchg{width:auto;background:none;color:#2f56c4;font-weight:700;font-size:
 button.bm-cta{width:100%;border:0;font-family:inherit;cursor:pointer}
 button.bm-cta:disabled{opacity:.55;cursor:default}
 /* 발주처: '이 발주처만'(주) 아래 '패스'(보조) — 같은 모양 두 개가 겹치지 않게 */
-html body .cta.sub{background:#fff!important;color:#2f56c4!important;border:1.5px solid #2f56c4!important}
+/* 보조 단추(발주처 프리미엄 패스)는 흰 바탕이어야 한다. krds-normalize 의 :is(...) 묶음 규칙이 우선순위에서 이겨 파란 바탕이 됐고,
+   그 위에 회색 안내 글자(#58616a)가 올라가 거의 안 보였다(2026-12-01 발주처 궁합 결과 점검). :not 두 개로 우선순위를 올린다. */
+html body .cta.sub:not(.go):not(.paygo){background:#fff!important;color:#2f56c4!important;border:1.5px solid #2f56c4!important}
+html body .cta.sub:not(.go):not(.paygo):hover{background:#eef2fd!important}
 html body .cta.sub small{color:#58616a!important}
 
 /* 구매한 리포트 찾기 (app/find, 2026-10-23) */
