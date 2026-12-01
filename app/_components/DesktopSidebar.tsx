@@ -70,7 +70,7 @@ export default function DesktopSidebar() {
   );
   return (
     <aside className="dsidebar">
-      <Link href="/" className="dbrand"><span className="ds"><BrandMark size={44} /></span><span className="dbt">낙찰사주<small>대표를 위한 사주</small></span></Link>
+      <Link href="/" className="dbrand"><span className="ds"><BrandMark size={44} /></span><span className="dbt">낙찰사주<small>입찰하는 대표를 위한 사주</small></span></Link>
       <Link href={CARD_START.href} className="dcta dcta-start">{CARD_START.label} →</Link>
       <nav className="dnav dnav-g" aria-label="서비스 메뉴">
         <Link href="/" className={'dnavi' + (path === '/' ? ' on' : '')} aria-current={path === '/' ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={IC.home} /></svg>홈</Link>

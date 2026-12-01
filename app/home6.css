@@ -161,6 +161,11 @@
 .h6-types b { font-size: 16px; }
 .h6-types p { margin: 4px 0 0; font-size: 14px; color: var(--h6-sub); word-break: keep-all; }
 .h6-gray .h6-cta { max-width: 410px; }
+/* 이럴 때 봅니다: 고민 네 칸. 칸 전체가 눌린다. */
+.h6-whens { margin-bottom: 0; }
+.h6-whens li { padding: 0; }
+.h6-whens a { display: block; padding: 14px 16px; border-radius: 12px; }
+@media (hover: hover) { .h6-whens a:hover b { color: var(--h6-blue-d); } }
 @media (min-width: 900px) {
   .h6-faces { grid-template-columns: repeat(4, 1fr); }
   .h6-types { grid-template-columns: repeat(2, 1fr); }
@@ -171,4 +176,5 @@
   .h6-intro .h6-gets { grid-column: 1; grid-row: 2; }
   .bc:has(.bc-out) + .h6-gets { display: grid; }
   .h6-types { grid-template-columns: repeat(5, 1fr); }
+  .h6-types.h6-whens { grid-template-columns: repeat(4, 1fr); }
 }

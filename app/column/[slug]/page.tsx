@@ -115,7 +115,7 @@ export default function ColumnPost({ params }: { params: { slug: string } }) {
       </article>
 
       {/* 다 읽은 자리에서 바로 이어지는 무료 입구. 글 주제에 맞춰 고른다(lib/column-next). 예전엔 관련 글 목록 아래, 모든 글에 같은 버튼이었다. */}
-      <div style={{ padding: '0 18px' }}><BossCard total={TYCOONS.length} place="column" head={{ eye: '무료 · 30초', title: '나는 어떤 대표일까', sub: '생년월일만 넣으면 닮은 거장, 대표 유형, 오늘과 2027년 흐름이 카드 한 장으로 나옵니다.' }} /></div>
+      <div style={{ padding: '0 18px' }}><BossCard total={TYCOONS.length} place="column" head={{ eye: '무료 · 30초', title: '나는 어떤 대표일까', sub: '생년월일만 넣으면 오늘이 넣기 편한 날인지, 지금 달의 흐름, 대표 유형과 닮은 거장이 카드 한 장으로 나옵니다.' }} /></div>
       <section className="colnext" aria-label="이 글 다음에 볼 것">
         <div className="colrel-hd">이 글 다음에 볼 것</div>
         <Link className="fullcta" href={next1.href}>{next1.title} <small>{next1.sub}</small></Link>

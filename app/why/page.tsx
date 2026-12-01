@@ -3,7 +3,7 @@ import { PAINS } from '@/lib/pains';
 import SiteTop from '@/app/_components/SiteTop';
 
 export const metadata = {
-  title: '대표님 잘못이 아닙니다',
+  title: '입찰 대표가 자주 겪는 고민 17가지',
   description: '하한가에서 미끄러질 때, 연패가 이어질 때, 동업이 삐걱일 때. 입찰 대표가 자주 겪는 17가지 고민을 명식으로 어떻게 짚는지, 무료로 먼저 볼 수 있는 것과 함께 정리했습니다.',
   alternates: { canonical: '/why' },
 };

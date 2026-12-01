@@ -13,6 +13,7 @@ import { tycoonFacts } from '@/lib/tycoon-facts';
 import { TYPES } from '@/lib/sajang';
 import BrandMark from '@/app/_components/BrandMark';
 import { CARD_START, GROUPS } from '@/lib/nav';
+import { PAINS } from '@/lib/pains';
 
 export const metadata: Metadata = {
   alternates: {
@@ -26,9 +27,12 @@ export const revalidate = 600;
 // 홈 첫 화면에 얼굴로 세우는 거장 여덟. 국내 창업주를 앞에 둔다(관리자 조회수에서 많이 읽힌 순서를 참고했다).
 const FACES = ['정주영', '이병철', '스티브 잡스', '코코 샤넬', '이건희', '존 록펠러', '월트 디즈니', '마쓰시타 고노스케'];
 const TYPE_ORDER = ['bi', 'sik', 'jae', 'gwan', 'in'] as const;
+// 입찰하는 대표가 실제로 겪는 장면 넷(2026-12-01). 낙찰이 뜸한 때의 고민을 카드 바로 아래에 둔다.
+const WHENS = ['losing-streak', 'timing', 'big-miss', 'partner'];
 
 export default function Home() {
   const total = TYCOONS.length;
+  const whens = WHENS.map(s => PAINS.find(p => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p);
   const faces = FACES.map(n => TYCOONS.find(t => t.name === n)).filter((t): t is NonNullable<typeof t> => !!t).map(t => ({ t, f: tycoonFacts(t) }));
   return (
     <div className="app home6">
@@ -41,38 +45,23 @@ export default function Home() {
       </header>
       <section className="h6-intro" aria-labelledby="h6-title">
         <div className="h6-intro-copy">
-          <p className="h6-eye">대표를 위한 사주</p>
-          <h1 id="h6-title">나는 어떤 대표일까</h1>
-          <p className="h6-lead">생년월일을 넣으면 대표 카드 한 장이 나옵니다. 정주영, 이병철, 잡스, 샤넬 같은 거장 {total}인 중 나와 닮은 사람, 내 대표 유형, 오늘과 2027년 흐름을 담았습니다.</p>
+          <p className="h6-eye">입찰하는 대표를 위한 사주</p>
+          <h1 id="h6-title">낙찰 소식이 뜸할 때, 내 운은 어디쯤일까</h1>
+          <p className="h6-lead">생년월일을 넣으면 대표 카드 한 장이 나옵니다. 오늘이 넣기 편한 날인지, 앞으로 7일 가운데 가장 편한 평일, 지금 달의 흐름과 다음 움직일 달을 먼저 보여 드립니다. 내 대표 유형과 거장 {total}인 중 닮은 사람도 함께 나옵니다.</p>
         </div>
         <BossCard total={total} />
         <ul className="h6-gets">
-          <li><b>닮은 거장</b>{total}인 중 한 사람</li>
-          <li><b>대표 유형</b>다섯 갈래 중 하나</li>
-          <li><b>오늘</b>날마다 바뀌는 한 줄</li>
-          <li><b>2027년</b>움직일 달과 조심할 달</li>
+          <li><b>오늘</b>넣기 편한 날인지</li>
+          <li><b>앞으로 7일</b>가장 편한 평일 하루</li>
+          <li><b>지금 달</b>흐름과 다음 움직일 달</li>
+          <li><b>대표 유형</b>닮은 거장 {total}인 중 한 사람</li>
         </ul>
       </section>
-      <section className="h6-sec" aria-labelledby="h6-faces">
-        <div className="h6-section-head"><h2 id="h6-faces" className="h6-h">거장들은 어떤 사주를 타고났을까</h2><Link href="/ceo">{total}인 전체 보기 →</Link></div>
-        <ul className="h6-faces">
-          {faces.map(({ t, f }) => (
-            <li key={t.name}>
-              <Link href={'/ceo/' + encodeURIComponent(tycoonSlug(t.name))}>
-                <b style={{ background: EL_HEX[f.el] }}>{f.pills}</b>
-                <span><strong>{t.name}</strong><small>{f.type} · {t.co.split(' · ')[0]}</small></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="h6-note">공개된 출생일로 세운 명식입니다. 태어난 시간은 알려지지 않아 넣지 않았습니다.</p>
-      </section>
-      <section className="h6-sec h6-gray" aria-labelledby="h6-types">
-        <h2 id="h6-types" className="h6-h">대표는 다섯 갈래로 나뉩니다</h2>
-        <ol className="h6-types">
-          {TYPE_ORDER.map(k => <li key={k}><b>{TYPES[k].name}</b><p>{TYPES[k].one}</p></li>)}
+      <section className="h6-sec h6-gray" aria-labelledby="h6-when">
+        <div className="h6-section-head"><h2 id="h6-when" className="h6-h">이럴 때 봅니다</h2><Link href="/why">고민 17가지 전체 보기 →</Link></div>
+        <ol className="h6-types h6-whens">
+          {whens.map(p => <li key={p.slug}><Link href={'/why/' + p.slug}><b>{p.q}</b><p>{p.lead}</p></Link></li>)}
         </ol>
-        <Link className="h6-cta" href={CARD_START.href}>나는 어느 쪽인지 보기<span aria-hidden="true">→</span></Link>
       </section>
       <section className="h6-sec" aria-labelledby="h6-purpose">
         <div className="h6-section-head"><h2 id="h6-purpose" className="h6-h">카드 다음에 볼 것</h2><Link href="/more">전체 메뉴 →</Link></div>
@@ -88,10 +77,32 @@ export default function Home() {
         </div>
         <p className="h6-note">서비스마다 무료로 제공하는 범위가 다릅니다. 상세 내용과 요금은 각 서비스에서 안내합니다.</p>
       </section>
+      <section className="h6-sec h6-gray" aria-labelledby="h6-types">
+        <h2 id="h6-types" className="h6-h">대표는 다섯 갈래로 나뉩니다</h2>
+        <ol className="h6-types">
+          {TYPE_ORDER.map(k => <li key={k}><b>{TYPES[k].name}</b><p>{TYPES[k].one}</p></li>)}
+        </ol>
+        <Link className="h6-cta" href={CARD_START.href}>나는 어느 쪽인지 보기<span aria-hidden="true">→</span></Link>
+      </section>
+      <section className="h6-sec" aria-labelledby="h6-faces">
+        <div className="h6-section-head"><h2 id="h6-faces" className="h6-h">거장들은 어떤 사주를 타고났을까</h2><Link href="/ceo">{total}인 전체 보기 →</Link></div>
+        <ul className="h6-faces">
+          {faces.map(({ t, f }) => (
+            <li key={t.name}>
+              <Link href={'/ceo/' + encodeURIComponent(tycoonSlug(t.name))}>
+                <b style={{ background: EL_HEX[f.el] }}>{f.pills}</b>
+                <span><strong>{t.name}</strong><small>{f.type} · {t.co.split(' · ')[0]}</small></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="h6-note">공개된 출생일로 세운 명식입니다. 태어난 시간은 알려지지 않아 넣지 않았습니다.</p>
+      </section>
       <ReviewStrip />
       <section className="h6-sec h6-faq" aria-labelledby="h6-faq">
         <h2 id="h6-faq" className="h6-h">시작 전에 궁금한 점</h2>
-        <details><summary>대표 카드는 무료인가요?</summary><p>카드 한 장은 전부 무료이고 회원가입도 필요 없습니다. 닮은 거장, 대표 유형, 오늘과 2027년 흐름까지 나옵니다. 강점과 주의점을 길게 풀어 주는 대표 사주 리포트는 무료 결과를 본 뒤 구매를 선택할 수 있습니다. <Link href="/pricing">이용안내·요금 보기</Link></p></details>
+        <details><summary>대표 카드는 무료인가요?</summary><p>카드 한 장은 전부 무료이고 회원가입도 필요 없습니다. 오늘과 지금 달, 2027년 흐름, 대표 유형, 닮은 거장까지 나옵니다. 강점과 주의점을 길게 풀어 주는 대표 사주 리포트는 무료 결과를 본 뒤 구매를 선택할 수 있습니다. <Link href="/pricing">이용안내·요금 보기</Link></p></details>
+        <details><summary>입찰 담당 직원이 대표님 생일로 뽑아도 되나요?</summary><p>됩니다. 카드 위에서 ‘우리 대표님 생일로’를 고르고 대표님 생년월일을 넣으세요. 결과는 ‘대표님께 보내기’로 전할 수 있습니다. 생년월일은 대표님께 알리고 넣어 주세요.</p></details>
         <details><summary>닮은 거장은 어떻게 고르나요?</summary><p>일간 오행, 음양, 가장 강한 기운과 약한 기운, 주도하는 십성, 신살까지 여섯 가지를 거장 {total}인의 명식과 하나씩 견줍니다. 가장 많이 겹치는 사람이 카드에 나옵니다. 재미로 보는 유형 비교이며 같은 성과를 뜻하지 않습니다. <Link href="/ceo">닮은 CEO 자세히 보기</Link></p></details>
         <details><summary>태어난 시간을 몰라도 되나요?</summary><p>대표 카드는 생년월일만으로 만듭니다. 리포트를 볼 때 시간을 모르면 입력 화면에서 ‘모름’을 선택하세요. 시간에 따라 달라지는 해석에는 제한이 있습니다.</p></details>
         <details><summary>사정률이나 낙찰을 예측하나요?</summary><p>사정률이나 낙찰 확률을 예측하지 않습니다. 생년월일과 날짜를 명리 기준으로 해석하는 참고 정보이며, 투찰금액 산정 근거가 아닙니다. 실제 입찰은 공고와 마감 시간을 우선해 판단하세요. <Link href="/method">계산 방법 보기</Link></p></details>

@@ -7,8 +7,8 @@ import { chartFromBirth, pil } from '@/lib/engine';
 import { matchTycoon, tycoonSlug } from '@/lib/tycoon';
 import { judgeSajang } from '@/lib/sajang';
 import { ILGAN } from '@/lib/ilgan';
-import { daySignal } from '@/lib/today-ilgan';
-import { yearReading, SAEUN_YEARS } from '@/lib/saeun-ilgan';
+import { daySignal, weekSignals, bestWeekday } from '@/lib/today-ilgan';
+import { yearReading, monthNow, SAEUN_YEARS } from '@/lib/saeun-ilgan';
 import { kstYmd } from '@/lib/kst';
 import { birthDateError } from '@/lib/reading-input';
 
@@ -24,8 +24,12 @@ export async function POST(req: Request) {
     const il = ILGAN[c.dGan];
     const boss = judgeSajang(c);
     const tm = matchTycoon(c);
-    const today = daySignal(c.dGan, kstYmd());
+    const ymd = kstYmd();
+    const today = daySignal(c.dGan, ymd);
     const yr = yearReading(c.dGan, SAEUN_YEARS[SAEUN_YEARS.length - 1]);
+    // 입찰하는 대표가 먼저 보는 두 줄(2026-12-01): 앞으로 7일 중 가장 편한 평일, 지금 달과 다음 움직일 달.
+    const best = bestWeekday(weekSignals(c.dGan, ymd));
+    const mn = monthNow(c.dGan, ymd);
     return NextResponse.json({
       ilgan: { slug: il.slug, name: il.ko + il.el, hanja: il.hanja, image: il.image },
       pills: pil(c.dGan, c.dZhi), el: c.dayMasterEl,
@@ -41,9 +45,15 @@ export async function POST(req: Request) {
         pills: tm.pills, el: tm.el, level: tm.level, count: tm.count, matched: tm.matched, story: tm.story,
       },
       today: { label: today.label, ganji: today.ganji, tone: today.tone, star: today.star, line: today.line },
+      week: best ? { label: best.label, tone: best.tone, isToday: best.ymd === ymd } : null,
+      month: mn ? {
+        from: mn.cur.from, to: mn.cur.to, ganji: mn.cur.ganji, tone: mn.cur.tone, head: mn.cur.head,
+        nextGo: mn.nextGo ? { from: mn.nextGo.from, head: mn.nextGo.head } : null,
+      } : null,
       year: {
         year: yr.year, ganjiKo: yr.ganjiKo, name: yr.name, star: yr.stemStar, head: yr.head,
         go: yr.go.length, hold: yr.hold.length, firstGo: yr.go[0]?.label ?? null,
+        start: yr.months[0]?.from ?? null,   // 그해가 시작되는 입춘 날짜. 달력의 1월과 헷갈리지 않게 카드에 적는다
       },
     });
   } catch {

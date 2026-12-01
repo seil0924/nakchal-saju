@@ -5,6 +5,10 @@
 .bc a { color: inherit; text-decoration: none; }
 .bc p, .bc h2, .bc ul { font-family: inherit; }
 .bc-form { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--h6-line); border-radius: 16px; background: #fbfcff; box-shadow: 0 6px 20px rgba(30, 33, 36, .06); }
+/* 누구의 카드인가: 대표 본인, 또는 입찰 담당자가 대표님 생일로(2026-12-01). */
+.bc-who { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 12px; background: var(--h6-gray); }
+.bc-who button { min-height: 42px; border: 0; border-radius: 9px; background: transparent; color: var(--h6-sub); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.bc-who button.on { background: #fff; color: var(--h6-blue-d); box-shadow: 0 1px 4px rgba(30, 33, 36, .12); }
 .bc-cal { display: flex; gap: 6px; }
 .bc-cal button { min-height: 40px; padding: 0 14px; border: 1px solid var(--h6-line); border-radius: 999px; background: #fff; color: var(--h6-sub); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .bc-cal button.on { border-color: var(--h6-blue); color: var(--h6-blue-d); background: #eef2fd; }
@@ -20,6 +24,8 @@
 .bc-me b, .bc-twin > b, .h6-faces b { flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; color: #fff; font-weight: 800; line-height: 1; }
 .bc-me b { height: 30px; padding: 0 8px; font-size: 17px; }
 .bc-k { margin: 0; font-size: 13px; font-weight: 700; color: var(--h6-blue-d); }
+.bc-k + .bc-row { border-top: 0; padding-top: 8px; }
+.bc-k2 { margin-top: 2px; padding-top: 18px; border-top: 1px solid var(--h6-line); }
 .bc-type { margin: 2px 0 8px; font-size: 30px; line-height: 1.25; font-weight: 800; letter-spacing: -.03em; }
 .bc-one { margin: 0 0 12px; color: #3a3f47; word-break: keep-all; }
 .bc-two { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; font-size: 14px; }

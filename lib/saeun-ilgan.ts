@@ -71,5 +71,24 @@ export function yearReading(me: number, year: number): YearReading {
   };
 }
 
+// 오늘이 든 달과, 그 뒤 처음 오는 움직일 달(2026-12-01).
+// 입찰하는 대표가 가장 먼저 묻는 것은 '지금 어디쯤이고 언제 풀리나'다. 낙찰 여부가 아니라 달의 흐름만 답한다.
+// 해가 바뀌는 달도 이어서 봐야 해서 앞뒤 해까지 세 해를 펼친다.
+export type MonthNow = { cur: MonthRow; nextGo: MonthRow | null };
+export function monthNow(me: number, ymd: string): MonthNow | null {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const t = Date.UTC(y, m - 1, d);
+  const span = [y - 1, y, y + 1].flatMap(monthsOf);
+  const i = span.findIndex(mo => mo.start <= t && t <= mo.end);
+  if (i < 0) return null;
+  const fmt = fmtIn(y);
+  const row = (mo: { start: number; end: number; g: number; z: number }): MonthRow => {
+    const st = stemStar(me, mo.g);
+    return { from: fmt(mo.start), to: fmt(mo.end), label: `${fmt(mo.start)}부터`, ganji: GAN[mo.g] + ZHI[mo.z], star: st, tone: YEAR_STAR[st].tone, head: MONTH_HEAD[st] };
+  };
+  const next = span.slice(i + 1).find(mo => YEAR_STAR[stemStar(me, mo.g)].tone === 'go');
+  return { cur: row(span[i]), nextGo: next ? row(next) : null };
+}
+
 // 일간별 사업운을 깔아 둔 해. 다음 해 장은 가을에 하나씩 더한다.
 export const SAEUN_YEARS = [2027];

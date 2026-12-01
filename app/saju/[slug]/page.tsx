@@ -75,7 +75,7 @@ export default function ConceptPage({ params }: { params: { slug: string } }) {
             </div>
           );
         })()}
-        <BossCard total={TYCOONS.length} place="saju" head={{ eye: '무료 · 30초', title: '내 사주로는 어떤 대표일까', sub: '생년월일만 넣으면 닮은 거장, 대표 유형, 오늘과 2027년 흐름이 카드 한 장으로 나옵니다.' }} />
+        <BossCard total={TYCOONS.length} place="saju" head={{ eye: '무료 · 30초', title: '내 사주로는 어떤 대표일까', sub: '생년월일만 넣으면 오늘이 넣기 편한 날인지, 지금 달의 흐름, 대표 유형과 닮은 거장이 카드 한 장으로 나옵니다.' }} />
         <Link href="/reading?cat=daepyo" style={cta}>내 일간·오행으로 대표 사주 보기 →<span style={{ display: 'block', fontSize: 13, fontWeight: 600, marginTop: 3 }}>성함·생년월일만 · 30초 무료 · 6대 축 스코어카드</span></Link>
         <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '22px 0 10px' }}>자주 묻는 질문</div>
         {faqs.map((x, i) => (<div key={i} style={card}><div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', marginBottom: 6 }}>Q. {x.q}</div><p style={{ fontSize: 15, lineHeight: 1.78, color: '#33383f', margin: 0, fontWeight: 500 }}>{x.a}</p></div>))}
