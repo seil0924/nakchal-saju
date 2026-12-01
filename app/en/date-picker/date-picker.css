@@ -45,7 +45,8 @@
 .dp-disc{margin:0;font-size:13px;line-height:1.7;color:#5d646b}
 .dp-disc b{font-weight:800;color:#3a4046}
 
-@media (min-width:560px){
+/* 두 칸은 본문이 넓어지는 900px 부터. 560px 에서 가르면 설명 칸이 40px 로 줄어 글자가 세로로 선다(2026-12-01). */
+@media (min-width:900px){
   .dp-days{grid-template-columns:1fr 1fr}
 }
 

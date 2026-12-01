@@ -33,4 +33,8 @@
   .menu-content { padding: 40px 32px; }
   .menu-start { max-width: 410px; }
 }
-@media (min-width: 1160px) { .menu-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+/* 넓은 화면: 두 단으로 흘려 담는다(2026-12-01). 격자로 두면 줄마다 큰 묶음 높이에 맞춰져 작은 묶음 아래가 160px 넘게 비었다. */
+@media (min-width: 1160px) {
+  .menu-groups { display: block; column-count: 2; column-gap: 20px; }
+  .menu-group { break-inside: avoid; margin-bottom: 20px; }
+}

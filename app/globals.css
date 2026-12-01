@@ -44,6 +44,10 @@ body{background:var(--bg);font-family:var(--sans);color:var(--ink);word-break:ke
 .st .b{width:4px;height:15px;background:var(--gold);border-radius:2px}
 label{font-size:13px;color:#57523f;font-weight:700;display:block;margin:12px 0 6px}
 input[type=date],input[type=time],textarea{width:100%;padding:12px 13px;font-size:17px;font-family:var(--sans);color:var(--ink);font-weight:600}
+/* 단추·입력칸·선택 상자는 브라우저가 본문 글꼴을 물려주지 않는다. 그대로 두면 한글이 시스템 글꼴로 나와 본문과 달라 보인다(2026-12-01 전 화면 점검). */
+button,input,select,textarea{font-family:inherit}
+/* 종류를 안 적은 글자 입력칸(닮은 CEO 성함, 리포트 회사명)이 브라우저 기본 테두리와 좁은 폭으로 나왔다. 날짜 칸과 같은 모양으로 맞춘다. 우선순위는 0 으로 둬서 화면마다 정한 모양을 덮지 않는다. */
+:where(.card) input:where(:not([type]),[type=text]){width:100%;border:1px solid #cdd1d5;border-radius:8px;background:#fff;color:var(--ink)}
 textarea{font-weight:500;resize:none;height:60px;line-height:1.5}
 .seg{display:flex;gap:8px}
 .seg button{flex:1;padding:11px 0;background:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--sans)}
@@ -1567,7 +1571,9 @@ p,.sec .bd p,.teaser .ttx,.catbuy-lead,.gbridge,.sub,.lead,.btip .btv,.trm span,
 
 
 /* list row: keep name left-aligned next to star */
-.li .t{margin-right:auto;margin-left:10px}
+/* 이름이 긴 발주처(대한무역투자진흥공사(KOTRA))는 오른쪽 단추를 화면 밖으로 밀어냈다. 이름 칸이 줄어들며 줄바꿈하게 한다(2026-12-01). */
+.li .t{margin-right:auto;margin-left:10px;min-width:0}
+.li .r{flex:none;margin-left:8px}
 /* === 낙찰사주 감청(紺) 테마 — KRDS 기반 전역 색 리맵 (2026-08) === */
 :root{
   --ink:#1e2124; --sub:#636d77; --line:#e6e8ea;
