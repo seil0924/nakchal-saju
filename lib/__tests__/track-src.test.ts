@@ -2,6 +2,16 @@ import { describe, it, expect } from 'vitest';
 import { srcOf, isSrc, SRC, SRC_LABEL } from '../track-src';
 
 describe('track-src: srcOf', () => {
+  it.each([
+    ['chatgpt.com', 'chatgpt'], ['chat.openai.com', 'chatgpt'],
+    ['www.perplexity.ai', 'perplexity'], ['claude.ai', 'claude'],
+    ['gemini.google.com', 'gemini'], ['copilot.microsoft.com', 'copilot'],
+  ])('AI 유입 %s를 referrer와 utm에서 구분한다', (host, source) => {
+    expect(srcOf(`https://${host}/`, '')).toBe(source);
+    expect(srcOf('', `?utm_source=${host}`)).toBe(source);
+    expect(srcOf('', `?utm_source=${source}`)).toBe(source);
+    expect(srcOf(`https://${host}.example.com/`, '')).toBe('other');
+  });
   it('네이버는 통합검색·블로그·모바일이 모두 한 낱말로 접힌다', () => {
     expect(srcOf('https://search.naver.com/search.naver?query=식신생재', '')).toBe('naver');
     expect(srcOf('https://m.blog.naver.com/nakchalsaju/223', '')).toBe('naver');

@@ -5,6 +5,7 @@ import { BIZ } from '@/lib/bizinfo';
 
 export const metadata = {
   title: '개인정보처리방침',
+  description: '낙찰사주에서 처리하는 개인정보의 항목·목적·보유 기간과 이용자의 권리 행사 방법을 안내합니다.',
   alternates: { canonical: '/privacy' },
   openGraph: {
     url: 'https://nakchalsaju.com/privacy', type: 'website', locale: 'ko_KR', siteName: '낙찰사주',

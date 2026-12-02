@@ -5,6 +5,7 @@ import SiteTop from '@/app/_components/SiteTop';
 
 export const metadata = {
   title: '이용약관',
+  description: '낙찰사주 서비스 이용 조건, 디지털 콘텐츠 구매·열람과 이용자의 권리 및 책임을 안내합니다.',
   alternates: { canonical: '/terms' },
   openGraph: {
     url: 'https://nakchalsaju.com/terms', type: 'website', locale: 'ko_KR', siteName: '낙찰사주',

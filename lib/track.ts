@@ -20,7 +20,7 @@ const today = () => {
 // 두 번째 화면부터는 referrer 가 우리 도메인이라 매번 재계산하면 전부 'direct' 가 된다
 // — 네이버에서 온 사람이 두 장을 보면 한 장은 네이버, 한 장은 직접 방문으로 찍힌다.
 const SRC_KEY = 'nv:src';
-function visitSrc(): string {
+export function visitSrc(): string {
   try {
     const kept = sessionStorage.getItem(SRC_KEY);
     if (kept) return kept;

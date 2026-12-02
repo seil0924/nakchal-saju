@@ -17,6 +17,7 @@ export type ColumnMeta = {
   title: string;
   description: string;    // 검색·미리보기 요약 (150자 이내 권장)
   date: string;           // 'YYYY-MM-DD'
+  updated?: string;       // 실제 내용 수정일. 없으면 발행일을 사용한다.
   tags: string[];
   cover?: string;         // 대표 이미지 경로 (선택)
   readingMin: number;     // 예상 읽는 시간(분)
@@ -72,6 +73,7 @@ function parseFile(file: string): { meta: ColumnMeta; body: string } | null {
     title: String(data.title ?? slug),
     description: String(data.description ?? ''),
     date,
+    updated: typeof data.updated === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.updated) && isPublishedKST(data.updated) ? data.updated : undefined,
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
     cover: data.cover ? String(data.cover) : undefined,
     readingMin: estimateReadingMin(enrichedContent),

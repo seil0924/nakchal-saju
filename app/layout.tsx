@@ -51,7 +51,6 @@ const LD = {
       url: 'https://nakchalsaju.com', name: '낙찰사주', inLanguage: 'ko',
       description: '입찰하는 대표를 위한 사주. 오늘의 투찰 택일, 사업운, 대표 유형, 닮은 거장 CEO, 회사 사주와 궁합',
       publisher: { '@id': 'https://nakchalsaju.com/#org' },
-      potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: 'https://nakchalsaju.com/balju?q={search_term_string}' }, 'query-input': 'required name=search_term_string' },
     },
     {
       '@type': 'Service', '@id': 'https://nakchalsaju.com/#service',

@@ -14,9 +14,9 @@ const BASE = 'https://nakchalsaju.com';
 
 export function GET() {
   const parts: string[] = [];
-  parts.push('# 낙찰사주 (nakchal-saju): 전체 콘텐츠');
+  parts.push('# 낙찰사주 (nakchal-saju): 콘텐츠 요약·FAQ와 원문 링크');
   parts.push('');
-  parts.push('> 공공입찰·조달·경매·수주 사업 대표와 법인을 위한 사주명리(만세력) 기반 의사결정 참고 서비스. 낙찰 결과를 예측·보장하지 않으며 투찰금액 산정 근거가 아님. 아래는 AI 인용을 돕기 위한 핵심 콘텐츠 전문(全文)이다.');
+  parts.push('> 공공입찰·조달·경매·수주 사업 대표와 법인을 위한 사주명리(만세력) 기반 의사결정 참고 서비스. 낙찰 결과를 예측·보장하지 않으며 투찰금액 산정 근거가 아님. 아래는 공개 콘텐츠의 요약과 FAQ이다. 칼럼 전체 본문은 각 항목의 원문 링크에서 확인한다.');
   parts.push('');
 
   parts.push('## 자주 묻는 질문 (FAQ)');

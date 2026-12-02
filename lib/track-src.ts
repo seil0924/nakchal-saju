@@ -10,7 +10,7 @@
 
 export const SRC = [
   'naver', 'google', 'daum', 'kakao', 'instagram', 'threads',
-  'facebook', 'youtube', 'bing', 'pwa', 'direct', 'other',
+  'facebook', 'youtube', 'bing', 'chatgpt', 'perplexity', 'claude', 'gemini', 'copilot', 'pwa', 'direct', 'other',
 ] as const;
 export type Src = (typeof SRC)[number];
 
@@ -19,8 +19,13 @@ export const isSrc = (v: unknown): v is Src => typeof v === 'string' && SRC_SET.
 
 // 호스트 → 낱말. naver.com 하나로 통합검색·블로그·모바일이 모두 잡힌다.
 const HOSTS: [RegExp, Src][] = [
+  [/(^|\.)(chatgpt\.com|chat\.openai\.com)$/i, 'chatgpt'],
+  [/(^|\.)perplexity\.ai$/i, 'perplexity'],
+  [/(^|\.)claude\.ai$/i, 'claude'],
+  [/^gemini\.google\.com$/i, 'gemini'],
+  [/^copilot\.microsoft\.com$/i, 'copilot'],
   [/(^|\.)naver\.com$/i, 'naver'],
-  [/(^|\.)google\./i, 'google'],
+  [/(^|\.)google\.(?:[a-z]{2,3}|(?:co|com)\.[a-z]{2})$/i, 'google'],
   [/(^|\.)daum\.net$/i, 'daum'],
   [/(^|\.)kakao\.com$/i, 'kakao'],
   [/(^|\.)kakaocdn\.net$/i, 'kakao'],
@@ -37,6 +42,7 @@ function fromUtm(raw: string): Src | null {
   if (!v) return null;
   if (isSrc(v)) return v;
   if (v === 'blog' || v === 'naverblog') return 'naver';
+  for (const [re, src] of HOSTS) if (re.test(v)) return src;
   return 'other';
 }
 
@@ -67,5 +73,6 @@ export const SRC_LABEL: Record<Src, string> = {
   naver: '네이버', google: '구글', daum: '다음', kakao: '카카오',
   instagram: '인스타그램', threads: '스레드', facebook: '페이스북',
   youtube: '유튜브', bing: '빙', pwa: '홈 화면 아이콘',
+  chatgpt: 'ChatGPT', perplexity: 'Perplexity', claude: 'Claude', gemini: 'Gemini', copilot: 'Copilot',
   direct: '직접 방문', other: '기타',
 };

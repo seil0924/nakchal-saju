@@ -3,7 +3,7 @@
 // 28일 동안 주요 이벤트 0, 수익 0 으로 찍힌 이유다. 태그는 GTM 으로 싣고 있어서 같은 dataLayer 에 gtag 명령을 넣는다.
 // 이름·생년월일 같은 개인 정보는 보내지 않는다. 어디서(place) 무엇을(event) 했는지만 보낸다.
 'use client';
-import { SKIP_KEY } from './track';
+import { SKIP_KEY, visitSrc } from './track';
 
 type Params = Record<string, unknown>;
 
@@ -22,7 +22,7 @@ export function gaEvent(name: string, params: Params = {}) {
     const w = window as unknown as { dataLayer?: unknown[] };
     w.dataLayer = w.dataLayer || [];
     // gtag 는 배열이 아니라 arguments 객체를 넣어야 알아듣는다.
-    (function gtag(..._a: unknown[]) { w.dataLayer!.push(arguments); })('event', name, { ...params, send_to: GA_ID });
+    (function gtag(..._a: unknown[]) { w.dataLayer!.push(arguments); })('event', name, { ...params, traffic_source: visitSrc(), send_to: GA_ID });
   } catch { /* 계측 실패는 화면에 영향을 주지 않는다 */ }
 }
 

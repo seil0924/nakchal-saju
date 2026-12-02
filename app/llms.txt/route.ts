@@ -1,4 +1,15 @@
-# 낙찰사주 (nakchal-saju)
+import { getAllColumns } from '@/lib/column';
+import { CLIENTS } from '@/lib/clients';
+import { TYCOONS } from '@/lib/tycoon';
+import { PAINS } from '@/lib/pains';
+import { GUIDES, REGIONS, INDUSTRIES } from '@/lib/seo-landings';
+import { CONCEPTS } from '@/lib/seo-concepts';
+import { GLOSSARY } from '@/lib/glossary';
+
+// 공개된 공유 데이터에서 생성한다. 예약 글·초안은 포함하지 않는다.
+export const dynamic = 'force-static';
+export function GET() {
+  return new Response(`# 낙찰사주 (nakchal-saju)
 
 > 기업 대표와 예비 창업자, 법인을 위한 사주명리(만세력) 기반 의사결정 참고 서비스. 대표가 고를 수 있는 날짜와 시간, 사람과 자리를 명리로 계산한다. 낙찰 결과와 사정률을 예측하거나 보장하지 않으며, 실제 투찰금액 산정 근거가 아니다. 사정률은 복수예비가격 추첨으로 정해져 누구도 미리 맞힐 수 없다.
 
@@ -8,7 +19,7 @@
 - 후보 날짜 비교: 대표가 직접 고른 날짜 2~3개를 건제십이신, 일간 상성, 일지 충 세 조건으로 순위를 매김
 - 대표 사주: 성정, 승부 기질, 재물, 사람
 - 회사 사주와 회사 대운: 법인 설립일 기준 명식, 10년 대운과 연도별 세운
-- 발주처 사주: 대표 사주와 공공 발주처 99곳 설립일의 상성
+- 발주처 사주: 대표 사주와 공공 발주처 ${CLIENTS.length}곳 설립일의 상성
 - 협정·궁합 사주: 공동도급 상대, 동업자와의 궁합
 - 사업운 캘린더: 앞으로 한 달 움직일 날과 조심할 날(.ics 내보내기)
 - 사무실 자리: 이전 방위와 거리
@@ -31,21 +42,21 @@
 - 발주처 사주: https://nakchalsaju.com/balju
 - 사무실 자리: https://nakchalsaju.com/jari
 - 착공 고사 축문: https://nakchalsaju.com/gosa
-- 나와 닮은 세계적 CEO 111인: https://nakchalsaju.com/ceo
+- 나와 닮은 세계적 CEO ${TYCOONS.length}인: https://nakchalsaju.com/ceo
 - 이용안내·요금: https://nakchalsaju.com/pricing
 - 자주 묻는 질문: https://nakchalsaju.com/faq
 - 계산 방법: https://nakchalsaju.com/method
 - 샘플 리포트: https://nakchalsaju.com/samples
 
 ## 콘텐츠
-- 사주 칼럼 66편: https://nakchalsaju.com/column
-- 입찰 대표 고민 17가지: https://nakchalsaju.com/why
-- 입찰 사주 가이드 11편: https://nakchalsaju.com/guide/%EC%9E%85%EC%B0%B0-%EC%82%AC%EC%A3%BC
-- 명리 개념 18개(일간 10, 오행 5, 십성 3): https://nakchalsaju.com/saju/%EA%B0%91%EB%AA%A9-%EC%9D%BC%EA%B0%84
-- 지역별 입찰 17개 시·도: https://nakchalsaju.com/region/%EC%84%9C%EC%9A%B8
-- 업종별 입찰 8개: https://nakchalsaju.com/industry/%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC
-- 입찰·명리 용어사전 46개: https://nakchalsaju.com/glossary
-- 전체 본문(AI 인용용): https://nakchalsaju.com/llms-full.txt
+- 사주 칼럼 ${getAllColumns().length}편: https://nakchalsaju.com/column
+- 입찰 대표 고민 ${PAINS.length}가지: https://nakchalsaju.com/why
+- 입찰 사주 가이드 ${GUIDES.length}편: https://nakchalsaju.com/guide/%EC%9E%85%EC%B0%B0-%EC%82%AC%EC%A3%BC
+- 명리 개념 ${CONCEPTS.length}개: https://nakchalsaju.com/saju/%EA%B0%91%EB%AA%A9-%EC%9D%BC%EA%B0%84
+- 지역별 입찰 ${REGIONS.length}개 시·도: https://nakchalsaju.com/region/%EC%84%9C%EC%9A%B8
+- 업종별 입찰 ${INDUSTRIES.length}개: https://nakchalsaju.com/industry/%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC
+- 입찰·명리 용어사전 ${GLOSSARY.length}개: https://nakchalsaju.com/glossary
+- 콘텐츠 요약·FAQ와 원문 링크: https://nakchalsaju.com/llms-full.txt
 
 ## 영어·중국어
 - BaZi calculator: https://nakchalsaju.com/en/bazi
@@ -54,3 +65,5 @@
 
 ## 고지
 사주명리 이론에 기반한 참고 정보입니다. 미래를 예측하거나 낙찰 같은 특정 결과를 보장하지 않으며, 실제 투찰금액 산정의 근거로 사용할 수 없습니다. 최종 판단은 대표님이 합니다.
+`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+}

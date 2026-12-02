@@ -7,17 +7,23 @@ import { PRODUCT_GUIDES, productPrice, productPurchaseName } from '@/lib/product
 import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
 import Preview from './Preview';
+import type { Metadata } from 'next';
+import { ogCard, ogCardUrl } from '@/lib/og';
 
 export function generateStaticParams() {
   return PRODUCT_PAGES.flatMap(p => [p.slug, ...(p.old || [])]).filter((s, i, a) => a.indexOf(s) === i).map(slug => ({ slug }));
 }
-export function generateMetadata({ params }: { params: { slug: string } }) {
+export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const p = productPageBySlug(decodeURIComponent(params.slug));
   if (!p) return { title: '낙찰사주' };
+  const title = `${CAT_INFO[p.key].name}: 내용·무료 범위·리포트 예시`;
+  const description = `${PRODUCT_GUIDES[p.key].purpose}. 준비할 정보와 무료·유료 범위, 풀이 예시를 먼저 확인하세요.`;
+  const card = { seal: '命', k: '낙찰사주 · 상품 안내', t: CAT_INFO[p.key].name, s: '무료 범위 · 상세 풀이 · 리포트 예시' };
   return {
-    title: `${CAT_INFO[p.key].name}: 내용·무료 범위·리포트 예시`,
-    description: `${PRODUCT_GUIDES[p.key].purpose}. 준비할 정보와 무료·유료 범위, 풀이 예시를 먼저 확인하세요.`,
+    title, description,
     alternates: { canonical: `/product/${p.slug}` },
+    openGraph: { title, description, url: `https://nakchalsaju.com/product/${p.slug}`, type: 'website', locale: 'ko_KR', siteName: '낙찰사주', images: ogCard(card) },
+    twitter: { card: 'summary_large_image', title, description, images: [ogCardUrl(card)] },
   };
 }
 
@@ -29,7 +35,15 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
   const guide = PRODUCT_GUIDES[p.key];
   const name = CAT_INFO[p.key].name;
   const sampleHref = `/samples?product=${p.slug}#sample-report`;
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Service',
+    '@id': `https://nakchalsaju.com/product/${p.slug}#service`,
+    name, description: guide.purpose, url: `https://nakchalsaju.com/product/${p.slug}`,
+    provider: { '@id': 'https://nakchalsaju.com/#org' },
+    offers: { '@type': 'Offer', name: productPurchaseName(p.key), price: productPrice(p.key), priceCurrency: 'KRW', url: `https://nakchalsaju.com/product/${p.slug}` },
+  };
   return <div className="app"><SiteTop /><main className="product-page">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <nav className="product-breadcrumb" aria-label="상품 안내"><Link href="/more">전체 메뉴</Link><span aria-hidden="true">/</span><Link href="/samples">상품별 예시·비교</Link><span aria-hidden="true">/</span><span aria-current="page">{name}</span></nav>
     <header className="product-heading">
       <span className="product-kicker">이 상품에서 볼 수 있는 내용</span><h1>{name}</h1><p className="product-lead">{guide.purpose}</p>

@@ -4,7 +4,9 @@ function storage() { const v = new Map<string, string>(); return { getItem: (k: 
 let layer: any[];
 beforeEach(() => {
   vi.resetModules(); layer = [];
-  vi.stubGlobal('window', { dataLayer: layer, location: { hostname: 'nakchalsaju.com' } });
+  vi.stubGlobal('window', { dataLayer: layer, location: { hostname: 'nakchalsaju.com', search: '' } });
+  vi.stubGlobal('document', { referrer: 'https://chatgpt.com/' });
+  vi.stubGlobal('sessionStorage', storage());
   vi.stubGlobal('localStorage', storage());
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -14,7 +16,15 @@ describe('GA 이벤트', () => {
   it('받는 곳(send_to)을 적어 보낸다', async () => {
     const { gaEvent } = await import('../ga');
     gaEvent('card_generate', { place: 'home' });
-    expect(events()).toEqual([['card_generate', { place: 'home', send_to: 'G-F4LMTCDCRX' }]]);
+    expect(events()).toEqual([['card_generate', { place: 'home', traffic_source: 'chatgpt', send_to: 'G-F4LMTCDCRX' }]]);
+  });
+  it('다음 화면에서도 첫 AI 유입원을 유지하고 원문 URL은 보내지 않는다', async () => {
+    const { gaEvent } = await import('../ga');
+    gaEvent('card_generate');
+    (document as any).referrer = 'https://nakchalsaju.com/';
+    gaEvent('view_item');
+    expect(events().map(e => e[1].traffic_source)).toEqual(['chatgpt', 'chatgpt']);
+    expect(JSON.stringify(events())).not.toContain('https://');
   });
   it('운영자 기기와 개발 화면에서는 보내지 않는다', async () => {
     const { gaEvent } = await import('../ga');

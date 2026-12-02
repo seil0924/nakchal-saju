@@ -37,7 +37,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     alternates: { canonical: `/column/${p.slug}` },
     openGraph: {
       title: p.title, description: p.description, type: 'article',
-      locale: 'ko_KR', siteName: '낙찰사주', publishedTime: p.date,
+      locale: 'ko_KR', siteName: '낙찰사주', publishedTime: p.date, modifiedTime: p.updated || p.date,
       url: `${BASE}/column/${p.slug}`,
       images: p.cover ? [{ url: p.cover }] : [{ url: '/api/og' }],
     },
@@ -65,7 +65,7 @@ export default function ColumnPost({ params }: { params: { slug: string } }) {
     headline: p.title,
     description: p.description,
     datePublished: p.date,
-    dateModified: p.date,
+    dateModified: p.updated || p.date,
     inLanguage: 'ko',
     mainEntityOfPage: { '@type': 'WebPage', '@id': `${BASE}/column/${p.slug}` },
     author: { '@type': 'Organization', name: '낙찰사주' },
@@ -93,7 +93,7 @@ export default function ColumnPost({ params }: { params: { slug: string } }) {
       <SiteTop />
 
       <article className="colbody">
-        <div className="colmeta">{fmtDate(p.date)} · {p.readingMin}분 읽기</div>
+        <div className="colmeta">{fmtDate(p.date)} · {p.readingMin}분 읽기{p.updated && ` · 수정 ${fmtDate(p.updated)}`}</div>
         <h1>{p.title}</h1>
         <div className="colby">글 · 낙찰사주 편집팀 · 만세력(萬歲曆) 천문 계산 기반</div>
         {p.tags.length > 0 && (
