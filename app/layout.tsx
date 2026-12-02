@@ -8,19 +8,21 @@ import ScrollTop from '@/app/_components/ScrollTop';
 import PayNotice from '@/app/_components/PayNotice';
 import AddToHome from '@/app/_components/AddToHome';
 import BottomTab from '@/app/_components/BottomTab';
+import { BRAND } from '@/lib/brand';
+import { BIZ } from '@/lib/bizinfo';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://nakchalsaju.com'),
-  title: { default: '낙찰사주: 입찰하는 대표를 위한 사주, 생년월일로 뽑는 대표 카드', template: '%s · 낙찰사주' },
-  description: '생년월일을 넣으면 대표 카드가 나옵니다. 오늘이 넣기 편한 날인지, 앞으로 7일 가운데 가장 편한 평일, 지금 달의 흐름과 2027년 움직일 달, 내 대표 유형과 닮은 거장까지 무료입니다. 대표 사주, 회사 사주, 궁합, 투찰 택일도 만세력으로 봅니다.',
+  title: { default: BRAND.title, template: '%s · 낙찰사주' },
+  description: BRAND.description,
   keywords: ['대표 사주', '사업가 사주', '닮은 CEO', '사장 사주', '사업운', '회사 사주', '법인 사주', '낙찰사주', '사정률', '입찰', '경매', '공매', '법원경매', '조달', '수주', '만세력', '발주처 궁합', '법인 운세', '입찰 택일'],
   openGraph: {
-    title: '낙찰 소식이 뜸할 때, 내 운은 어디쯤일까',
-    description: '오늘이 넣기 편한 날인지, 지금 달의 흐름과 다음 움직일 달, 내 대표 유형을 카드 한 장으로. 회원가입 없이 무료입니다.',
+    title: BRAND.title,
+    description: BRAND.description,
     type: 'website', locale: 'ko_KR', siteName: '낙찰사주',
     images: [{ url: '/api/og', width: 1200, height: 630, alt: '낙찰사주 · 會社 사주 전문' }],
   },
-  twitter: { card: 'summary_large_image', title: '입찰하는 대표를 위한 사주 · 낙찰사주', description: '생년월일로 뽑는 대표 카드. 오늘과 지금 달의 흐름, 내 대표 유형', images: ['/api/og'] },
+  twitter: { card: 'summary_large_image', title: BRAND.title, description: BRAND.description, images: ['/api/og'] },
   robots: { index: true, follow: true },
   // RSS 위치를 모든 화면 머리에 알린다(네이버 서치어드바이저·구독기가 찾는다). canonical 과 달리 물려받아도 문제없다.
   alternates: { types: { 'application/rss+xml': [{ url: '/rss.xml', title: '낙찰사주 칼럼' }] } },
@@ -40,25 +42,27 @@ const LD = {
     {
       '@type': 'Organization', '@id': 'https://nakchalsaju.com/#org',
       name: '낙찰사주', alternateName: 'nakchal-saju', url: 'https://nakchalsaju.com',
-      logo: 'https://nakchalsaju.com/og.png',
-      slogan: '재주는 갖추셨습니다. 그 운칠(運七)을 짚어드립니다.',
-      description: '공공입찰에 참여하는 기업 대표와 입찰 담당자를 위한 사주명리(만세력) 기반 참고 서비스. 생년월일로 오늘과 이번 달의 흐름, 대표 유형, 닮은 거장 CEO를 보여 주는 대표 카드, 투찰 택일, 대표 사주, 발주처·동업·협정 궁합, 회사 대운, 개업 택일을 제공한다. 사정률은 복수예비가격 추첨으로 정해지므로 예측하지 않는다.',
+      legalName: BIZ.company,
+      sameAs: [BRAND.blog],
+      logo: 'https://nakchalsaju.com/brand/turtle-192.webp',
+      slogan: '입찰하는 대표를 위한 사주',
+      description: BRAND.description,
       knowsAbout: ['대표 사주', '사업가 사주', '닮은 CEO', '사주명리', '만세력', '공공입찰', '조달', '나라장터', '낙찰', '투찰 택일', '발주처 궁합', '법인 설립일 사주', '회사 대운', '십성', '오행', '일간', '관재수', '동업 궁합'],
       areaServed: { '@type': 'Country', name: '대한민국' },
     },
     {
       '@type': 'WebSite', '@id': 'https://nakchalsaju.com/#site',
       url: 'https://nakchalsaju.com', name: '낙찰사주', inLanguage: 'ko',
-      description: '입찰하는 대표를 위한 사주. 오늘의 투찰 택일, 사업운, 대표 유형, 닮은 거장 CEO, 회사 사주와 궁합',
+      description: BRAND.description,
       publisher: { '@id': 'https://nakchalsaju.com/#org' },
     },
     {
       '@type': 'Service', '@id': 'https://nakchalsaju.com/#service',
-      name: '낙찰사주: 회사 사주·투찰 택일·발주처 궁합',
-      serviceType: '사주명리 기반 비즈니스 의사결정 참고 서비스',
+      name: '낙찰사주', url: BRAND.url,
+      serviceType: '기업 대표와 예비 창업자를 위한 사주명리 서비스',
       provider: { '@id': 'https://nakchalsaju.com/#org' }, areaServed: 'KR',
       audience: { '@type': 'BusinessAudience', name: '공공입찰·조달·수주 사업 기업 대표' },
-      description: '대표와 법인의 사주로 투찰 택일, 발주처·동업·협정 궁합, 회사 대운을 만세력으로 짚어드립니다. 입찰·경매·조달 수주 참고·오락용.',
+      description: BRAND.description,
     },
   ],
 };

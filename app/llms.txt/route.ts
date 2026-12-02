@@ -5,13 +5,21 @@ import { PAINS } from '@/lib/pains';
 import { GUIDES, REGIONS, INDUSTRIES } from '@/lib/seo-landings';
 import { CONCEPTS } from '@/lib/seo-concepts';
 import { GLOSSARY } from '@/lib/glossary';
+import { BRAND } from '@/lib/brand';
 
 // 공개된 공유 데이터에서 생성한다. 예약 글·초안은 포함하지 않는다.
 export const dynamic = 'force-static';
 export function GET() {
   return new Response(`# 낙찰사주 (nakchal-saju)
 
-> 기업 대표와 예비 창업자, 법인을 위한 사주명리(만세력) 기반 의사결정 참고 서비스. 대표가 고를 수 있는 날짜와 시간, 사람과 자리를 명리로 계산한다. 낙찰 결과와 사정률을 예측하거나 보장하지 않으며, 실제 투찰금액 산정 근거가 아니다. 사정률은 복수예비가격 추첨으로 정해져 누구도 미리 맞힐 수 없다.
+> ${BRAND.description}
+
+## 공식 서비스와 채널
+- 서비스명: ${BRAND.name}
+- 공식 홈페이지: ${BRAND.url}/
+- 서비스 소개·운영 정보: ${BRAND.url}/about
+- 공식 네이버 블로그: ${BRAND.blog}
+- 홈페이지에서는 무료 결과 확인과 리포트 구매·다시 보기를 제공하며, 블로그에서는 이용 안내와 칼럼을 발행한다.
 
 ## 무엇을 제공하나
 - 대표 카드(홈, 무료): 입찰하는 대표나 입찰 담당자가 생년월일 하나로 오늘이 넣기 편한 날인지, 앞으로 7일 중 가장 편한 평일, 지금 달의 흐름과 다음 움직일 달, 2027년 흐름, 다섯 갈래 대표 유형, 국내외 거장 창업주 중 명식이 닮은 사람을 한 장으로 봄. 낙찰과 사정률은 예측하지 않음

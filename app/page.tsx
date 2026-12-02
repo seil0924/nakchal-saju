@@ -14,6 +14,7 @@ import { TYPES } from '@/lib/sajang';
 import BrandMark from '@/app/_components/BrandMark';
 import { CARD_START, GROUPS } from '@/lib/nav';
 import { PAINS } from '@/lib/pains';
+import { BRAND } from '@/lib/brand';
 
 export const metadata: Metadata = {
   alternates: {
@@ -45,9 +46,10 @@ export default function Home() {
       </header>
       <section className="h6-intro" aria-labelledby="h6-title">
         <div className="h6-intro-copy">
-          <p className="h6-eye">입찰하는 대표를 위한 사주</p>
-          <h1 id="h6-title">낙찰 소식이 뜸할 때, 내 운은 어디쯤일까</h1>
-          <p className="h6-lead">생년월일을 넣으면 대표 카드 한 장이 나옵니다. 오늘이 넣기 편한 날인지, 앞으로 7일 가운데 가장 편한 평일, 지금 달의 흐름과 다음 움직일 달을 먼저 보여 드립니다. 내 대표 유형과 거장 {total}인 중 닮은 사람도 함께 나옵니다.</p>
+          <p className="h6-eye">낙찰사주 공식 홈페이지</p>
+          <h1 id="h6-title">낙찰사주, 입찰하는 대표를 위한 사주</h1>
+          <p className="h6-lead">낙찰사주는 기업 대표와 예비 창업자를 위한 사주명리 서비스입니다. 생년월일로 대표 유형과 오늘·이번 달의 흐름, 거장 {total}인 중 닮은 CEO를 무료 대표 카드로 확인하세요.</p>
+          <Link href="/about">낙찰사주 서비스 소개 →</Link>
         </div>
         <BossCard total={total} />
         <ul className="h6-gets">
@@ -101,6 +103,7 @@ export default function Home() {
       <ReviewStrip />
       <section className="h6-sec h6-faq" aria-labelledby="h6-faq">
         <h2 id="h6-faq" className="h6-h">시작 전에 궁금한 점</h2>
+        <details><summary>낙찰사주는 어떤 서비스인가요?</summary><p>{BRAND.description} 나인굿즈가 운영하며, 이 홈페이지에서 무료 결과 확인과 리포트 구매·다시 보기를 이용할 수 있습니다. <Link href="/about">운영 정보와 공식 채널 보기</Link></p></details>
         <details><summary>대표 카드는 무료인가요?</summary><p>카드 한 장은 전부 무료이고 회원가입도 필요 없습니다. 오늘과 지금 달, 2027년 흐름, 대표 유형, 닮은 거장까지 나옵니다. 강점과 주의점을 길게 풀어 주는 대표 사주 리포트는 무료 결과를 본 뒤 구매를 선택할 수 있습니다. <Link href="/pricing">이용안내·요금 보기</Link></p></details>
         <details><summary>입찰 담당 직원이 대표님 생일로 뽑아도 되나요?</summary><p>됩니다. 카드 위에서 ‘우리 대표님 생일로’를 고르고 대표님 생년월일을 넣으세요. 결과는 ‘대표님께 보내기’로 전할 수 있습니다. 생년월일은 대표님께 알리고 넣어 주세요.</p></details>
         <details><summary>닮은 거장은 어떻게 고르나요?</summary><p>일간 오행, 음양, 가장 강한 기운과 약한 기운, 주도하는 십성, 신살까지 여섯 가지를 거장 {total}인의 명식과 하나씩 견줍니다. 가장 많이 겹치는 사람이 카드에 나옵니다. 재미로 보는 유형 비교이며 같은 성과를 뜻하지 않습니다. <Link href="/ceo">닮은 CEO 자세히 보기</Link></p></details>
@@ -125,6 +128,8 @@ export default function Home() {
         </nav></details>
       </section>
       <footer className="h6-foot">
+        <p><b>낙찰사주</b> · 기업 대표와 예비 창업자를 위한 사주명리 서비스</p>
+        <p className="h6-flinks"><Link href="/about">서비스 소개·운영 정보</Link><a href={BRAND.blog} rel="me">낙찰사주 공식 네이버 블로그</a><Link href="/contact">고객센터</Link></p>
         <p>명리 기반 참고 정보입니다. 사업 성과를 약속하지 않으며 투찰금액 산정 근거가 아닙니다.</p>
         <p className="h6-flinks"><Link href="/terms">이용약관</Link><Link href="/privacy">개인정보처리방침</Link><Link href="/refund">청약철회·환불</Link><Link href="/pricing">이용안내·요금</Link></p>
         <p className="h6-biz">{bizFooterLine()}</p>

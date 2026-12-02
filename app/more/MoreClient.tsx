@@ -52,7 +52,8 @@ export default function MoreClient({ initial }: { initial: { loggedIn: boolean; 
               <li><Link href="/faq">자주 묻는 질문 →</Link></li>
               <li><Link href="/method">계산 방법 →</Link></li>
               <li><Link href="/glossary">용어사전 →</Link></li>
-              <li><Link href="/why">서비스 소개 →</Link></li>
+              <li><Link href="/about">낙찰사주 소개·공식 채널 →</Link></li>
+              <li><Link href="/why">입찰 대표의 고민별 안내 →</Link></li>
               <li><Link href="/bokchae">복채 →</Link></li>
               <li><Link href="/contact">문의하기 →</Link></li><li><Link href="/refund">환불 안내·요청 방법 →</Link></li>
             </ul>
