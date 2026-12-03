@@ -2,6 +2,7 @@ import { BUSINESS_TOPICS, businessTopicOfFocus } from './business-reading';
 import { isPartnerFocus, PARTNER_QUESTIONS } from './partnership-reading';
 
 export const CEO_ROLE_FOCUS = 'ceo-role';
+export const BID_CHECK = { id: 'bid-check', question: '이번 입찰에서 내가 놓치기 쉬운 건 뭘까?', mk: '擇' } as const;
 export const ENTRY_QUESTIONS = {
   ceo: { question: '내가 대표가 된다면 어떤 스타일일까요?', mk: '方' },
   [CEO_ROLE_FOCUS]: { question: '내가 대표라면 어디까지 직접 맡아야 할까?', mk: '人' },
@@ -11,8 +12,9 @@ export const ENTRY_QUESTIONS = {
   gwan: { question: '책임감을 살리면서 혼자 짊어지지 않으려면 어떻게 할까요?', mk: '人' },
   in: { question: '꼼꼼한 검토가 실행을 늦추지 않으려면 어떻게 할까요?', mk: '方' },
 } as const;
-export type Focus = { id: string; question: string; mk: string; open: boolean };
+export type Focus = { id: string; question: string; mk: string; open: boolean; answer?: string };
 export function entryQuestion(id: unknown, cat?: string, allyOnly = false) {
+  if (cat === 'sajeong' && id === BID_CHECK.id) return BID_CHECK;
   const business = businessTopicOfFocus(id);
   if (business) {
     const topic = BUSINESS_TOPICS[business];

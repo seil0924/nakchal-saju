@@ -1,6 +1,6 @@
 'use client';
 import ReadingFocus from '@/app/_components/ReadingFocus';
-import { firstReadingSection, type Focus } from '@/lib/reading-focus';
+import { BID_CHECK, firstReadingSection, type Focus } from '@/lib/reading-focus';
 import type { Journey } from '@/lib/funnel';
 import { trackFunnel } from '@/lib/funnel-client';
 import PaidReadingPreview from '@/app/_components/PaidReadingPreview';
@@ -49,6 +49,8 @@ export default function ReportView({ params }: { params: { id: string } }) {
   const [sticky, setSticky] = useState(false);
   const level = res?.level ?? (res?.unlocked ? 2 : 0);
   const catInfo = isCatKey(res?.cat) ? CAT_INFO[res!.cat as string] : null;
+  const bidCheck = res?.focus?.id === BID_CHECK.id;
+  const offerPurchase = level < (res?.cat === 'sajeong' ? 1 : 2);
 
   useEffect(() => {
     const on = () => {
@@ -158,7 +160,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
               </div>
             )}
             <div className="rephd">{res.title}</div>
-            {res.sections.some(sec => sec.mk === '率') && <TaekilAccess unlocked={level >= 1} />}
+            {res.sections.some(sec => sec.mk === '率') && <TaekilAccess unlocked={level >= 1} bidCheck={bidCheck} />}
             {catUI(res.cat ?? undefined).yearBar && res.selYear && <YearBar year={res.selYear} hanja={res.seun?.hanja} busy={busy} onChange={switchYear} />}
             {(() => { const total = res.sections.length; const opened = res.sections.filter(s => (RANK[s.tier] ?? 2) <= level && s.html).length;
               return (
@@ -196,7 +198,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
                 </Fragment>
               );
             })}
-            {level < 2 && catInfo && !res.purchasePreview && (
+            {offerPurchase && catInfo && !res.purchasePreview && (
               <>
                 {/* 분량이 아니라 내용을 말한다. "5장·수십항목"은 아무도 안 궁금하다 —
                     궁금한 건 "돈 내면 내가 뭘 알게 되냐"다. */}
@@ -233,23 +235,23 @@ export default function ReportView({ params }: { params: { id: string } }) {
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z" /></svg>
               PDF로 내보내기 · 저장
             </button>
-            {level < 2 && <div className="no-print" style={{ textAlign: 'center', fontSize: 13, color: '#636d77', marginTop: 6 }}>상품을 열면 잠긴 섹션까지 담아 PDF로 저장됩니다</div>}
+            {offerPurchase && <div className="no-print" style={{ textAlign: 'center', fontSize: 13, color: '#636d77', marginTop: 6 }}>상품을 열면 잠긴 섹션까지 담아 PDF로 저장됩니다</div>}
             </div>
           </div>
         )}
         {!res && !err && <div style={{ textAlign: 'center', color: '#636d77', padding: 30 }}>불러오는 중…</div>}
       </div>
 
-      {res && level < 2 && catInfo && sticky && !modal && (
+      {res && offerPurchase && catInfo && sticky && !modal && (
         <div className="stickycta no-print" onClick={(e) => openModal(e)}>
-          <span className="sl"><b>{catInfo.name} 열기</b><em>계산은 끝났습니다 · 열면 바로 보입니다</em></span>
+          <span className="sl"><b>{bidCheck ? '내 입찰 점검 풀이 열기' : `${catInfo.name} 열기`}</b><em>{bidCheck ? '30일 전체 흐름 · 길일별 시진' : '계산은 끝났습니다 · 열면 바로 보입니다'}</em></span>
           <span className="sr">{won(catInfo.price)} →</span>
         </div>
       )}
 
       {modal && <Checkout journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} name={(catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.name ?? '선택한 풀이'}
         price={(catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.price ?? 0} subject={res?.title}
-        details={(catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.gives?.slice(0, 3) ?? ['선택한 상품의 유료 풀이가 열립니다']}
+        details={(bidCheck && res?.purchasePreview ? res.purchasePreview.next : (catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.gives?.slice(0, 3)) ?? ['선택한 상품의 유료 풀이가 열립니다']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent} busy={busy || checking}
         error={err} recovery={recovery} onPay={() => pay(sku)} onClose={() => setModal(false)} onCheck={() => load()} />}
 

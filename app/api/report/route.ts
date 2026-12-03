@@ -1,7 +1,7 @@
 // POST /api/report — 명식 입력 → 무료 리포트 + reportId 발급
 // 유료 섹션 텍스트/정밀값은 여기서 응답하지 않습니다(게이팅).
 import { cleanJourney } from '@/lib/funnel';
-import { entryQuestion } from '@/lib/reading-focus';
+import { BID_CHECK, entryQuestion } from '@/lib/reading-focus';
 import { NextResponse } from 'next/server';
 import { computeReport, type ReportInput } from '@/lib/report';
 import { saveReport, hasBaljuPass } from '@/lib/store';
@@ -28,7 +28,10 @@ export async function POST(req: Request) {
   if (input.cands !== undefined) input.cands = parseCands(input.cands);
   if (input.purpose !== undefined && !isPurpose(input.purpose)) delete input.purpose;
   delete input.focus;
-  input.focusId = entryQuestion(input.focusId, input.cat) ? input.focusId : ['daepyo', 'sajeong'].includes(input.cat || '') ? 'preview' : undefined;
+  if (!entryQuestion(input.focusId, input.cat)) {
+    if (input.cat === 'sajeong' && input.focusId !== 'preview') input.focusId = BID_CHECK.id;
+    else input.focusId = input.cat === 'daepyo' || input.cat === 'sajeong' ? 'preview' : undefined;
+  }
   input.journey = cleanJourney(input.journey);
   if (input.journey?.cat !== input.cat) input.journey = null;
   const user = await requireUser();                        // 데모면 null

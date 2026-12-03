@@ -2,6 +2,7 @@ import { lunarToSolar, solarToLunar } from './manse-core';
 
 export type BirthParts = { y: number; m: number; d: number };
 export type Calendar = 'solar' | 'lunar';
+export const BID_CONDITIONS = ['저가경쟁 심함', '기술평가 중심', '재입찰', '첫 도전', '수의계약'] as const;
 
 // 기관 설립일은 생년월일 범위(1900년 이후)와 다르다.
 export function solarMonthDays(y: number, m: number): number {

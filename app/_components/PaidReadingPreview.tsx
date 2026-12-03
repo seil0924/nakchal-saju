@@ -12,8 +12,8 @@ export default function PaidReadingPreview({ preview, onOpen, busy = false, jour
 }) {
   const id = useId();
   const product = CAT_INFO[preview.cat];
-  const action = preview.cat === 'sajeong' ? '30일 날짜와 시간대 전체 보기'
-    : preview.sectionMk === '人' ? '내가 맡을 일과 넘길 일 보기' : '내 적용 방법과 전체 풀이 보기';
+  const action = preview.action ?? (preview.cat === 'sajeong' ? '30일 날짜와 시간대 전체 보기'
+    : preview.sectionMk === '人' ? '내가 맡을 일과 넘길 일 보기' : '내 적용 방법과 전체 풀이 보기');
   return <FunnelObserver journey={journey} event="preview_view" admin={admin}><section id="paid-reading-preview" className="paid-reading-preview no-print" aria-labelledby={id}>
     <p className="prp-eyebrow">내 사주에서 이어지는 질문</p>
     <h2 id={id}>{preview.question}</h2>

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/report/route';
 import { computeReport } from '../report';
 import { saveReport } from '../store';
+import { BID_CHECK } from '../reading-focus';
 
 vi.mock('../report', () => ({ computeReport: vi.fn(() => ({ hero: { label: '명리 해석 점수' }, sections: [] })) }));
 vi.mock('../store', () => ({ saveReport: vi.fn(async () => ({ id: 'test-report', token: 'test-token' })), hasBaljuPass: vi.fn(async () => false) }));
@@ -53,5 +54,16 @@ describe('리포트 생성 전 날짜·시간 검사', () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ reportId: 'test-report', level: 0 });
     expect(saveReport).toHaveBeenCalledOnce();
+    expect(vi.mocked(saveReport).mock.calls[0][0].focusId).toBe(BID_CHECK.id);
+  });
+  it.each([
+    ['sajeong', BID_CHECK.id, BID_CHECK.id],
+    ['sajeong', 'ceo-role', BID_CHECK.id],
+    ['sajeong', 'preview', 'preview'],
+    ['daepyo', BID_CHECK.id, 'preview'],
+    ['gunghap', BID_CHECK.id, undefined],
+  ])('%s에 들어온 질문 %s를 해당 상품에 맞춰 저장한다', async (cat, focusId, expected) => {
+    await post({ name: '점검', birth: '1980-02-29', cat, focusId });
+    expect(vi.mocked(saveReport).mock.calls[0][0].focusId).toBe(expected);
   });
 });

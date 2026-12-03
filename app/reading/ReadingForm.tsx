@@ -1,6 +1,6 @@
 'use client';
 import ReadingFocus from '@/app/_components/ReadingFocus';
-import { CEO_ROLE_FOCUS, entryQuestion, firstReadingSection, type Focus } from '@/lib/reading-focus';
+import { BID_CHECK, CEO_ROLE_FOCUS, entryQuestion, firstReadingSection, type Focus } from '@/lib/reading-focus';
 import { businessTopicOfFocus } from '@/lib/business-reading';
 import { readBusinessBirth } from '@/lib/business-device';
 import { gaEvent } from '@/lib/ga';
@@ -22,7 +22,7 @@ import { CLIENTS, isCoreClient, CORE_CLIENT_COUNT } from '@/lib/clients';
 import { CAT_INFO, isCatKey, productOfMk, catUI } from '@/lib/report-categories';
 import { parseCands, isPurpose, BIGYO_MIN, BIGYO_LABEL, type BigyoPurpose } from '@/lib/bigyo-input';
 import WonGuk, { type Pillar } from '@/app/_components/WonGuk';
-import { birthDateError, relatedDateError, relatedSolarDate, birthMonthDays, updateBirthParts, validBirthTime, displayBirth } from '@/lib/reading-input';
+import { BID_CONDITIONS, birthDateError, relatedDateError, relatedSolarDate, birthMonthDays, updateBirthParts, validBirthTime, displayBirth } from '@/lib/reading-input';
 import { requestReading } from '@/lib/reading-request';
 import './reading.css';
 import DateSelect from '@/app/_components/DateSelect';
@@ -46,7 +46,6 @@ type Hero = { score: number; big?: string; unit?: string; label: string; headlin
 type Result = { focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
 
 const BID_TYPES = ['관급 공사', '민간 공사', '용역', '물품·구매', '아직 미정'];
-const CONDITIONS = ['저가경쟁 심함', '기술평가 중심', '재입찰', '첫 도전', '수의계약'];
 const YEARS = Array.from({ length: 83 }, (_, i) => 2012 - i); // 2012..1930
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -131,7 +130,10 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const [more, setMore] = useState(false);
   const [clientPick, setClientPick] = useState(false);   // 발주처 고르기 창(입력 화면 안에서)   // 성함·시간·성별: 접어 두고 필요한 사람만 연다
   const catInfo = isCatKey(cat) ? CAT_INFO[cat] : null;
-  const entryPrompt = focusId === CEO_ROLE_FOCUS || businessTopicOfFocus(focusId) ? entryQuestion(focusId, cat)?.question : null;
+  const startsBidCheck = cat === 'sajeong' && focusId !== 'preview';
+  const entryPrompt = startsBidCheck ? BID_CHECK.question :
+    focusId === CEO_ROLE_FOCUS || businessTopicOfFocus(focusId) ? entryQuestion(focusId, cat)?.question : null;
+  const bidCheck = res?.focus?.id === BID_CHECK.id;
   const ui = catUI(cat);   // 카테고리별 UI 스키마(단일 소스)
   // 카테고리 개별 결제가 (카테고리 모드면 단일가, 아니면 sku 기준가)
   const unlockPrice = catInfo ? catInfo.price : 0;   // 카테고리 전용: 무카테고리는 개별 상품으로만 결제
@@ -307,7 +309,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const yr2 = (d: string) => (d || '').slice(2);
 
   const effTime = f.timeMode === 'Y' ? f.time : f.timeMode === 'grid' ? SIJIN_MID[f.sijin] ?? null : null;
-  const situation = [f.bidType, f.condition].filter(Boolean).join(' · ');
+  const situation = f.bidType ? [f.bidType, f.condition].filter(Boolean).join(' · ') : '';
 
   // 실시간 명식 미리보기 (클라이언트 계산 — 사정률 정밀값은 서버에서만)
   const chart = useMemo(() => !birthDateError(f.birth, f.cal, f.leap) && (f.timeMode === 'N' || validBirthTime(effTime)) ? chartFromInput(f.birth, effTime, f.cal, f.leap) : null, [f.birth, effTime, f.cal, f.leap, f.timeMode]);
@@ -397,7 +399,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   }
 
   // 개별 상품(묶음 없음): 잠긴 섹션 → 그 섹션을 파는 카테고리 상품으로 리포트를 좁혀 다시 뽑는다.
-  async function openProduct(catKey: string) {
+  async function openProduct(catKey: string, productFocus = focusId) {
     if (busy) return;
     setPurchased(false); setRecovery(false); setCat(catKey); setErr(''); setBusy(true); setLevel(0);
     try {
@@ -409,7 +411,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         client: tg('client')?.date || null, clientName: tg('client')?.name, clientCore: isCoreClient(tg('client')?.name),
         partner: tg('partner')?.date || null, partnerName: tg('partner')?.name,
         ally: tg('ally')?.date || null, allyName: tg('ally')?.name,
-        situation, worry: f.worry, cat: catKey, focusId, journey: journey ? { ...journey, cat: catKey } : newJourney('direct', catKey),
+        situation, worry: f.worry, cat: catKey, focusId: productFocus, journey: journey ? { ...journey, cat: catKey } : newJourney('direct', catKey),
       };
       const resp = await fetch('/api/report', { method: 'POST', body: JSON.stringify(body) });
       if (!resp.ok) throw new Error();
@@ -532,7 +534,9 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {!res && !confirm && !prog && (<>
         {/* 0. 컨셉 훅: 카테고리별 몰입 배너 */}
         {entrySource && !entryPrompt && <div className="rd-hook"><b>{entrySource === 'ceo' ? '내가 대표가 된다면, 나의 강점과 일하는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '대표 카드' : entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 확인 후 무료 성향과 유료 풀이 일부를 볼 수 있습니다.</span></div>}
-        {entryPrompt && <div className="rd-hook"><b>{entryPrompt}</b><span>{focusId === CEO_ROLE_FOCUS ? '닮은 CEO' : '대표님 사업운 한 장'}에서 이어 온 질문입니다. 대표님의 정보를 확인하고 무료 풀이를 이어 보세요.</span></div>}
+        {entryPrompt && <div className="rd-hook"><b>{entryPrompt}</b><span>{startsBidCheck
+          ? '생년월일로 이번 입찰에서 먼저 살필 한 가지와 오늘부터 7일 흐름을 무료로 봅니다. 태어난 시간을 몰라도 괜찮습니다.'
+          : `${focusId === CEO_ROLE_FOCUS ? '닮은 CEO' : '대표님 사업운 한 장'}에서 이어 온 질문입니다. 대표님의 정보를 확인하고 무료 풀이를 이어 보세요.`}</span></div>}
         {!entrySource && !entryPrompt && cat && HOOK[cat] && (
           <div className="rd-hook">
             <b>{HOOK[cat].t}</b>
@@ -654,18 +658,18 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <summary>입찰 상황 추가 <span>선택</span></summary>
           <p className="rd-help">고르지 않아도 무료 결과를 볼 수 있습니다.</p>
           <div className="chips">
-            {BID_TYPES.map(t => <button key={t} className={'chip2' + (f.bidType === t ? ' on' : '')} onClick={() => set('bidType', f.bidType === t ? '' : t)}>{t}</button>)}
+            {BID_TYPES.map(t => <button key={t} aria-pressed={f.bidType === t} className={'chip2' + (f.bidType === t ? ' on' : '')} onClick={() => set('bidType', f.bidType === t ? '' : t)}>{t}</button>)}
           </div>
           {f.bidType && (<div className="reveal">
           <div className="qh">지금 상황은? <span className="opt">(고르면 리포트에 반영됩니다)</span></div>
           <div className="chips">
-            {CONDITIONS.map(t => <button key={t} className={'chip2' + (f.condition === t ? ' on' : '')} onClick={() => set('condition', f.condition === t ? '' : t)}>{t}</button>)}
+            {BID_CONDITIONS.map(t => <button key={t} aria-pressed={f.condition === t} className={'chip2' + (f.condition === t ? ' on' : '')} onClick={() => set('condition', f.condition === t ? '' : t)}>{t}</button>)}
           </div>
           <label style={{ marginTop: 14 }}>지금 가장 고민되는 결정 <span className="opt">(선택)</span></label>
           <textarea value={f.worry} maxLength={200} onChange={e => set('worry', e.target.value)} placeholder="예) 이번 도로공사 큰 건, 넣을지 말지 고민입니다" />
           </div>)}
         </details>)}
-        {cat === 'sajeong' && <details className="card rd-optional"><summary>무료·유료 범위 확인</summary><TaekilAccess /></details>}
+        {cat === 'sajeong' && <details className="card rd-optional"><summary>무료·유료 범위 확인</summary><TaekilAccess bidCheck={startsBidCheck} /></details>}
 
 
         {/* 0-1. 이걸 알게 됩니다. 폼보다 먼저 온다.
@@ -770,7 +774,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {res && <section className="rd-result-intro" aria-labelledby="rd-result-title">
           <h2 id="rd-result-title" tabIndex={-1}>{level > 0 ? '상세 결과가 열렸습니다' : '무료 결과가 나왔습니다'}</h2>
           <p>{f.name} · {displayBirth(f.birth, f.cal, f.leap)}</p>
-          <p className="rd-help">{cat === 'sajeong' ? '오늘의 해석과 7일 흐름은 아래 첫 풀이에서 확인하세요.' : '아래 첫 풀이가 펼쳐져 있습니다. 다른 제목을 누르면 이어서 볼 수 있습니다.'}</p>
+          <p className="rd-help">{bidCheck ? (res.focus?.open ? '이번 입찰의 점검 순서가 먼저 펼쳐져 있습니다.' : '먼저 살필 한 가지를 읽고 오늘의 해석과 7일 흐름을 확인하세요.') : cat === 'sajeong' ? '오늘의 해석과 7일 흐름은 아래 첫 풀이에서 확인하세요.' : '아래 첫 풀이가 펼쳐져 있습니다. 다른 제목을 누르면 이어서 볼 수 있습니다.'}</p>
           <div className="rd-result-actions no-print"><button type="button" onClick={editInput}>입력 내용 수정</button><Link href="/vault">내 리포트 보관함 →</Link></div>
           <p className="rd-help">{savedResult ? '이 기기의 보관함에 저장했습니다. 나중에 다시 열어볼 수 있습니다.' : '이 기기에 저장하지 못했습니다. 아래 [결과 공유]로 링크를 따로 보관해주세요.'}</p>
         </section>}
@@ -798,7 +802,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               </div>
             )}
             <div className="rephd">{res.title}</div>
-            {res.sections.some(sec => sec.mk === '率') && <TaekilAccess unlocked={level >= 1} />}
+            {res.sections.some(sec => sec.mk === '率') && <TaekilAccess unlocked={level >= 1} bidCheck={bidCheck} />}
             <button className="topshare no-print" onClick={() => share()} aria-label="결과 링크 공유">↗ 결과 공유</button>
             <button className="topshare no-print" style={{ marginLeft: 6 }} onClick={() => share(true)}>링크 복사</button>
             {res.hero && <a className="topshare no-print" href={`/api/og/card?score=${encodeURIComponent(String(res.hero.big ?? res.hero.score))}&unit=${encodeURIComponent(res.hero.unit ?? '점')}&type=${encodeURIComponent(res.hero.label)}&note=${encodeURIComponent(res.hero.sub || '')}&up=${res.hero.up ? '1' : '0'}`} target="_blank" rel="noopener" style={{ marginLeft: 6 }}>카드 저장</a>}
@@ -823,7 +827,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                 return (
                   <React.Fragment key={i}>
                     {res.purchasePreview && i === firstLockedIdx && <PaidReadingPreview journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy} onOpen={() => {
-                      setErr(''); if (catInfo) setModal(true); else openProduct(res.purchasePreview!.cat);
+                      setErr(''); if (catInfo) setModal(true); else openProduct(res.purchasePreview!.cat, 'preview');
                     }} />}
                     {!res.purchasePreview && catInfo && level < 2 && i === firstLockedIdx && (
                       <>
@@ -913,7 +917,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       {/* 스크롤 스티키 CTA (전체 미열람 시) */}
       {res && level < 2 && catInfo && anyLocked && sticky && !modal && !prog && mounted && createPortal(
         <div className="stickycta no-print" onClick={() => { setErr(''); setModal(true); }}>
-          <span className="sl"><b>{cat === 'sajeong' ? '30일 전체 흐름 열기' : `${catInfo.name} 열기`}</b><em>{cat === 'sajeong' ? '나머지 23일 · 길일별 시진 추가' : '계산은 끝났습니다 · 열면 바로 보입니다'}</em></span>
+          <span className="sl"><b>{bidCheck ? '내 입찰 점검 풀이 열기' : cat === 'sajeong' ? '30일 전체 흐름 열기' : `${catInfo.name} 열기`}</b><em>{cat === 'sajeong' ? '30일 전체 흐름 · 길일별 시진' : '계산은 끝났습니다 · 열면 바로 보입니다'}</em></span>
           <span className="sr">{won(catInfo.price)} →</span>
         </div>
       , document.body)}
@@ -932,7 +936,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       {modal && res && mounted && <Checkout journey={passMode ? null : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId}
         name={passMode ? '발주처 프리미엄 패스' : catInfo?.name ?? '선택한 풀이'}
         price={passMode ? PRICE_BALJU_PASS : unlockPrice} subject={res.title}
-        details={passMode ? [`핵심 발주처 ${CORE_CLIENT_COUNT}곳의 상세 풀이`] : catInfo?.gives?.slice(0, 3) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}
+        details={passMode ? [`핵심 발주처 ${CORE_CLIENT_COUNT}곳의 상세 풀이`] : (bidCheck && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives?.slice(0, 3)) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent}
         busy={busy} error={err} recovery={recovery} onPay={() => passMode ? payPass() : pay(sku)}
         onClose={() => { setModal(false); setPassMode(false); }}

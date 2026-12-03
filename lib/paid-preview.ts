@@ -7,4 +7,5 @@ export type PaidPreview = {
   excerptTitle: string;
   excerpt: string;
   next: string[];
+  action?: string;
 };
