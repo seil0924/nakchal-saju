@@ -1,0 +1,63 @@
+.app.business-page { background: #fff; color: #192d36; min-width: 0; }
+.br-main {
+  max-width: 680px; margin: 0 auto; padding: 24px 20px 72px;
+  font-family: var(--sans, "Pretendard Variable", sans-serif); font-size: 18px;
+  line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere;
+}
+.br-main h1, .br-main h2, .br-main legend { color: #162f36; line-height: 1.35; }
+.br-main h1 { font-family: var(--serif, serif); font-size: clamp(30px, 5vw, 43px); margin: 0 0 12px; }
+.br-main h2, .br-main legend { font-size: 23px; font-weight: 750; margin: 0 0 10px; }
+.br-main p { margin: 0 0 12px; }
+.br-intro { border-bottom: 2px solid #275854; margin-bottom: 26px; padding-bottom: 16px; }
+.br-field { min-width: 0; margin: 0 0 26px; padding: 0; border: 0; }
+.br-field legend { padding: 0; }
+.br-choice, .br-options label {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 9px 14px;
+  border: 1px solid #a6b4b1; border-radius: 8px; cursor: pointer;
+}
+.br-choice { margin-bottom: 8px; }
+.br-choice:has(:checked), .br-options label:has(:checked) { border-color: #25605a; background: #edf5f2; font-weight: 700; }
+.br-main input[type=radio] { appearance: auto; flex: 0 0 19px; width: 19px; height: 19px; margin: 0; accent-color: #245f57; }
+.br-options, .br-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.br-options label, .br-buttons button { flex: 1; }
+.br-date .bdate { grid-template-columns: 1.25fr 1fr 1fr; gap: 6px; }
+.br-date select { min-width: 0; min-height: 52px; font: inherit; padding-left: 9px; border-color: #9daba8; border-radius: 8px; }
+.br-main button {
+  min-height: 48px; padding: 8px 16px; font: inherit; font-weight: 700; line-height: 1.4;
+  background: #fff; color: #204c47; border: 1px solid #6e8981; border-radius: 8px; cursor: pointer;
+}
+.br-main .br-primary { display: block; width: 100%; background: #204f48; border-color: #204f48; color: white; min-height: 54px; }
+.br-main .br-text { background: transparent; border: 0; padding-inline: 4px; text-decoration: underline; text-underline-offset: 4px; }
+.br-main :focus-visible { outline: 3px solid #2656a0; outline-offset: 2px; }
+.br-main button:disabled { color: #475752; background: #e6ebe8; border-color: #c0ccc6; cursor: default; }
+.br-error { color: #9d3028; }
+.br-sheet { border: 1px solid #c6d1cd; border-top: 5px solid #275854; border-radius: 4px; padding: clamp(16px, 4vw, 32px); }
+.br-sheet header > p, .br-footnote { color: #4d605c; }
+.br-sheet header { margin-bottom: 20px; }
+.br-answer { border-left: 4px solid #447769; background: #eff5f2; padding: 16px; }
+.br-answer p:last-child, .br-sheet .br-footnote { margin: 0; }
+.br-sheet dl { margin: 20px 0; }
+.br-sheet dt { color: #295c52; font-weight: 750; margin: 12px 0 2px; }
+.br-sheet dd { margin: 0; }
+.br-footnote { border-top: 1px solid #c6d1cd; padding-top: 12px; }
+.br-actions, .br-deeper { margin: 24px 0; }
+.br-vault { display: inline-flex; align-items: center; min-height: 48px; margin-inline: 10px; color: #204c47; text-decoration: underline; }
+.br-deeper { padding: 22px; background: #f1f5f4; border-radius: 10px; }
+.br-deeper b { display: block; }
+.br-notice { margin-top: 12px !important; color: #245b4c; }
+@media (max-width: 420px) {
+  .br-main { padding-inline: 12px; }
+  .br-choice { gap: 8px; padding-inline: 10px; }
+}
+@media print {
+  body:has(.br-sheet) > :not(.shell), .shell:has(.br-sheet) > :not(.dmain),
+  .dmain:has(.br-sheet) > :not(:has(.br-sheet)), .business-page:has(.br-sheet) > :not(.br-main),
+  .br-main:has(.br-sheet) > :not(.br-sheet) { display: none !important; }
+  body:has(.br-sheet) .shell, body:has(.br-sheet) .dmain, .pagein:has(.br-sheet), .dmain .business-page:has(.br-sheet), .br-main:has(.br-sheet) {
+    display: block !important; width: auto !important; min-height: 0 !important; margin: 0 !important;
+    padding: 0 !important; max-width: none !important; box-shadow: none !important; animation: none !important;
+  }
+  .br-sheet { font-size: 13pt; line-height: 1.5; border: 0; border-top: 2pt solid #275854; padding: 8mm 0 0; }
+  .br-sheet h1 { font-size: 24pt; }
+  .br-sheet h2 { font-size: 17pt; }
+}

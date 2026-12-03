@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { listVault, type VaultItem } from '@/lib/vault';
 import { requestJSON } from '@/lib/purchase-client';
 import { sget } from '@/lib/scope';
+import { savedBusiness } from '@/lib/business-device';
 import SiteTop from '@/app/_components/SiteTop';
 import SupportLinks from '@/app/_components/SupportLinks';
 import '@/app/_components/checkout.css';
@@ -15,11 +16,13 @@ type Saved = { kind: string; name: string; date: string };
 export default function Vault() {
   const [items, setItems] = useState<VaultItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [business, setBusiness] = useState(false);
   const [saved, setSaved] = useState<Saved[]>([]);
 
   useEffect(() => {
     // 리포트 기록: 이 기기 + 서버(로그인 시) 병합
     const local = listVault();
+    setBusiness(!!savedBusiness());
     setItems(local);
     requestJSON('/api/reports/mine').then(({ ok, data: d }) => {
       if (!ok) return;
@@ -41,9 +44,10 @@ export default function Vault() {
       </div>
 
       <div className="purchase-notice vault-recovery"><h2>구매했는데 리포트가 안 보이나요?</h2><p>다른 기기에서 결제했거나 브라우저 기록을 지웠다면, 결제할 때 입력한 성함과 휴대폰 번호로 다시 찾을 수 있습니다.</p><div className="purchase-actions"><Link href="/find">구매한 리포트 찾기 →</Link></div></div>
-      <div className="sechd"><span className="t"><span className="b" />내 리포트</span><span className="m">{items.length}건</span></div>
+      <div className="sechd"><span className="t"><span className="b" />내 리포트</span><span className="m">{items.length + Number(business)}건</span></div>
+      {business && <div className="purchase-notice"><h2>대표님 사업운 한 장</h2><div className="purchase-actions"><Link href="/business#saved">저장한 무료 사업운 다시 보기 →</Link></div></div>}
       {loading && items.length === 0 && <p role="status" className="balnote">보관한 리포트를 확인하고 있습니다…</p>}
-      {!loading && items.length === 0 && (
+      {!loading && !business && items.length === 0 && (
         <div className="emptybox">
           <Mascot art="opportunity" width={240} className="center pagepic" decorative />
           <div className="ebtit">이 기기에 보관된 리포트가 없습니다</div>

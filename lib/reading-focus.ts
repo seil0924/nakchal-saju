@@ -1,3 +1,5 @@
+import { BUSINESS_TOPICS, isBusinessTopic } from './business-reading';
+
 export const ENTRY_QUESTIONS = {
   ceo: { question: '내가 대표가 된다면 어떤 스타일일까요?', mk: '方' },
   bi: { question: '내 추진력은 언제 강점이 되고, 언제 무리가 될까요?', mk: '人' },
@@ -7,7 +9,12 @@ export const ENTRY_QUESTIONS = {
   in: { question: '꼼꼼한 검토가 실행을 늦추지 않으려면 어떻게 할까요?', mk: '方' },
 } as const;
 export type Focus = { id: string; question: string; mk: string; open: boolean };
-export function entryQuestion(id: unknown) {
+export function entryQuestion(id: unknown, cat?: string, allyOnly = false) {
+  if (isBusinessTopic(id)) {
+    const topic = BUSINESS_TOPICS[id];
+    return topic.cat === cat ? { question: topic.question, mk: id === 'partner' && allyOnly ? '協' : topic.mk } : null;
+  }
+  if (cat !== 'daepyo') return null;
   return typeof id === 'string' && Object.prototype.hasOwnProperty.call(ENTRY_QUESTIONS, id) ? ENTRY_QUESTIONS[id as keyof typeof ENTRY_QUESTIONS] : null;
 }
 export function firstReadingSection(sections: { mk: string; html: string }[], focus?: Focus | null) {

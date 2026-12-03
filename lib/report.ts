@@ -143,7 +143,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const locked = (mk:string) => sections.some(sec => sec.mk===mk && !sec.html && !sec.free);
   const purchasePreview = input.cat==='daepyo' && locked('決') ? representativePaidPreview(c)
     : (!input.cat || input.cat==='sajeong') && locked('擇') ? taekilPaidPreview(c,ky,km,kd) : null;
-  const requested = input.cat === 'daepyo' ? entryQuestion(input.focusId) : null;
+  const requested = entryQuestion(input.focusId, input.cat, !!input.ally && !input.partner);
   const fallback = input.focusId !== 'preview' ? null : input.cat === 'daepyo' ? representativePaidPreview(c) : input.cat === 'sajeong' ? taekilPaidPreview(c,ky,km,kd) : null;
   const saved = input.focus && sections.some(sec => sec.mk === input.focus!.mk) ? input.focus : null;
   const focusBase = saved ?? (requested ? { id: input.focusId!, question: requested.question, mk: requested.mk } : fallback ? { id: 'preview', question: fallback.question, mk: fallback.sectionMk } : null);

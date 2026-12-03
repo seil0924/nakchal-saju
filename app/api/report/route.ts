@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   if (input.cands !== undefined) input.cands = parseCands(input.cands);
   if (input.purpose !== undefined && !isPurpose(input.purpose)) delete input.purpose;
   delete input.focus;
-  input.focusId = input.cat === 'daepyo' && entryQuestion(input.focusId) ? input.focusId : ['daepyo', 'sajeong'].includes(input.cat || '') ? 'preview' : undefined;
+  input.focusId = entryQuestion(input.focusId, input.cat) ? input.focusId : ['daepyo', 'sajeong'].includes(input.cat || '') ? 'preview' : undefined;
   input.journey = cleanJourney(input.journey);
   if (input.journey?.cat !== input.cat) input.journey = null;
   const user = await requireUser();                        // 데모면 null

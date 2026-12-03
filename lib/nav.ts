@@ -38,6 +38,7 @@ export const FEATURED: NavItem[] = [
 
 export const GROUPS: NavGroup[] = [
   { key: 'boss', title: '나는 어떤 대표인가', sub: '거장과 견주고 내 대표 유형을 알고 싶을 때', items: [
+    { href: '/business', label: '대표님 사업운 한 장', sub: '사업 흐름·공동도급·계약 중 궁금한 질문으로 시작', d: IC.company },
     { href: '/ceo', label: '닮은 CEO', sub: '국내외 거장 중 명식이 닮은 사람 찾기', d: IC.ceo },
     { href: '/sajang', label: '대표가 될 사주일까', sub: '대표 신호 다섯 가지와 맞는 대표 유형', d: IC.boss },
     FEATURED[1],

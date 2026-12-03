@@ -1,3 +1,4 @@
+.home6 a.h6-business-link { display: flex; align-items: center; min-height: 48px; font-size: 18px; font-weight: 750; }
 /* 홈 home6 (2026-09-14) — 모바일 사주 사이트 15곳 비교 후 다시 짬.
    배경 셋: 흰색 #fff · 연회색 #f4f5f7 · 파랑 #3f6be0.   글씨 넷: 22 · 17 · 15 · 13.
    예전 home5 규칙(krds-normalize 의 html .home5 …)을 물려받지 않으려고 클래스 뿌리를 새로 뒀다.

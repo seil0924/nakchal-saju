@@ -49,6 +49,7 @@ export default function Home() {
           <p className="h6-eye">낙찰사주 공식 홈페이지</p>
           <h1 id="h6-title">낙찰사주, 입찰하는 대표를 위한 사주</h1>
           <p className="h6-lead">낙찰사주는 기업 대표와 예비 창업자를 위한 사주명리 서비스입니다. 생년월일로 대표 유형과 오늘·이번 달의 흐름, 거장 {total}인 중 닮은 CEO를 무료 대표 카드로 확인하세요.</p>
+          <Link href="/business" className="h6-business-link">대표님 사업운 한 장 무료로 보기 →</Link>
           <Link href="/about">낙찰사주 서비스 소개 →</Link>
         </div>
         <BossCard total={total} />

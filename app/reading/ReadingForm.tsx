@@ -1,6 +1,9 @@
 'use client';
 import ReadingFocus from '@/app/_components/ReadingFocus';
 import { firstReadingSection, type Focus } from '@/lib/reading-focus';
+import { BUSINESS_TOPICS, isBusinessTopic } from '@/lib/business-reading';
+import { readBusinessBirth } from '@/lib/business-device';
+import { gaEvent } from '@/lib/ga';
 import { cleanJourney, type Journey } from '@/lib/funnel';
 import { newJourney, trackFunnel } from '@/lib/funnel-client';
 import PaidReadingPreview from '@/app/_components/PaidReadingPreview';
@@ -188,10 +191,12 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         setTargets(prev => [...prev.filter(x => x.kind !== ck), { kind: ck, name: cn || '', date: cd }]);
       }
       // 닮은 CEO(/ceo)에서 넘어온 경우 대표 생년월일·성함 프리필
-      const b = p.get('b'), n = p.get('n');
+      const fromBusiness = p.get('from') === 'business';
+      const transfer = fromBusiness ? readBusinessBirth(p.get('h')) : null;
+      const b = transfer?.birth ?? p.get('b'), n = p.get('n');
       if (b && /^\d{4}-\d{2}-\d{2}$/.test(b)) {
-        const cal = p.get('cal') === 'lunar' ? 'lunar' : 'solar';
-        const leap = cal === 'lunar' && p.get('leap') === '1';
+        const cal = transfer?.cal ?? (p.get('cal') === 'lunar' ? 'lunar' : 'solar');
+        const leap = transfer?.leap ?? (cal === 'lunar' && p.get('leap') === '1');
         const time = validBirthTime(p.get('time')) ? p.get('time')! : '';
         const gender = p.get('gender');
         setF(s => ({ ...s, birth: b, name: n || s.name, cal, leap, time, timeMode: time ? 'Y' : 'N', sijin: -1, gender: gender === 'M' || gender === 'F' ? gender : s.gender }));
@@ -200,7 +205,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         setEntrySource(p.get('cat') === 'daepyo' && (source === 'home' || source === 'ceo' || source === 'sajang') ? source : '');
       }
       // 다른 화면(발주처 지도 등)에서 이미 넣은 대표 생년월일이 있으면 채워 둔다. 같은 걸 두 번 넣게 하지 않는다(2026-10-23).
-      else {
+      else if (!fromBusiness) {
         try {
           migrateLegacy();
           const me = peopleOf('self')[0];
@@ -369,6 +374,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       const r = await requestReading<Result & { token?: string; label?: string }>(body, controller);
       setTok(r.reportId, r.token);   // 접근토큰 로컬 보관(비회원 리포트 IDOR 방어)
       setRes(r);
+      if (!r.admin && r.focus && isBusinessTopic(r.focus.id)) gaEvent('business_report_view', { topic: r.focus.id, cat });
       markResultSeen();   // 홈 화면 추가 권유는 결과를 본 사람에게만
       // 관리자는 서버가 레벨 2로 본문을 만들어 보낸다. 그 값을 그대로 받아야
       // 배지(자물쇠/열림)와 본문이 같은 기준으로 그려진다.
@@ -376,7 +382,9 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       // 보관함 기록 (이 기기 · 로그인 시 계정) + 저장된 사주/대상 서버 기록(best-effort)
       recordReport({ id: r.reportId, label: r.label || r.title, when: Date.now(), unlocked: false });
       setSavedResult(listVault().some(item => item.id === r.reportId));
-      fetch('/api/charts', { method: 'POST', body: JSON.stringify({ kind: 'self', name: f.name, birth_date: f.birth, birth_time: f.timeMode === 'N' ? null : effTime, calendar: f.cal, is_leap: f.leap }) }).catch(() => {});
+      if (new URLSearchParams(window.location.search).get('from') !== 'business') {
+        fetch('/api/charts', { method: 'POST', body: JSON.stringify({ kind: 'self', name: f.name, birth_date: f.birth, birth_time: f.timeMode === 'N' ? null : effTime, calendar: f.cal, is_leap: f.leap }) }).catch(() => {});
+      }
       if (f.legal) fetch('/api/charts', { method: 'POST', body: JSON.stringify({ kind: 'legal', name: f.company, birth_date: f.legal }) }).catch(() => {});
       targets.forEach(t => fetch('/api/charts', { method: 'POST', body: JSON.stringify({ kind: t.kind, name: t.name, birth_date: t.date }) }).catch(() => {}));
       saveSelfProfile(); if (f.legal) saveLegalProfile();
@@ -522,7 +530,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {!res && !confirm && !prog && (<>
         {/* 0. 컨셉 훅: 카테고리별 몰입 배너 */}
         {entrySource && <div className="rd-hook"><b>{entrySource === 'ceo' ? '내가 대표가 된다면, 나의 강점과 일하는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '대표 카드' : entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 확인 후 무료 성향과 유료 풀이 일부를 볼 수 있습니다.</span></div>}
-        {!entrySource && cat && HOOK[cat] && (
+        {isBusinessTopic(focusId) && BUSINESS_TOPICS[focusId].cat === cat && <div className="rd-hook"><b>{BUSINESS_TOPICS[focusId].question}</b><span>대표님 사업운 한 장에서 고른 질문입니다. 대표님의 정보를 확인하고 무료 풀이를 이어 보세요.</span></div>}
+        {!entrySource && !(isBusinessTopic(focusId) && BUSINESS_TOPICS[focusId].cat === cat) && cat && HOOK[cat] && (
           <div className="rd-hook">
             <b>{HOOK[cat].t}</b>
             <span>{HOOK[cat].d}</span>
