@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import DateSelect from '@/app/_components/DateSelect';
 import { BUSINESS_TOPICS, businessBirthError, isBusinessSheet, type BusinessTopic } from '@/lib/business-reading';
+import { PARTNER_EXCERPT, PARTNER_QUESTIONS } from '@/lib/partnership-reading';
 import { businessSaveKey, passBusinessBirth, savedBusiness, type SavedBusiness } from '@/lib/business-device';
 import type { Calendar } from '@/lib/reading-input';
 import { CAT_INFO } from '@/lib/report-categories';
@@ -84,7 +85,28 @@ export default function BusinessReading() {
   }
   const sheet = reading?.sheet;
   const choice = BUSINESS_TOPICS[sheet?.topic ?? topic];
+  const partnership = sheet?.partnership;
   const alreadySaved = !!reading && !!saved && JSON.stringify(reading) === JSON.stringify(saved);
+  const price = CAT_INFO[choice.cat].price.toLocaleString('ko-KR') + '원';
+  const nextReading = sheet && reading && <section className="br-deeper">
+    {partnership && <p className="br-eyebrow">이번 협정 상대까지 함께 보면</p>}
+    <h2>{partnership ? PARTNER_QUESTIONS[partnership.focusId] : choice.product + '으로 이어 보기'}</h2>
+    <p><b>무료로 볼 내용</b> {choice.free}</p>
+    <p><b>상세 풀이 · {price}</b> {choice.paid}</p>
+    {partnership && <details className="br-disclosure" onToggle={e => {
+      if (e.currentTarget.open) gaEvent('business_excerpt_view', { topic: sheet.topic, cat: choice.cat });
+    }}>
+      <summary>{price} 풀이 한 대목 미리 읽기</summary>
+      <p className="br-eyebrow">두 회사 모두 주도권을 잡으려는 조합의 예시</p>
+      <p>{PARTNER_EXCERPT}</p>
+    </details>}
+    {sheet.topic === 'partner' && <p>대표님의 생일과 함께 봅니다. 동업은 상대 대표의 생년월일, 협정은 상대 회사의 설립일을 준비해 주세요.</p>}
+    <button type="button" className="br-primary" onClick={() => {
+      const params = new URLSearchParams({ cat: choice.cat, from: 'business', q: partnership?.focusId ?? sheet.topic });
+      const id = passBusinessBirth(reading.input); if (id) params.set('h', id);
+      gaEvent('business_detail', { topic: sheet.topic, cat: choice.cat }); router.push('/reading?' + params);
+    }}>{partnership ? '상대와의 기본 궁합 무료로 보기' : choice.product + ' 무료 내용 보기 →'}</button>
+  </section>;
 
   return <main className="br-main">
     {!sheet && <header className="br-intro">
@@ -108,31 +130,29 @@ export default function BusinessReading() {
     {sheet && reading && <>
       <article className="br-sheet">
         <header><p>낙찰사주 · {sheet.asOf.replace(/-/g, '. ')} 기준</p><h1 ref={heading} tabIndex={-1}>대표님 사업운 한 장</h1></header>
-        <section className="br-answer"><h2>{choice.question}</h2><p>{sheet.answer}</p></section>
+        <section className="br-answer"><h2>{choice.question}</h2><p className={partnership ? 'br-lead' : undefined}>{sheet.answer}</p>
+          {partnership && <>
+            <p>{partnership.detail}</p><p>{partnership.action}</p>
+            <details className="br-disclosure"><summary>내 사주의 어떤 점을 읽었나요?</summary><p>{partnership.basis}</p></details>
+          </>}
+        </section>
         <dl><dt>대표님의 사업 성향</dt><dd><strong>{sheet.name}</strong> · {sheet.nature}</dd>
           <dt>일할 때 드러나는 강점</dt><dd>{sheet.strong}</dd>
           <dt>조심할 점</dt><dd>{sheet.watch}</dd>
           <dt>{sheet.asOf.slice(0, 4)}년 사업 흐름</dt><dd>{sheet.annual}</dd></dl>
         <p className="br-footnote">{note}</p>
       </article>
+      {partnership && nextReading}
       <section className="br-actions" aria-label="풀이 보관과 공유">
         <div className="br-buttons"><button type="button" onClick={() => { gaEvent('business_print', { topic: sheet.topic }); window.print(); }}>한 장 인쇄</button>
-          <button type="button" onClick={() => { gaEvent('business_share', { topic: sheet.topic }); void shareLink({ title: '대표님 사업운 한 장', text: ['[낙찰사주] 대표님 사업운 한 장 · ' + sheet.asOf, choice.question, sheet.answer, '사업 성향 · ' + sheet.name, '강점 · ' + sheet.strong, '조심할 점 · ' + sheet.watch, sheet.asOf.slice(0, 4) + '년 사업 흐름 · ' + sheet.annual, note].join('\n'), url: window.location.origin + '/business' }); }}>풀이 공유</button>
+          <button type="button" onClick={() => { gaEvent('business_share', { topic: sheet.topic }); void shareLink({ title: '대표님 사업운 한 장', text: ['[낙찰사주] 대표님 사업운 한 장 · ' + sheet.asOf, choice.question, sheet.answer, ...(partnership ? [partnership.detail, partnership.action] : []), '사업 성향 · ' + sheet.name, '강점 · ' + sheet.strong, '조심할 점 · ' + sheet.watch, sheet.asOf.slice(0, 4) + '년 사업 흐름 · ' + sheet.annual, note].join('\n'), url: window.location.origin + '/business' }); }}>풀이 공유</button>
         </div>
         <p>생년월일과 풀이 한 장을 이 브라우저에 저장하면 보관함에서 다시 볼 수 있습니다. 공용 컴퓨터에서는 인쇄나 공유를 이용하세요.</p>
         <button type="button" disabled={alreadySaved} onClick={save}>{alreadySaved ? '이 기기에 저장됨' : saved ? '이 풀이로 바꾸어 저장' : '이 기기에 저장'}</button>
         {alreadySaved && <><Link className="br-vault" href="/vault">보관함 열기</Link><button type="button" className="br-text" onClick={remove}>저장한 풀이 지우기</button></>}
         {notice && <p className="br-notice" role="status">{notice}</p>}
       </section>
-      <section className="br-deeper"><h2>{choice.product}으로 이어 보기</h2>
-        <p><b>무료로 볼 내용</b> {choice.free}</p><p><b>상세 풀이 · {CAT_INFO[choice.cat].price.toLocaleString('ko-KR')}원</b> {choice.paid}</p>
-        {sheet.topic === 'partner' && <p>동업은 상대 대표의 생년월일, 회사 간 협정은 상대 회사의 설립일을 준비해 주세요.</p>}
-        <button type="button" className="br-primary" onClick={() => {
-          const params = new URLSearchParams({ cat: choice.cat, from: 'business', q: sheet.topic });
-          const id = passBusinessBirth(reading.input); if (id) params.set('h', id);
-          gaEvent('business_detail', { topic: sheet.topic, cat: choice.cat }); router.push('/reading?' + params);
-        }}>{choice.product} 무료 내용 보기 →</button>
-      </section>
+      {!partnership && nextReading}
       <button className="br-text" type="button" onClick={edit}>다른 질문이나 생년월일로 보기</button>
     </>}
   </main>;

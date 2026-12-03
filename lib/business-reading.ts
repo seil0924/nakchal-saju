@@ -1,4 +1,5 @@
 import { birthDateError, relatedSolarDate, type Calendar } from './reading-input';
+import { isPartnerFocus, type Partnership } from './partnership-reading';
 
 export const BUSINESS_TOPICS = {
   annual: {
@@ -21,6 +22,10 @@ export type BusinessTopic = keyof typeof BUSINESS_TOPICS;
 export function isBusinessTopic(key: unknown): key is BusinessTopic {
   return typeof key === 'string' && Object.prototype.hasOwnProperty.call(BUSINESS_TOPICS, key);
 }
+export function businessTopicOfFocus(id: unknown): BusinessTopic | undefined {
+  if (isBusinessTopic(id)) return id;
+  if (isPartnerFocus(id)) return 'partner';
+}
 export type BusinessBirth = { birth: string; cal: Calendar; leap: boolean };
 export function businessBirthError(input: BusinessBirth, today: string): string {
   const { birth, cal, leap } = input;
@@ -29,10 +34,16 @@ export function businessBirthError(input: BusinessBirth, today: string): string 
 export type BusinessSheet = {
   topic: BusinessTopic; asOf: string; name: string; nature: string;
   strong: string; watch: string; annual: string; answer: string;
+  partnership?: Partnership;
 };
 export function isBusinessSheet(value: unknown): value is BusinessSheet {
   if (!value || typeof value !== 'object') return false;
   const s = value as Partial<BusinessSheet>;
+  if (s.partnership !== undefined) {
+    const p = s.partnership;
+    if (s.topic !== 'partner' || !p || !isPartnerFocus(p.focusId)
+      || ![p.detail, p.action, p.basis].every(v => typeof v === 'string' && v.length > 0)) return false;
+  }
   return isBusinessTopic(s.topic) && typeof s.asOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.asOf)
     && [s.name, s.nature, s.strong, s.watch, s.annual, s.answer].every(v => typeof v === 'string' && v.length > 0);
 }

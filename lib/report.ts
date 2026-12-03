@@ -1,10 +1,10 @@
 // lib/report.ts — 명식 입력 → 섹션 리포트 (서버 전용)
 import 'server-only';
-import { entryQuestion, type Focus } from './reading-focus';
+import { CEO_ROLE_FOCUS, entryQuestion, type Focus } from './reading-focus';
 import { cleanJourney, type Journey } from './funnel';
 import { chartFromBirth, compute, todayPillar, sajuYearOf, sajeong, wonguk, seunOf, type Chart, type Pillar, type Seun } from './engine';
 import { buildTiered, reportHeroFor, taekilPaidPreview, type Section, type Hero } from './report-copy';
-import { representativePaidPreview } from './interpretation-copy';
+import { ceoRoleChapter, representativePaidPreview } from './interpretation-copy';
 import type { PaidPreview } from './paid-preview';
 import { catMks } from './report-categories';
 import { taekSection, type JariInput } from './taek-report';
@@ -122,6 +122,17 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const fullSecs = filt(buildTiered(c, today, s, worry, cli, legal, partner, ally, names, daeunMeta, nowYMD, 2, selYear, seunSelf, cc, true));
   if (taek) fullSecs.push({ mk: '宅', free: false, tier: 'full', t: taek.t, html: taek.html, teaser: taek.teaser });
   fullSecs.push(...bigyoSecs(2));
+  const role = input.cat === 'daepyo' && (input.focus?.id ?? input.focusId) === CEO_ROLE_FOCUS ? ceoRoleChapter(c) : null;
+  if (role) {
+    for (const list of [sections, fullSecs]) {
+      const chapter = list.find(sec => sec.mk === role.preview.sectionMk);
+      if (chapter) {
+        chapter.t = '협업 · 직접 맡을 일과 담당자에게 넘길 일';
+        chapter.teaser = role.preview.next.join(' · ');
+        if (chapter.html) chapter.html = role.html + chapter.html;
+      }
+    }
+  }
   const items = fullSecs.reduce((n, sec) => n + (sec.html.match(/<p|<div class="cbrow|<div class="ssrow/g) || []).length, 0);
   const meta = { chapters: fullSecs.length, items };
 
@@ -141,7 +152,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const title = `${input.name ? input.name + ' 대표님' : '대표님'}의 사주 리포트`;
   // 미리보기는 해당 상품이 실제로 잠긴 경우에만 제공한다. 구매 후에는 null로 지워진다.
   const locked = (mk:string) => sections.some(sec => sec.mk===mk && !sec.html && !sec.free);
-  const purchasePreview = input.cat==='daepyo' && locked('決') ? representativePaidPreview(c)
+  const purchasePreview = input.cat==='daepyo' && locked(role?.preview.sectionMk ?? '決') ? (role?.preview ?? representativePaidPreview(c))
     : (!input.cat || input.cat==='sajeong') && locked('擇') ? taekilPaidPreview(c,ky,km,kd) : null;
   const requested = entryQuestion(input.focusId, input.cat, !!input.ally && !input.partner);
   const fallback = input.focusId !== 'preview' ? null : input.cat === 'daepyo' ? representativePaidPreview(c) : input.cat === 'sajeong' ? taekilPaidPreview(c,ky,km,kd) : null;

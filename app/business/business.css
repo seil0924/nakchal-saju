@@ -44,6 +44,9 @@
 .br-vault { display: inline-flex; align-items: center; min-height: 48px; margin-inline: 10px; color: #204c47; text-decoration: underline; }
 .br-deeper { padding: 22px; background: #f1f5f4; border-radius: 10px; }
 .br-deeper b { display: block; }
+.br-lead { font-size: 1.12em; font-weight: 700; }
+.br-main .br-eyebrow { margin: 0 0 5px; font-size: 16px; color: #405e55; }
+.br-disclosure summary { min-height: 48px; padding-block: 9px; color: #204f48; font-weight: 700; cursor: pointer; }
 .br-notice { margin-top: 12px !important; color: #245b4c; }
 @media (max-width: 420px) {
   .br-main { padding-inline: 12px; }
@@ -60,4 +63,5 @@
   .br-sheet { font-size: 13pt; line-height: 1.5; border: 0; border-top: 2pt solid #275854; padding: 8mm 0 0; }
   .br-sheet h1 { font-size: 24pt; }
   .br-sheet h2 { font-size: 17pt; }
+  .br-sheet .br-disclosure { display: none !important; }
 }

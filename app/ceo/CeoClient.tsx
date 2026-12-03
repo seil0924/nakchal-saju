@@ -1,11 +1,8 @@
 'use client';
-import { useEntryJourney } from '@/app/_components/FunnelObserver';
-import { trackFunnel } from '@/lib/funnel-client';
-import { ENTRY_QUESTIONS } from '@/lib/reading-focus';
+import CeoRoleReading, { type CeoBirth } from '@/app/_components/CeoRoleReading';
+import type { CeoRoleIntro } from '@/lib/interpretation-copy';
 import { useState } from 'react';
 import Link from 'next/link';
-import { CAT_INFO } from '@/lib/report-categories';
-import { won } from '@/lib/constants';
 import { EL_HEX } from '@/lib/preview';
 import { sealSvg } from '@/lib/seal';
 import RiteProgress from '@/app/_components/RiteProgress';
@@ -20,7 +17,8 @@ const CEO_STEPS = [
 ];
 
 type Twin = {
-  leadership: { label: string; themes: { label: string; strength: string }[]; mixed: boolean };
+  leadership: { delegation: CeoRoleIntro };
+  input: CeoBirth;
   type: string; typeDesc: string; good: string; risk: string; way: string; me: number;
   myeong: string; user: string; biz: string; hope: string;
   myPills: string; myDist: number[]; level: 'twin' | 'near' | 'none'; count: number; matched: string[];
@@ -69,7 +67,7 @@ export default function CeoTwin() {
       if (!r.ok) throw new Error();
       const j = await r.json();
       await minWait;
-      setRes(j);
+      setRes({ ...j, input: f });
       setTimeout(() => document.getElementById('twinres')?.scrollIntoView({ behavior: 'smooth' }), 60);
     } catch { setErr('결과를 뽑는 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.'); }
     finally { setBusy(false); setProg(false); }
@@ -159,9 +157,6 @@ export default function CeoTwin() {
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  const journey = useEntryJourney('ceo', res ? [f.birth, f.cal, f.leap].join('|') : null);
-  const bridge = '/reading?' + new URLSearchParams({ cat: 'daepyo', b: f.birth, n: f.name, cal: f.cal, leap: f.cal === 'lunar' && f.leap ? '1' : '0', from: 'ceo', q: 'ceo', ...(journey ? { j: journey.id } : {}) }).toString();
-
   return (
     <div className="app">
       <SiteTop />
@@ -226,7 +221,8 @@ export default function CeoTwin() {
               </div>
             </div>
 
-            <a className="prp-jump no-print" href="#ceo-leadership">내가 대표가 된다면? 내 스타일 보기 ↓</a>
+            <CeoRoleReading input={res.input} intro={res.leadership.delegation} ceo={res.tycoon.name}
+              commonSign={res.matched.find(s => s.endsWith(' 주도')) ?? res.matched[0]} />
 
             {/* 거장 프로필: 상징·분야·전성기 규모·연혁 (이미지처럼 각인) */}
             {res.profile && (
@@ -283,27 +279,6 @@ export default function CeoTwin() {
                 <p className="wmsum">그래서 대표님과 <b>{res.tycoon.name}</b>은 <b>같은 자리에서 강하고, 같은 자리에서 비고, 같은 방식으로 판단</b>합니다. 사주가 닮으면: 세상을 보는 눈과 결정하는 습관이 닮습니다. 생각이 비슷하게 느껴지셨다면, 그건 우연이 아닙니다.</p>
               </div>
             )}
-
-            <section id="ceo-leadership" className="paid-reading-preview" aria-labelledby="ceo-leadership-title">
-              <p className="prp-eyebrow">닮은 CEO 다음에는, 내 이야기</p>
-              <h2 id="ceo-leadership-title">{ENTRY_QUESTIONS.ceo.question}</h2>
-              <p className="prp-reason">{res.tycoon.name}{gwa(res.tycoon.name)} 닮은 점을 살펴봤습니다. 이번에는 내 사주 구성으로 일하고 사람을 이끄는 방식을 봅니다.</p>
-              <div className="prp-excerpt">
-                <span className="prp-label">내 대표 스타일 · 무료 맛보기</span>
-                <h3>{res.leadership.mixed ? '여러 성향을 함께 쓰는 대표 스타일' : res.leadership.label + ' 중심의 대표 스타일'}</h3>
-                {res.leadership.themes.map(theme => <p key={theme.label}><b>{theme.label}</b><br />{theme.strength}에 힘을 쓰는 모습으로 풀이합니다.</p>)}
-                <p className="prp-scope">{res.leadership.mixed ? '같은 비중의 성향이 있어 함께 읽습니다. ' : ''}태어난 시간을 제외한 구성입니다. 성공 여부를 예측하는 결과는 아닙니다.</p>
-              </div>
-              <h3 className="prp-next-title">내 스타일을 더 살펴보면</h3>
-              <ul>
-                <li>내 강점은 어떤 상황에서 부담으로 바뀔까요?</li>
-                <li>함께 일할 때 역할과 책임은 어떻게 나눌까요?</li>
-                <li>서로 다른 성향을 상황에 맞게 어떻게 쓸까요?</li>
-              </ul>
-              <Link className="prp-open ceo-next-link" href={bridge} onClick={() => trackFunnel(journey, 'bridge_click')}>내 대표 성향 무료로 이어 보기 →</Link>
-              <p className="prp-scope">입력한 생년월일과 양력·음력 구분이 이어집니다. 다음 화면에서 정보를 확인해주세요.</p>
-              <p className="prp-scope">기본 성향은 무료입니다. 자세한 적용 방법과 전체 풀이는 {won(CAT_INFO.daepyo.price)} · 선택 시 1회 결제합니다.</p>
-            </section>
 
             <div className="sharewrap">
               <button className="sharebtn primary" onClick={() => share()}>결과 링크 공유<span style={{ fontWeight: 500, fontSize: 13, display: 'block', marginTop: 2 }}>카카오톡 · 문자</span></button>

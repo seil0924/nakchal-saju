@@ -3,13 +3,15 @@
 // 거장 명식을 다 보여 준 뒤, 같은 자리에서 내 명식으로 넘어오게 한다.
 // 다른 화면으로 보내 다시 입력시키면 검색으로 온 사람은 떠난다. 여기서 견주고, 결과에서 무료 명식으로 잇는다.
 import { useState } from 'react';
-import Link from 'next/link';
 import DateSelect from '@/app/_components/DateSelect';
+import CeoRoleReading from './CeoRoleReading';
+import type { CeoRoleIntro } from '@/lib/interpretation-copy';
 import { josa } from '@/lib/josa';
 import './person.css';
 
 type Row = { key: string; label: string; me: string; them: string; same: boolean };
 type Res = {
+  birth: string; delegation: CeoRoleIntro;
   myPills: string; type: string; year: number;
   verdict: { key: string; title: string; body: string; jae: number; power: number; sik: number; gwan: number; str?: { ryeong: boolean; ji: boolean; se: boolean } };
   total: number; top: { label: string; score: number }[]; hidden: number;
@@ -35,7 +37,7 @@ export default function BizCheck({ name, tycoon }: { name: string; tycoon: strin
     try {
       const r = await fetch('/api/biz-check', { method: 'POST', body: JSON.stringify({ birth, tycoon }) });
       if (!r.ok) throw new Error();
-      setRes(await r.json());
+      setRes({ ...await r.json(), birth });
       setTimeout(() => document.getElementById('bz-res')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     } catch { setErr('결과를 뽑지 못했습니다. 잠시 뒤에 다시 눌러주세요.'); }
     setBusy(false);
@@ -47,10 +49,10 @@ export default function BizCheck({ name, tycoon }: { name: string; tycoon: strin
       <p className="tw-kick">{name}의 명식을 보셨다면, 이제 대표님 차례입니다</p>
       <h2 id="bz-h" className="tw-h">대표님은 사업을 해도 되는 사주일까요?</h2>
       <p className="tw-sub">생년월일만 넣으면 버는 방식과 사업 그릇 점수, {name}{josa(name, '와')} 닮은 정도가 바로 나옵니다. 가입 없이 무료입니다.</p>
-      <div className="tw-form">
-        <DateSelect value={birth} onChange={setBirth} yearFrom={1930} yearTo={2012} />
+      <fieldset className="tw-form" aria-label="CEO와 내 사주 비교" disabled={busy}>
+        <DateSelect value={birth} onChange={value => { setBirth(value); setRes(null); setErr(''); }} yearFrom={1930} yearTo={2012} />
         <button type="button" className="tw-go" onClick={go} disabled={busy}>{busy ? '계산하는 중' : '내 사주로 보기'}</button>
-      </div>
+      </fieldset>
       {err && <p className="tw-err" role="alert">{err}</p>}
 
       {res && v && (
@@ -87,10 +89,7 @@ export default function BizCheck({ name, tycoon }: { name: string; tycoon: strin
           )}
 
           <p className="tw-note">대표님 일주는 <b>{res.myPills}</b>, 대표 유형은 <b>{res.type}</b>입니다.</p>
-          <Link className="tw-cta" href={`/reading?cat=daepyo&b=${birth}`}>
-            내 명식 전체 무료로 보기
-            <small>방금 넣은 생년월일 그대로 · 6대 축 전체와 대표 유형까지</small>
-          </Link>
+          <CeoRoleReading input={{ birth: res.birth, cal: 'solar', leap: false }} intro={res.delegation} ceo={name} />
         </div>
       )}
     </section>

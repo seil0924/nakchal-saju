@@ -1,7 +1,10 @@
-import { BUSINESS_TOPICS, isBusinessTopic } from './business-reading';
+import { BUSINESS_TOPICS, businessTopicOfFocus } from './business-reading';
+import { isPartnerFocus, PARTNER_QUESTIONS } from './partnership-reading';
 
+export const CEO_ROLE_FOCUS = 'ceo-role';
 export const ENTRY_QUESTIONS = {
   ceo: { question: '내가 대표가 된다면 어떤 스타일일까요?', mk: '方' },
+  [CEO_ROLE_FOCUS]: { question: '내가 대표라면 어디까지 직접 맡아야 할까?', mk: '人' },
   bi: { question: '내 추진력은 언제 강점이 되고, 언제 무리가 될까요?', mk: '人' },
   sik: { question: '아이디어를 실행하는 힘, 어디까지 직접 맡는 게 좋을까요?', mk: '人' },
   jae: { question: '기회를 알아보는 감각과 감당할 범위는 어떻게 나눌까요?', mk: '財' },
@@ -10,9 +13,11 @@ export const ENTRY_QUESTIONS = {
 } as const;
 export type Focus = { id: string; question: string; mk: string; open: boolean };
 export function entryQuestion(id: unknown, cat?: string, allyOnly = false) {
-  if (isBusinessTopic(id)) {
-    const topic = BUSINESS_TOPICS[id];
-    return topic.cat === cat ? { question: topic.question, mk: id === 'partner' && allyOnly ? '協' : topic.mk } : null;
+  const business = businessTopicOfFocus(id);
+  if (business) {
+    const topic = BUSINESS_TOPICS[business];
+    if (topic.cat !== cat) return null;
+    return { question: isPartnerFocus(id) ? PARTNER_QUESTIONS[id] : topic.question, mk: business === 'partner' && allyOnly ? '協' : topic.mk };
   }
   if (cat !== 'daepyo') return null;
   return typeof id === 'string' && Object.prototype.hasOwnProperty.call(ENTRY_QUESTIONS, id) ? ENTRY_QUESTIONS[id as keyof typeof ENTRY_QUESTIONS] : null;

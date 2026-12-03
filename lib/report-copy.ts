@@ -11,6 +11,7 @@ import { CAT_INFO } from './report-categories';
 import { representativeSections } from './interpretation-copy';
 import { interpretChart } from './saju-interpretation';
 import type { PaidPreview } from './paid-preview';
+import { PARTNER_EXCERPT } from './partnership-reading';
 // 서버는 UTC 라 new Date() 의 날짜가 한국 새벽에 하루 늦다. 날짜는 한국 기준으로만 읽는다.
 const kstNow=()=>{const [y,m,d]=kstYmd().split('-').map(Number);return {y,m,d};};
 import { radarSvg, barsSvg, lineSvg, ringSvg } from './report-charts';
@@ -274,7 +275,7 @@ const HYEOPJEONG={
    p:['우리 법인의 <b>{M}</b> 기운이 상대 회사의 <b>{O}</b> 기운을 다스립니다. 명리로 <b>재성</b>입니다. 우리가 주도권을 쥐는 결합이라 주관사·대표사 포지션이 자연스럽습니다.','지분·의사결정을 우리 우위로 가져가되, 상대의 몫과 역할을 계약서에 분명히 보장해야 공사 후반까지 관계가 갑니다.','우리가 판을 짜고 상대가 실무를 대는 구조일 때 수익성이 가장 좋습니다.']},
  bi:{g:'比',grade:'대등',score:'보통',gc:'#6f6a5c',
    t:'체급이 비슷해 주관사를 다투는 결합',
-   p:['두 회사가 같은 <b>{M}</b> 기운입니다. 체급과 색깔이 비슷한 결합입니다. 명리로 <b>비겁</b>입니다. 대등해서 주관사 자리와 지분을 놓고 부딪히기 쉽습니다.','공동도급 지분·대표사·정산 방식을 계약서로 못박지 않으면, 공사 후반 준공·정산 단계에서 반드시 분쟁 소지가 생깁니다.','강점이 겹치니, 공종이나 구간을 아예 갈라 맡아야 중복과 마찰을 줄입니다.']},
+   p:['대표님의 생일과 상대 회사의 설립일에는 같은 <b>{M}</b> 기운이 있습니다. 명리에서는 이를 <b>비겁</b>이라 하고, 양쪽이 대등하게 현장을 이끌려는 조합으로 읽습니다.','두 회사 모두 같은 공종에 자신이 있으면 주관사 자리나 지분을 놓고 의견이 갈릴 수 있습니다. 협정 전에 맡을 구간과 정산 방식을 함께 정해 보세요.',PARTNER_EXCERPT]},
  sik:{g:'食',grade:'베풂',score:'노력 필요',gc:'#b5402f',
    t:'우리가 기술·인력을 더 대는 결합',
    p:['우리 법인의 <b>{M}</b> 기운이 상대 회사의 <b>{O}</b> 기운으로 흘러 나갑니다. 명리로 <b>식상</b>입니다. 우리가 기술·인력·실무를 더 대주는 결합입니다.','우리가 실질을 끌고 상대가 이름·자격을 대는 구조라면 맞물리지만, 소모가 크니 수수료·정산 조건을 냉정하게 잡는 편이 낫습니다.','당장의 도급 실적보다, 우리 기술이 다음 수주로 이어지는 레퍼런스가 되는지를 보고 결정해 두면 좋습니다.']},
@@ -502,13 +503,14 @@ function daeunDeepHtml(d:any, legalName:string, curYear:number){
 }
 
 // 궁합 무료 장 — 점수·등급·첫 문단까지. 역할·적합도·3계는 유료 장에 있다.
+const allyBasis = '<p class="twinnote">우리 쪽은 대표님의 생년월일, 상대 쪽은 회사 설립일을 기준으로 풀이했습니다.</p>';
 function compatFreeHtml(cm:any,c:any,otherLabel:string,kind:string){
   const meCol=EL_HEX[GAN_ELc[c.dGan]],otCol=EL_HEX[cm.oel];
   return `<div class="cverdict">`+
     `<div class="cvs"><div class="cnm">대표님</div><div class="cpl" style="background:${meCol}">${pil(c.dGan,c.dZhi)}</div></div>`+
     `<div class="cvscore"><div class="n cvring">${ringSvg(cm.score2,cm.gc,84)}</div><div class="g2" style="color:${cm.gc}">${cm.grade}</div></div>`+
     `<div class="cvs"><div class="cnm">${otherLabel}</div><div class="cpl" style="background:${otCol}">${cm.pills}</div></div>`+
-  `</div>`+`<p>${cm.paras[0]||''}</p>`+
+  `</div>`+(kind === '협정' ? allyBasis : '')+`<p>${cm.paras[0]||''}</p>`+
     `<p class="jinhook">이 ${kind}${josa(kind, '이')} 오래 가려면 무엇을 누가 맡아야 하는지 봅니다. <b>장기 적합도 ${QV(2)}</b>, <b>역할 분담 ${QV(4)}</b>, 관계가 상하는 지점은 아래에서 열립니다.</p>`;
 }
 // 궁합 히어로 — 대표↔상대 명식 나란히 + 큰 점수 (사주아이식 극화)
@@ -535,7 +537,7 @@ function compatBlock(cm,c,otherLabel,ctx?,stepTitle?){
     `<div class="cvs"><div class="cnm">대표님</div><div class="cpl" style="background:${meCol}">${pil(c.dGan,c.dZhi)}</div></div>`+
     `<div class="cvscore"><div class="n cvring">${ringSvg(cm.score2,cm.gc,84)}</div><div class="g2" style="color:${cm.gc}">${cm.grade}</div></div>`+
     `<div class="cvs"><div class="cnm">${otherLabel}</div><div class="cpl" style="background:${otCol}">${cm.pills}</div></div>`+
-  `</div>`+yearLine+P(cm.paras)+deep;
+  `</div>`+yearLine+(ctx === 'ally' ? allyBasis : '')+P(cm.paras)+deep;
 }
 function compat(meChart,clientChart,seun?){return compatWith(meChart,clientChart,CO,'대표님','발주처',seun);}
 // 발주처 — 무료 기본(점수+기관 특성+요약 1문단) / 프리미엄(3계·시나리오·주의신호·세운)

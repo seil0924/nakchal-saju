@@ -2,8 +2,9 @@ import 'server-only';
 import { GAN, ZHI } from './manse-core';
 import type { Chart, Seun, Sajeong } from './engine';
 import type { Section } from './report-copy';
-import { GROUPS, elementName, interpretChart, periodReading } from './saju-interpretation';
+import { GROUPS, elementName, interpretChart, periodReading, type Interpretation } from './saju-interpretation';
 import type { PaidPreview } from './paid-preview';
+import { CEO_ROLE_FOCUS, ENTRY_QUESTIONS } from './reading-focus';
 
 export function representativePaidPreview(c: Chart): PaidPreview {
   const a = interpretChart(c);
@@ -27,6 +28,69 @@ export function representativePaidPreview(c: Chart): PaidPreview {
 const escape = (s: string) => s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]!));
 const p = (...texts: string[]) => texts.map(t => `<p>${escape(t)}</p>`).join('');
 const cards = (rows: { title: string; body: string }[]) => `<div class="interpretation-cards">${rows.map(r => `<div class="interpretation-card"><h3>${escape(r.title)}</h3>${p(r.body)}</div>`).join('')}</div>`;
+
+type RoleExample = { scene: string; keep: string; handoff: string; returnWhen: string };
+const roleExamples: Record<(typeof GROUPS)[number], RoleExample> = {
+  비겁: {
+    scene: '회의에서 다들 서로 눈치를 볼 때 “제가 먼저 해보죠”라는 말이 나오시나요? 첫 방향은 대표님이 정하고, 그다음 한 구간은 맡을 사람의 이름을 정해 보세요.',
+    keep: '두 팀이 각자 다른 일을 먼저 하려는 아침이라면, 오늘 어느 현장을 먼저 열지는 대표님이 정할 만합니다. 두 현장에 쓸 수 있는 장비가 한 대뿐일 때처럼 양쪽 사정을 함께 봐야 하는 결정이 대표님 몫입니다.',
+    handoff: '우선순위를 정했다면 장비를 부르고 시간을 맞추는 연락은 한 사람에게 모아 보세요. “오전에는 A현장이 먼저입니다. 도착 시간은 현장끼리 맞추고 제게는 결과만 알려주세요”라고 건넬 수 있습니다.',
+    returnWhen: '두 현장에서 같은 장비를 다시 요구하거나 먼저 하기로 한 현장의 약속을 바꿔야 할 때 돌아오면 됩니다. 정한 순서대로 일이 굴러가는 동안에는 담당자가 자기 이름으로 마무리하게 두세요.',
+  },
+  식상: {
+    scene: '직원이 방법을 물어보면, 설명하다 어느새 대표님이 공구를 잡고 계신가요? 첫 구간은 직접 보여주고, 같은 작업을 하는 두 번째 구간은 직원 손으로 끝내게 해 보세요.',
+    keep: '새 공법을 처음 쓰는 날에는 첫 구간의 마감 상태를 직접 확인해 보세요. 대표님 눈에만 보이는 차이 하나를 사진에 표시하면, 다음 구간부터는 직원도 같은 기준으로 판단할 수 있습니다.',
+    handoff: '두 번째 구간에서는 담당자에게 “이 기준으로 마무리해 보고, 손을 다시 봐야 할 곳을 한 군데만 짚어 주세요”라고 맡겨 보세요. 담당자가 기준을 설명할 수 있으면 다음 작업부터는 설명과 확인도 함께 넘길 수 있습니다.',
+    returnWhen: '자재나 도면이 바뀌어 첫 구간의 기준을 그대로 쓸 수 없을 때 다시 나서세요. 새 기준만 함께 정하고, 이어지는 반복 작업은 원래 담당자에게 돌려주면 됩니다.',
+  },
+  재성: {
+    scene: '견적 합계는 같은데 한쪽에 빠진 비용이 먼저 눈에 들어오시나요? 어느 조건까지 받아들일지는 직접 정하고, 견적을 한 줄씩 대조하는 일은 담당자에게 맡겨 보세요.',
+    keep: '이번 일을 받을 때 지켜야 할 조건 하나를 직접 정해 보세요. “장비 대기료가 생기면 누가 부담하는지 먼저 확인한다”처럼 담당자가 견적서를 보고 판단할 수 있는 기준이면 충분합니다.',
+    handoff: '담당자에게 두 견적의 차이를 한 장에 정리해 달라고 해보세요. 항목 이름만 다른 것은 담당자가 맞추고, 실제로 회사 몫이 달라지는 줄에만 표시해 달라고 하면 됩니다.',
+    returnWhen: '담당자가 표시한 차이 때문에 처음 합의한 비용 부담이나 지급 시점을 바꿔야 할 때 대표님이 다시 살펴보세요. 같은 기준 안의 확인은 담당자 선에서 마칠 수 있습니다.',
+  },
+  관성: {
+    scene: '공정표에 담당자가 비어 있는 칸을 보면 내 이름부터 넣으시나요? 마지막에 누가 확인할지는 직접 정하고, 날짜별 진행 연락은 그 일을 맡은 사람이 하게 해 보세요.',
+    keep: '여러 업체가 이어서 일하는 공정이라면, 다음 팀이 들어와도 되는 조건과 그 판단을 맡을 사람까지 정해 보세요. 이 약속이 있으면 대표님이 현장마다 전화를 돌릴 일이 줄어듭니다.',
+    handoff: '각 팀이 자기 칸에 완료 시간과 인계받을 사람을 직접 적도록 맡겨 보세요. “정해진 시간 안이면 다음 팀에 바로 알리고, 시간이 넘어갈 때 저에게 알려주세요”라고 말할 수 있습니다.',
+    returnWhen: '한 팀의 지연이 다른 업체와 한 약속까지 바꾸거나, 두 담당자가 서로 상대의 결정이라고 할 때 나서 보세요. 엇갈린 책임을 한 번 정리한 뒤 연락은 다시 담당자에게 넘기면 됩니다.',
+  },
+  인성: {
+    scene: '다들 서류를 덮은 뒤에도 도면의 작은 표시 하나가 마음에 걸리시나요? 해석이 갈리는 조건은 직접 보고, 자료를 모아 서로 다른 부분을 찾는 일은 나눠 보세요.',
+    keep: '설계도와 내역서의 작업 범위가 다르게 읽힌다면, 어느 내용을 상대에게 확인해야 하는지 대표님이 정해 보세요. 질문 하나가 분명하면 자료 전체를 혼자 다시 읽을 필요가 줄어듭니다.',
+    handoff: '담당자에게는 “두 문서에서 다른 줄과 해당 도면 번호를 한 장에 모아 주세요”라고 부탁해 보세요. 근거가 모인 뒤 함께 답을 고르면 검토와 실행이 이어집니다.',
+    returnWhen: '상대의 회신으로도 작업 범위가 두 가지로 읽힐 때 다시 판단해 보세요. 뜻이 분명한 나머지 항목은 미리 정한 시간까지 담당자가 진행하도록 두면 됩니다.',
+  },
+};
+
+function roleBasis(a: Interpretation) {
+  const groups = a.themes.map(t => t.group).join('·');
+  const pillars = a.hourKnown ? '생년월일과 태어난 시각' : '태어난 시각을 뺀 생년월일';
+  return a.themes.length === 1
+    ? `${pillars}에서 ${groups}의 비중이 가장 커, 이 성향이 드러날 만한 일로 풀었습니다.`
+    : `${pillars}에서 ${groups}의 비중이 같습니다. 함께 나타난 성향을 각각 살펴볼 수 있습니다.`;
+}
+
+export function ceoRoleIntro(a: Interpretation) {
+  return { basis: roleBasis(a), scenes: a.themes.map(t => ({ label: t.label, text: roleExamples[t.group].scene })) };
+}
+export type CeoRoleIntro = ReturnType<typeof ceoRoleIntro>;
+
+export function ceoRoleChapter(c: Chart): { preview: PaidPreview; html: string } {
+  const a = interpretChart(c);
+  const first = a.themes[0];
+  const focus = ENTRY_QUESTIONS[CEO_ROLE_FOCUS];
+  const preview: PaidPreview = {
+    cat: 'daepyo', sectionMk: focus.mk, question: focus.question, reason: roleBasis(a),
+    excerptTitle: first.label + ' · 대표님이 직접 정할 일', excerpt: roleExamples[first.group].keep,
+    next: ['담당자에게 일을 넘길 기준과 실제로 건넬 말', '대표님이 다시 나서서 결정할 상황'],
+  };
+  const html = a.themes.map(t => {
+    const r = roleExamples[t.group];
+    return `<div class="interpretation-card"><h3>${escape(t.label)} · 직접 맡을 일</h3>${p(r.keep)}<h3>담당자에게 넘길 때</h3>${p(r.handoff)}<h3>대표님이 다시 나설 때</h3>${p(r.returnWhen)}</div>`;
+  }).join('');
+  return { preview, html };
+}
 
 /** 공통 분석 결과로 모든 대표 사주 장을 작성한다. 결제 게이팅은 buildReport에서 수행한다. */
 export function representativeSections(c: Chart, s: Sajeong, seun?: Seun, year?: number): Omit<Section, 'free'>[] {

@@ -1,7 +1,7 @@
 'use client';
 import ReadingFocus from '@/app/_components/ReadingFocus';
-import { firstReadingSection, type Focus } from '@/lib/reading-focus';
-import { BUSINESS_TOPICS, isBusinessTopic } from '@/lib/business-reading';
+import { CEO_ROLE_FOCUS, entryQuestion, firstReadingSection, type Focus } from '@/lib/reading-focus';
+import { businessTopicOfFocus } from '@/lib/business-reading';
 import { readBusinessBirth } from '@/lib/business-device';
 import { gaEvent } from '@/lib/ga';
 import { cleanJourney, type Journey } from '@/lib/funnel';
@@ -131,6 +131,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const [more, setMore] = useState(false);
   const [clientPick, setClientPick] = useState(false);   // 발주처 고르기 창(입력 화면 안에서)   // 성함·시간·성별: 접어 두고 필요한 사람만 연다
   const catInfo = isCatKey(cat) ? CAT_INFO[cat] : null;
+  const entryPrompt = focusId === CEO_ROLE_FOCUS || businessTopicOfFocus(focusId) ? entryQuestion(focusId, cat)?.question : null;
   const ui = catUI(cat);   // 카테고리별 UI 스키마(단일 소스)
   // 카테고리 개별 결제가 (카테고리 모드면 단일가, 아니면 sku 기준가)
   const unlockPrice = catInfo ? catInfo.price : 0;   // 카테고리 전용: 무카테고리는 개별 상품으로만 결제
@@ -374,7 +375,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       const r = await requestReading<Result & { token?: string; label?: string }>(body, controller);
       setTok(r.reportId, r.token);   // 접근토큰 로컬 보관(비회원 리포트 IDOR 방어)
       setRes(r);
-      if (!r.admin && r.focus && isBusinessTopic(r.focus.id)) gaEvent('business_report_view', { topic: r.focus.id, cat });
+      const businessTopic = businessTopicOfFocus(r.focus?.id);
+      if (!r.admin && businessTopic) gaEvent('business_report_view', { topic: businessTopic, cat });
       markResultSeen();   // 홈 화면 추가 권유는 결과를 본 사람에게만
       // 관리자는 서버가 레벨 2로 본문을 만들어 보낸다. 그 값을 그대로 받아야
       // 배지(자물쇠/열림)와 본문이 같은 기준으로 그려진다.
@@ -529,9 +531,9 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {err && !modal && <div id="rd-request-error" className="errbox" role="alert" tabIndex={-1}>{err}</div>}
         {!res && !confirm && !prog && (<>
         {/* 0. 컨셉 훅: 카테고리별 몰입 배너 */}
-        {entrySource && <div className="rd-hook"><b>{entrySource === 'ceo' ? '내가 대표가 된다면, 나의 강점과 일하는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '대표 카드' : entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 확인 후 무료 성향과 유료 풀이 일부를 볼 수 있습니다.</span></div>}
-        {isBusinessTopic(focusId) && BUSINESS_TOPICS[focusId].cat === cat && <div className="rd-hook"><b>{BUSINESS_TOPICS[focusId].question}</b><span>대표님 사업운 한 장에서 고른 질문입니다. 대표님의 정보를 확인하고 무료 풀이를 이어 보세요.</span></div>}
-        {!entrySource && !(isBusinessTopic(focusId) && BUSINESS_TOPICS[focusId].cat === cat) && cat && HOOK[cat] && (
+        {entrySource && !entryPrompt && <div className="rd-hook"><b>{entrySource === 'ceo' ? '내가 대표가 된다면, 나의 강점과 일하는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '대표 카드' : entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 확인 후 무료 성향과 유료 풀이 일부를 볼 수 있습니다.</span></div>}
+        {entryPrompt && <div className="rd-hook"><b>{entryPrompt}</b><span>{focusId === CEO_ROLE_FOCUS ? '닮은 CEO' : '대표님 사업운 한 장'}에서 이어 온 질문입니다. 대표님의 정보를 확인하고 무료 풀이를 이어 보세요.</span></div>}
+        {!entrySource && !entryPrompt && cat && HOOK[cat] && (
           <div className="rd-hook">
             <b>{HOOK[cat].t}</b>
             <span>{HOOK[cat].d}</span>
@@ -745,6 +747,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <h2 id="rd-review-title" tabIndex={-1}>입력 내용을 확인해주세요</h2>
           <p className="rd-help">특히 양력·음력과 생년월일이 맞는지 확인해주세요.</p>
           <dl className="rd-summary">
+            {entryPrompt && <div><dt>이어서 볼 질문</dt><dd>{entryPrompt}</dd></div>}
             <div><dt>성함</dt><dd>{f.name}</dd></div>
             <div><dt>생년월일</dt><dd>{displayBirth(f.birth, f.cal, f.leap)}</dd></div>
             <div><dt>태어난 시간</dt><dd>{f.timeMode === 'Y' ? f.time : f.timeMode === 'grid' && f.sijin >= 0 ? `${SIJIN[f.sijin][0]} (${SIJIN[f.sijin][1]})` : '모름 · 생년월일만으로 풀이'}</dd></div>
