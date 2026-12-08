@@ -16,7 +16,7 @@ const PUBLIC_EXACT = new Set<string>([
 // '/en/' 은 통째로 공개다. 영어 페이지를 새로 만들 때마다 여기 적는 걸 잊으면
 // 로그인으로 튕기고, 그 /login 은 robots.txt 가 막고 있어 구글은 "robots.txt 차단"으로 읽는다.
 // 실제로 그렇게 한 번 당했다.
-const PUBLIC_PREFIX = ['/auth', '/api', '/en/', '/zh/', '/product/', '/why/', '/balju/', '/report/', '/ceo/', '/guide/', '/region/', '/industry/', '/glossary/', '/saju/', '/taekil/', '/column/', '/saeobunse/', '/today/'];
+const PUBLIC_PREFIX = ['/fortune/', '/auth', '/api', '/en/', '/zh/', '/product/', '/why/', '/balju/', '/report/', '/ceo/', '/guide/', '/region/', '/industry/', '/glossary/', '/saju/', '/taekil/', '/column/', '/saeobunse/', '/today/'];
 
 export function isPublicPath(rawPath: string): boolean {
   let path = rawPath; try { path = decodeURIComponent(rawPath); } catch {}

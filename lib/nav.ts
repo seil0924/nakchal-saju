@@ -38,8 +38,10 @@ export const FEATURED: NavItem[] = [
 
 export const GROUPS: NavGroup[] = [
   // 2026-12-08 낙찰사주 2.0: 누구나 쓰는 무료 도구 묶음. 기획서 순서대로 여기에 하나씩 더한다(만세력 → 운세 → 궁합 …).
-  { key: 'free', title: '무료 만세력·운세', sub: '생년월일로 내 사주 여덟 글자를 보고 싶을 때', items: [
-    { href: '/manse', label: '무료 만세력', sub: '사주 여덟 글자와 오행, 계산 근거까지', d: IC.year },
+  { key: 'free', title: '무료 만세력·운세', sub: '내 사주 여덟 글자와 오늘, 새해가 궁금할 때', items: [
+    { href: '/manse', label: '무료 만세력', sub: '사주 여덟 글자와 오행, 계산 근거까지', d: IC.cal },
+    { href: '/fortune/today', label: '오늘의 운세', sub: '내 일간과 일지로 보는 오늘·내일·이번 주', d: IC.sun },
+    { href: '/fortune/2027', label: '2027 신년운세', sub: '정미년 한 해와 열두 달의 주제', d: IC.year },
   ] },
   { key: 'boss', title: '나는 어떤 대표인가', sub: '거장과 견주고 내 대표 유형을 알고 싶을 때', items: [
     { href: '/business', label: '대표님 사업운 한 장', sub: '사업 흐름·공동도급·계약 중 궁금한 질문으로 시작', d: IC.company },

@@ -1,0 +1,77 @@
+/* 누구나 읽는 운세(/fortune/today, /fortune/2027, 2026-12-08). 색과 글씨 단계는 ilgan.css 와 같다(흰색·#f4f5f7·파랑, 13·15·17·22).
+   좋은 날 나쁜 날을 색으로 가르지 않는다. 주제 문장만 크게 쓴다. */
+.ft-mine { display: grid; gap: 12px; min-width: 0; }
+.ft-mine p, .ft-mine h2, .ft-mine ol { margin: 0; }
+.ft-mine ol { list-style: none; padding: 0; }
+.ft-wait { min-height: 220px; border-radius: 14px; background: #f4f5f7; }
+.ft-h { font-size: 17px; font-weight: 800; }
+.ft-sub { color: #3a3f47; word-break: keep-all; }
+.ft-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ft-seg button { min-height: 44px; border: 1px solid #cfd4da; border-radius: 10px; background: #fff; color: #58616a; font-size: 15px; font-weight: 700; cursor: pointer; }
+.ft-seg button.on { border-color: #3f6be0; color: #2f56c4; background: #eef2fd; }
+.ft-mine .bdate select { border-color: #cfd4da; }
+.ft-go { min-height: 52px; border: 0; border-radius: 12px; background: #3f6be0; color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
+@media (hover: hover) { .ft-go:hover { background: #2f56c4; } }
+.ft-err { font-size: 14px; font-weight: 700; color: #b3382c; }
+.ft-cap { font-size: 13px; color: #636d77; word-break: keep-all; }
+.ft-cap a { color: #2f56c4; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ft-who { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: #58616a; }
+.ft-who b { color: #1e2124; }
+.ft-who button { min-height: 36px; padding: 0 12px; border: 1px solid #cfd4da; border-radius: 8px; background: #fff; color: #1e2124; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ft-card { display: grid; gap: 8px; padding: 18px; border: 1px solid #e6e8ea; border-radius: 12px; background: #fff; word-break: keep-all; }
+.ft-k { font-size: 13px; font-weight: 700; color: #58616a; }
+.ft-big { font-size: 22px; line-height: 1.35; font-weight: 800; letter-spacing: -.02em; }
+.ft-mid { font-size: 17px; line-height: 1.4; font-weight: 800; }
+.ft-line { color: #3a3f47; }
+.ft-note { padding: 10px 12px; border-radius: 10px; background: #f4f5f7; font-size: 14px; color: #3a3f47; }
+.ft-ask { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: #eef2fd; }
+.ft-ask b { font-size: 13px; font-weight: 700; color: #2f56c4; }
+.ft-week li, .ft-months li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #e6e8ea; }
+.ft-week li:first-child, .ft-months li:first-child { border-top: 0; }
+.ft-week span, .ft-months span { display: grid; font-size: 14px; font-weight: 700; }
+.ft-week small, .ft-months small { font-size: 13px; font-weight: 500; color: #636d77; }
+.ft-week b, .ft-months b { font-weight: 700; word-break: keep-all; }
+.ft-week em { display: inline-flex; align-items: center; height: 22px; margin-left: 8px; padding: 0 7px; border-radius: 6px; background: #f4f5f7; font-style: normal; font-size: 13px; font-weight: 700; color: #58616a; white-space: nowrap; }
+.ft-months { padding: 4px 18px; border: 1px solid #e6e8ea; border-radius: 12px; }
+.ft-months li { grid-template-columns: 132px minmax(0, 1fr); }
+.ft-mine button:focus-visible, .ft-mine a:focus-visible { outline: 3px solid #3f6be0; outline-offset: 2px; }
+
+/* 공개 목록 */
+.ft-app .il-sec { display: grid; gap: 12px; }
+.ft-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ft-list li { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid #e6e8ea; border-radius: 12px; word-break: keep-all; }
+.ft-list .n { font-size: 13px; font-weight: 700; color: #58616a; }
+.ft-list b { font-size: 17px; line-height: 1.4; }
+.ft-list p { margin: 0; font-size: 14px; color: #3a3f47; }
+.ft-year { display: grid; gap: 10px; padding: 18px; border: 1px solid #e6e8ea; border-radius: 12px; scroll-margin-top: 16px; word-break: keep-all; }
+.ft-year h3 { margin: 0; font-size: 13px; font-weight: 700; color: #58616a; }
+.ft-year p { margin: 0; }
+.ft-year details summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #2f56c4; cursor: pointer; }
+.ft-year .ft-months { padding: 0; border: 0; }
+.ft-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ft-jump a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid #dfe7f8; border-radius: 8px; background: #f3f6fd; font-size: 14px; font-weight: 700; color: #2f56c4; text-decoration: none; }
+.ft-faq details { border-top: 1px solid #e6e8ea; }
+.ft-faq details:first-of-type { border-top: 0; }
+.ft-faq summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.ft-faq details p { margin: 0 0 14px; color: #3a3f47; max-width: 720px; word-break: keep-all; }
+.ft-more { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ft-more a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 12px 16px; border: 1px solid #e6e8ea; border-radius: 12px; font-weight: 700; text-decoration: none; }
+.ft-more small { display: block; font-size: 13px; font-weight: 500; color: #636d77; }
+
+/* 넓은 화면: 본문 틀이 넓어지는 900px 부터. 내 운세는 읽기 좋은 폭으로 묶고, 공개 목록은 두 칸. */
+@media (min-width: 900px) {
+  .dmain .app.ft-app { max-width: 960px; }
+  .ft-app .il-hero { padding: 40px 32px 8px; }
+  .ft-app .il-hero h1 { font-size: 27px; }
+  .ft-app .il-sec { padding: 28px 32px; }
+  .ft-mine { max-width: 640px; }
+  .ft-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ft-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* 연간: 일간 열 칸은 본문이 800px 넘는 1160px 부터 두 단으로 흘려 담는다(격자는 줄마다 높이가 맞춰져 빈 칸이 생긴다). */
+@media (min-width: 1160px) {
+  .ft-years { column-count: 2; column-gap: 12px; }
+  .ft-years > .ft-year { break-inside: avoid; margin-bottom: 12px; }
+}
+.ft-years { display: block; }
+.ft-years > .ft-year { margin-bottom: 12px; }
