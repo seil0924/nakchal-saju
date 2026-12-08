@@ -39,7 +39,7 @@ export default function BaziCalc({ lang = 'en' }: { lang?: Lang }) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
     const t = noTime ? null : (time || null);
     const r = resolveBirth(date, t, 'solar', false, place);
-    const c = corePillars(r.y, r.m, r.d, r.hf, r.yaja);
+    const c = corePillars(r.y, r.m, r.d, r.hf, r.yaja, r.jd);
     const [hh, mm] = (t || '12:00').split(':').map(Number);
     const [yy, mo, dd] = date.split('-').map(Number);
     const chart = baziOf(c);

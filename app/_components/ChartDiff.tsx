@@ -73,7 +73,7 @@ export default function ChartDiff({ lang = 'en' }: { lang?: CdLang }) {
 
     // ② 출생지 경도로 진태양시를 내고, 자정을 넘나들면 날짜까지 옮긴다.
     const r = resolveBirth(date, time, 'solar', false, place);
-    const solar = fourOf(corePillars(r.y, r.m, r.d, r.hf, r.yaja));
+    const solar = fourOf(corePillars(r.y, r.m, r.d, r.hf, r.yaja, r.jd));
 
     const shift = solarShiftMin(place, y, m, d, hh, mm);
     const diff = solar.map((p, i) => pair(p) !== pair(plain[i]));

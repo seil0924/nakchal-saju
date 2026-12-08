@@ -6,15 +6,15 @@ export const GAN_ELc=GAN_EL; export const ZHI_ELc=ZHI_EL;
 
 export type PChart = { yGan:number;yZhi:number;mGan:number;mZhi:number;dGan:number;dZhi:number;hGan:number|null;hZhi:number|null;dayMasterEl:number };
 
-export function computePreview(y:number,m:number,d:number,hourFloat:number|null,yaja=false):PChart{
-  return corePillars(y,m,d,hourFloat,yaja) as PChart;
+export function computePreview(y:number,m:number,d:number,hourFloat:number|null,yaja=false,jd?:number):PChart{
+  return corePillars(y,m,d,hourFloat,yaja,jd) as PChart;
 }
 export function chartFromInput(dateISO:string,timeHHMM:string|null,cal:'solar'|'lunar'='solar',isLeap=false):PChart|null{
   if(!dateISO) return null;
   const [yy,mm,dd]=dateISO.split('-').map(Number);
   if(!yy||!mm||!dd) return null;
   const r=resolveBirth(dateISO,timeHHMM,cal,isLeap);
-  return computePreview(r.y,r.m,r.d,r.hf,r.yaja);
+  return computePreview(r.y,r.m,r.d,r.hf,r.yaja,r.jd);
 }
 export function sipsungPreview(c:PChart):number[]{
   const me=c.dayMasterEl;

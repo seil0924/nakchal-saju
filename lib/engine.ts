@@ -12,8 +12,8 @@ export type Chart = {
 };
 
 // 명식(원국) — 공통 코어 + 오행 분포(dist)
-export function compute(y:number,m:number,d:number,hourFloat:number|null,yaja=false):Chart{
-  const p=corePillars(y,m,d,hourFloat,yaja);
+export function compute(y:number,m:number,d:number,hourFloat:number|null,yaja=false,jd?:number):Chart{
+  const p=corePillars(y,m,d,hourFloat,yaja,jd);
   const dist=[0,0,0,0,0];
   dist[GAN_EL[p.yGan]]++;dist[ZHI_EL[p.yZhi]]++;dist[GAN_EL[p.mGan]]++;dist[ZHI_EL[p.mZhi]]++;dist[GAN_EL[p.dGan]]++;dist[ZHI_EL[p.dZhi]]++;
   if(p.hGan!==null){dist[GAN_EL[p.hGan]]++;dist[ZHI_EL[p.hZhi!]]++;}
@@ -28,7 +28,7 @@ export function sajuYearOf(y:number,m:number,d:number):number{
 }
 export function chartFromBirth(dateISO:string,timeHHMM:string|null,cal:'solar'|'lunar'='solar',isLeap=false):Chart{
   const r=resolveBirth(dateISO,timeHHMM,cal,isLeap);
-  return compute(r.y,r.m,r.d,r.hf,r.yaja);
+  return compute(r.y,r.m,r.d,r.hf,r.yaja,r.jd);
 }
 
 export function sipsung(c:Chart):number[]{

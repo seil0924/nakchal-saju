@@ -115,8 +115,11 @@ export function dstShiftMin(p:Birthplace,y:number,m:number,d:number,hh:number,mi
 
 // ── 원국(명식) 공통 계산 — 서버 compute()·클라 computePreview() 공용 ──
 export type CorePillars = { yGan:number;yZhi:number;mGan:number;mZhi:number;dGan:number;dZhi:number;hGan:number|null;hZhi:number|null;dayMasterEl:number };
-export function corePillars(y:number,m:number,d:number,hourFloat:number|null,yaja=false):CorePillars{
-  const lam=sunLongAt(y,m,d,hourFloat);
+// jd: 출생 순간의 율리우스일(UT). resolveBirth 가 출생지 시간대로 구해 준다.
+// 주지 않으면 예전처럼 hourFloat 를 한국 진태양시로 보고 되돌린다. 이 길은 경도 127.5° 에서만 맞는다.
+// 뉴욕 출생이면 13시간 넘게 어긋나서, 절기 가까이 태어난 사람의 년주·월주가 틀렸다(2026-12-08 발견).
+export function corePillars(y:number,m:number,d:number,hourFloat:number|null,yaja=false,jd?:number):CorePillars{
+  const lam=jd!=null?sunLong(jd):sunLongAt(y,m,d,hourFloat);
   let yy=y; if(m<=2 && lam<315) yy=y-1;              // 입춘(315°) 전이면 사주상 전해
   const yGan=((yy-4)%10+10)%10, yZhi=((yy-4)%12+12)%12;
   const mZhi=(2+Math.floor(((lam-315+360)%360)/30))%12, mOrder=(mZhi-2+12)%12, mStart=((yGan%5)*2+2)%10, mGan=(mStart+mOrder)%10;
@@ -132,6 +135,9 @@ export function resolveBirth(dateISO:string,timeHHMM:string|null,cal:'solar'|'lu
   let [y,m,d]=dateISO.split('-').map(Number);
   if(cal==='lunar'){const so=lunarToSolar(y,m,d,isLeap);y=so.y;m=so.m;d=so.d;}
   let hf:number|null=null, yaja=false;
+  // 출생 순간(UT). 시각을 모르면 태어난 곳의 정오로 둔다. 날짜를 옮기기 전의 벽시계로 구한다.
+  const [h0,m0]=timeHHMM?timeHHMM.split(':').map(Number):[12,0];
+  const jd=wallToUtcMs(y,m,d,h0,m0,place.tz)/86400000+2440587.5;
   if(timeHHMM){
     const [hh,mm]=timeHHMM.split(':').map(Number);
     // 야자시는 예전대로 '표준시'로 가른다. 여기 손대면 이미 나간 리포트의 일주가 바뀌는 사람이 생긴다.
@@ -144,7 +150,7 @@ export function resolveBirth(dateISO:string,timeHHMM:string|null,cal:'solar'|'lu
     else if(total>=1440){ total-=1440; roll(1); }
     hf=total/60;                                 // 진태양시
   }
-  return {y,m,d,hf,yaja};
+  return {y,m,d,hf,yaja,jd};
 }
 
 // ── 십성 관계 · 연간지 ─────────────────────────────
