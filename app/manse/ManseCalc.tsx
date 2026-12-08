@@ -73,10 +73,10 @@ export default function ManseCalc() {
     if (!res) return;
     try {
       const rec = savePerson({ kind: 'self', date: res.f.birth, cal: res.f.cal, leap: res.f.cal === 'lunar' && res.f.leap, time: res.f.knowTime ? res.f.time : null, timeMode: res.f.knowTime ? 'Y' : 'N' });
-      setSavedId(rec.id);
+      setSavedId(rec.id); window.dispatchEvent(new Event('nv:people'));
     } catch { setErr('이 브라우저에서는 저장할 수 없습니다.'); }
   }
-  function unsave() { try { removePerson(savedId); } catch { /* 없음 */ } setSavedId(''); }
+  function unsave() { try { removePerson(savedId); } catch { /* 없음 */ } setSavedId(''); window.dispatchEvent(new Event('nv:people')); }
 
   const v = res?.v;
   const rf = res?.f;

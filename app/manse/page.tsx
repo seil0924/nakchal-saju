@@ -8,6 +8,7 @@ import SiteTop from '@/app/_components/SiteTop';
 import { ogCard, ogCardUrl } from '@/lib/og';
 import { ENGINE_VERSION, RULE_PROFILE, RULES } from '@/lib/rule-profile';
 import ManseCalc from './ManseCalc';
+import DeviceData from './DeviceData';
 
 const BASE = 'https://nakchalsaju.com';
 const T = '무료 만세력';
@@ -26,7 +27,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: '태어난 시각을 모르면 어떻게 되나요?', a: '시주를 비워 두고 년주, 월주, 일주 세 기둥만 냅니다. 임의의 시각을 넣어 채우지 않습니다. 절기가 드는 날에 태어났다면 시각에 따라 갈리는 년주와 월주를 함께 보여 줍니다.' },
   { q: '음력 생일로 넣어도 되나요?', a: '됩니다. 음력을 고르고 생일을 넣으면 양력으로 바꿔 계산하고, 바꾼 양력 날짜를 결과에 적습니다. 윤달에 태어났다면 음력 윤달을 고르세요. 한국 음력과 계산에 쓰는 표가 하루 다른 달은 결과에 따로 알려 드립니다.' },
   { q: '다른 만세력과 결과가 다릅니다.', a: '규칙이 달라서 그런 경우가 대부분입니다. 진태양시로 고치는지, 밤 11시에 날을 바꾸는지, 절기 시각을 어떻게 재는지에 따라 같은 생일도 다른 명식이 나옵니다. 이 화면이 쓰는 규칙은 아래에 모두 적어 두었습니다.' },
-  { q: '넣은 생년월일은 저장되나요?', a: '서버로 보내지 않고 저장하지도 않습니다. 계산은 지금 보고 계신 브라우저 안에서 끝납니다. 결과 아래의 저장 단추를 누르면 이 기기에만 남고, 같은 자리에서 지울 수 있습니다.' },
+  { q: '넣은 생년월일은 저장되나요?', a: '서버로 보내지 않고 저장하지도 않습니다. 계산은 지금 보고 계신 브라우저 안에서 끝납니다. 결과 아래의 저장 단추를 누르면 이 기기에만 남습니다. 이 화면 아래에서 한 건씩 또는 전부 지우고, 파일로 내보낼 수 있습니다.' },
 ];
 
 export default function MansePage() {
@@ -57,6 +58,10 @@ export default function MansePage() {
           {RULES.map(r => <li key={r.key}><b>{r.title}</b><p>{r.rule}</p>{r.note && <small>{r.note}</small>}</li>)}
         </ul>
         <p className="ms-ver">계산 버전 {ENGINE_VERSION} · 규칙 {RULE_PROFILE}. 규칙을 바꾸면 이 번호가 바뀝니다.</p>
+      </section>
+      <section className="il-sec" id="saved" aria-labelledby="ms-dev-h">
+        <h2 id="ms-dev-h" className="il-h">이 기기에 저장한 정보</h2>
+        <DeviceData />
       </section>
       <section className="il-sec ms-faq" aria-labelledby="ms-faq-h">
         <h2 id="ms-faq-h" className="il-h">자주 묻는 질문</h2>

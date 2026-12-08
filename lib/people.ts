@@ -62,3 +62,36 @@ export function migrateLegacy() {
     if (out.length) localStorage.setItem(scopedKey(KEY), JSON.stringify(out.slice(0, 60)));
   } catch {}
 }
+
+// ── 전체 삭제·내보내기·가져오기 (2026-12-08, 낙찰사주 2.0 기획서 13번) ──
+// 이 기기에 남긴 생년월일은 손님 것이다. 한 번에 지우고, 파일로 가져가고, 다른 기기에서 다시 넣을 수 있어야 한다.
+// 공용 기기에서 저장했다가 지우는 경우가 있어 전체 삭제는 주소 없이 넘기는 값(sessionStorage)도 같이 지운다.
+export const EXPORT_KIND = 'nakchalsaju-people';
+export function clearPeople() {
+  try { localStorage.removeItem(scopedKey(KEY)); } catch {}
+  try { sessionStorage.removeItem(scopedKey('nakchal_birth_pass')); sessionStorage.removeItem(scopedKey('nakchal_business_transfer')); } catch {}
+}
+export function exportPeople(now: Date = new Date()): string {
+  return JSON.stringify({ kind: EXPORT_KIND, version: 1, exportedAt: now.toISOString(), people: loadPeople() }, null, 2);
+}
+const KINDS: PersonKind[] = ['self', 'legal', 'client', 'partner', 'ally'];
+// 파일 내용을 읽어 지금 목록에 더한다. 같은 사람(종류·날짜·이름)은 한 번만 남긴다. 돌려주는 값은 새로 더한 수, 읽지 못하면 -1.
+export function importPeople(text: string): number {
+  let data: unknown;
+  try { data = JSON.parse(text); } catch { return -1; }
+  const o = data as { kind?: unknown; people?: unknown };
+  if (!o || o.kind !== EXPORT_KIND || !Array.isArray(o.people)) return -1;
+  const cur = loadPeople();
+  let added = 0;
+  for (const raw of o.people as Record<string, unknown>[]) {
+    if (!raw || !KINDS.includes(raw.kind as PersonKind) || typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) continue;
+    const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, 40) : '';
+    if (cur.some(x => x.kind === raw.kind && x.date === raw.date && x.name === name)) continue;
+    const time = typeof raw.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.time) ? raw.time : null;
+    cur.push({ id: newId(), kind: raw.kind as PersonKind, name, date: raw.date, gender: raw.gender === 'M' || raw.gender === 'F' ? raw.gender : undefined,
+      cal: raw.cal === 'lunar' ? 'lunar' : 'solar', leap: raw.leap === true, time, timeMode: time ? 'Y' : 'N' });
+    added++;
+  }
+  if (added) { try { localStorage.setItem(scopedKey(KEY), JSON.stringify(cur.slice(0, 60))); } catch { return -1; } }
+  return added;
+}
