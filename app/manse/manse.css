@@ -34,6 +34,7 @@
 .ms-card h2 { font-size: 17px; line-height: 1.4; font-weight: 800; }
 .ms-card h3 { font-size: 15px; font-weight: 800; }
 .ms-cap { font-size: 13px; color: var(--ms-mut); word-break: keep-all; }
+.ms-cap a { color: #2f56c4; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .ms-line { word-break: keep-all; }
 .ms-note { padding: 10px 12px; border-radius: 10px; background: var(--ms-gray); font-size: 14px; color: #3a3f47; word-break: keep-all; }
 .ms-note.warn { background: #fdf4e7; color: #6b4a12; }

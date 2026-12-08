@@ -11,6 +11,9 @@ import { peopleOf, savePerson, removePerson, migrateLegacy } from '@/lib/people'
 import { gaEvent } from '@/lib/ga';
 import { currentBlock, spanText } from '@/lib/daeun';
 import { kstYmd } from '@/lib/kst';
+import { ANIMALS } from '@/lib/zodiac';
+import { ZHI_KO } from '@/lib/siksin';
+import { josa } from '@/lib/josa';
 import type { Calendar } from '@/lib/reading-input';
 import './manse.css';
 
@@ -166,6 +169,7 @@ export default function ManseCalc() {
             </div>
             <div className="ms-side">
               <p className="ms-cap">글자 위아래 작은 글씨는 십성입니다. 맨 아래 줄은 지지에 든 지장간입니다. 일주의 천간이 나를 뜻하는 일간입니다.</p>
+              {v.pillars[0].branch && (() => { const k = v.pillars[0].branch!.ko, a = ANIMALS[(ZHI_KO as readonly string[]).indexOf(k)]; return a ? <p className="ms-cap">년주의 지지 {k}{josa(k, '는')} {a}띠입니다. <Link href="/fortune/zodiac">띠별 오늘의 운세 보기</Link></p> : null; })()}
               {v.alt && <p className="ms-note warn">이날은 절기가 드는 날입니다. 태어난 시각에 따라 년주와 월주가 <b>{v.alt.year} {v.alt.month}</b>일 수 있습니다. 시각을 알면 넣어서 확인하세요.</p>}
               {v.lunarWarn && <p className="ms-note warn">이 달은 한국 음력과 계산에 쓴 음력 표가 하루 다릅니다. 양력 생일을 알면 양력으로 넣어 확인하세요.</p>}
               {v.dayMoved && <p className="ms-note">시계 시각을 진태양시로 고치면 전날 밤이 됩니다. 그래서 일주를 전날로 세웠습니다.</p>}
