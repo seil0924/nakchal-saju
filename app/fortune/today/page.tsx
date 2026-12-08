@@ -82,7 +82,7 @@ export default function FortuneToday() {
           <li><Link href="/calendar"><span>운세 달력<small>손 없는 날, 음력, 절기, 일진</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/compatibility"><span>무료 궁합<small>두 사람의 일간과 일지로 보는 사이</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/today"><span>오늘의 투찰 운세<small>입찰하는 대표님은 여기서 봅니다</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/glossary"><span>명리 용어사전<small>일간, 일지, 십성 뜻</small></span><span aria-hidden="true">→</span></Link></li>
+          <li><Link href="/fortune/zodiac"><span>띠별 오늘의 운세<small>열두 띠의 오늘을 매일</small></span><span aria-hidden="true">→</span></Link></li>
         </ul>
       </section>
     </div>

@@ -50,6 +50,13 @@
 .ft-year .ft-months { padding: 0; border: 0; }
 .ft-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ft-jump a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid #dfe7f8; border-radius: 8px; background: #f3f6fd; font-size: 14px; font-weight: 700; color: #2f56c4; text-decoration: none; }
+.zd-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 900px) { .zd-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 640px; } }
+.zd-nav a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid #cfd4da; border-radius: 999px; background: #fff; color: #3a3f47; font-size: 15px; font-weight: 700; text-decoration: none; }
+.zd-list li { scroll-margin-top: 76px; }
+.zd-list li:target { border-color: #3f6be0; background: #f5f8ff; }
+.ft-list .zd-ask { color: #2f56c4; font-weight: 700; }
+@media (hover: hover) { .zd-nav a:hover { border-color: #3f6be0; color: #2f56c4; } }
 .ft-faq details { border-top: 1px solid #e6e8ea; }
 .ft-faq details:first-of-type { border-top: 0; }
 .ft-faq summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
