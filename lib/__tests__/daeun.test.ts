@@ -50,6 +50,13 @@ describe('대운', () => {
     expect(d.jeol).toEqual({ y: 2024, m: 3, d: 5 });
     expect(d.start.y).toBe(2032);
   });
+  it('대운수는 걸리는 해를 반올림한 1에서 10 사이 값이다', () => {
+    expect(input('2024-02-10', '12:00', true).d.su).toBe(8);     // 24일 ÷ 3
+    expect(input('2024-02-10', '12:00', false).d.su).toBe(2);    // 5.8일 ÷ 3 = 1.9
+    expect(input('1971-07-16', '12:00', true).d.su).toBe(3);     // 소서까지 8.3일 ÷ 3 = 2.8
+    expect(input('2024-02-04', '18:00', true).d.su).toBe(10);    // 입춘 직후 순행: 서른 날 가까이
+    expect(input('2024-02-04', '18:00', false).d.su).toBe(1);    // 입춘 직후 역행: 0 에 가까워도 1
+  });
   it('같은 날 여자는 입춘까지 거슬러 5.8일, 두 해가 안 돼 시작한다', () => {
     const { d } = input('2024-02-10', '12:00', false);
     expect(d.days).toBeGreaterThan(5.7); expect(d.days).toBeLessThan(5.9);

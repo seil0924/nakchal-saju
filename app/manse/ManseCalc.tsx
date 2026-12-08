@@ -236,6 +236,7 @@ export default function ManseCalc() {
                     </li>
                   ))}
                 </ol>
+                <p className="ms-cap">다른 만세력은 걸리는 해를 반올림해 대운수 {d.su}{josa(String(d.su), '으로')} 적기도 합니다. 같은 계산을 나이로 줄여 적은 값입니다.</p>
                 <p className="ms-cap">열 해마다 바뀌는 큰 흐름의 주제입니다. 좋고 나쁨을 가르는 표가 아닙니다.{rf.knowTime ? '' : ' 태어난 시각을 몰라 정오로 쟀습니다. 시작 시점이 두 달까지 다를 수 있습니다.'}</p>
               </section>
             );

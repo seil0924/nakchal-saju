@@ -36,6 +36,7 @@ export type Daeun = {
   forward: boolean;          // 순행인가
   days: number;              // 절기까지의 날수
   startYears: number;        // 태어나서 첫 대운까지 걸리는 해(날수 ÷ 3)
+  su: number;                // 대운수: 날수 ÷ 3 을 반올림한 1~10. 다른 만세력이 흔히 적는 값이라 견줘 볼 수 있게 같이 낸다
   start: { y: number; m: number };
   jeol: { y: number; m: number; d: number };   // 기준이 된 절기가 든 날(한국 날짜)
   blocks: DaeunBlock[];      // 여덟 기둥, 여든 해
@@ -61,7 +62,8 @@ export function daeunOf(i: DaeunInput): Daeun {
       star, head: YEAR_TEXT[star].head.replace(/ 해$/, ' 시기') };
   });
   const jd = new Date((t - 2440587.5) * 86400000 + 9 * 3600000);
-  return { forward, days, startYears, start: kstYm(startJd), jeol: { y: jd.getUTCFullYear(), m: jd.getUTCMonth() + 1, d: jd.getUTCDate() }, blocks };
+  const su = Math.min(10, Math.max(1, Math.round(startYears)));
+  return { forward, days, startYears, su, start: kstYm(startJd), jeol: { y: jd.getUTCFullYear(), m: jd.getUTCMonth() + 1, d: jd.getUTCDate() }, blocks };
 }
 
 // 지금(ymd)이 몇 번째 기둥인가. 첫 대운 전이면 -1.
