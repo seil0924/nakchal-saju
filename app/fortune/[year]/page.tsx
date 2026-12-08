@@ -98,6 +98,8 @@ export default function FortuneYear({ params }: { params: { year: string } }) {
         <ul className="ft-more">
           <li><Link href="/fortune/today"><span>오늘의 운세<small>내 일간으로 보는 오늘, 내일, 이번 주</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/manse"><span>무료 만세력<small>사주 여덟 글자와 오행, 계산 근거</small></span><span aria-hidden="true">→</span></Link></li>
+          <li><Link href="/calendar"><span>운세 달력<small>손 없는 날, 음력, 절기, 일진</small></span><span aria-hidden="true">→</span></Link></li>
+          <li><Link href="/compatibility"><span>무료 궁합<small>두 사람의 일간과 일지로 보는 사이</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href={`/saeobunse/${year}`}><span>{year}년 사업운<small>사업하는 대표님은 여기서 봅니다</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/glossary"><span>명리 용어사전<small>일간, 십성, 절기 뜻</small></span><span aria-hidden="true">→</span></Link></li>
         </ul>

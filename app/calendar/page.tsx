@@ -69,6 +69,8 @@ export default function CalendarPage() {
         <ul className="cal-more">
           <li><Link href="/fortune/today"><span>오늘의 운세<small>내 일간으로 보는 오늘, 내일, 이번 주</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/manse"><span>무료 만세력<small>사주 여덟 글자와 오행, 계산 근거</small></span><span aria-hidden="true">→</span></Link></li>
+          <li><Link href="/compatibility"><span>무료 궁합<small>두 사람의 일간과 일지로 보는 사이</small></span><span aria-hidden="true">→</span></Link></li>
+          <li><Link href="/glossary"><span>명리 용어사전<small>일진, 절기, 간지 뜻</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/taekil"><span>개업·계약 택일<small>건제십이신으로 고르는 날</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/fortune/2027"><span>2027년 신년운세<small>정미년 한 해와 열두 달</small></span><span aria-hidden="true">→</span></Link></li>
         </ul>

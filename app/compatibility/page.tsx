@@ -57,6 +57,8 @@ export default function CompatibilityPage() {
         <ul className="ms-more">
           <li><Link href="/manse"><span>무료 만세력<small>사주 여덟 글자와 오행, 대운</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/fortune/today"><span>오늘의 운세<small>내 일간으로 보는 오늘, 내일, 이번 주</small></span><span aria-hidden="true">→</span></Link></li>
+          <li><Link href="/calendar"><span>운세 달력<small>손 없는 날, 음력, 절기, 일진</small></span><span aria-hidden="true">→</span></Link></li>
+          <li><Link href="/fortune/2027"><span>2027년 신년운세<small>정미년 한 해와 열두 달</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/product/gunghap"><span>협정·궁합 사주<small>사업 상대와의 역할과 시기</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/glossary"><span>명리 용어사전<small>일간, 일지, 합과 충 뜻</small></span><span aria-hidden="true">→</span></Link></li>
         </ul>

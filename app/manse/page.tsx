@@ -70,10 +70,12 @@ export default function MansePage() {
       <section className="il-sec" aria-labelledby="ms-more-h">
         <h2 id="ms-more-h" className="il-h">이어서 볼 것</h2>
         <ul className="ms-more">
+          <li><Link href="/fortune/today"><span>오늘의 운세<small>내 일간으로 보는 오늘, 내일, 이번 주</small></span><span aria-hidden="true">→</span></Link></li>
+          <li><Link href="/calendar"><span>운세 달력<small>손 없는 날, 음력, 절기, 일진</small></span><span aria-hidden="true">→</span></Link></li>
+          <li><Link href="/compatibility"><span>무료 궁합<small>두 사람의 일간과 일지로 보는 사이</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/glossary"><span>명리 용어사전<small>일간, 십성, 지장간, 신살 뜻</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/method"><span>계산 방법 자세히<small>절기와 진태양시를 재는 법</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/business"><span>대표님 사업운 한 장<small>사업을 하신다면 여기서 이어 봅니다</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/hoesa"><span>회사 사주<small>설립일로 보는 회사의 성향</small></span><span aria-hidden="true">→</span></Link></li>
         </ul>
         <p className="il-disc">만세력과 십성으로 낸 명리 기반 참고 정보입니다. 명리는 전통 해석이며 앞일을 맞히는 계산이 아닙니다.</p>
       </section>
