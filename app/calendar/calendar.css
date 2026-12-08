@@ -1,0 +1,62 @@
+/* 운세 달력(/calendar, 2026-12-08). 색은 흰색·#f4f5f7·파랑, 글씨는 13·15·17·22. 표시는 색만으로 가르지 않고 글자를 같이 쓴다. */
+.cal-l, .cal-r { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.cal { display: grid; gap: 14px; min-width: 0; color: #1e2124; font-size: 15px; line-height: 1.6; }
+.cal p, .cal h2, .cal h3, .cal ul, .cal dl, .cal dd { margin: 0; }
+.cal ul { list-style: none; padding: 0; }
+.cal-nav { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.cal-nav h2 { text-align: center; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.cal-nav button { min-height: 44px; padding: 0 14px; border: 1px solid #cfd4da; border-radius: 10px; background: #fff; color: #1e2124; font-size: 14px; font-weight: 700; cursor: pointer; }
+.cal-nav button:disabled { color: #9aa1a8; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-dow { padding: 4px 0; text-align: center; font-size: 13px; font-weight: 700; color: #58616a; }
+.cal-dow.is-sun { color: #b3382c; }
+.cal-day { display: grid; justify-items: center; align-content: start; gap: 0; min-height: 66px; padding: 6px 2px 4px; border: 1px solid #e6e8ea; border-radius: 10px; background: #fff; color: #1e2124; cursor: pointer; }
+.cal-day b { font-size: 17px; line-height: 1.3; font-weight: 800; }
+.cal-day span { font-size: 13px; line-height: 1.3; color: #636d77; }
+.cal-day em { min-height: 17px; font-style: normal; font-size: 13px; line-height: 1.3; font-weight: 700; color: #2f56c4; white-space: nowrap; }
+.cal-day.red b { color: #b3382c; }
+.cal-day.today { border-color: #3f6be0; }
+.cal-day.on { background: #eef2fd; border-color: #3f6be0; box-shadow: inset 0 0 0 1px #3f6be0; }
+.cal-legend, .cal-cap { font-size: 13px; color: #636d77; word-break: keep-all; }
+.cal-legend b { color: #2f56c4; }
+.cal-cap a { color: #2f56c4; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.cal-card { display: grid; gap: 12px; padding: 18px; border: 1px solid #e6e8ea; border-radius: 12px; word-break: keep-all; }
+.cal-k { font-size: 13px; font-weight: 700; color: #58616a; }
+.cal-kv { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 6px 10px; }
+.cal-kv dt { font-size: 13px; font-weight: 700; color: #58616a; padding-top: 2px; }
+.cal-mine { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid #e6e8ea; }
+.cal-big { font-size: 17px; line-height: 1.4; font-weight: 800; }
+.cal-note { padding: 10px 12px; border-radius: 10px; background: #f4f5f7; font-size: 14px; color: #3a3f47; }
+.cal-lists { display: grid; gap: 14px; }
+.cal-lists h3 { margin-bottom: 8px; font-size: 17px; font-weight: 800; }
+.cal-lists ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.cal-lists button { display: grid; width: 100%; min-height: 52px; padding: 8px 12px; border: 1px solid #e6e8ea; border-radius: 10px; background: #fff; color: #1e2124; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
+.cal-lists small { font-size: 13px; font-weight: 500; color: #636d77; }
+.cal button:focus-visible, .cal a:focus-visible { outline: 3px solid #3f6be0; outline-offset: 2px; }
+@media (hover: hover) { .cal-day:hover, .cal-lists button:hover { border-color: #3f6be0; } }
+
+.cal-app .il-sec { display: grid; gap: 12px; }
+.cal-faq details { border-top: 1px solid #e6e8ea; }
+.cal-faq details:first-of-type { border-top: 0; }
+.cal-faq summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.cal-faq details p { margin: 0 0 14px; color: #3a3f47; max-width: 720px; word-break: keep-all; }
+.cal-more { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cal-more a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 12px 16px; border: 1px solid #e6e8ea; border-radius: 12px; font-weight: 700; text-decoration: none; }
+.cal-more small { display: block; font-size: 13px; font-weight: 500; color: #636d77; }
+
+/* 넓은 화면: 본문 틀이 넓어지는 900px 부터. 달력은 왼쪽, 고른 날과 목록은 오른쪽. 달력이 길어 두 단의 높이가 비슷하다. */
+@media (min-width: 900px) {
+  .dmain .app.cal-app { max-width: 960px; }
+  .cal-app .il-hero { padding: 40px 32px 8px; }
+  .cal-app .il-hero h1 { font-size: 27px; }
+  .cal-app .il-sec { padding: 28px 32px; }
+  .cal-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cal-day { min-height: 74px; }
+}
+/* 달력은 왼쪽에 붙어 따라오고, 고른 날과 목록은 오른쪽에서 흐른다. 격자 칸을 줄 번호로 맞추면 줄 높이가 서로 묶여 빈 칸이 생긴다. */
+@media (min-width: 1160px) {
+  .cal-app { overflow: clip; }   /* .app 의 overflow:hidden 은 sticky 를 죽인다 */
+  .cal { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .cal-l { position: sticky; top: 16px; }
+  .cal-lists ul { grid-template-columns: minmax(0, 1fr); }
+}
