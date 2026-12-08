@@ -73,7 +73,7 @@ export default function MansePage() {
           <li><Link href="/fortune/today"><span>오늘의 운세<small>내 일간으로 보는 오늘, 내일, 이번 주</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/calendar"><span>운세 달력<small>손 없는 날, 음력, 절기, 일진</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/compatibility"><span>무료 궁합<small>두 사람의 일간과 일지로 보는 사이</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/glossary"><span>명리 용어사전<small>일간, 십성, 지장간, 신살 뜻</small></span><span aria-hidden="true">→</span></Link></li>
+          <li><Link href="/glossary"><span>명리 용어사전<small>일간, 십성, 지장간, 대운 뜻</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/method"><span>계산 방법 자세히<small>절기와 진태양시를 재는 법</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/business"><span>대표님 사업운 한 장<small>사업을 하신다면 여기서 이어 봅니다</small></span><span aria-hidden="true">→</span></Link></li>
         </ul>
