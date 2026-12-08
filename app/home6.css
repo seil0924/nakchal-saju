@@ -138,6 +138,9 @@
 @media (min-width: 1160px) {
   .h6-intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; padding-top: 56px; padding-bottom: 48px; }
   .h6-purposes, .h6-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* 묶음이 넷이면 네 칸으로. 세 칸에 넷을 담으면 넷째가 혼자 한 줄을 차지하고 옆이 600px 넘게 빈다(2026-12-08 무료 만세력 묶음 추가). */
+  .h6-purposes:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .h6-purposes:has(> :nth-child(4):last-child) .h6-purpose { padding: 18px 16px; }
   .h6-purpose { padding: 20px; }
   .h6-purpose > p { min-height: 48px; }
 }
