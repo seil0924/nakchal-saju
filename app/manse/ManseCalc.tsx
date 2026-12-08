@@ -213,7 +213,7 @@ export default function ManseCalc() {
               <dt>절기</dt><dd>태어난 순간의 태양 황경으로 년주와 월주를 정했습니다.</dd>
               <dt>버전</dt><dd>계산 {v.engine} · 규칙 {v.profile}</dd>
             </dl>
-            <a className="ms-link" href="#rules">계산 규칙 여섯 가지 보기</a>
+            <a className="ms-link" href="#rules">계산 규칙 보기</a>
           </section>
           </div>
 

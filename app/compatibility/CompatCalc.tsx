@@ -1,0 +1,119 @@
+'use client';
+// 두 사람 궁합(2026-12-08, 기획서 15번). 이 화면에서만 계산한다. 두 사람의 생년월일을 서버로 보내지 않고 주소에도 싣지 않는다.
+// 점수를 내지 않는다. 닮은 점, 다른 점, 함께 이야기할 질문을 적는다.
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import DateSelect from '@/app/_components/DateSelect';
+import { EL_HEX, GAN_EL } from '@/lib/manse-core';
+import { compat, compatError, KINDS, EL_KO, type Kind, type Birth, type Compat, type Side } from '@/lib/compat';
+import { peopleOf, migrateLegacy } from '@/lib/people';
+import { gaEvent } from '@/lib/ga';
+import '@/app/manse/manse.css';
+import './compat.css';
+
+const EMPTY: Birth = { birth: '', cal: 'solar', leap: false };
+
+function Who({ title, v, onChange }: { title: string; v: Birth; onChange: (b: Birth) => void }) {
+  return (
+    <fieldset className="ms-f">
+      <legend>{title}</legend>
+      <div className="ms-seg" role="group" aria-label={`${title} 달력`}>
+        <button type="button" className={v.cal === 'solar' ? 'on' : undefined} aria-pressed={v.cal === 'solar'} onClick={() => onChange({ ...v, cal: 'solar', leap: false })}>양력</button>
+        <button type="button" className={v.cal === 'lunar' && !v.leap ? 'on' : undefined} aria-pressed={v.cal === 'lunar' && !v.leap} onClick={() => onChange({ ...v, cal: 'lunar', leap: false })}>음력</button>
+        <button type="button" className={v.cal === 'lunar' && v.leap ? 'on' : undefined} aria-pressed={v.cal === 'lunar' && v.leap} onClick={() => onChange({ ...v, cal: 'lunar', leap: true })}>음력 윤달</button>
+      </div>
+      <DateSelect value={v.birth} onChange={b => onChange({ ...v, birth: b })} cal={v.cal} leap={v.leap} yearFrom={1920} yearTo={2026} />
+    </fieldset>
+  );
+}
+function Person({ label, s }: { label: string; s: Side }) {
+  return (
+    <div className="cp-person">
+      <p className="cp-lab">{label}</p>
+      <p className="cp-dm"><b style={{ background: EL_HEX[GAN_EL[s.dGan]] }}>{s.ilgan.hanja}</b><span><strong>{s.ilgan.ko}{s.ilgan.el}</strong>{s.ilgan.image}</span></p>
+      <p className="cp-pil">{s.pillars.map((p, i) => <span key={i}>{['년', '월', '일'][i]} {p}<small>{s.pillarsKo[i]}</small></span>)}</p>
+    </div>
+  );
+}
+
+export default function CompatCalc() {
+  const [kind, setKind] = useState<Kind>('love');
+  const [a, setA] = useState<Birth>(EMPTY);
+  const [b, setB] = useState<Birth>(EMPTY);
+  const [res, setRes] = useState<{ c: Compat; kind: Kind } | null>(null);
+  const [err, setErr] = useState('');
+  const out = useRef<HTMLDivElement>(null);
+
+  // 이 기기에 저장한 내 생년월일이 있으면 내 칸만 채워 둔다. 상대 칸은 채우지 않는다.
+  useEffect(() => {
+    try { migrateLegacy(); const p = peopleOf('self')[0]; if (p?.date) setA({ birth: p.date, cal: p.cal === 'lunar' ? 'lunar' : 'solar', leap: !!p.leap }); } catch { /* 빈 칸으로 시작 */ }
+  }, []);
+
+  function run() {
+    const A = { ...a, leap: a.cal === 'lunar' && a.leap }, B = { ...b, leap: b.cal === 'lunar' && b.leap };
+    const bad = compatError(A, B);
+    if (bad) { setErr(bad); return; }
+    const c = compat(A, B, kind);
+    if (!c) { setErr('계산하지 못했습니다. 날짜를 다시 골라 주세요.'); return; }
+    setErr(''); setRes({ c, kind });
+    gaEvent('service_complete', { service: 'compatibility', kind });   // 생년월일은 보내지 않는다
+    setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
+  const c = res?.c;
+  const names = (xs: number[]) => xs.map(e => EL_KO[e]).join(', ');
+
+  return (
+    <div className="ms">
+      <div className="ms-form">
+        <fieldset className="ms-f">
+          <legend>어떤 사이인가요</legend>
+          <div className="cp-kinds" role="group" aria-label="관계">
+            {KINDS.map(k => <button type="button" key={k.key} className={kind === k.key ? 'on' : undefined} aria-pressed={kind === k.key} onClick={() => setKind(k.key)}>{k.label}</button>)}
+          </div>
+        </fieldset>
+        <Who title="내 생년월일" v={a} onChange={v => { setErr(''); setA(v); }} />
+        <Who title="상대 생년월일" v={b} onChange={v => { setErr(''); setB(v); }} />
+        <button type="button" className="ms-go" onClick={run}>궁합 보기</button>
+        {err && <p className="ms-err" role="alert">{err}</p>}
+        <p className="ms-assure">상대의 생년월일은 본인이 알려 준 경우에만 넣어 주세요. 이 화면에서만 계산하고 서버로 보내지 않습니다.</p>
+      </div>
+
+      {c && res && (
+        <div className="ms-out" ref={out} aria-live="polite">
+          <section className="ms-card" aria-labelledby="cp-h-two">
+            <h2 id="cp-h-two">두 사람의 일간</h2>
+            <div className="cp-two"><Person label="나" s={c.me} /><Person label="상대" s={c.you} /></div>
+            <p className="ms-cap">태어난 시각은 받지 않았습니다. 년주, 월주, 일주 세 기둥만 봤습니다.</p>
+          </section>
+          <section className="ms-card" aria-labelledby="cp-h-stem">
+            <h2 id="cp-h-stem">일간으로 본 사이</h2>
+            <p className="cp-big">{c.stem.head}</p>
+            <p className="ms-line">{c.stem.body}</p>
+            {c.ganHap && <p className="ms-note">{c.ganHap}</p>}
+          </section>
+          <section className="ms-card" aria-labelledby="cp-h-life">
+            <h2 id="cp-h-life">생활에서 맞는 정도</h2>
+            <p className="ms-line">{c.branch ? c.branch.line : '두 사람의 일지는 합도 충도 아닌 자리입니다. 생활 방식에서 크게 끌리거나 부딪히는 표시가 없다고 읽습니다.'}</p>
+            {(c.give.length > 0 || c.take.length > 0) && (
+              <p className="ms-note">
+                {c.take.length > 0 && <>내게 없는 {names(c.take)} 기운을 상대가 많이 가졌습니다. </>}
+                {c.give.length > 0 && <>상대에게 없는 {names(c.give)} 기운을 내가 많이 가졌습니다. </>}
+                서로 모자란 쪽을 채워 줄 수 있는 짝으로 읽습니다.
+              </p>
+            )}
+          </section>
+          <section className="ms-card" aria-labelledby="cp-h-talk">
+            <h2 id="cp-h-talk">함께 이야기해 볼 것</h2>
+            <ol className="cp-talk">{c.talk.map(q => <li key={q}>{q}</li>)}</ol>
+            {c.note && <p className="ms-note warn">{c.note}</p>}
+            <p className="ms-cap">명리는 전통 해석입니다. 상대의 마음이나 두 사람의 앞날을 맞히는 계산이 아닙니다. 관계의 결정은 두 사람이 나눈 이야기로 하세요.</p>
+          </section>
+          <div className="ms-acts">
+            <button type="button" className="ms-btn" onClick={() => { setRes(null); setB(EMPTY); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>다른 사람과 보기</button>
+            <Link className="ms-btn cp-linkbtn" href="/manse">내 만세력 보기</Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

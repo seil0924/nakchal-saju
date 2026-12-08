@@ -43,6 +43,7 @@ export const GROUPS: NavGroup[] = [
     { href: '/fortune/today', label: '오늘의 운세', sub: '내 일간과 일지로 보는 오늘·내일·이번 주', d: IC.sun },
     { href: '/fortune/2027', label: '2027 신년운세', sub: '정미년 한 해와 열두 달의 주제', d: IC.year },
     { href: '/calendar', label: '운세 달력', sub: '손 없는 날, 음력, 절기, 일진을 한 장에', d: IC.day },
+    { href: '/compatibility', label: '무료 궁합', sub: '두 사람의 일간과 일지로 보는 사이', d: IC.pair },
   ] },
   { key: 'boss', title: '나는 어떤 대표인가', sub: '거장과 견주고 내 대표 유형을 알고 싶을 때', items: [
     { href: '/business', label: '대표님 사업운 한 장', sub: '사업 흐름·공동도급·계약 중 궁금한 질문으로 시작', d: IC.company },

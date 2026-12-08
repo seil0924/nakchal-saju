@@ -1,0 +1,26 @@
+/* 두 사람 궁합(/compatibility, 2026-12-08). 틀과 단추는 만세력(manse.css)과 같이 쓴다. 여기는 궁합에만 있는 것. */
+.cp-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-kinds button { min-height: 44px; padding: 0 14px; border: 1px solid #cfd4da; border-radius: 999px; background: #fff; color: #58616a; font-size: 15px; font-weight: 700; cursor: pointer; }
+.cp-kinds button.on { border-color: #3f6be0; color: #2f56c4; background: #eef2fd; }
+.cp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cp-person { display: grid; gap: 8px; padding: 14px; border-radius: 12px; background: #f4f5f7; min-width: 0; }
+.cp-lab { font-size: 13px; font-weight: 700; color: #58616a; }
+.cp-dm { display: flex; align-items: center; gap: 10px; }
+.cp-dm b { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; color: #fff; font-size: 24px; font-weight: 800; }
+.cp-dm span { display: grid; font-size: 13px; color: #58616a; word-break: keep-all; }
+.cp-dm strong { font-size: 17px; font-weight: 800; color: #1e2124; }
+.cp-pil { display: grid; gap: 2px; font-size: 14px; }
+.cp-pil span { display: flex; gap: 6px; align-items: baseline; }
+.cp-pil small { font-size: 13px; color: #636d77; }
+.cp-big { font-size: 22px; line-height: 1.35; font-weight: 800; letter-spacing: -.02em; word-break: keep-all; }
+.cp-talk { display: grid; gap: 8px; margin: 0; padding: 0 0 0 20px; }
+.cp-talk li { word-break: keep-all; }
+.cp-linkbtn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+@media (min-width: 900px) {
+  .dmain .app.cp-app { max-width: 960px; }
+  .cp-app .il-hero { padding: 40px 32px 8px; }
+  .cp-app .il-hero h1 { font-size: 27px; }
+  .cp-app .il-sec { padding: 28px 32px; }
+  .cp-app .ms-out { max-width: 560px; }
+}
+.cp-app .il-sec { display: grid; gap: 12px; }
