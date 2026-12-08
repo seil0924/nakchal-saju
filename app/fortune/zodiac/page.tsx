@@ -10,6 +10,7 @@ import { ogCard, ogCardUrl } from '@/lib/og';
 import { kstYmd } from '@/lib/kst';
 import { dayRead, addDays } from '@/lib/fortune';
 import { zodiacDay } from '@/lib/zodiac';
+import ZodiacMine from './ZodiacMine';
 
 // 내용은 한국 자정에 바뀐다. /fortune/today 와 같은 주기로 다시 굽는다.
 export const revalidate = 300;
@@ -61,6 +62,7 @@ export default function FortuneZodiac() {
       </header>
       <section className="il-sec" aria-labelledby="zd-pick-h">
         <h2 id="zd-pick-h" className="il-h">내 띠 고르기</h2>
+        <ZodiacMine />
         <nav className="zd-nav" aria-label="열두 띠">
           {rows.map(r => <a key={r.idx} href={`#zd-${r.idx}`}>{r.animal}띠</a>)}
         </nav>

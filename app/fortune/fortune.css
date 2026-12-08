@@ -53,6 +53,8 @@
 .zd-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 @media (min-width: 900px) { .zd-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 640px; } }
 .zd-nav a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid #cfd4da; border-radius: 999px; background: #fff; color: #3a3f47; font-size: 15px; font-weight: 700; text-decoration: none; }
+.zd-mine { margin: 0; padding: 12px 14px; border-radius: 12px; background: #eef2fd; font-size: 15px; word-break: keep-all; }
+.zd-mine a { color: #2f56c4; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .zd-list li { scroll-margin-top: 76px; }
 .zd-list li:target { border-color: #3f6be0; background: #f5f8ff; }
 .ft-list .zd-next { margin-top: 4px; padding-top: 8px; border-top: 1px solid #eef0f2; font-size: 13px; color: #58616a; }
