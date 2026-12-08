@@ -102,6 +102,11 @@ export default function CompatCalc() {
               </p>
             )}
           </section>
+          <section className="ms-card" aria-labelledby="cp-h-tti">
+            <h2 id="cp-h-tti">띠로 본 사이</h2>
+            <p className="ms-line">{c.tti.line}</p>
+            <p className="ms-cap">띠는 년주의 지지로 봤습니다. 입춘 전에 태어났다면 앞 해의 띠입니다. 띠는 태어난 해 하나만 보므로 크게 묶어 읽는 풀이입니다.</p>
+          </section>
           <section className="ms-card" aria-labelledby="cp-h-talk">
             <h2 id="cp-h-talk">함께 이야기해 볼 것</h2>
             <ol className="cp-talk">{c.talk.map(q => <li key={q}>{q}</li>)}</ol>

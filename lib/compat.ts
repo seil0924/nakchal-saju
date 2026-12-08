@@ -7,6 +7,7 @@
 import { GAN, ZHI, GAN_EL, ZHI_EL, corePillars, resolveBirth, relation } from './manse-core';
 import { GAN_KO, ZHI_KO } from './siksin';
 import { ILGAN, type Ilgan } from './ilgan';
+import { ANIMALS, tieOf } from './zodiac';
 import { josa } from './josa';
 import { birthDateError, type Calendar } from './reading-input';
 
@@ -17,7 +18,7 @@ export const KINDS: { key: Kind; label: string }[] = [
 ];
 
 export type Birth = { birth: string; cal: Calendar; leap: boolean };
-export type Side = { ilgan: Ilgan; pillars: string[]; pillarsKo: string[]; dGan: number; dZhi: number; dist: number[] };
+export type Side = { ilgan: Ilgan; pillars: string[]; pillarsKo: string[]; dGan: number; dZhi: number; yZhi: number; dist: number[] };
 
 function side(b: Birth): Side {
   const r = resolveBirth(b.birth, null, b.cal, b.leap);
@@ -25,7 +26,7 @@ function side(b: Birth): Side {
   const gz: [number, number][] = [[c.yGan, c.yZhi], [c.mGan, c.mZhi], [c.dGan, c.dZhi]];
   const dist = [0, 0, 0, 0, 0];
   for (const [g, z] of gz) { dist[GAN_EL[g]]++; dist[ZHI_EL[z]]++; }
-  return { ilgan: ILGAN[c.dGan], pillars: gz.map(([g, z]) => GAN[g] + ZHI[z]), pillarsKo: gz.map(([g, z]) => GAN_KO[g] + ZHI_KO[z]), dGan: c.dGan, dZhi: c.dZhi, dist };
+  return { ilgan: ILGAN[c.dGan], pillars: gz.map(([g, z]) => GAN[g] + ZHI[z]), pillarsKo: gz.map(([g, z]) => GAN_KO[g] + ZHI_KO[z]), dGan: c.dGan, dZhi: c.dZhi, yZhi: c.yZhi, dist };
 }
 
 type Rel = 'bi' | 'sik' | 'in' | 'jae' | 'gwan';
@@ -55,10 +56,25 @@ export const KIND_NOTE: Partial<Record<Kind, string>> = {
 export type Compat = {
   me: Side; you: Side; rel: Rel; stem: { head: string; body: string };
   ganHap: string | null;      // 천간합
+  tti: { me: string; you: string; kind: TtiKind; line: string };   // 띠(년주의 지지)로 본 사이
   branch: { kind: 'chung' | 'hap' | 'same'; line: string } | null;
   give: number[]; take: number[];   // 내가 채워 줄 수 있는 오행, 상대가 채워 줄 수 있는 오행
   talk: string[]; note: string | null;
 };
+
+// 띠로 본 사이. 띠는 입춘 기준 년주의 지지다. 육합, 삼합, 충, 같은 띠만 가르고 나머지는 표시가 없다고 적는다.
+export type TtiKind = 'same' | 'hap' | 'samhap' | 'chung' | 'none';
+export function ttiOf(x: number, y: number): Compat['tti'] {
+  const a = ANIMALS[x], b = ANIMALS[y];
+  const t = tieOf(x, y);
+  const kind: TtiKind = t === 'same' || t === 'hap' || t === 'samhap' || t === 'chung' ? t : 'none';
+  const line = kind === 'same' ? `두 사람 모두 ${a}띠입니다. 띠가 같으면 세상을 보는 눈이 닮기 쉽다고 읽습니다.`
+    : kind === 'hap' ? `${a}띠와 ${b}띠는 육합을 이루는 띠입니다. 전통적으로 잘 어울리는 짝으로 읽습니다.`
+    : kind === 'samhap' ? `${a}띠와 ${b}띠는 삼합으로 한 무리를 이루는 띠입니다. 뜻을 모으면 힘이 붙는 사이로 읽습니다.`
+    : kind === 'chung' ? `${a}띠와 ${b}띠는 마주 보는 띠입니다. 전통적으로 부딪히기 쉬운 사이로 읽습니다. 서로 다른 점을 먼저 알아 두면 편합니다.`
+    : `${a}띠와 ${b}띠는 합도 충도 아닌 띠입니다. 띠만으로는 크게 끌리거나 부딪히는 표시가 없다고 읽습니다.`;
+  return { me: a, you: b, kind, line };
+}
 
 export function compatError(a: Birth, b: Birth): string {
   return birthDateError(a.birth, a.cal, a.leap) ? '내 생년월일을 모두 골라 주세요.' : birthDateError(b.birth, b.cal, b.leap) ? '상대 생년월일을 모두 골라 주세요.' : '';
@@ -79,6 +95,6 @@ export function compat(a: Birth, b: Birth, kind: Kind): Compat | null {
       : x === y ? { kind: 'same', line: `두 사람의 일지가 같은 ${zx}입니다. 생활 습관이 닮기 쉽다고 읽습니다.` } : null;
   const give = [0, 1, 2, 3, 4].filter(e => you.dist[e] === 0 && me.dist[e] >= 2);
   const take = [0, 1, 2, 3, 4].filter(e => me.dist[e] === 0 && you.dist[e] >= 2);
-  return { me, you, rel, stem: STEM[rel], ganHap, branch, give, take, talk: TALK[kind], note: KIND_NOTE[kind] ?? null };
+  return { me, you, rel, stem: STEM[rel], ganHap, tti: ttiOf(me.yZhi, you.yZhi), branch, give, take, talk: TALK[kind], note: KIND_NOTE[kind] ?? null };
 }
 export const STEM_TEXT = STEM;

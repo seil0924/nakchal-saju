@@ -3,6 +3,19 @@ import { compat, compatError, KINDS, TALK, STEM_TEXT, type Birth } from '../comp
 
 const B = (birth: string): Birth => ({ birth, cal: 'solar', leap: false });
 // 1971-07-16 은 壬寅일(수·인), 2000-01-01 은 戊午일(토·오), 2024-02-10 은 甲辰일(목·진), 2000-01-08 은 乙丑일
+import { ttiOf } from '../compat';
+describe('띠로 본 사이', () => {
+  it('쥐띠와 소띠는 육합, 쥐띠와 용띠는 삼합, 쥐띠와 말띠는 충, 쥐띠와 쥐띠는 같은 띠', () => {
+    expect([ttiOf(0, 1).kind, ttiOf(0, 4).kind, ttiOf(0, 6).kind, ttiOf(0, 0).kind, ttiOf(0, 2).kind]).toEqual(['hap', 'samhap', 'chung', 'same', 'none']);
+    expect(ttiOf(0, 6).line).toContain('쥐띠와 말띠');
+    expect(ttiOf(3, 3).line).toContain('두 사람 모두 토끼띠');
+  });
+  it('입춘 전에 태어나면 앞 해의 띠로 본다: 1985년 1월 20일은 쥐띠, 1985년 3월 1일은 소띠', () => {
+    const c = compat({ birth: '1985-01-20', cal: 'solar', leap: false }, { birth: '1985-03-01', cal: 'solar', leap: false }, 'friend')!;
+    expect([c.tti.me, c.tti.you, c.tti.kind]).toEqual(['쥐', '소', 'hap']);
+  });
+});
+
 describe('두 사람 궁합', () => {
   it('일간의 오행 관계를 내 쪽에서 본다. 자리를 바꾸면 거꾸로 나온다', () => {
     const a = compat(B('1971-07-16'), B('2000-01-01'), 'friend')!;   // 수 ← 토: 상대가 나를 다스린다
