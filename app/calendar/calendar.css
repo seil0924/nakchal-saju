@@ -30,6 +30,8 @@
 .cal-lists { display: grid; gap: 14px; }
 .cal-lists h3 { margin-bottom: 8px; font-size: 17px; font-weight: 800; }
 .cal-lists ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+/* 홀수 개면 마지막 칸이 줄을 다 쓴다. 두 칸 배치에 빈 칸을 남기지 않는다. */
+.cal-lists ul > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .cal-lists button { display: grid; width: 100%; min-height: 52px; padding: 8px 12px; border: 1px solid #e6e8ea; border-radius: 10px; background: #fff; color: #1e2124; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
 .cal-lists small { font-size: 13px; font-weight: 500; color: #636d77; }
 .cal button:focus-visible, .cal a:focus-visible { outline: 3px solid #3f6be0; outline-offset: 2px; }
