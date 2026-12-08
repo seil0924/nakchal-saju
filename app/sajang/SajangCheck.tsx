@@ -10,6 +10,7 @@ import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
 import { birthDateError, validBirthTime } from '@/lib/reading-input';
 import { judgeSajang } from '@/lib/sajang';
+import { passBirth } from '@/lib/birth-pass';
 
 const DAY_SLUG = ['갑목', '을목', '병화', '정화', '무토', '기토', '경금', '신금', '임수', '계수'];
 
@@ -26,7 +27,7 @@ export default function SajangCheck() {
   }, [date, effectiveTime]);
   const r = useMemo(() => (chart ? judgeSajang(chart) : null), [chart]);
   const journey = useEntryJourney('sajang', r ? date + '|' + effectiveTime : null);
-  const readingHref = '/reading?' + new URLSearchParams({ cat: 'daepyo', from: 'sajang', q: r?.type.group ?? '', ...(journey ? { j: journey.id } : {}), b: date, cal: 'solar', ...(effectiveTime ? { time: effectiveTime } : {}) }).toString();
+  const readingHref = '/reading?' + new URLSearchParams({ cat: 'daepyo', from: 'sajang', q: r?.type.group ?? '', ...(journey ? { j: journey.id } : {}), bp: '1' }).toString();   // 생년월일·시각은 주소에 싣지 않는다(lib/birth-pass)
 
   return (
     <section className="sj-wrap">
@@ -82,7 +83,7 @@ export default function SajangCheck() {
                 <li>서로 다른 성향을 이해하고 적용하는 방법</li>
               </ul>
             </div>
-            <Link className="sj-cta" href={readingHref} onClick={() => trackFunnel(journey, 'bridge_click')}>
+            <Link className="sj-cta" href={readingHref} onClick={() => { passBirth({ birth: date, cal: 'solar', leap: false, ...(effectiveTime ? { time: effectiveTime } : {}) }); trackFunnel(journey, 'bridge_click'); }}>
               내 강점과 주의점 자세히 보기 →
               <small>무료 결과와 유료 풀이 일부부터 확인</small>
             </Link>

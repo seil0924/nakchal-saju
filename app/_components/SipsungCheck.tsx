@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { chartFromInput } from '@/lib/preview';
 import { migrateLegacy, peopleOf } from '@/lib/people';
+import { passBirth } from '@/lib/birth-pass';
 import { verdictFor, PATTERN_LABEL, type Pattern } from '@/lib/sipsung';
 import { type Slot } from '@/lib/siksin';
 
@@ -109,7 +110,7 @@ export default function SipsungCheck({ pattern = 'siksin' }: { pattern?: Pattern
             <em>태어난 달·앉은 자리·나머지 글자 셋을 봅니다. 둘 이상이면 버틴다고 봅니다. 격국을 제대로 잡는 계산은 아닙니다.</em>
           </div>
 
-          <Link className="sk-cta" href={`/reading?cat=daepyo${date ? '&b=' + date : ''}${name ? '&n=' + encodeURIComponent(name) : ''}`}>
+          <Link className="sk-cta" href={date ? '/reading?cat=daepyo&bp=1' : '/reading?cat=daepyo'} onClick={() => { if (date) passBirth({ birth: date, cal: 'solar', leap: false, name }); }}>
             이 구조로 어떻게 풀지 자세히 보기
             <small>대표 사주 · 그릇과 재물·사람까지 · 무료로 시작</small>
           </Link>

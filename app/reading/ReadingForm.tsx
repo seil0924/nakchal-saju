@@ -3,6 +3,7 @@ import ReadingFocus from '@/app/_components/ReadingFocus';
 import { BID_CHECK, CEO_ROLE_FOCUS, entryQuestion, firstReadingSection, type Focus } from '@/lib/reading-focus';
 import { businessTopicOfFocus } from '@/lib/business-reading';
 import { readBusinessBirth } from '@/lib/business-device';
+import { readBirthPass, withoutBirthParams } from '@/lib/birth-pass';
 import { gaEvent } from '@/lib/ga';
 import { cleanJourney, type Journey } from '@/lib/funnel';
 import { newJourney, trackFunnel } from '@/lib/funnel-client';
@@ -195,13 +196,17 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       }
       // 닮은 CEO(/ceo)에서 넘어온 경우 대표 생년월일·성함 프리필
       const fromBusiness = p.get('from') === 'business';
-      const transfer = fromBusiness ? readBusinessBirth(p.get('h')) : null;
-      const b = transfer?.birth ?? p.get('b'), n = p.get('n');
+      // 생년월일·성함은 주소로 받지 않는다(lib/birth-pass). 옛 링크의 b·n 은 한 번 읽고 주소에서 지운다.
+      const pass = fromBusiness ? null : readBirthPass(window.location.search);
+      const transfer = fromBusiness ? readBusinessBirth(p.get('h')) : pass;
+      const b = transfer?.birth ?? p.get('b'), n = pass?.name ?? p.get('n');
+      const bare = withoutBirthParams(window.location.pathname, window.location.search);
+      if (bare) window.history.replaceState(window.history.state, '', bare);
       if (b && /^\d{4}-\d{2}-\d{2}$/.test(b)) {
         const cal = transfer?.cal ?? (p.get('cal') === 'lunar' ? 'lunar' : 'solar');
         const leap = transfer?.leap ?? (cal === 'lunar' && p.get('leap') === '1');
-        const time = validBirthTime(p.get('time')) ? p.get('time')! : '';
-        const gender = p.get('gender');
+        const time = pass?.time ?? (validBirthTime(p.get('time')) ? p.get('time')! : '');
+        const gender = pass?.gender ?? p.get('gender');
         setF(s => ({ ...s, birth: b, name: n || s.name, cal, leap, time, timeMode: time ? 'Y' : 'N', sijin: -1, gender: gender === 'M' || gender === 'F' ? gender : s.gender }));
         const [yy, mm, dd] = b.split('-').map(Number); setBp({ y: yy, m: mm, d: dd });
         const source = p.get('from');

@@ -13,6 +13,7 @@ import { migrateLegacy, peopleOf, savePerson } from '@/lib/people';
 import { shareLink } from '@/lib/share-client';
 import { EL_HEX } from '@/lib/preview';
 import { gaEvent } from '@/lib/ga';
+import { passBirth } from '@/lib/birth-pass';
 import './boss-card.css';
 
 type Tone = 'go' | 'mid' | 'hold';
@@ -150,8 +151,8 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   }, []);
 
   const journey = useEntryJourney('home', res && active ? [f.birth, f.cal, f.leap].join('|') : null);
-  const q = { b: f.birth, cal: f.cal, leap: f.cal === 'lunar' && f.leap ? '1' : '0' };
-  const bridge = res ? '/reading?' + new URLSearchParams({ cat: 'daepyo', ...q, from: 'home', q: res.boss.group, ...(journey ? { j: journey.id } : {}) }).toString() : '';
+  // 생년월일은 주소에 싣지 않는다. 누르는 순간 이 탭에만 적어 두고 표시(bp=1)만 붙인다(lib/birth-pass).
+  const bridge = res ? '/reading?' + new URLSearchParams({ cat: 'daepyo', bp: '1', from: 'home', q: res.boss.group, ...(journey ? { j: journey.id } : {}) }).toString() : '';
   const enc = encodeURIComponent;
   const boss = who === 'boss';
 
@@ -248,7 +249,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           </div>
 
           <div className="bc-next">
-          <Link className="bc-go" href={bridge} onClick={() => { trackFunnel(journey, 'bridge_click'); gaEvent('card_bridge', { place, who }); }}>{boss ? '대표님 강점과 주의점 자세히 보기' : '내 강점과 주의점 자세히 보기'}</Link>
+          <Link className="bc-go" href={bridge} onClick={() => { passBirth({ birth: f.birth, cal: f.cal, leap: f.cal === 'lunar' && f.leap }); trackFunnel(journey, 'bridge_click'); gaEvent('card_bridge', { place, who }); }}>{boss ? '대표님 강점과 주의점 자세히 보기' : '내 강점과 주의점 자세히 보기'}</Link>
           <p className="bc-assure">대표 사주 무료 결과부터 확인 · 생년월일이 이어집니다</p>
           <div className="bc-acts">
             <button type="button" onClick={share}>{boss ? '대표님께 보내기' : '카드 공유'}</button>

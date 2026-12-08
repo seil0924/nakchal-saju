@@ -7,6 +7,7 @@ import ScrollReveal from '@/app/_components/ScrollReveal';
 import PersonPicker from '@/app/_components/PersonPicker';
 import BaljuMap from '@/app/_components/BaljuMap';
 import { type Person } from '@/lib/people';
+import { passBirth } from '@/lib/birth-pass';
 import SiteTop from '@/app/_components/SiteTop';
 import Mascot from '@/app/_components/Mascot';
 
@@ -17,9 +18,10 @@ export default function Balju() {
   // 발주처 고른 뒤 '본인(대표)' 선택 → 리딩으로 (양쪽 프리필)
   function onSelf(self: Person) {
     if (!pick) return;
-    const qs = new URLSearchParams({ cat: 'balju', ck: 'client', cn: pick.name, cd: pick.date, b: self.date, n: self.name || '', cal: self.cal || 'solar', leap: self.leap ? '1' : '0' });
-    if (self.time && self.timeMode !== 'N') qs.set('time', self.time);
-    if (self.gender) qs.set('gender', self.gender);
+    // 발주처 이름과 설립일은 공개 정보라 주소에 둔다. 대표 생년월일·성함·시각은 싣지 않는다(lib/birth-pass).
+    const cal = self.cal === 'lunar' ? 'lunar' : 'solar';
+    const passed = passBirth({ birth: self.date, cal, leap: cal === 'lunar' && !!self.leap, name: self.name || '', ...(self.time && self.timeMode !== 'N' ? { time: self.time } : {}), ...(self.gender ? { gender: self.gender } : {}) });
+    const qs = new URLSearchParams({ cat: 'balju', ck: 'client', cn: pick.name, cd: pick.date, ...(passed ? { bp: '1' } : {}) });
     router.push(`/reading?${qs.toString()}`);
   }
   // 발주처 즐겨찾기 (localStorage) — 자주 보는 기관을 저장해 재방문 때 바로
