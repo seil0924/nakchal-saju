@@ -40,7 +40,7 @@ export default function CompatibilityPage() {
     <div className="app il-app cp-app">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <SiteTop />
-      <header className="il-hero">
+      <header className="il-hero" data-glyph="合">
         <p className="il-eye">가입 없이 무료 · 점수 없음</p>
         <h1>무료 궁합</h1>
         <p className="il-lead">두 사람의 생년월일로 일간과 일지를 견줍니다. 닮은 점, 다른 점, 함께 이야기해 볼 질문을 보여 드립니다.</p>

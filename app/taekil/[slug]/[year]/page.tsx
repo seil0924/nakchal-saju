@@ -112,10 +112,10 @@ export default function TaekilYearPage({ params }: { params: { slug: string; yea
   );
 }
 
-const lk: React.CSSProperties = { color: '#2f56c4', textDecoration: 'none', fontWeight: 600 };
+const lk: React.CSSProperties = { color: '#0b6b57', textDecoration: 'none', fontWeight: 600 };
 const h2: React.CSSProperties = { fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '10px 0 8px' };
 const card: React.CSSProperties = { background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '13px 15px', marginBottom: 9 };
 const chip: React.CSSProperties = {
-  fontSize: 13, fontWeight: 700, color: '#2f56c4', background: '#f4f5f7',
+  fontSize: 13, fontWeight: 700, color: '#0b6b57', background: '#f4f5f7',
   border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none',
 };

@@ -48,7 +48,7 @@ export default function CalendarPage() {
     <div className="app il-app cal-app">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <SiteTop />
-      <header className="il-hero">
+      <header className="il-hero" data-glyph="曆">
         <p className="il-eye">한국 음력 기준 · 가입 없이 무료</p>
         <h1>운세 달력</h1>
         <p className="il-lead">달마다 음력 날짜, 일진, 절기, 공휴일, 손 없는 날을 한 장에 보여 드립니다. {y}년 {m}월 손 없는 날은 {sons.map(d => `${d.d}일`).join(', ')}입니다.</p>

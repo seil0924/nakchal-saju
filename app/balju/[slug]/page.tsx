@@ -69,7 +69,7 @@ export default function BaljuLanding({ params }: { params: { slug: string } }) {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0 16px' }}>
           <span style={tag}>{c.date.slice(0, 4)} 설립</span>
           <span style={tag}>{c.cat}</span>
-          {c.core ? <span style={{ ...tag, background: '#eef3fe', color: '#2f56c4' }}>핵심 발주처</span> : <span style={{ ...tag, background: '#f4f5f7', color: '#58616a' }}>일반 발주처</span>}
+          {c.core ? <span style={{ ...tag, background: '#eaf3ef', color: '#0b6b57' }}>핵심 발주처</span> : <span style={{ ...tag, background: '#f4f5f7', color: '#58616a' }}>일반 발주처</span>}
         </div>
 
         <div style={card}>
@@ -82,7 +82,7 @@ export default function BaljuLanding({ params }: { params: { slug: string } }) {
           <div style={card}>
             <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', marginBottom: 8 }}>{c.name} 입찰, 어디서 보나</div>
             <dl style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: '#33383f' }}>
-              {f.notice && (<div style={fact}><dt style={dt}>공고 보는 곳</dt><dd style={dd}>{f.noticeUrl ? <a href={f.noticeUrl} target="_blank" rel="noopener nofollow" style={{ color: '#2f56c4' }}>{f.notice}</a> : f.notice}</dd></div>)}
+              {f.notice && (<div style={fact}><dt style={dt}>공고 보는 곳</dt><dd style={dd}>{f.noticeUrl ? <a href={f.noticeUrl} target="_blank" rel="noopener nofollow" style={{ color: '#0b6b57' }}>{f.notice}</a> : f.notice}</dd></div>)}
               {f.hq && (<div style={fact}><dt style={dt}>본사</dt><dd style={dd}>{f.hq}</dd></div>)}
               {f.biz && (<div style={fact}><dt style={dt}>주로 발주하는 것</dt><dd style={dd}>{f.biz}</dd></div>)}
             </dl>
@@ -168,5 +168,5 @@ const th: React.CSSProperties = { padding: '6px 4px', fontWeight: 700 };
 const td: React.CSSProperties = { padding: '7px 4px', color: '#33383f' };
 const tag: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#58616a', background: '#f4f5f7', padding: '5px 11px', borderRadius: 999 };
 const card: React.CSSProperties = { background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '15px 16px', marginBottom: 11 };
-const cta: React.CSSProperties = { display: 'block', textAlign: 'center', background: '#2f56c4', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '15px', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 17, textDecoration: 'none', marginTop: 6 };
+const cta: React.CSSProperties = { display: 'block', textAlign: 'center', background: '#0b6b57', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '15px', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 17, textDecoration: 'none', marginTop: 6 };
 const chip: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: 'var(--navy)', background: '#f4f5f7', border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none' };

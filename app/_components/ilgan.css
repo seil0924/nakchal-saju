@@ -1,5 +1,5 @@
 /* 일간별 페이지(/today, /saeobunse/2027/[일간], 2026-10-28). 홈 home6 과 같은 색·글씨 단계(22·17·15·13). */
-.il-app { --il-ink: #1e2124; --il-sub: #58616a; --il-line: #e6e8ea; --il-gray: #f4f5f7; --il-blue: #3f6be0; --il-blue-d: #2f56c4;
+.il-app { --il-ink: #1e2124; --il-sub: #58616a; --il-line: #e6e8ea; --il-gray: #f4f5f7; --il-blue: var(--c-fill); --il-blue-d: var(--c-accent);
   --il-go: #1f7a55; --il-go-bg: #e8f4ee; --il-mid: #58616a; --il-mid-bg: #f1f3f5; --il-hold: #b3382c; --il-hold-bg: #fbeceb;
   background: #fff; color: var(--il-ink); font-size: 15px; line-height: 1.6; }
 .il-app a { color: inherit; }
@@ -34,7 +34,7 @@
 .il-rows b { font-size: 15px; font-weight: 700; }
 .il-rows small { grid-column: 1 / -1; font-size: 13px; color: var(--il-sub); }
 .il-rows .today b::after { content: " 오늘"; font-size: 13px; color: var(--il-blue-d); }
-.il-best { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: #eef2fd; font-size: 15px; }
+.il-best { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--c-soft); font-size: 15px; }
 
 .il-cta { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; margin-top: 14px; padding: 8px 12px; border-radius: 12px; background: var(--il-blue); color: #fff !important; font-size: 17px; font-weight: 800; text-decoration: none; text-align: center; }
 .il-cta small { font-size: 13px; font-weight: 600; opacity: .92; }

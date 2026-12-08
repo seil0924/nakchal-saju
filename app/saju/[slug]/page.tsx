@@ -70,8 +70,8 @@ export default function ConceptPage({ params }: { params: { slug: string } }) {
           return (
             <div style={{ ...card, display: 'grid', gap: 8 }}>
               <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)' }}>{il} 일간 대표님께</div>
-              <Link href={`/saeobunse/2027/${encodeURIComponent(il)}`} style={{ fontSize: 15, fontWeight: 700, color: '#2f56c4' }}>2027년 정미년 {il} 일간 사업운, 움직일 달과 조심할 달</Link>
-              <Link href={`/today/${encodeURIComponent(il)}`} style={{ fontSize: 15, fontWeight: 700, color: '#2f56c4' }}>오늘 {il} 일간에게 넣기 편한 날인지</Link>
+              <Link href={`/saeobunse/2027/${encodeURIComponent(il)}`} style={{ fontSize: 15, fontWeight: 700, color: '#0b6b57' }}>2027년 정미년 {il} 일간 사업운, 움직일 달과 조심할 달</Link>
+              <Link href={`/today/${encodeURIComponent(il)}`} style={{ fontSize: 15, fontWeight: 700, color: '#0b6b57' }}>오늘 {il} 일간에게 넣기 편한 날인지</Link>
             </div>
           );
         })()}
@@ -92,5 +92,5 @@ export default function ConceptPage({ params }: { params: { slug: string } }) {
   );
 }
 const card: React.CSSProperties = { background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '15px 16px', marginBottom: 11 };
-const cta: React.CSSProperties = { display: 'block', textAlign: 'center', background: '#2f56c4', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '15px', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 17, textDecoration: 'none', marginTop: 6 };
-const chip: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#2f56c4', background: '#f4f5f7', border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none' };
+const cta: React.CSSProperties = { display: 'block', textAlign: 'center', background: '#0b6b57', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '15px', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 17, textDecoration: 'none', marginTop: 6 };
+const chip: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#0b6b57', background: '#f4f5f7', border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none' };

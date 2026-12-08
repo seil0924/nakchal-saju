@@ -56,7 +56,7 @@
 .bz-read p{margin:0;font-size:15px;line-height:1.8;color:#33383f;font-weight:500}
 .bz-read b{font-weight:800;color:#1e2124}
 .bz-read i{color:#4a5158}
-.bz-read a{color:#26508f;font-weight:700}
+.bz-read a{color:var(--c-hover);font-weight:700}
 
 /* 후보 날짜 비교(較) — 목록에서 고르고, 직접 넣고, 아래 막대에서 리딩으로 넘긴다(2026-10-28) */
 .bg-note{margin:0 0 10px;padding:10px 12px;border-radius:3px;background:#f6f2e8;font-size:13px;line-height:1.65;color:#4a4130}
@@ -65,7 +65,7 @@
   background:#fff;color:#6b5211;cursor:pointer;white-space:nowrap;min-height:30px}
 .dp-pickb[aria-pressed="true"]{background:#2b2119;border-color:#2b2119;color:#f4ead2}
 .dp-pickb:disabled{opacity:.4;cursor:default}
-.dp-pickb:focus-visible,.bg-chip:focus-visible,.bg-go:focus-visible,.bg-own-row button:focus-visible{outline:2px solid #2f56c4;outline-offset:2px}
+.dp-pickb:focus-visible,.bg-chip:focus-visible,.bg-go:focus-visible,.bg-own-row button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
 .dp-days li.sel{background:#fbf6ea;border-color:#d8c08a}
 .bg-own{margin:4px 0 12px;padding:12px;border:1px solid #e7e3d8;border-radius:3px;background:#fff}
 .bg-own-h{margin:0 0 3px;font-size:13px;font-weight:800;color:#1e2124}
@@ -88,7 +88,7 @@
   background:rgba(255,255,255,.96);border-bottom:1px solid #ece7da;scrollbar-width:none}
 .ty-nav::-webkit-scrollbar{display:none}
 .ty-nav a{flex:none;font-size:14px;font-weight:800;color:#4a4130;text-decoration:none;padding:7px 12px;border-radius:999px;background:#f6efdc;min-height:34px;box-sizing:border-box}
-.ty-nav a:focus-visible{outline:2px solid #2f56c4;outline-offset:2px}
+.ty-nav a:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
 .ty-month{scroll-margin-top:62px;margin:0 0 18px}
 .ty-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 6px;font-family:var(--serif);font-size:18px;font-weight:900;color:#1e2124}
 .ty-h span{font-family:var(--sans);font-size:13px;font-weight:700;color:#6b7278}

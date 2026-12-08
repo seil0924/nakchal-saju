@@ -411,7 +411,7 @@ function partnerDeepHtml(c:any, cm:any, otherLabel:string, company:boolean){
   if(hot.length) lines.push(`둘 다 ${hot.join('·')} 기운이 두텁습니다. 같은 힘끼리는 밀어줄 땐 크게 밀지만, 부딪히면 둘 다 물러서지 않습니다. 이 영역은 한 사람만 결정하게 하세요.`);
   if(hole.length) lines.push(`둘 다 ${hole.join('·')}${josa(hole.join('·'), '이')} 비어 있습니다. 둘이 함께 놓치는 자리이니 외부 자문이나 전담 인력으로 채우는 편이 낫습니다.`);
   if(!lines.length) lines.push('두 명식의 오행이 크게 겹치지도 비지도 않는 고른 조합입니다. 역할만 분명히 나누면 무난하게 굴러갑니다.');
-  const radar=radarSvg(EL.map(e=>e), [{values:md,color:'#3f6be0',name:who},{values:od,color:'#d9822b',name:otherLabel}], Math.max(3,...md,...od), {labelColors:EL_HEX, title:`${who}와 ${otherLabel}의 오행`});
+  const radar=radarSvg(EL.map(e=>e), [{values:md,color:'#17181c',name:who},{values:od,color:'#d9822b',name:otherLabel}], Math.max(3,...md,...od), {labelColors:EL_HEX, title:`${who}와 ${otherLabel}의 오행`});
   const sec1=`<div class="bzsec"><div class="bzsh">◆ ${who}와 ${otherLabel}의 오행</div>${radar}<div class="axiscard">${rows}</div></div>`+P(lines);
 
   // 2) 앞으로 3년, 이 궁합의 흐름 (대표님 쪽 세운이 궁합을 미는 정도)
@@ -421,7 +421,7 @@ function partnerDeepHtml(c:any, cm:any, otherLabel:string, company:boolean){
     const tone=tilt>=2?'밀어주는 해입니다. 새 공동 사업·역할 재조정·지분 논의를 이 해에 여는 편이 낫습니다':tilt===1?'힘이 붙는 해입니다. 넓히되 정해 둔 역할과 규칙 안에서 움직이는 편이 낫습니다':tilt<0?'조이는 해입니다. 새 약속을 늘리기보다 맺은 계약을 점검하고 갈등을 미리 푸세요':'평이한 해입니다. 정해 둔 규칙대로 굴리며 신뢰를 쌓으세요';
     return {k,y,sc,tilt,tone};});
   const yr=yd.map(({k,y,sc,tone})=>`<div class="syrow${k===0?' now':''}"><span class="syy">${y}<em>${k===0?'올해':'+'+k}</em></span><span class="syg">${sc}점</span><span class="syd"><b class="syd1">${tone}</b></span></div>`).join('');
-  const ybars=barsSvg(yd.map(x=>({label:`${x.y}년`,v:x.sc,tag:`${x.sc}점`,now:x.k===0,color:x.tilt>=1?'#177f5e':x.tilt<0?'#b3382c':'#3f6be0'})),100,{title:'궁합 점수. 올해부터 3년'});
+  const ybars=barsSvg(yd.map(x=>({label:`${x.y}년`,v:x.sc,tag:`${x.sc}점`,now:x.k===0,color:x.tilt>=1?'#177f5e':x.tilt<0?'#b3382c':'#17181c'})),100,{title:'궁합 점수. 올해부터 3년'});
   const sec2=`<div class="bzsec"><div class="bzsh">◆ 앞으로 3년, 이 궁합의 흐름</div>${ybars}<div class="seun">${yr}</div></div>`+
     `<p>바탕 궁합 <b>${cm.base}점</b>에 그해 ${who}의 세운이 더해진 점수입니다. 점수가 오르는 해에 판을 넓히고, 내려가는 해엔 계약과 역할을 점검하는 해로 쓰면 좋습니다.</p>`;
 
@@ -490,7 +490,7 @@ function daeunDeepHtml(d:any, legalName:string, curYear:number){
   const sec4=mchart+`<div class="bizyear"><div class="byhd">${curYear}년 ${nowM>1?'남은 달':'월별'} ${nm}의 흐름</div>${mrows}</div>`;
   // 5) 판단 기준표 — 지금 대운 × 올해 세운
   const sy=seunYear(curYear); const rels=relation(d.me,sy.el);
-  const V=(t:number)=>t>=2?'<b style="color:#2f56c4">권장</b>':t>=0?'<b>신중</b>':'<b style="color:#b3382c">보류</b>';
+  const V=(t:number)=>t>=2?'<b style="color:#0b6b57">권장</b>':t>=0?'<b>신중</b>':'<b style="color:#b3382c">보류</b>';
   const T=(r:string)=>TILT_RC[r]??0; const both=T(relc)+T(rels);
   const expand=both, borrow=both-1, hire=T(relc)>=0||T(rels)>0?Math.max(both,0):both;
   const sec5=`<div class="suchik"><div class="sut">${curYear}년 판단 기준. 지금 대운 × 올해 세운</div>`+
@@ -615,7 +615,7 @@ function gaugeHtml(s,worryTxt){
 // 오행 분포 — 다섯 기운의 글자 수를 레이더로(숫자는 꼭짓점 아래에 그대로)
 function distHtml(c){
   const mx=Math.max(3,...c.dist);
-  return radarSvg(EL.map(e=>e), [{values:c.dist,color:'#3f6be0',name:'대표님'}], mx, {labelColors:EL_HEX, title:'대표님 명식의 오행. 글자 수'});
+  return radarSvg(EL.map(e=>e), [{values:c.dist,color:'#17181c',name:'대표님'}], mx, {labelColors:EL_HEX, title:'대표님 명식의 오행. 글자 수'});
 }
 function compatHtml(cm,relLabel){
   const P=a=>a.map(x=>`<p>${x}</p>`).join('');

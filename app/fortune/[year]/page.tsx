@@ -57,7 +57,7 @@ export default function FortuneYear({ params }: { params: { year: string } }) {
     <div className="app il-app ft-app">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <SiteTop />
-      <header className="il-hero">
+      <header className="il-hero" data-glyph="年">
         <p className="il-eye">{y0.start} 입춘부터 · {y0.name}</p>
         <h1>{year}년 {y0.ganjiKo}년 신년운세</h1>
         <p className="il-lead">같은 해도 일간에 따라 다르게 읽습니다. 한 해의 주제와 열두 달의 흐름을 일간 열 가지로 적었습니다.</p>

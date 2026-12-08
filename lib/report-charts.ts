@@ -50,11 +50,11 @@ export function barsSvg(items: BarItem[], max: number, opt: { title?: string; to
   items.forEach((it, i) => {
     const x = L + slot * i + (slot - bw) / 2, h = Math.max(4, ((B - T) * Math.max(0, Math.min(max, it.v))) / max), y = B - h;
     const op = it.dim ? 0.3 : 1;
-    if (it.now) g += `<rect class="rc-now" x="${f1(L + slot * i + 1)}" y="${T - 22}" width="${f1(slot - 2)}" height="${B - T + 44}" rx="6" fill="#eef3fe"/>`;
+    if (it.now) g += `<rect class="rc-now" x="${f1(L + slot * i + 1)}" y="${T - 22}" width="${f1(slot - 2)}" height="${B - T + 44}" rx="6" fill="#eaf3ef"/>`;
     g += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(bw)}" height="${f1(h)}" rx="4" fill="${it.color}" fill-opacity="${op}"/>`;
     if (it.tag) g += `<text class="rc-tag" x="${f1(x + bw / 2)}" y="${f1(y - 5)}" text-anchor="middle" font-size="${slot < 30 ? 9.5 : 11}" font-weight="700" fill="${it.color}" fill-opacity="${it.dim ? 0.5 : 1}">${esc(it.tag)}</text>`;
-    g += `<text class="rc-lab" x="${f1(x + bw / 2)}" y="${B + 16}" text-anchor="middle" font-size="${slot < 30 ? 10.5 : 12}" font-weight="${it.now ? 800 : 600}" fill="${it.now ? '#2f56c4' : it.dim ? '#9aa1a8' : '#1e2124'}">${esc(it.label)}</text>`;
-    if (it.now) g += `<text class="rc-nowt" x="${f1(x + bw / 2)}" y="${B + 30}" text-anchor="middle" font-size="10" font-weight="700" fill="#2f56c4">지금</text>`;
+    g += `<text class="rc-lab" x="${f1(x + bw / 2)}" y="${B + 16}" text-anchor="middle" font-size="${slot < 30 ? 10.5 : 12}" font-weight="${it.now ? 800 : 600}" fill="${it.now ? '#0b6b57' : it.dim ? '#9aa1a8' : '#1e2124'}">${esc(it.label)}</text>`;
+    if (it.now) g += `<text class="rc-nowt" x="${f1(x + bw / 2)}" y="${B + 30}" text-anchor="middle" font-size="10" font-weight="700" fill="#0b6b57">지금</text>`;
   });
   const side = opt.top || opt.bottom
     ? `<div class="rc-side">위로 높을수록 <b>${esc(opt.top || '')}</b> · 낮을수록 <b>${esc(opt.bottom || '')}</b></div>` : '';
@@ -72,15 +72,15 @@ export function lineSvg(points: LinePoint[], max: number, opt: { title?: string;
   let g = '';
   [0, 0.5, 1].forEach(k => { const y = f1(B - (B - T) * k); g += `<line class="rc-grid" x1="${L}" y1="${y}" x2="${W - Rr}" y2="${y}" stroke="#eef0f2" stroke-width="1"${k === 0.5 ? ' stroke-dasharray="3 4"' : ''}/>`; });
   const nowI = points.findIndex(p => p.now);
-  if (nowI >= 0) g += `<rect class="rc-now" x="${f1(xy[nowI][0] - step / 2 + 2)}" y="${T - 20}" width="${f1(step - 4)}" height="${B - T + 58}" rx="6" fill="#eef3fe"/>`;
+  if (nowI >= 0) g += `<rect class="rc-now" x="${f1(xy[nowI][0] - step / 2 + 2)}" y="${T - 20}" width="${f1(step - 4)}" height="${B - T + 58}" rx="6" fill="#eaf3ef"/>`;
   const area = `M${f1(xy[0][0])},${B} ` + xy.map(([x, y]) => `L${f1(x)},${f1(y)}`).join(' ') + ` L${f1(xy[xy.length - 1][0])},${B} Z`;
-  g += `<path d="${area}" fill="#3f6be0" fill-opacity=".08"/>`;
-  g += `<polyline points="${xy.map(([x, y]) => `${f1(x)},${f1(y)}`).join(' ')}" fill="none" stroke="#3f6be0" stroke-width="2.2" stroke-linejoin="round"/>`;
+  g += `<path d="${area}" fill="#17181c" fill-opacity=".08"/>`;
+  g += `<polyline points="${xy.map(([x, y]) => `${f1(x)},${f1(y)}`).join(' ')}" fill="none" stroke="#17181c" stroke-width="2.2" stroke-linejoin="round"/>`;
   points.forEach((p, i) => {
     const [x, y] = xy[i];
     g += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${p.now ? 6 : 4.5}" fill="${p.color}" fill-opacity="${p.dim ? 0.45 : 1}" stroke="#fff" stroke-width="2"/>`;
-    g += `<text class="rc-lab" x="${f1(x)}" y="${B + 17}" text-anchor="middle" font-size="11" font-weight="${p.now ? 800 : 600}" fill="${p.now ? '#2f56c4' : p.dim ? '#9aa1a8' : '#1e2124'}">${esc(p.label)}</text>`;
-    if (p.sub) g += `<text class="rc-val" x="${f1(x)}" y="${B + 31}" text-anchor="middle" font-size="10" fill="${p.now ? '#2f56c4' : '#8a939c'}">${esc(p.sub)}</text>`;
+    g += `<text class="rc-lab" x="${f1(x)}" y="${B + 17}" text-anchor="middle" font-size="11" font-weight="${p.now ? 800 : 600}" fill="${p.now ? '#0b6b57' : p.dim ? '#9aa1a8' : '#1e2124'}">${esc(p.label)}</text>`;
+    if (p.sub) g += `<text class="rc-val" x="${f1(x)}" y="${B + 31}" text-anchor="middle" font-size="10" fill="${p.now ? '#0b6b57' : '#8a939c'}">${esc(p.sub)}</text>`;
   });
   const side = opt.top || opt.bottom
     ? `<div class="rc-side">위로 높을수록 <b>${esc(opt.top || '')}</b> · 낮을수록 <b>${esc(opt.bottom || '')}</b></div>` : '';

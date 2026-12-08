@@ -6,7 +6,7 @@ import { TYCOONS, tycoonSlug, isKorean } from '@/lib/tycoon';
 // 예전에는 layout 이 요청 헤더로 인덱스인지 가렸는데, 그 한 줄이 /ceo 계열을 전부 서버 렌더로 만들었다(2026-09-21).
 // 이제 인덱스 페이지가 직접 이 조각을 부른다.
 // 국내 창업주를 먼저 둔다(2026-10-21). 손님이 국내 대표들이다.
-const chip: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#2f56c4', background: '#f4f5f7',
+const chip: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#0b6b57', background: '#f4f5f7',
   border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none' };
 const h3: React.CSSProperties = { fontSize: 13, fontWeight: 800, color: '#33383f', margin: '14px 0 8px' };
 

@@ -49,7 +49,7 @@ export default function FortuneToday() {
     <div className="app il-app ft-app">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <SiteTop />
-      <header className="il-hero">
+      <header className="il-hero" data-glyph="日">
         <p className="il-eye">{first.label} · 일진 {first.ganjiKo} {first.ganji}</p>
         <h1>오늘의 운세</h1>
         <p className="il-lead">같은 날도 일간에 따라 다르게 읽습니다. 그날의 주제와 스스로 물어볼 질문을 매일 적어 둡니다.</p>

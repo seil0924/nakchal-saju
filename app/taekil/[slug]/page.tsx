@@ -76,7 +76,7 @@ export default function TaekilPage({ params }: { params: { slug: string } }) {
 
       <div style={{ padding: '18px 18px 4px' }}>
         <nav aria-label="위치" style={{ fontSize: 13, color: '#58616a', marginBottom: 10 }}>
-          <Link href="/taekil" style={{ color: '#2f56c4', textDecoration: 'none', fontWeight: 600 }}>택일</Link> › {t.kw}
+          <Link href="/taekil" style={{ color: '#0b6b57', textDecoration: 'none', fontWeight: 600 }}>택일</Link> › {t.kw}
         </nav>
         <div style={{ fontSize: 13, letterSpacing: '.24em', color: '#58616a', fontWeight: 700, marginBottom: 6 }}>{t.kicker}</div>
         <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 22, lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 10px' }}>{t.h1}</h1>
@@ -131,7 +131,7 @@ const card: React.CSSProperties = {
   padding: '13px 15px', marginBottom: 9,
 };
 const chip: React.CSSProperties = {
-  fontSize: 13, fontWeight: 700, color: '#2f56c4', background: '#f4f5f7',
+  fontSize: 13, fontWeight: 700, color: '#0b6b57', background: '#f4f5f7',
   border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none',
 };
 

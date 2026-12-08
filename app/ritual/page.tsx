@@ -14,7 +14,7 @@ export default function Ritual() {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const x = cv.getContext('2d'); if (!x) return;
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
-    x.strokeStyle = '#3f6be0'; x.lineWidth = 8; x.strokeRect(24, 24, w - 48, h - 48);
+    x.strokeStyle = '#17181c'; x.lineWidth = 8; x.strokeRect(24, 24, w - 48, h - 48);
     x.fillStyle = '#1e2124'; x.textAlign = 'center';
     x.font = '800 190px Pretendard, "Noto Sans KR", sans-serif'; x.fillText('吉', w / 2, h / 2 - 120);
     x.font = '700 66px Pretendard, "Noto Sans KR", sans-serif';
@@ -50,7 +50,7 @@ export default function Ritual() {
 
         <div className="card" style={{ marginTop: 12 }}>
           <div className="st"><span className="b" />투찰 택시(擇時)</div>
-          <div className="kv"><span className="k">권장 시간대</span><span className="v" style={{ color: '#2f56c4' }}>마감 40분 전 ~ 마감</span></div>
+          <div className="kv"><span className="k">권장 시간대</span><span className="v" style={{ color: '#0b6b57' }}>마감 40분 전 ~ 마감</span></div>
           <div className="kv"><span className="k">피할 시간대</span><span className="v">개시 직후 성급한 투찰</span></div>
           <div className="kv"><span className="k">오늘의 마음가짐</span><span className="v">하한선 사수 · 관망</span></div>
         </div>

@@ -19,7 +19,7 @@
 }
 .rvstars input { position: absolute; opacity: 0; width: 0; height: 0; }
 .rvstars input:checked + span { color: var(--navy); }
-.rvstars label:has(input:checked) { border-color: var(--navy); background: #f2f5ff; }
+.rvstars label:has(input:checked) { border-color: var(--navy); background: var(--c-soft); }
 .rvstars label:focus-within { outline: 2px solid var(--navy); outline-offset: 1px; }
 
 .rvgo {

@@ -10,7 +10,7 @@ export const OH_HANJA = ['木', '火', '土', '金', '水'] as const;
 export const OH_COLOR = ['#2f7d5b', '#c0392b', '#c79a3a', '#8a949e', '#2e5aa8'];
 // 위 색은 어두운 지도 위 '점' 전용이다. 흰 배경 글자에 그대로 쓰면
 // 金(#8a949e)이 3.08:1까지 떨어져 안 읽힌다. 글자에는 아래 값을 쓴다(전부 흰 배경에서 AA 통과).
-export const OH_TEXT = ['#24684a', '#a8321f', '#84621a', '#556069', '#26508f'];
+export const OH_TEXT = ['#24684a', '#a8321f', '#84621a', '#556069', '#33363d'];
 
 export type Sipsung =
   | '비견' | '겁재' | '식신' | '상관' | '편재'
@@ -35,11 +35,11 @@ type Meta = { base: number; label: string; desc: string; color: string };
 export const SIP_META: Record<Sipsung, Meta> = {
   정인: { base: 78, label: '물꼬', desc: '나를 살려주는 자리', color: '#2f7d5b' },
   편인: { base: 71, label: '물꼬', desc: '도움이 비스듬히 오는 자리', color: '#2f7d5b' },
-  정관: { base: 69, label: '격식', desc: '제도권에서 인정받는 자리', color: '#2f56c4' },
+  정관: { base: 69, label: '격식', desc: '제도권에서 인정받는 자리', color: '#0b6b57' },
   정재: { base: 64, label: '판돈', desc: '꾸준히 취할 수 있는 자리', color: '#9a7a2e' },
   식신: { base: 60, label: '마당', desc: '내 힘이 편히 뻗는 자리', color: '#2f7d5b' },
   편재: { base: 55, label: '판돈', desc: '크게 벌리는 자리', color: '#9a7a2e' },
-  비견: { base: 51, label: '동무', desc: '결이 같아 말이 통하는 곳', color: '#2f56c4' },
+  비견: { base: 51, label: '동무', desc: '결이 같아 말이 통하는 곳', color: '#0b6b57' },
   상관: { base: 45, label: '맞불', desc: '실력은 통하나 마찰이 있는 곳', color: '#b3382c' },
   겁재: { base: 40, label: '경합', desc: '경쟁자가 몰리는 자리', color: '#b3382c' },
   편관: { base: 34, label: '고비', desc: '나를 시험하는 큰 판', color: '#b3382c' },
