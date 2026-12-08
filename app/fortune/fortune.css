@@ -55,6 +55,7 @@
 .zd-nav a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid #cfd4da; border-radius: 999px; background: #fff; color: #3a3f47; font-size: 15px; font-weight: 700; text-decoration: none; }
 .zd-list li { scroll-margin-top: 76px; }
 .zd-list li:target { border-color: #3f6be0; background: #f5f8ff; }
+.ft-list .zd-next { margin-top: 4px; padding-top: 8px; border-top: 1px solid #eef0f2; font-size: 13px; color: #58616a; }
 .ft-list .zd-ask { color: #2f56c4; font-weight: 700; }
 @media (hover: hover) { .zd-nav a:hover { border-color: #3f6be0; color: #2f56c4; } }
 .ft-faq details { border-top: 1px solid #e6e8ea; }

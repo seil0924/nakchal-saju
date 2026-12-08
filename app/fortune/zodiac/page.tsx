@@ -8,7 +8,7 @@ import Link from 'next/link';
 import SiteTop from '@/app/_components/SiteTop';
 import { ogCard, ogCardUrl } from '@/lib/og';
 import { kstYmd } from '@/lib/kst';
-import { dayRead } from '@/lib/fortune';
+import { dayRead, addDays } from '@/lib/fortune';
 import { zodiacDay } from '@/lib/zodiac';
 
 // 내용은 한국 자정에 바뀐다. /fortune/today 와 같은 주기로 다시 굽는다.
@@ -39,6 +39,9 @@ export default function FortuneZodiac() {
   const today = kstYmd();
   const head = dayRead(0, today);
   const rows = zodiacDay(today);
+  const tomorrow = addDays(today, 1);
+  const next = zodiacDay(tomorrow);
+  const nextLabel = dayRead(0, tomorrow).label;
   const ld = [
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -72,6 +75,7 @@ export default function FortuneZodiac() {
               <b>{r.head}</b>
               <p>{r.line}</p>
               <p className="zd-ask">{r.ask}</p>
+              <p className="zd-next">내일 {nextLabel} · {next[r.idx].head}</p>
             </li>
           ))}
         </ul>
