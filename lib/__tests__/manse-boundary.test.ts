@@ -118,8 +118,8 @@ describe('규칙 버전', () => {
     expect(ENGINE_VERSION).toMatch(/^\d{4}\.\d{1,2}\.\d+$/);
     expect(RULE_PROFILE).toMatch(/^[a-z0-9-]+$/);
   });
-  it('년·월·일·시·시간대·음력 규칙을 빠짐없이 적는다', () => {
-    expect(RULES.map(r => r.key)).toEqual(['year', 'month', 'day', 'hour', 'tz', 'lunar']);
+  it('년·월·일·시·시간대·대운·음력 규칙을 빠짐없이 적는다', () => {
+    expect(RULES.map(r => r.key)).toEqual(['year', 'month', 'day', 'hour', 'tz', 'daeun', 'lunar']);
     for (const r of RULES) expect(r.rule.length).toBeGreaterThan(15);
   });
 });

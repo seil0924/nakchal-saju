@@ -8,6 +8,7 @@ import { ILGAN, type Ilgan } from './ilgan';
 import { krShift } from './lunar-kr';
 import { birthDateError, validBirthTime, type Calendar } from './reading-input';
 import { ENGINE_VERSION, RULE_PROFILE } from './rule-profile';
+import { daeunOf, type Daeun } from './daeun';
 
 export const EL_KO = ['목', '화', '토', '금', '수'] as const;
 export const EL_HANJA = ['木', '火', '土', '金', '水'] as const;
@@ -15,7 +16,8 @@ export const GROUP_KO = ['비겁', '식상', '재성', '관성', '인성'] as co
 // 십성 다섯 갈래가 무엇을 가리키는지 한 줄. 좋다 나쁘다가 아니라 무엇에 관한 자리인지만 적는다.
 export const GROUP_HINT = ['나와 같은 기운', '내가 내놓는 것', '내가 다루는 것', '나를 다잡는 것', '나를 받치는 것'] as const;
 
-export type ManseInput = { birth: string; time: string | null; cal: Calendar; leap: boolean; place?: Birthplace };
+// gender: 대운의 방향을 정하는 데만 쓴다. 고르지 않으면 대운을 내지 않는다.
+export type ManseInput = { birth: string; time: string | null; cal: Calendar; leap: boolean; place?: Birthplace; gender?: 'M' | 'F' | null };
 export type Cell = { hanja: string; ko: string; el: number; yang: boolean; star: Star | '일간' };
 export type Hidden = { hanja: string; ko: string; star: Star };
 export type Pillar = { key: 'year' | 'month' | 'day' | 'hour'; label: string; stem: Cell | null; branch: Cell | null; hidden: Hidden[] };
@@ -37,6 +39,7 @@ export type ManseView = {
   dayMoved: boolean;                 // 진태양시로 고치니 날짜가 전날·다음 날로 넘어갔는가
   alt: Alt | null;                   // 시각을 모르는데 그날 절기가 들어 년주·월주가 갈릴 때의 다른 쪽
   lunarWarn: boolean;                // 음력 입력이고, 그 달이 한국 음력과 하루 어긋나는 달
+  daeun: Daeun | null;               // 성별을 골랐을 때만
   engine: string; profile: string;
 };
 
@@ -109,8 +112,9 @@ export function manseView(input: ManseInput): ManseView | null {
   let lunarWarn = false;
   if (input.cal === 'lunar') { const first = lunarToSolar(by, bm, 1, input.leap); lunarWarn = krShift(first.y, first.m, first.d) !== 0; }
 
+  const daeun = input.gender === 'M' || input.gender === 'F' ? daeunOf({ jd: r.jd, yGan: c.yGan, mGan: c.mGan, mZhi: c.mZhi, dGan: c.dGan, male: input.gender === 'M' }) : null;
   return {
-    pillars, hourKnown, dayMaster: ILGAN[c.dGan], dayMasterYang: meYang, dist, most, none, groups: interp.counts, interp,
+    daeun, pillars, hourKnown, dayMaster: ILGAN[c.dGan], dayMasterYang: meYang, dist, most, none, groups: interp.counts, interp,
     solar, shiftMin, dstMin, trueTime, yaja: r.yaja, dayMoved, alt, lunarWarn, engine: ENGINE_VERSION, profile: RULE_PROFILE,
   };
 }

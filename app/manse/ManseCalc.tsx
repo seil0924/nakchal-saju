@@ -9,11 +9,13 @@ import { manseView, manseError, EL_KO, EL_HANJA, GROUP_KO, GROUP_HINT, type Mans
 import { searchCities, cityKey, type City } from '@/lib/cities';
 import { peopleOf, savePerson, removePerson, migrateLegacy } from '@/lib/people';
 import { gaEvent } from '@/lib/ga';
+import { currentBlock, spanText } from '@/lib/daeun';
+import { kstYmd } from '@/lib/kst';
 import type { Calendar } from '@/lib/reading-input';
 import './manse.css';
 
-type Form = { birth: string; cal: Calendar; leap: boolean; knowTime: boolean; time: string; abroad: boolean };
-const EMPTY: Form = { birth: '', cal: 'solar', leap: false, knowTime: false, time: '', abroad: false };
+type Form = { birth: string; cal: Calendar; leap: boolean; knowTime: boolean; time: string; abroad: boolean; gender: '' | 'M' | 'F' };
+const EMPTY: Form = { birth: '', cal: 'solar', leap: false, knowTime: false, time: '', abroad: false, gender: '' };
 const THIS_YEAR = 2026;
 
 function Glyph({ c, label }: { c: Cell | null; label: string }) {
@@ -45,7 +47,7 @@ export default function ManseCalc() {
       const me = peopleOf('self')[0];
       if (me?.date && /^\d{4}-\d{2}-\d{2}$/.test(me.date)) {
         const hasTime = me.timeMode !== 'N' && !!me.time && /^\d{2}:\d{2}$/.test(me.time);
-        setF(s => ({ ...s, birth: me.date, cal: me.cal === 'lunar' ? 'lunar' : 'solar', leap: !!me.leap, knowTime: hasTime, time: hasTime ? me.time! : '' }));
+        setF(s => ({ ...s, birth: me.date, cal: me.cal === 'lunar' ? 'lunar' : 'solar', leap: !!me.leap, knowTime: hasTime, time: hasTime ? me.time! : '', gender: me.gender === 'M' || me.gender === 'F' ? me.gender : '' }));
       }
     } catch { /* 저장소를 못 읽으면 빈 입력으로 시작 */ }
   }, []);
@@ -58,21 +60,21 @@ export default function ManseCalc() {
     if (f.knowTime && !f.time) { setErr('태어난 시각을 골라 주세요. 모르면 모릅니다를 누르세요.'); return; }
     if (f.abroad && !place) { setErr('태어난 도시를 골라 주세요.'); return; }
     const where: Birthplace = f.abroad && place ? { lng: place.lng, tz: place.tz } : KOREA;
-    const input = { birth: f.birth, time: f.knowTime ? f.time : null, cal: f.cal, leap: f.cal === 'lunar' && f.leap, place: where };
+    const input = { birth: f.birth, time: f.knowTime ? f.time : null, cal: f.cal, leap: f.cal === 'lunar' && f.leap, place: where, gender: f.gender || null };
     const bad = manseError(input);
     if (bad) { setErr(bad); return; }
     const v = manseView(input);
     if (!v) { setErr('계산하지 못했습니다. 날짜를 다시 골라 주세요.'); return; }
     setRes({ v, f, place: f.abroad ? place : null }); setSavedId('');
     // 생년월일 같은 값은 보내지 않는다. 어떤 종류의 입력이었는지만 남긴다.
-    gaEvent('service_complete', { service: 'manse', calendar: f.cal, time_known: f.knowTime, abroad: f.abroad });
+    gaEvent('service_complete', { service: 'manse', calendar: f.cal, time_known: f.knowTime, abroad: f.abroad, daeun: !!f.gender });
     setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }
 
   function save() {
     if (!res) return;
     try {
-      const rec = savePerson({ kind: 'self', date: res.f.birth, cal: res.f.cal, leap: res.f.cal === 'lunar' && res.f.leap, time: res.f.knowTime ? res.f.time : null, timeMode: res.f.knowTime ? 'Y' : 'N' });
+      const rec = savePerson({ kind: 'self', date: res.f.birth, cal: res.f.cal, leap: res.f.cal === 'lunar' && res.f.leap, time: res.f.knowTime ? res.f.time : null, timeMode: res.f.knowTime ? 'Y' : 'N', ...(res.f.gender ? { gender: res.f.gender } : {}) });
       setSavedId(rec.id); window.dispatchEvent(new Event('nv:people'));
     } catch { setErr('이 브라우저에서는 저장할 수 없습니다.'); }
   }
@@ -126,6 +128,15 @@ export default function ManseCalc() {
               <p className="ms-help">목록에 없으면 가장 가까운 큰 도시를 고르세요. 경도 1도 차이는 4분입니다.</p>
             </div>
           )}
+        </fieldset>
+        <fieldset className="ms-f">
+          <legend>성별 (대운을 볼 때만)</legend>
+          <div className="ms-seg" role="group" aria-label="성별">
+            <button type="button" className={f.gender === '' ? 'on' : undefined} aria-pressed={f.gender === ''} onClick={() => set({ gender: '' })}>고르지 않음</button>
+            <button type="button" className={f.gender === 'M' ? 'on' : undefined} aria-pressed={f.gender === 'M'} onClick={() => set({ gender: 'M' })}>남</button>
+            <button type="button" className={f.gender === 'F' ? 'on' : undefined} aria-pressed={f.gender === 'F'} onClick={() => set({ gender: 'F' })}>여</button>
+          </div>
+          <p className="ms-help">대운은 성별에 따라 흐르는 방향이 달라 성별을 골라야 나옵니다.</p>
         </fieldset>
         <button type="button" className="ms-go" onClick={run}>만세력 보기</button>
         {err && <p className="ms-err" role="alert">{err}</p>}
@@ -205,6 +216,26 @@ export default function ManseCalc() {
             <a className="ms-link" href="#rules">계산 규칙 여섯 가지 보기</a>
           </section>
           </div>
+
+          {v.daeun && (() => {
+            const d = v.daeun, cur = currentBlock(d, kstYmd());
+            return (
+              <section className="ms-card" aria-labelledby="ms-h-daeun">
+                <h2 id="ms-h-daeun">대운</h2>
+                <p className="ms-line">{d.forward ? '순행' : '역행'}입니다. 태어난 순간부터 {d.forward ? '다음' : '직전'} 절기({d.jeol.m}월 {d.jeol.d}일)까지 {d.days.toFixed(1)}일이라, 첫 대운은 태어나서 <b>{spanText(d.startYears)}</b> 뒤인 <b>{d.start.y}년 {d.start.m}월 무렵</b>에 시작합니다.</p>
+                <ol className="ms-daeun">
+                  {d.blocks.map((b, k) => (
+                    <li key={k} className={k === cur ? 'cur' : undefined}>
+                      <span>{b.from.y}년 {b.from.m}월부터<small>만 {b.age}세 무렵{k === cur ? ' · 지금' : ''}</small></span>
+                      <b>{b.ganji}<small>{b.ganjiKo} · {b.star}</small></b>
+                      <em>{b.head}</em>
+                    </li>
+                  ))}
+                </ol>
+                <p className="ms-cap">열 해마다 바뀌는 큰 흐름의 주제입니다. 좋고 나쁨을 가르는 표가 아닙니다.{rf.knowTime ? '' : ' 태어난 시각을 몰라 정오로 쟀습니다. 시작 시점이 두 달까지 다를 수 있습니다.'}</p>
+              </section>
+            );
+          })()}
 
           <section className="ms-card" aria-labelledby="ms-h-read">
             <h2 id="ms-h-read">기본 풀이</h2>
