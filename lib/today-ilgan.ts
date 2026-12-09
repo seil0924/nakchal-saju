@@ -54,6 +54,11 @@ export function weekSignals(me: number, fromYmd: string): DaySignal[] {
   return Array.from({ length: 7 }, (_, k) => daySignal(me, addDays(fromYmd, k)));
 }
 
+// 오늘부터 n일(입찰 마감일까지 넣을 날, lib/bid-window).
+export function daySignals(me: number, fromYmd: string, n: number): DaySignal[] {
+  return Array.from({ length: n }, (_, k) => daySignal(me, addDays(fromYmd, k)));
+}
+
 // 이번 주에서 가장 나은 평일(넣기 편한 날 → 맞는 시진 많은 날 → 이른 날).
 export function bestWeekday(list: DaySignal[]): DaySignal | null {
   const rank: Record<Tone, number> = { go: 0, mid: 1, hold: 2 };

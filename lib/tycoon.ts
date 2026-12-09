@@ -566,10 +566,12 @@ function matchedLabels(u: Traits, T: Traits): string[] {
   return m;
 }
 
-export function matchTycoon(userChart: Chart): TyMatch {
+// only 를 주면 그 거장들 가운데서만 찾는다(2026-12-09: 국내 창업주 한 명을 같이 보여 주려고).
+export function matchTycoon(userChart: Chart, only?: (t: Tycoon) => boolean): TyMatch {
   const u = traitsOf(userChart);
-  let best = TY[0], bestCount = -1, bestMatched: string[] = [];
-  for (const e of TY) {
+  const pool = only ? TY.filter(e => only(e.t)) : TY;
+  let best = pool[0] ?? TY[0], bestCount = -1, bestMatched: string[] = [];
+  for (const e of pool) {
     const matched = matchedLabels(u, e.tr);
     if (matched.length > bestCount) { best = e; bestCount = matched.length; bestMatched = matched; }
   }
