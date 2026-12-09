@@ -13,15 +13,15 @@ export async function GET(req: Request) {
   try { const d = await fetch(FONT).then(r => r.arrayBuffer()); fonts = [{ name: 'Pretendard', data: d, weight: 700 as const }]; } catch {}
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', background: 'linear-gradient(135deg,#3f6be0,#2646a3)', padding: '72px 84px', position: 'relative' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', background: 'linear-gradient(135deg,#17181c,#33363d)', padding: '72px 84px', position: 'relative' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 22, marginBottom: 34 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 90, height: 90, borderRadius: 20, border: '3px solid rgba(255,255,255,0.85)', color: '#ffffff', fontSize: 52, background: '#2f56c4' }}>{seal}</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 90, height: 90, borderRadius: 20, border: '3px solid rgba(255,255,255,0.85)', color: '#ffffff', fontSize: 52, background: '#0b6b57' }}>{seal}</div>
           <div style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, letterSpacing: 4 }}>{kicker}</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', color: '#fff', fontSize: 62, lineHeight: 1.28, fontWeight: 700 }}>
           {title.split('\n').map((line, i) => <div key={i} style={{ display: 'flex' }}>{line}</div>)}
         </div>
-        <div style={{ color: '#d9e4fb', fontSize: 30, marginTop: 30 }}>{sub}</div>
+        <div style={{ color: '#cfe3db', fontSize: 30, marginTop: 30 }}>{sub}</div>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 10, background: '#b3382c' }} />
       </div>
     ),

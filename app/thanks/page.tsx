@@ -34,12 +34,12 @@ export default async function ThanksPage({ searchParams }: { searchParams: { kin
       <div style={{ padding: '40px 22px 24px', textAlign: 'center' }}>
         <Mascot art="milestone" width={300} className="center pagepic" eager />
 
-        <div style={{ fontSize: 13, color: '#2f56c4', fontWeight: 700, marginBottom: 8 }}>{needsCheck ? '추가 결제 전 확인' : isBokchae ? '감사합니다' : '이용권 확인 완료'}</div>
+        <div style={{ fontSize: 13, color: '#0b6b57', fontWeight: 700, marginBottom: 8 }}>{needsCheck ? '추가 결제 전 확인' : isBokchae ? '감사합니다' : '이용권 확인 완료'}</div>
         <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 22, lineHeight: 1.4, color: 'var(--ink)', margin: '0 0 12px' }}>{title}</h1>
         <p style={{ fontSize: 15, lineHeight: 1.85, color: '#3a3630', fontWeight: 500, margin: '0 auto 26px', maxWidth: 340 }}>{sub}</p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 360, margin: '0 auto' }}>
-          <Link href={bokchaePending ? supportHref('pay') : isBokchae ? "/reading" : passReady ? "/balju" : "/find"} style={{ display: 'block', textAlign: 'center', background: '#2f56c4', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '15px', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 17, textDecoration: 'none' }}>{bokchaePending ? '복채 결제 문의하기 →' : isBokchae ? '오늘의 투찰 택일 보기 →' : passReady ? '발주처 상세 보러 가기 →' : '구매 기록 확인하기 →'}</Link>
+          <Link href={bokchaePending ? supportHref('pay') : isBokchae ? "/reading" : passReady ? "/balju" : "/find"} style={{ display: 'block', textAlign: 'center', background: '#0b6b57', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '15px', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 17, textDecoration: 'none' }}>{bokchaePending ? '복채 결제 문의하기 →' : isBokchae ? '오늘의 투찰 택일 보기 →' : passReady ? '발주처 상세 보러 가기 →' : '구매 기록 확인하기 →'}</Link>
           {needsCheck && !isBokchae && <Link href={supportHref('pay')} className="checkout-find">기록이 없거나 열리지 않나요? 결제 문의하기</Link>}
           <Link href="/vault" style={{ display: 'block', textAlign: 'center', background: '#fff', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: 12, padding: '14px', fontWeight: 700, fontSize: 15, textDecoration: 'none' }}>보관함으로</Link>
           <Link href="/" style={{ display: 'block', textAlign: 'center', color: '#58616a', padding: '8px', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>홈으로 돌아가기</Link>

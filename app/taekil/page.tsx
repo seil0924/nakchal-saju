@@ -46,7 +46,7 @@ export default function TaekilHub() {
       <Mascot art="timing" className="pageart" eager />
 
       <div style={{ padding: '18px 18px 4px' }}>
-        <div style={{ fontSize: 13, color: '#2f56c4', fontWeight: 700, marginBottom: 6 }}>택일</div>
+        <div style={{ fontSize: 13, color: '#0b6b57', fontWeight: 700, marginBottom: 6 }}>택일</div>
         <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 22, lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 8px' }}>언제 시작할 것인가</h1>
         <p style={{ fontSize: 15, lineHeight: 1.8, color: '#3a3630', fontWeight: 500, margin: '0 0 16px' }}>
           개업·법인 설립·계약·사무실 이전·입찰. 하는 일에 따라 좋은 날이 다릅니다. 건제십이신(建除十二神)으로
@@ -75,7 +75,7 @@ export default function TaekilHub() {
           <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', marginBottom: 8 }}>{y}년 열두 달 표</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
             {TAEKIL.map(t => (
-              <Link key={t.slug} href={`/taekil/${encodeURIComponent(t.slug)}/${y}`} style={{ ...pill, fontSize: 14, color: '#2f56c4', padding: '7px 12px', textDecoration: 'none' }}>{t.kw.replace(' 택일', '')}</Link>
+              <Link key={t.slug} href={`/taekil/${encodeURIComponent(t.slug)}/${y}`} style={{ ...pill, fontSize: 14, color: '#0b6b57', padding: '7px 12px', textDecoration: 'none' }}>{t.kw.replace(' 택일', '')}</Link>
             ))}
           </div>
         </section>

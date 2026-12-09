@@ -76,12 +76,12 @@ export default function AddToHome() {
           display:flex;align-items:center;gap:11px;padding:11px 12px;background:#fff;
           border:1px solid #e6e8ea;border-radius:14px;box-shadow:0 8px 28px rgba(32,36,44,.14)}
         @media (min-width:900px){.a2hs{left:auto;right:20px;top:auto;bottom:20px;max-width:380px}}
-        .a2hs .a2i{flex:none;width:38px;height:38px;border-radius:11px;background:#3f6be0;display:flex;align-items:center;justify-content:center}
+        .a2hs .a2i{flex:none;width:38px;height:38px;border-radius:11px;background:#17181c;display:flex;align-items:center;justify-content:center}
         .a2hs .a2i svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
         .a2hs .a2t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
         .a2hs .a2t b{font-size:15px;font-weight:800;color:#1e2124;line-height:1.4}
         .a2hs .a2t span{font-size:13px;color:#58616a;line-height:1.5}
-        .a2hs .a2b{flex:none;border:0;border-radius:9px;background:#3f6be0;color:#fff;
+        .a2hs .a2b{flex:none;border:0;border-radius:9px;background:#17181c;color:#fff;
           font-weight:800;font-size:13px;padding:0 14px;min-height:40px;cursor:pointer}
         .a2hs .a2x{flex:none;border:0;background:transparent;color:#636d77;font-size:15px;
           min-width:40px;min-height:40px;cursor:pointer;line-height:1}

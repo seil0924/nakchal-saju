@@ -9,8 +9,8 @@ html .home5 .hcslide video{display:none!important}
 html .dsidebar{background:#fff!important;color:#1e2124!important;border-right:1px solid #e6e8ea!important}
 html .dbrand{border-bottom-color:#e6e8ea!important}
 html .dbrand .dbt{color:#1e2124!important}
-html .dcta{background:#3f6be0!important;border:0!important;box-shadow:none!important;color:#fff!important}
-html .dcta:hover{background:#2f56c4!important}
+html .dcta{background:var(--c-fill)!important;border:0!important;box-shadow:none!important;color:#fff!important}
+html .dcta:hover{background:var(--c-hover)!important}
 html .dnavi{color:#464c53!important}
 html .dnavi svg{stroke:#636d77!important}
 /* === sweep19: 홈 명암비 마감 — 하단 네비·푸터·금색 잔재 ===
@@ -35,7 +35,7 @@ html .home5 .li5 .t small{color:#636d77!important}
 html .home5 .today .tcta em{color:#ffffff!important}
 html .home5 .today .tcta .a{color:#ffffff!important}
 /* 하단 SEO 링크 — 베이지 배경 위라 한 단계 진하게 */
-html .home5 nav a{color:#2646a3!important}
+html .home5 nav a{color:var(--c-hover)!important}
 /* 라이브 띠 자체 보정 */
 html .tlive .tw-dw{color:rgba(239,234,224,.68)!important}
 html .tlive .tl-stamp{color:rgba(239,234,224,.6)!important}
@@ -59,7 +59,7 @@ html .tl-recent .trc-i{display:flex;align-items:baseline;gap:10px;padding:8px 0;
 html .tl-recent .trc-i:first-of-type{border-top:0}
 html .tl-recent .trc-t{font-size:13px;color:#1e2124;line-height:1.5;word-break:keep-all;min-width:0}
 html .tl-recent .trc-d{margin-left:auto;flex:none;font-size:13px;color:#636d77;white-space:nowrap}
-html .tl-recent .trc-all{display:block;margin-top:8px;padding-top:9px;border-top:1px solid #f1f3f5;font-size:13px;font-weight:700;color:#2646a3;text-decoration:none}
+html .tl-recent .trc-all{display:block;margin-top:8px;padding-top:9px;border-top:1px solid #f1f3f5;font-size:13px;font-weight:700;color:var(--c-hover);text-decoration:none}
 
 /* === sweep17: 수록 규모 — 처음 온 사람에게 축적을 보여준다 === */
 html .home5>.scale{margin:14px 24px 2px;padding:15px 16px 13px;background:#fff;border:1px solid #e6e8ea;border-radius:11px}
@@ -86,11 +86,11 @@ html .tlive .tl-tx b{font-size:13px;font-weight:700;color:#f4f0e8}
 html .tlive .tl-tx span{font-size:13px;line-height:1.6;color:rgba(239,234,224,.76);word-break:keep-all}
 html .tlive .tl-stamp{margin-top:10px;font-size:13px;letter-spacing:.01em}
 /* 이어보기 — 재방문자 전용 */
-html .home5>.tl-resume{display:flex;align-items:center;gap:10px;margin:8px 24px 2px;padding:12px 14px;background:#fff;border:1px solid #3f6be0;border-radius:10px;text-decoration:none}
-html .tl-resume .tlr-k{flex:none;width:28px;height:28px;border-radius:6px;background:#eef3fe;color:#2646a3;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:15px}
+html .home5>.tl-resume{display:flex;align-items:center;gap:10px;margin:8px 24px 2px;padding:12px 14px;background:#fff;border:1px solid var(--c-fill);border-radius:10px;text-decoration:none}
+html .tl-resume .tlr-k{flex:none;width:28px;height:28px;border-radius:6px;background:var(--c-soft);color:var(--c-hover);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:15px}
 html .tl-resume .tlr-t{font-size:13px;color:#1e2124;min-width:0}
 html .tl-resume .tlr-t b{font-weight:800}
-html .tl-resume .tlr-go{margin-left:auto;flex:none;color:#2646a3;font-size:15px}
+html .tl-resume .tlr-go{margin-left:auto;flex:none;color:var(--c-hover);font-size:15px}
 
 /* === sweep15: 관련 칼럼 — 내부 링크 카드 === */
 html .colrel{margin:22px 24px 4px;padding-top:18px;border-top:1px solid #e6e8ea}
@@ -100,7 +100,7 @@ html .colrel li{margin:0}
 html .colrel a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;background:#fff;border:1px solid #e6e8ea;border-radius:9px;text-decoration:none}
 html .colrel .crt{font-size:15px;font-weight:700;color:#1e2124;line-height:1.5;word-break:keep-all}
 html .colrel .crd{font-size:13px;color:#636d77}
-@media(hover:hover){html .colrel a:hover{border-color:#3f6be0;background:#f7f9ff}}
+@media(hover:hover){html .colrel a:hover{border-color:var(--c-fill);background:var(--c-soft)}}
 
 /* === sweep14: 가독성 — WCAG AA 미달 전수 교정 === */
 /* 다크 컨테이너 강조 텍스트 복구 (sweep11 역침범 차단) */
@@ -114,7 +114,7 @@ html .tpsl,html .jintag,html .tpm i,html .rpr{color:#5b5344!important}
 html .sbl .sbk{background:#7d5f1f!important}
 /* 파랑 위 보조 텍스트 / 경계 항목 */
 html .cta small,html .tcta small{color:#ffffff!important}
-html .topshare.topshare{color:#2646a3!important}
+html .topshare.topshare{color:var(--c-hover)!important}
 html .wgnote{color:#b9c2d6!important}
 html .lb.free,html .sec .lb.free{color:#0f6b4f!important}
 
@@ -146,8 +146,8 @@ html .home5 .hcdot.on{background:transparent!important}
 html .home5 .hcdot.on::after{background:#f4f5f7!important}
 
 html .dnavi:hover{background:#f4f5f6!important;color:#1e2124!important}
-html .dnavi.on{background:#eef3fe!important;color:#2f56c4!important;border-left-color:#3f6be0!important}
-html .dnavi.on svg{stroke:#2f56c4!important}
+html .dnavi.on{background:var(--c-soft)!important;color:var(--c-accent)!important;border-left-color:var(--c-fill)!important}
+html .dnavi.on svg{stroke:var(--c-accent)!important}
 html .dfoot{color:#8a949e!important;border-top-color:#e6e8ea!important}
 html .dfoot .dlinks a{color:#58616a!important}
 html .dfoot .dfoot-biz{color:#8a949e!important}
@@ -156,45 +156,45 @@ html .dfoot .dfoot-biz{color:#8a949e!important}
 .trust{border-color:#e6e8ea!important;background:#fff!important}
 .trm{border-bottom-color:#e6e8ea!important}
 .trm span{color:#58616a!important}
-.li .r{color:#2f56c4!important;background:#fff!important;border:1px solid #3f6be0!important}
+.li .r{color:var(--c-accent)!important;background:#fff!important;border:1px solid var(--c-fill)!important}
 .corelock{box-shadow:none!important}
 /* === sweep4: 사이드바 하단 링크 + 사람선택 모달 베이지 제거 === */
 .foot .bizinfo{color:#8a949e!important}
 .pp-sheet{background:#fff!important}
 .pp-seal{color:#fff!important;border-color:rgba(255,255,255,.85)!important}
 .pp-x{color:rgba(255,255,255,.85)!important}
-.pp-add:active{background:#eef3fe!important}
+.pp-add:active{background:var(--c-soft)!important}
 .pp-empty{color:#8a949e!important}
-.pp-row:active{border-color:#3f6be0!important;background:#eef3fe!important}
-.pp-tags em{color:#2f56c4!important;background:#eef3fe!important}
+.pp-row:active{border-color:var(--c-fill)!important;background:var(--c-soft)!important}
+.pp-tags em{color:var(--c-accent)!important;background:var(--c-soft)!important}
 .pp-del{color:#b1b8be!important}
 .pp-opt{color:#8a949e!important}
 /* === sweep3: 가독성 — 금색 은퇴(파랑 위=흰색, 흰 배경=잉크+파랑), 베이지→흰색 === */
-:root{--gold:#5b82e8;--gold2:#ffffff}
+:root{--gold:var(--c-mid);--gold2:#ffffff}
 @media(min-width:900px){body{background:#ffffff!important}}
-.pickbtn{background:#eef3fe!important;border:1.5px solid #d9e4fb!important;box-shadow:none!important}
-.teaser .ttx::before{background:#3f6be0!important}
-.sec .mk{background:#eef3fe!important;color:#2f56c4!important}
+.pickbtn{background:var(--c-soft)!important;border:1.5px solid var(--c-line)!important;box-shadow:none!important}
+.teaser .ttx::before{background:var(--c-fill)!important}
+.sec .mk{background:var(--c-soft)!important;color:var(--c-accent)!important}
 
 /* === remaining dark areas -> blue (sweep 2) === */
-.acctbtn,.sheet .sumbtns button.ok,.baljupick,.donebar{background:#3f6be0!important;border-color:#3f6be0!important;color:#fff!important}
-.ybchip.on{border-color:#2f56c4!important}
+.acctbtn,.sheet .sumbtns button.ok,.baljupick,.donebar{background:var(--c-fill)!important;border-color:var(--c-fill)!important;color:#fff!important}
+.ybchip.on{border-color:var(--c-accent)!important}
 /* KRDS normalize - 낙찰사주. KRDS(krds.go.kr) foundation token 적용 레이어.
    globals.css 뒤에 로드되어 색/라운드/그림자/버튼/입력/스플래시를 KRDS 규격으로 정규화. 롤링배너(.home .hero, HeroCarousel)는 제외. */
 :root{
   /* KRDS gray */
   --krds-gray-0:#fff;--krds-gray-5:#f4f5f6;--krds-gray-10:#e6e8ea;--krds-gray-20:#cdd1d5;--krds-gray-30:#b1b8be;--krds-gray-40:#8a949e;--krds-gray-50:#636d77;--krds-gray-60:#58616a;--krds-gray-70:#464c53;--krds-gray-80:#33363d;--krds-gray-90:#1e2124;--krds-gray-95:#131416;
   /* primary=감청 remap, point=주 */
-  --krds-primary-5:#eef3fe;--krds-primary-10:#d9e4fb;--krds-primary-40:#6b93f0;--krds-primary-50:#3f6be0;--krds-primary-60:#2f56c4;--krds-primary-70:#2646a3;
+  --krds-primary-5:var(--c-soft);--krds-primary-10:var(--c-line);--krds-primary-40:var(--c-mid);--krds-primary-50:var(--c-fill);--krds-primary-60:var(--c-accent);--krds-primary-70:var(--c-hover);
   --krds-point-5:#f7e9e6;--krds-point-50:#b3382c;--krds-point-60:#8f2b21;
   /* radius / height / spacing / motion */
   --krds-radius-s:4px;--krds-radius-m:6px;--krds-radius-l:8px;--krds-radius-xl:12px;--krds-radius-max:999px;
   --krds-lh:1.5;--krds-tr:.4s ease-in-out;
-  --krds-shadow-focus:0 0 0 3px rgba(63,107,224,.3);
+  --krds-shadow-focus:0 0 0 3px rgba(23,24,28,.3);
   /* site vars re-point */
   --ink:var(--krds-gray-90);--sub:var(--krds-gray-60);--line:var(--krds-gray-10);
   --navy:var(--krds-primary-50);--navy2:var(--krds-primary-60);
-  --red:var(--krds-point-50);--gold:#5b82e8;--gold2:#ffffff;
+  --red:var(--krds-point-50);--gold:var(--c-mid);--gold2:#ffffff;
   --gold-grad:var(--krds-primary-50);--ring-gold:var(--krds-shadow-focus);
   --elev-1:0 1px 2px rgba(30,33,36,.06);--elev-2:0 2px 8px rgba(30,33,36,.08);
 }
@@ -225,12 +225,12 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:none!import
 .rprog .rpbar i::after,.rite .rbar i::after{display:none!important}
 .rite .rbar i{box-shadow:none!important}
 /* tap fx -> navy, subtle */
-.tapfx{background:radial-gradient(circle,rgba(63,107,224,.35),rgba(63,107,224,0) 68%)!important}
-.tapfx i{border-color:rgba(63,107,224,.4)!important}
+.tapfx{background:radial-gradient(circle,rgba(23,24,28,.35),rgba(23,24,28,0) 68%)!important}
+.tapfx i{border-color:rgba(23,24,28,.4)!important}
 /* brand seal shadow off */
 /* sidebar brand box: navy frame */
 .dbrand .ds{border:0!important;background:transparent!important}
-.home5{--h-ink:#2f56c4}
+.home5{--h-ink:var(--c-accent)}
 /* badges/labels tone */
 
 /* === sweep20: 발주처 관계지도 === */
@@ -269,7 +269,7 @@ html .bm-rk .rks{flex:none;font-size:13px;color:#636d77;text-align:right}
 html .bm-rk .rks b{display:block;font-size:15px;color:#1e2124;font-weight:800}
 html .bm-rk .bl{filter:blur(4.5px);user-select:none;opacity:.72}
 /* CTA · 고지 */
-html .bm-cta{display:block;margin-top:10px;background:#3f6be0;color:#fff;text-align:center;font-weight:700;font-size:15px;padding:14px;border-radius:9px;text-decoration:none}
+html .bm-cta{display:block;margin-top:10px;background:var(--c-fill);color:#fff;text-align:center;font-weight:700;font-size:15px;padding:14px;border-radius:9px;text-decoration:none}
 html .bm-cta.pay{background:#202022}
 html .bm-cta small{display:block;font-weight:400;font-size:13px;margin-top:3px}
 html .bm-cta.pay small{color:rgba(239,234,224,.72)}
@@ -346,9 +346,9 @@ html .colby{color:#58616a!important}
 html .coltags span{color:#58616a!important}
 html .colpost .colo{color:#636d77!important}
 /* 상단 '목록 ›' 링크 */
-html .colpost .mast a[href="/column"]{color:#2646a3!important}
+html .colpost .mast a[href="/column"]{color:var(--c-hover)!important}
 /* 하단 SEO 링크 — .home5 에만 걸어 둬서 .home(발주처 등)은 안 닿았다 */
-html .home nav a,html .app nav a:not(.dnavi):not(.nav5 a){color:#2646a3!important}
+html .home nav a,html .app nav a:not(.dnavi):not(.nav5 a){color:var(--c-hover)!important}
 /* === sweep24: 흐린 보조 텍스트 명암비 — WCAG AA 미달분 일괄 상향 ===
    .note 는 3.63:1, .opt 는 2.16:1 이었다. 둘 다 흰 배경 위 12px 이하라 4.5:1 이 필요하다.
    원본은 globals.css 에 있지만 이 파일이 뒤에 실려 특이도만 맞추면 이긴다.
@@ -373,7 +373,7 @@ html [style*="color:#8d8672"]{color:#58616a!important}
 /* /samples 의 · 구분자 — 이 페이지엔 --gold2 가 정의돼 있지 않아 흰색을 상속받아 아예 안 보였다 */
 html [style*="color:var(--gold2)"]{color:#8a7136!important}
 /* 크림 배경 위 파란 칩 — 4.43:1 로 0.07 모자랐다. CEO 칩과 같은 파랑으로 통일 */
-html [style*="var(--navy)"][style*="#faf6ec"]{color:#2f56c4!important}
+html [style*="var(--navy)"][style*="#faf6ec"]{color:var(--c-accent)!important}
 /* /reading 업종 선택 칩 */
 html .chip2{color:#58616a!important}
 /* /column 머리말 부제 — .sub 는 다른 데서도 쓰여서 colhead 안으로만 좁힌다 */
@@ -388,20 +388,20 @@ html .an{color:#8a7136!important}
    모바일 사주 사이트 15곳 비교에서, 한 페이지에 검정 배너·검정 띠·베이지 카드·흰 카드가 섞인 것이
    난잡함의 가장 큰 원인이었다(홈 배경색 16가지). 짙은 면을 모두 밝게 되돌린다.
    앞선 스윕이 !important 로 짙게 칠해 둔 것이라, 여기서도 html body 접두어 + !important 로 이긴다.
-   파랑(#3f6be0)은 '누르는 것'에만 쓴다: 주요 버튼·결제 막대·고른 칸의 테두리. */
+   파랑(var(--c-fill))은 '누르는 것'에만 쓴다: 주요 버튼·결제 막대·고른 칸의 테두리. */
 
 /* 머리 막대 · 페이지 머리 */
 html body .topbar,html body .home .topbar{background:#fff!important;border-bottom:1px solid #e6e8ea!important;color:#1e2124!important}
 html body .topbar .logo,html body .home .topbar .logo{color:#1e2124!important;font-family:var(--sans)!important;font-weight:800!important}
 html body .topbar .logo .s,html body .home .topbar .logo .s{font-size:0!important;width:26px!important;height:26px!important;border:0!important;box-shadow:none!important;border-radius:7px!important;
-  background:#3f6be0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='10' y='19' width='3.8' height='12' rx='1.9' fill='%23fff'/%3E%3Crect x='16' y='14' width='3.8' height='17' rx='1.9' fill='%23fff'/%3E%3Crect x='22' y='17' width='3.8' height='14' rx='1.9' fill='%23fff'/%3E%3Crect x='28' y='11' width='3.8' height='20' rx='1.9' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat!important}
+  background:var(--c-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='10' y='19' width='3.8' height='12' rx='1.9' fill='%23fff'/%3E%3Crect x='16' y='14' width='3.8' height='17' rx='1.9' fill='%23fff'/%3E%3Crect x='22' y='17' width='3.8' height='14' rx='1.9' fill='%23fff'/%3E%3Crect x='28' y='11' width='3.8' height='20' rx='1.9' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat!important}
 html body .topbar .ic svg,html body .home .topbar .ic svg{stroke:#1e2124!important}
 html body .topbar a,html body .home .topbar a{color:#1e2124!important}
 html body .hero,html body .home .hero{color:#1e2124!important}
 html body .hero::after,html body .home .hero::after{display:none!important}
 html body .hero h1,html body .hero h2,html body .home .hero h1,html body .home .hero h2{color:#1e2124!important;font-family:var(--sans)!important;font-weight:800!important;font-size:22px!important;letter-spacing:-.02em!important;margin-top:4px!important}
 html body .hero b,html body .home .hero h2 b{color:#1e2124!important}
-html body .hero .k,html body .hero .kick,html body .home .hero .kick{color:#2f56c4!important;font-family:var(--sans)!important;letter-spacing:0!important;font-weight:700!important}
+html body .hero .k,html body .hero .kick,html body .home .hero .kick{color:var(--c-accent)!important;font-family:var(--sans)!important;letter-spacing:0!important;font-weight:700!important}
 
 /* 짙은 카드·배너·띠 → 연회색 면 */
 html body .baljupick,html body .ceoband,html body .sealcmp,html body .ileon,html body .bizyear .byhd,html body .loginpromo,html body .mecard,html body .mecard.mecard,html body .execsum,html body .donebar,html body .acctbtn,html body .pp-hd,html body .trhd,html body .rhero,html body .wonguk,html body .amulet,html body .bmap{
@@ -409,40 +409,40 @@ html body .baljupick,html body .ceoband,html body .sealcmp,html body .ileon,html
 html body :is(.chook,.baljupick,.ceoband,.sealcmp,.ileon,.bizyear .byhd,.loginpromo,.mecard,.todayband,.execsum,.donebar,.acctbtn,.pp-hd,.trhd,.rhero,.amulet) :is(b,strong,h2,h3,h4,.t,.hl,.lab){color:#1e2124!important}
 html body :is(.chook,.baljupick,.ceoband,.sealcmp,.ileon,.bizyear .byhd,.loginpromo,.mecard,.todayband,.execsum,.donebar,.acctbtn,.pp-hd,.trhd,.rhero,.amulet) :is(p,em,span,small,.sub2,.d){color:#58616a!important}
 html body :is(.chook,.ceoband,.baljupick,.execsum)::after,html body .bizyear .byhd::after{display:none!important}
-html body .rhero .num,html body .rhero .num span{color:#2f56c4!important}
+html body .rhero .num,html body .rhero .num span{color:var(--c-accent)!important}
 html body .bokpage,html body .login-app{background:#fff!important;background-image:none!important;color:#1e2124!important}
 html body .bokpage :is(h1,h2,h3,b,strong),html body .login-app :is(h1,h2,h3,b,strong){color:#1e2124!important}
 html body .bokpage :is(p,em,span,small),html body .login-app :is(p,em,span,small){color:#58616a!important}
 
 /* 누르는 것 — 주요 버튼은 파랑 한 가지 */
 html body :is(.go,.cta,.paygo,.bokgo,.emptybox .ebcta,.sharebtn.primary,.lgbtn.email,.pp-btns .pp-ok,.sheet .sumbtns button.ok,.tunlock,.bm-cta.pay){
-  background:#3f6be0!important;background-image:none!important;border:0!important;color:#fff!important;font-family:var(--sans)!important;font-weight:800!important;box-shadow:none!important}
+  background:var(--c-fill)!important;background-image:none!important;border:0!important;color:#fff!important;font-family:var(--sans)!important;font-weight:800!important;box-shadow:none!important}
 html body :is(.go,.cta,.paygo,.bokgo,.tunlock) :is(small,em,span){color:rgba(255,255,255,.88)!important}
-html body .stickycta{background:#3f6be0!important;background-image:none!important;border:0!important;box-shadow:0 6px 18px rgba(47,86,196,.28)!important}
+html body .stickycta{background:var(--c-fill)!important;background-image:none!important;border:0!important;box-shadow:0 6px 18px rgba(23,24,28,.28)!important}
 html body .stickycta :is(b,em,span){color:#fff!important}
 
 /* 고른 칸 — 칠하지 않고 파란 테두리·파란 글씨 */
 html body :is(.seg button.on,.seg-b.on,.chip2.on,.sijin .sj.on,.ybchip.on,.pp-seg button.on){
-  background:#fff!important;background-image:none!important;color:#2f56c4!important;border:1.5px solid #3f6be0!important;box-shadow:none!important}
-html body .sijin .sj.on :is(b,span){color:#2f56c4!important}
-html body .corelock{background:#f4f5f7!important;color:#2f56c4!important;border:1px solid #e6e8ea!important}
+  background:#fff!important;background-image:none!important;color:var(--c-accent)!important;border:1.5px solid var(--c-fill)!important;box-shadow:none!important}
+html body .sijin .sj.on :is(b,span){color:var(--c-accent)!important}
+html body .corelock{background:#f4f5f7!important;color:var(--c-accent)!important;border:1px solid #e6e8ea!important}
 html body .sec.locked .mk{background:#f4f5f7!important;color:#636d77!important}
-html body :is(.gverdict .gvseal,.bokseal,.bokdone .bdseal,.axseal,.persona .av,.profcard .pav){background:#f4f5f7!important;background-image:none!important;color:#2f56c4!important;border-color:#e6e8ea!important}
+html body :is(.gverdict .gvseal,.bokseal,.bokdone .bdseal,.axseal,.persona .av,.profcard .pav){background:#f4f5f7!important;background-image:none!important;color:var(--c-accent)!important;border-color:#e6e8ea!important}
 
 /* 입력 폼(2026-09-14) — 훅 한 줄, 달력 토글, 접기, 바닥 막대 */
 .rd-hook{display:flex;flex-direction:column;gap:4px;margin:2px 0 14px}
 .rd-hook b{font-size:17px;font-weight:800;color:#1e2124;line-height:1.45;letter-spacing:-.01em}
 .rd-hook span{font-size:15px;color:#58616a;line-height:1.6}
-html body .gives li::before{content:''!important;width:14px!important;height:14px!important;top:6px!important;border-radius:0!important;border:0!important;box-shadow:none!important;background:#3f6be0!important;
+html body .gives li::before{content:''!important;width:14px!important;height:14px!important;top:6px!important;border-radius:0!important;border:0!important;box-shadow:none!important;background:var(--c-fill)!important;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .rd-cal{display:flex;align-items:center;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
 .rd-cal button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #e6e8ea;background:#fff;color:#58616a;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
-.rd-cal button.on{border-color:#3f6be0;color:#2f56c4}
+.rd-cal button.on{border-color:var(--c-fill);color:var(--c-accent)}
 .rd-sep{width:1px;height:18px;background:#e6e8ea;margin:0 2px}
 .rd-namel{display:block;margin:2px 0 6px;font-size:13px;font-weight:700;color:#58616a}
 .rd-name{width:100%;margin-bottom:12px}
-.rd-more{display:flex;align-items:center;width:100%;min-height:44px;margin-top:14px;padding:0;border:0;border-top:1px solid #e6e8ea;background:none;color:#2f56c4;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;text-align:left}
+.rd-more{display:flex;align-items:center;width:100%;min-height:44px;margin-top:14px;padding:0;border:0;border-top:1px solid #e6e8ea;background:none;color:var(--c-accent);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;text-align:left}
 .rd-more span{color:#636d77;font-weight:500;font-size:13px}
 .rd-fold{padding-top:2px}
 .rd-bar{position:fixed;left:0;right:0;bottom:0;z-index:58;display:flex;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e6e8ea}
@@ -463,29 +463,29 @@ html body :is(.st,.qh,.subhd,.sechd .t,.bm-insight b){font-family:var(--sans)!im
 
 /* sweep21 보강 2 — 머리 도장, 로그인, 복채, 택일, 자리 나침판 (2026-09-14) */
 html body .home5 .mast .s{font-size:0!important;width:30px!important;height:30px!important;border:0!important;border-radius:8px!important;
-  background:#3f6be0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='10' y='19' width='3.8' height='12' rx='1.9' fill='%23fff'/%3E%3Crect x='16' y='14' width='3.8' height='17' rx='1.9' fill='%23fff'/%3E%3Crect x='22' y='17' width='3.8' height='14' rx='1.9' fill='%23fff'/%3E%3Crect x='28' y='11' width='3.8' height='20' rx='1.9' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat!important}
+  background:var(--c-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='10' y='19' width='3.8' height='12' rx='1.9' fill='%23fff'/%3E%3Crect x='16' y='14' width='3.8' height='17' rx='1.9' fill='%23fff'/%3E%3Crect x='22' y='17' width='3.8' height='14' rx='1.9' fill='%23fff'/%3E%3Crect x='28' y='11' width='3.8' height='20' rx='1.9' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat!important}
 html body .home5 .mast .n{font-family:var(--sans)!important}
 html body .loginseal{filter:none!important}
 html body .loginseal svg{display:none!important}
 html body .loginseal::before{content:"";width:56px;height:56px;border-radius:15px;
-  background:#3f6be0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='10' y='19' width='3.8' height='12' rx='1.9' fill='%23fff'/%3E%3Crect x='16' y='14' width='3.8' height='17' rx='1.9' fill='%23fff'/%3E%3Crect x='22' y='17' width='3.8' height='14' rx='1.9' fill='%23fff'/%3E%3Crect x='28' y='11' width='3.8' height='20' rx='1.9' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat}
+  background:var(--c-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='10' y='19' width='3.8' height='12' rx='1.9' fill='%23fff'/%3E%3Crect x='16' y='14' width='3.8' height='17' rx='1.9' fill='%23fff'/%3E%3Crect x='22' y='17' width='3.8' height='14' rx='1.9' fill='%23fff'/%3E%3Crect x='28' y='11' width='3.8' height='20' rx='1.9' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat}
 html body .login-app :is(h1,.loginttl){font-family:var(--sans)!important}
 html body .lgin{border:1px solid #e6e8ea!important;background:#fff!important;color:#1e2124!important}
-html body .lgin:focus{border-color:#3f6be0!important}
+html body .lgin:focus{border-color:var(--c-fill)!important}
 html body .logindiv::before,html body .logindiv::after{background:#e6e8ea!important}
 html body .lgbtn{font-family:var(--sans)!important}
 html body .loginnote{border-color:#e6e8ea!important;background:#f4f5f7!important}
 html body .bokbg,html body .bokscrim,html body .bokkick,html body .bokpage .bokseal,html body .bokdone .bdseal{display:none!important}
 html body .bokpage h1,html body .bokdone h1{font-family:var(--sans)!important;color:#1e2124!important}
 html body .boklead{color:#58616a!important}
-html body .bokrule{background:#3f6be0!important}
+html body .bokrule{background:var(--c-fill)!important}
 html body .bokamt{background:#fff!important;border:1px solid #e6e8ea!important;color:#1e2124!important;font-family:var(--sans)!important;box-shadow:none!important}
-html body .bokamt.on{border:1.5px solid #3f6be0!important;color:#2f56c4!important;background:#fff!important}
+html body .bokamt.on{border:1.5px solid var(--c-fill)!important;color:var(--c-accent)!important;background:#fff!important}
 html body .bokcustom{background:#fff!important;border:1px solid #e6e8ea!important;color:#1e2124!important}
 html body .boknote{color:#636d77!important}
-html body .bokback{color:#2f56c4!important}
+html body .bokback{color:var(--c-accent)!important}
 html body .bokgo:disabled{background:#e6e8ea!important;color:#636d77!important}
-html body .dp-b.on{background:#fff!important;border:1.5px solid #3f6be0!important;color:#2f56c4!important}
+html body .dp-b.on{background:#fff!important;border:1.5px solid var(--c-fill)!important;color:var(--c-accent)!important}
 html body .dp-days .dh{background:#f4f5f7!important;color:#1e2124!important}
 html body .jr-card{background:#f4f5f7!important}
 html body .jr-cap{color:#58616a!important}
@@ -494,8 +494,8 @@ html body .jr-caut{border-top-color:#e6e8ea!important;color:#b3382c!important}
 html body .jr-caut b{color:#b3382c!important}
 
 /* sweep21 보강 3 — 인라인 버튼 테두리(금색)·자리 버튼·/full 영상 띠 */
-html body a[style*="#3f6be0"]{border-color:transparent!important;font-family:var(--sans)!important}
-html body .jr-cta{background:#3f6be0!important;color:#fff!important;border-radius:12px!important}
+html body a[style*="var(--c-fill)"]{border-color:transparent!important;font-family:var(--sans)!important}
+html body .jr-cta{background:var(--c-fill)!important;color:#fff!important;border-radius:12px!important}
 html body .jr-cta small{color:#fff!important}   /* .88 이면 명암비 4.09:1 로 AA 미달(2026-09-22) */
 html body .home5 .filmband{background:#f4f5f7!important;height:auto!important;padding:28px 20px!important}
 html body .home5 .filmband video{display:none!important}

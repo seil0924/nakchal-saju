@@ -66,7 +66,7 @@
 .bz-read h3{margin:18px 0 6px;font-family:var(--serif);font-size:15px;font-weight:800;color:#1e2124}
 .bz-read p{margin:0;font-size:15px;line-height:1.8;color:#33383f;font-weight:500}
 .bz-read b{font-weight:800;color:#1e2124}
-.bz-read a{color:#26508f;font-weight:700}
+.bz-read a{color:var(--c-hover);font-weight:700}
 
 @media (min-width:560px){
   .bz-form{grid-template-columns:1fr 1fr}

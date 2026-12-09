@@ -88,7 +88,7 @@ textarea{font-weight:500;resize:none;height:60px;line-height:1.5}
 .gscale span:first-child{text-align:left}.gscale span:last-child{text-align:right}
 .gscale .mid{color:#7a5c1e;text-align:center}
 .gbridge{margin-top:13px;color:#33383f;word-break:keep-all}
-.worry{font-size:13px;color:#2a3b57;line-height:1.6;font-weight:600;margin-top:11px;background:#eef1f7;border-radius:10px;padding:11px 12px}
+.worry{font-size:13px;color:#2a3b57;line-height:1.6;font-weight:600;margin-top:11px;background:var(--c-soft);border-radius:10px;padding:11px 12px}
 /* 아코디언 리포트 */
 .rephd{font-family:var(--serif)}
 .sec{margin-bottom:10px;overflow:hidden}
@@ -475,7 +475,7 @@ button,.cta,.go,.tcta,.pay,.paygo,.lgbtn,.tunlock,.bokgo,.hcta,.pmrow,.perntog b
 .choil .cd.mute{background:transparent}
 /* 공유 버튼 */
 .sharebtn{width:100%;margin-top:10px;padding:13px;border-radius:13px;font-family:var(--serif);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
-.sharebtn:active{background:#eef1f7}
+.sharebtn:active{background:var(--c-soft)}
 
 /* ===== 신살(神殺) 부호 (符) ===== */
 .sinsal{display:flex;flex-direction:column;gap:10px;margin:2px 0 4px}
@@ -488,7 +488,7 @@ button,.cta,.go,.tcta,.pay,.paygo,.lgbtn,.tunlock,.bokgo,.hcta,.pmrow,.perntog b
 
 /* ===== 부적 리추얼(18) · 더보기(19) ===== */
 .persona{background:#fff;padding:13px 14px;gap:11px;align-items:center;border:1px solid var(--line);margin:12px 0 4px}
-.persona .av{width:42px;height:42px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#2f4d7d,#1a2c46);border:1px solid var(--gold2);flex:0 0 auto;align-items:center;justify-content:center;color:var(--gold2);font-family:var(--serif);font-weight:900;font-size:17px}
+.persona .av{width:42px;height:42px;border-radius:12px;background:radial-gradient(circle at 35% 30%,var(--c-hover),#1a2c46);border:1px solid var(--gold2);flex:0 0 auto;align-items:center;justify-content:center;color:var(--gold2);font-family:var(--serif);font-weight:900;font-size:17px}
 .persona p{font-size:13px;color:#33383f;font-weight:500;margin:0}
 .persona b{font-weight:700}
 .kv{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #e6e8ea;font-size:13px}
@@ -1584,7 +1584,7 @@ p,.sec .bd p,.teaser .ttx,.catbuy-lead,.gbridge,.sub,.lead,.btip .btv,.trm span,
   --ring-gold:0 0 0 3px rgba(31,45,77,.22);
 }
 .home5{
-  --h-ink:#16213a; --h-inktx:#eef1f6; --h-line:#e6e8ea;
+  --h-ink:#16213a; --h-inktx:var(--c-soft); --h-line:#e6e8ea;
   --h-tx:#1e2124; --h-mut:#58616a; --h-mut2:#8a949e;
   --h-red:#b3382c; --h-gold:#a58a4e; --h-goldlt:#c6b07d;
 }
@@ -1621,7 +1621,7 @@ dt>a{display:inline-flex;align-items:center;min-height:36px}
 .btab a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;color:#636d77;font-size:13px;font-weight:600;text-decoration:none;letter-spacing:-.02em}
 .btab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btab svg .dot{fill:currentColor;stroke:none}
-.btab a.on{color:#2f56c4;font-weight:800}
+.btab a.on{color:var(--c-accent);font-weight:800}
 body:has(.btab) .shell{padding-bottom:calc(59px + env(safe-area-inset-bottom))}
 @media (min-width:900px){.btab{display:none}body:has(.btab) .shell{padding-bottom:0}}
 
@@ -1666,7 +1666,7 @@ body:has(.btab) .shell{padding-bottom:calc(59px + env(safe-area-inset-bottom))}
 /* 고민 페이지 말할 곳 없는 자리·대체 경로·선 긋기(2026-10-28) */
 .home5 .painbox.alone{margin-top:8px;background:#f4f5f7;border-color:#f4f5f7}
 .home5 .painbox.alone .pain{color:#58616a}
-.home5 .painbox.alone .pain.turn{color:#2f56c4;font-weight:800;border-bottom:0;padding-left:30px}
+.home5 .painbox.alone .pain.turn{color:var(--c-accent);font-weight:800;border-bottom:0;padding-left:30px}
 .home5 .whyalt{margin:12px 0 0;font-size:13px;line-height:1.7;color:#58616a;text-align:center}
-.home5 .whyalt a{color:#2f56c4;font-weight:700}
+.home5 .whyalt a{color:var(--c-accent);font-weight:700}
 .home5 .whypromise{margin:6px 0 0;font-size:14px;color:#3a3f47;text-align:center}

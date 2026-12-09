@@ -44,7 +44,7 @@ export default function MansePage() {
     <div className="app il-app ms-app">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <SiteTop />
-      <header className="il-hero">
+      <header className="il-hero" data-glyph="命">
         <p className="il-eye">가입 없이 무료</p>
         <h1>무료 만세력</h1>
         <p className="il-lead">생년월일을 넣으면 사주 여덟 글자와 오행, 십성, 지장간이 바로 나옵니다. 어떤 규칙으로 계산했는지도 같이 보여 드립니다.</p>

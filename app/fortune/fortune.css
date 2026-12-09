@@ -8,13 +8,13 @@
 .ft-sub { color: #3a3f47; word-break: keep-all; }
 .ft-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .ft-seg button { min-height: 44px; border: 1px solid #cfd4da; border-radius: 10px; background: #fff; color: #58616a; font-size: 15px; font-weight: 700; cursor: pointer; }
-.ft-seg button.on { border-color: #3f6be0; color: #2f56c4; background: #eef2fd; }
+.ft-seg button.on { border-color: var(--c-fill); color: var(--c-accent); background: var(--c-soft); }
 .ft-mine .bdate select { border-color: #cfd4da; }
-.ft-go { min-height: 52px; border: 0; border-radius: 12px; background: #3f6be0; color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
-@media (hover: hover) { .ft-go:hover { background: #2f56c4; } }
+.ft-go { min-height: 52px; border: 0; border-radius: 12px; background: var(--c-fill); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
+@media (hover: hover) { .ft-go:hover { background: var(--c-hover); } }
 .ft-err { font-size: 14px; font-weight: 700; color: #b3382c; }
 .ft-cap { font-size: 13px; color: #636d77; word-break: keep-all; }
-.ft-cap a { color: #2f56c4; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ft-cap a { color: var(--c-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .ft-who { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: #58616a; }
 .ft-who b { color: #1e2124; }
 .ft-who button { min-height: 36px; padding: 0 12px; border: 1px solid #cfd4da; border-radius: 8px; background: #fff; color: #1e2124; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -24,8 +24,8 @@
 .ft-mid { font-size: 17px; line-height: 1.4; font-weight: 800; }
 .ft-line { color: #3a3f47; }
 .ft-note { padding: 10px 12px; border-radius: 10px; background: #f4f5f7; font-size: 14px; color: #3a3f47; }
-.ft-ask { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: #eef2fd; }
-.ft-ask b { font-size: 13px; font-weight: 700; color: #2f56c4; }
+.ft-ask { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: var(--c-soft); }
+.ft-ask b { font-size: 13px; font-weight: 700; color: var(--c-accent); }
 .ft-week li, .ft-months li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #e6e8ea; }
 .ft-week li:first-child, .ft-months li:first-child { border-top: 0; }
 .ft-week span, .ft-months span { display: grid; font-size: 14px; font-weight: 700; }
@@ -34,7 +34,7 @@
 .ft-week em { display: inline-flex; align-items: center; height: 22px; margin-left: 8px; padding: 0 7px; border-radius: 6px; background: #f4f5f7; font-style: normal; font-size: 13px; font-weight: 700; color: #58616a; white-space: nowrap; }
 .ft-months { padding: 4px 18px; border: 1px solid #e6e8ea; border-radius: 12px; }
 .ft-months li { grid-template-columns: 132px minmax(0, 1fr); }
-.ft-mine button:focus-visible, .ft-mine a:focus-visible { outline: 3px solid #3f6be0; outline-offset: 2px; }
+.ft-mine button:focus-visible, .ft-mine a:focus-visible { outline: 3px solid var(--c-fill); outline-offset: 2px; }
 
 /* 공개 목록 */
 .ft-app .il-sec { display: grid; gap: 12px; }
@@ -46,20 +46,20 @@
 .ft-year { display: grid; gap: 10px; padding: 18px; border: 1px solid #e6e8ea; border-radius: 12px; scroll-margin-top: 16px; word-break: keep-all; }
 .ft-year h3 { margin: 0; font-size: 13px; font-weight: 700; color: #58616a; }
 .ft-year p { margin: 0; }
-.ft-year details summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #2f56c4; cursor: pointer; }
+.ft-year details summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--c-accent); cursor: pointer; }
 .ft-year .ft-months { padding: 0; border: 0; }
 .ft-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.ft-jump a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid #dfe7f8; border-radius: 8px; background: #f3f6fd; font-size: 14px; font-weight: 700; color: #2f56c4; text-decoration: none; }
+.ft-jump a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-soft); font-size: 14px; font-weight: 700; color: var(--c-accent); text-decoration: none; }
 .zd-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 @media (min-width: 900px) { .zd-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 640px; } }
 .zd-nav a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid #cfd4da; border-radius: 999px; background: #fff; color: #3a3f47; font-size: 15px; font-weight: 700; text-decoration: none; }
-.zd-mine { margin: 0; padding: 12px 14px; border-radius: 12px; background: #eef2fd; font-size: 15px; word-break: keep-all; }
-.zd-mine a { color: #2f56c4; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.zd-mine { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--c-soft); font-size: 15px; word-break: keep-all; }
+.zd-mine a { color: var(--c-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .zd-list li { scroll-margin-top: 76px; }
-.zd-list li:target { border-color: #3f6be0; background: #f5f8ff; }
+.zd-list li:target { border-color: var(--c-fill); background: var(--c-soft); }
 .ft-list .zd-next { margin-top: 4px; padding-top: 8px; border-top: 1px solid #eef0f2; font-size: 13px; color: #58616a; }
-.ft-list .zd-ask { color: #2f56c4; font-weight: 700; }
-@media (hover: hover) { .zd-nav a:hover { border-color: #3f6be0; color: #2f56c4; } }
+.ft-list .zd-ask { color: var(--c-accent); font-weight: 700; }
+@media (hover: hover) { .zd-nav a:hover { border-color: var(--c-fill); color: var(--c-accent); } }
 .ft-faq details { border-top: 1px solid #e6e8ea; }
 .ft-faq details:first-of-type { border-top: 0; }
 .ft-faq summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }

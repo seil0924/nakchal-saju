@@ -55,7 +55,7 @@ async function drawCard(c: Card, total: number, who: Who): Promise<Blob | null> 
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
   ['#2e8b57', '#b5402f', '#b58a2f', '#6b7280', '#2e5aa8'].forEach((h, i) => { x.fillStyle = h; x.fillRect(i * W / 5, 0, W / 5, 14); });
   const L = 84;
-  x.fillStyle = '#2f56c4'; x.font = `700 34px ${sans}`; x.fillText(who === 'boss' ? '우리 대표님 카드' : '나의 대표 카드', L, 120);
+  x.fillStyle = '#0b6b57'; x.font = `700 34px ${sans}`; x.fillText(who === 'boss' ? '우리 대표님 카드' : '나의 대표 카드', L, 120);
   x.fillStyle = '#58616a'; x.font = `600 30px ${sans}`; x.textAlign = 'right'; x.fillText('낙찰사주', W - L, 120); x.textAlign = 'left';
   x.fillStyle = '#58616a'; x.font = `600 34px ${sans}`; x.fillText(`${c.pills} 일주 · ${c.ilgan.name} 일간 · ${c.ilgan.image}`, L, 220);
   x.fillStyle = '#1e2124'; x.font = `800 104px ${sans}`; x.fillText(c.boss.name, L, 350);
@@ -69,7 +69,7 @@ async function drawCard(c: Card, total: number, who: Who): Promise<Blob | null> 
   x.fillStyle = EL_HEX[c.twin.el] || '#6b7280'; roundRect(x, L + 40, top + 40, 180, 180, 26); x.fill();
   x.fillStyle = '#fff'; x.font = `800 80px ${sans}`; x.textAlign = 'center'; x.fillText(c.twin.pills, L + 130, top + 158); x.textAlign = 'left';
   const tx = L + 264;
-  x.fillStyle = '#2f56c4'; x.font = `700 30px ${sans}`; x.fillText(`거장 ${total}인 중 ${LEVEL[c.twin.level]}`, tx, top + 76);
+  x.fillStyle = '#0b6b57'; x.font = `700 30px ${sans}`; x.fillText(`거장 ${total}인 중 ${LEVEL[c.twin.level]}`, tx, top + 76);
   x.fillStyle = '#1e2124'; x.font = `800 64px ${sans}`; x.fillText(c.twin.name, tx, top + 150);
   x.fillStyle = '#58616a'; x.font = `600 30px ${sans}`; x.fillText(c.twin.co + (c.twin.count ? ` · 겹치는 부호 ${c.twin.count}가지` : ''), tx, top + 200);
   // 오늘·지금 달·내년

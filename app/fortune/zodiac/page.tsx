@@ -55,7 +55,7 @@ export default function FortuneZodiac() {
     <div className="app il-app ft-app">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <SiteTop />
-      <header className="il-hero">
+      <header className="il-hero" data-glyph="支">
         <p className="il-eye">{head.label} · 일진 {head.ganjiKo} {head.ganji}</p>
         <h1>띠별 오늘의 운세</h1>
         <p className="il-lead">내 띠와 오늘 일진이 어떤 사이인지로 그날의 주제와 스스로 물어볼 질문을 매일 적어 둡니다.</p>

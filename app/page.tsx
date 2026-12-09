@@ -15,6 +15,11 @@ import BrandMark from '@/app/_components/BrandMark';
 import { CARD_START, GROUPS } from '@/lib/nav';
 import { PAINS } from '@/lib/pains';
 import { BRAND } from '@/lib/brand';
+import DayPlate from '@/app/_components/DayPlate';
+import { kstYmd } from '@/lib/kst';
+
+// 무료 도구 여섯. 칸마다 그 도구가 다루는 것을 한 글자로 적는다: 명식, 날, 띠(지지), 해, 달력, 궁합.
+const TOOL_GLYPH: Record<string, string> = { '/manse': '命', '/fortune/today': '日', '/fortune/zodiac': '支', '/fortune/2027': '年', '/calendar': '曆', '/compatibility': '合' };
 
 export const metadata: Metadata = {
   alternates: {
@@ -33,6 +38,7 @@ const WHENS = ['losing-streak', 'timing', 'big-miss', 'partner'];
 
 export default function Home() {
   const total = TYCOONS.length;
+  const tools = GROUPS.find(g => g.key === 'free')?.items ?? [];
   const whens = WHENS.map(s => PAINS.find(p => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p);
   const faces = FACES.map(n => TYCOONS.find(t => t.name === n)).filter((t): t is NonNullable<typeof t> => !!t).map(t => ({ t, f: tycoonFacts(t) }));
   return (
@@ -44,9 +50,14 @@ export default function Home() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </Link>
       </header>
+      <section className="h6-day" aria-label="오늘 일진과 무료 도구">
+        <DayPlate ymd={kstYmd()} />
+        <nav className="h6-tools" aria-label="무료 도구">
+          {tools.map(n => <Link key={n.href} href={n.href}><b aria-hidden="true">{TOOL_GLYPH[n.href]}</b><span>{n.label}</span></Link>)}
+        </nav>
+      </section>
       <section className="h6-intro" aria-labelledby="h6-title">
         <div className="h6-intro-copy">
-          <p className="h6-eye">낙찰사주 공식 홈페이지</p>
           <h1 id="h6-title">낙찰사주, 입찰하는 대표를 위한 사주</h1>
           <p className="h6-lead">낙찰사주는 기업 대표와 예비 창업자를 위한 사주명리 서비스입니다. 생년월일로 대표 유형과 오늘·이번 달의 흐름, 거장 {total}인 중 닮은 CEO를 무료 대표 카드로 확인하세요.</p>
           <Link href="/business" className="h6-business-link">대표님 사업운 한 장 무료로 보기 →</Link>
@@ -69,7 +80,7 @@ export default function Home() {
       <section className="h6-sec" aria-labelledby="h6-purpose">
         <div className="h6-section-head"><h2 id="h6-purpose" className="h6-h">카드 다음에 볼 것</h2><Link href="/more">전체 메뉴 →</Link></div>
         <div className="h6-purposes">
-          {GROUPS.filter(g => g.key !== 'light' && g.key !== 'boss').map(g => (
+          {GROUPS.filter(g => g.key !== 'light' && g.key !== 'boss' && g.key !== 'free').map(g => (
             <section key={g.key} className="h6-purpose" aria-labelledby={'h6-' + g.key}>
               <span className="h6-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={g.items[0].d} /></svg></span>
               <h3 id={'h6-' + g.key}>{g.title}</h3><p>{g.sub}</p>

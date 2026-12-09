@@ -56,7 +56,7 @@ export default function TycoonLanding({ params }: { params: { slug: string } }) 
 
       <div style={{ padding: '18px 18px 4px' }}>
         <nav aria-label="위치" style={{ fontSize: 13, color: '#58616a', marginBottom: 10 }}>
-          <Link href="/ceo" style={{ color: '#2f56c4', textDecoration: 'none', fontWeight: 600 }}>나와 닮은 CEO</Link> › {t.name}
+          <Link href="/ceo" style={{ color: '#0b6b57', textDecoration: 'none', fontWeight: 600 }}>나와 닮은 CEO</Link> › {t.name}
         </nav>
         <h1 style={{ fontWeight: 800, fontSize: 22, lineHeight: 1.35, color: 'var(--ink)', margin: '0 0 8px' }}>
           {t.name} 사주 · 명식
@@ -120,4 +120,4 @@ export default function TycoonLanding({ params }: { params: { slug: string } }) 
 }
 
 const tag: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#58616a', background: '#f4f5f7', padding: '5px 11px', borderRadius: 999 };
-const chip: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#2f56c4', background: '#f4f5f7', border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none' };
+const chip: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#0b6b57', background: '#f4f5f7', border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none' };

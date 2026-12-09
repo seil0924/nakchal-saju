@@ -105,7 +105,7 @@ export default function BaljuMap() {
                 </circle>
               </g>
             ))}
-            <circle className="bm-pulse" cx={C} cy={C} r={29} fill="none" stroke="rgba(63,107,224,.55)" strokeWidth={1.5} strokeDasharray="4 3" />
+            <circle className="bm-pulse" cx={C} cy={C} r={29} fill="none" stroke="rgba(23,24,28,.55)" strokeWidth={1.5} strokeDasharray="4 3" />
             <text x={C} y={C + 1} textAnchor="middle" fontSize={10.5} fill="#1e2124">대표님</text>
             <text x={C} y={C + 15} textAnchor="middle" fontSize={9} fill="#58616a">자리</text>
             {OH_HANJA.map((h, i) => {

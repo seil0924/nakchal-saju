@@ -111,13 +111,13 @@ export default function YearPage({ params }: { params: { year: string } }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld) }} />
 
       <div style={{ padding: '18px 18px 4px' }}>
-        <div style={{ fontSize: 13, color: '#2f56c4', fontWeight: 700, marginBottom: 6 }}>{yi.ganzhi}년 사업운</div>
+        <div style={{ fontSize: 13, color: '#0b6b57', fontWeight: 700, marginBottom: 6 }}>{yi.ganzhi}년 사업운</div>
         <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 22, lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 8px' }}>{y} {yi.ganzhi} 12지신 사업·입찰운세</h1>
         <p style={{ fontSize: 15, lineHeight: 1.8, color: '#3a3630', fontWeight: 500, margin: '0 0 12px' }}>{y}년은 <b>{yi.ganzhi}: {yi.label}</b>. {yi.theme}입니다. 같은 띠라도 <b>태어난 해(년주)</b>에 따라 올해 기운과의 관계가 달라집니다. 출생연도별로 짚어드립니다.</p>
 
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '0 0 16px' }}>
           {years.map(yy => (
-            <Link key={yy} href={`/saeobunse/${yy}`} style={{ fontSize: 13, fontWeight: 700, textDecoration: 'none', padding: '8px 12px', borderRadius: 999, border: '1px solid var(--line)', color: yy === y ? '#fff' : '#58616a', background: yy === y ? '#3f6be0' : '#fff' }}>{yy}</Link>
+            <Link key={yy} href={`/saeobunse/${yy}`} style={{ fontSize: 13, fontWeight: 700, textDecoration: 'none', padding: '8px 12px', borderRadius: 999, border: '1px solid var(--line)', color: yy === y ? '#fff' : '#58616a', background: yy === y ? '#17181c' : '#fff' }}>{yy}</Link>
           ))}
         </div>
 
@@ -128,7 +128,7 @@ export default function YearPage({ params }: { params: { year: string } }) {
             <p style={{ fontSize: 13, lineHeight: 1.7, color: '#58616a', margin: '0 0 10px' }}>띠보다 대표님 일간이 사업운을 더 가깝게 보여 줍니다. 일간별로 열두 달 움직일 달과 조심할 달을 정리했습니다.</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
               {ILGAN.map(x => (
-                <Link key={x.slug} href={`/saeobunse/${y}/${encodeURIComponent(x.slug)}`} style={{ fontSize: 15, fontWeight: 700, textDecoration: 'none', padding: '8px 12px', borderRadius: 999, border: '1px solid var(--line)', color: '#2f56c4', background: '#fff' }}>{x.ko}{x.el}</Link>
+                <Link key={x.slug} href={`/saeobunse/${y}/${encodeURIComponent(x.slug)}`} style={{ fontSize: 15, fontWeight: 700, textDecoration: 'none', padding: '8px 12px', borderRadius: 999, border: '1px solid var(--line)', color: '#0b6b57', background: '#fff' }}>{x.ko}{x.el}</Link>
               ))}
             </div>
           </div>
@@ -137,7 +137,7 @@ export default function YearPage({ params }: { params: { year: string } }) {
         {DATA.map((t, i) => (
           <div key={i} style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '15px 16px', marginBottom: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 11, marginBottom: 8 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: '#2f56c4', color: '#fff', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 17 }}>{t.h}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: '#0b6b57', color: '#fff', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 17 }}>{t.h}</span>
               <div>
                 <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--ink)' }}>{t.a}</div>
                 <div style={{ fontSize: 13, color: '#58616a', fontWeight: 600 }}>{t.base}</div>
@@ -157,7 +157,7 @@ export default function YearPage({ params }: { params: { year: string } }) {
         <div style={{ background: '#f4f5f7', border: '1px solid #e6e8ea', borderRadius: 12, padding: '18px 17px', margin: '6px 0 4px' }}>
           <div style={{ fontWeight: 800, fontSize: 17, color: '#1e2124', marginBottom: 6 }}>년주는 큰 흐름일 뿐입니다</div>
           <p style={{ fontSize: 13, lineHeight: 1.75, color: '#58616a', margin: '0 0 12px' }}>같은 해에 태어나도 월·일·시에 따라 사주는 전혀 달라집니다. 대표님의 <b style={{ color: '#1e2124' }}>정확한 생년월일</b>로 오늘의 투찰 택일·발주처 궁합·회사 사주까지 만세력으로 짚어보세요.</p>
-          <Link href="/reading" style={{ display: 'block', textAlign: 'center', background: '#2f56c4', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '13px', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 15, textDecoration: 'none' }}>내 사주로 30초 무료 확인 →</Link>
+          <Link href="/reading" style={{ display: 'block', textAlign: 'center', background: '#0b6b57', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '13px', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 15, textDecoration: 'none' }}>내 사주로 30초 무료 확인 →</Link>
         </div>
 
         <p style={{ fontSize: 13, color: '#636d77', lineHeight: 1.65, margin: '14px 0 22px' }}>※ 년주(태어난 해의 간지)와 올해 간지의 오행 관계로 산출한 참고·오락용 정보입니다. 중요한 사업 판단은 대표님의 종합적 검토와 함께하세요.</p>

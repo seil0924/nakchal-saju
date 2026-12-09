@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     orientation: 'portrait',
     background_color: '#ffffff',
-    theme_color: '#3f6be0',
+    theme_color: '#17181c',
     lang: 'ko',
     categories: ['business', 'productivity', 'lifestyle'],
     // 아이콘은 브랜드 캐릭터 나경 거북(2026-10-23). 예전엔 /pwa-icon 이 막대 로고를 그려서 냈다.

@@ -19,7 +19,7 @@ export const ELEMENT_EN = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'] as const;
 // TILE 은 흰 글씨를 얹는 바탕이라 어두워야 하고(土·金이 밝아서 2.6:1 까지 떨어졌다),
 // LIGHT 는 먹빛 배경 위에 얹는 글씨라 밝아야 한다. 한 벌로 돌려쓰면 어느 한쪽이 안 읽힌다.
 export const ELEMENT_TILE = ['#2f7d5b', '#b03426', '#8a6a1e', '#5d666e', '#2e5aa8'];
-export const ELEMENT_LIGHT = ['#7fd3ab', '#f0938a', '#e8c877', '#c2cad2', '#9dbcf0'];
+export const ELEMENT_LIGHT = ['#7fd3ab', '#f0938a', '#e8c877', '#c2cad2', '#7fb5a4'];
 
 // 십성. 영어권 자료마다 표기가 갈리는데 가장 널리 쓰이는 쪽으로 골랐다.
 export const STAR_EN: Record<Star, string> = {
