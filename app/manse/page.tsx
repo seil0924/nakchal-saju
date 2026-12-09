@@ -9,6 +9,7 @@ import { ogCard, ogCardUrl } from '@/lib/og';
 import { ENGINE_VERSION, RULE_PROFILE, RULES } from '@/lib/rule-profile';
 import ManseCalc from './ManseCalc';
 import DeviceData from './DeviceData';
+import AdSlot from '@/app/_components/AdSlot';
 
 const BASE = 'https://nakchalsaju.com';
 const T = '무료 만세력';
@@ -67,6 +68,7 @@ export default function MansePage() {
         <h2 id="ms-faq-h" className="il-h">자주 묻는 질문</h2>
         {FAQ.map(x => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
       </section>
+      <AdSlot />
       <section className="il-sec" aria-labelledby="ms-more-h">
         <h2 id="ms-more-h" className="il-h">이어서 볼 것</h2>
         <ul className="ms-more">

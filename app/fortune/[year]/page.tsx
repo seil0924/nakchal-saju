@@ -11,6 +11,7 @@ import { kstYmd } from '@/lib/kst';
 import { ILGAN } from '@/lib/ilgan';
 import { yearRead } from '@/lib/fortune';
 import FortuneMine from '../FortuneMine';
+import AdSlot from '@/app/_components/AdSlot';
 
 // 신년운세를 깔아 둔 해. 다음 해는 가을에 달력과 문장을 확인한 뒤 더한다.
 const FORTUNE_YEARS = [2027];
@@ -93,6 +94,7 @@ export default function FortuneYear({ params }: { params: { year: string } }) {
         <h2 id="ft-faq-h" className="il-h">자주 묻는 질문</h2>
         {faq.map(x => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
       </section>
+      <AdSlot />
       <section className="il-sec" aria-labelledby="ft-more-h">
         <h2 id="ft-more-h" className="il-h">이어서 볼 것</h2>
         <ul className="ft-more">
