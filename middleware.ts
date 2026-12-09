@@ -1,9 +1,11 @@
-// middleware.ts — Supabase 세션 갱신 + 로그인 게이트
+// middleware.ts — 옛 주소 넘기기 + 관리자 게이트
+// 2026-12-09 회원 로그인(Supabase Auth)을 걷어냈다. Cloudflare 무료 워커(압축 3MB)에 맞추려고
+// @supabase/ssr 를 뺐다. 관리자 화면만 ADMIN_KEY 쿠키로 막는다(lib/admin-key).
 // 정책: 랜딩·무료 리딩·바이럴/세일즈 입구는 로그인 없이 "맛보기" 가능(전환 앞단 확보).
 //       기기 보관함은 비회원도 연다. 계정 목록과 유료 본문 권한은 각 API에서 확인한다.
 //       인증 미설정(데모)이면 게이트 없음.
 import { NextResponse, type NextRequest } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
+import { ADMIN_COOKIE, isAdminToken } from '@/lib/admin-key';
 
 // 로그인 없이 접근 가능한 공개 경로.
 const PUBLIC_EXACT = new Set<string>([
@@ -28,7 +30,13 @@ export function isPublicPath(rawPath: string): boolean {
 // 로그인이 필요한 곳은 이 셋뿐이다. 예전엔 '공개 목록에 없으면 막는다' 였는데, 그러면
 // 없는 주소(오타·지운 글)까지 /login 으로 튕겨서 404 가 한 번도 안 났다 — 사람은 영문 모를
 // 로그인 화면을 보고, 검색엔진은 없는 주소를 전부 로그인 페이지로 읽는다(2026-09-10 60명 점검).
-const PROTECTED_PREFIX = ['/admin', '/mypage', '/vault'];
+// 2026-12-09: 회원이 없어져 /mypage 는 /find 로 넘기고, /vault 는 원래 공개다. 남은 건 관리자뿐.
+const PROTECTED_PREFIX = ['/admin'];
+
+// 로그인 시절 주소. 지우면 404 라 쓰던 사람이 길을 잃는다. 구매한 리포트 찾기로 보낸다.
+export const RETIRED_AUTH: Record<string, string> = {
+  '/login': '/find', '/signup': '/find', '/mypage': '/find', '/auth/callback': '/',
+};
 export function needsLogin(rawPath: string): boolean {
   let path = rawPath; try { path = decodeURIComponent(rawPath); } catch {}
   if (isPublicPath(path)) return false;
@@ -145,6 +153,13 @@ export async function middleware(req: NextRequest) {
       return NextResponse.redirect(url, 308);
     }
   }
+  const retired = RETIRED_AUTH[req.nextUrl.pathname.replace(/\/+$/, '') || '/'];
+  if (retired) {
+    const url = req.nextUrl.clone();
+    url.pathname = retired;
+    url.search = '';
+    return NextResponse.redirect(url, 308);
+  }
   // 현재 경로를 헤더로 넘긴다(쓰는 쪽이 있으면 쓰라고 남겨 둔다).
   // ※ 서버 컴포넌트에서 이 헤더를 읽는 순간 그 페이지는 정적으로 굳지 못한다 — 2026-09-21 에
   //   루트 레이아웃에서 걷어냈다. 문서 언어는 /en·/zh 페이지가 스스로 바꾼다.
@@ -155,29 +170,16 @@ export async function middleware(req: NextRequest) {
   // 예전에는 모든 요청마다 Supabase 에 로그인 조회를 보냈다 — 크롤러가 캐시된 페이지를 한 장 열 때도
   // 서버 함수가 깨어나 네트워크 호출을 했다. 토큰 갱신은 브라우저 클라이언트가 알아서 한다.
   if (!needsLogin(req.nextUrl.pathname)) return res;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return res; // 인증 미설정(데모) → 게이트 없이 통과
-
-  const sb = createServerClient(url, key, {
-    cookies: {
-      getAll() { return req.cookies.getAll(); },
-      setAll(list) { list.forEach(({ name, value, options }) => res.cookies.set(name, value, options)); },
-    },
-  });
-  const { data: { user } } = await sb.auth.getUser();
-
-  // 보호된 계정·관리자 경로만 로그인 필요. 그 밖의 없는 주소는 그대로 흘려 404 를 받게 한다.
-  if (!user && needsLogin(req.nextUrl.pathname)) {
-    const to = req.nextUrl.clone();
-    to.pathname = '/login';
-    to.search = `?next=${encodeURIComponent(req.nextUrl.pathname + (req.nextUrl.search || ''))}`;
-    return NextResponse.redirect(to);
-  }
-  return res;
+  // DB 가 안 붙은 데모에서는 게이트 없이 통과 (lib/supabase/server 의 authEnabled 와 같은 기준)
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return res;
+  if (await isAdminToken(req.cookies.get(ADMIN_COOKIE)?.value)) return res;
+  const to = req.nextUrl.clone();
+  to.pathname = '/admin-login';
+  to.search = '';
+  return NextResponse.redirect(to);
 }
 
 export const config = {
   // 정적 자산(경로에 . 포함)·_next·auth/callback 은 미들웨어 자체를 태우지 않음
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|auth/callback|.*\\..*).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)'],
 };

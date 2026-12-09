@@ -1,7 +1,8 @@
 // GET /api/og/card — 익명 공유 카드(부적/대표유형). ?score=&type=&note=&up=1
 // 개인정보(이름·생일·입찰명) 없이 오늘 점수/유형/주의 한마디만 노출.
 import { ImageResponse } from 'next/og';
-export const runtime = 'edge';
+// Cloudflare(OpenNext)는 edge 런타임 함수를 같은 워커에 못 싣는다. nodejs 로 둔다 (2026-12-09)
+export const runtime = 'nodejs';
 const FONT = 'https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/public/static/Pretendard-Bold.otf';
 
 export async function GET(req: Request) {

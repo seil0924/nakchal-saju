@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: '관리자 · 낙찰사주' };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  // 인증 설정된 환경에서는 관리자만 접근 (그 외 전부 홈으로)
-  if (authEnabled() && !(await isAdmin())) redirect('/');
+  // DB 가 붙은 환경에서는 관리자만 접근. 관리자 열쇠(ADMIN_KEY) 입력 화면으로 보낸다 (2026-12-09)
+  if (authEnabled() && !(await isAdmin())) redirect('/admin-login');
   return (
     <div className="adminroot">
       <MarkOperator />
