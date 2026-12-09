@@ -733,3 +733,8 @@ html body .pp-x:focus-visible{outline:3px solid var(--c-mid);outline-offset:2px}
 
 /* 오행 색 글자 칸은 어디서나 같은 모양: 명조 굵은 글자, 모서리 6px. 일진 패와 한 벌이다. */
 html body :is(b, .wgc, .bz-han, .tface, .pil .g, .pil .z)[style*="background"]{font-family:"Noto Serif KR","Noto Serif CJK KR",serif!important;font-weight:900!important;border-radius:6px!important}
+
+/* 광고 칸(2026-12-09). 무료 도구 쪽 자주 묻는 질문 아래 한 칸. 높이를 먼저 잡아 글 밀림을 막는다. */
+.adslot{margin:0;padding:16px 20px;min-height:280px;max-width:100%;overflow:hidden;border-top:8px solid var(--il-gray,#f4f5f7);box-sizing:border-box}
+.adslot small{display:block;font-size:11px;color:#8a949e;margin:0 0 4px;letter-spacing:.02em}
+@media (min-width:900px){.adslot{min-height:120px}}

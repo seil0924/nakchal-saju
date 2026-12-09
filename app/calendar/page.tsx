@@ -10,6 +10,7 @@ import { ogCard, ogCardUrl } from '@/lib/og';
 import { kstYmd } from '@/lib/kst';
 import { calMonth, lunarText } from '@/lib/calendar';
 import CalendarView from './CalendarView';
+import AdSlot from '@/app/_components/AdSlot';
 
 export const revalidate = 300;
 const BASE = 'https://nakchalsaju.com';
@@ -64,6 +65,7 @@ export default function CalendarPage() {
         <h2 id="cal-faq-h" className="il-h">자주 묻는 질문</h2>
         {FAQ.map(x => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
       </section>
+      <AdSlot />
       <section className="il-sec" aria-labelledby="cal-more-h">
         <h2 id="cal-more-h" className="il-h">이어서 볼 것</h2>
         <ul className="cal-more">
