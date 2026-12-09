@@ -16,6 +16,7 @@ describe('bidView', () => {
     expect(v.best.map(d => d.ymd)).toEqual(['2026-12-14', '2026-12-11']);
     expect(v.open).toHaveLength(5);
     expect(v.line).toContain('가장 편합니다');
+    expect(v.compare).toEqual(['2026-12-09', '2026-12-11', '2026-12-14']);
   });
   it('주말은 넣기 편해도 고르지 않는다', () => {
     const v = bidView({ id: 'a', name: '', deadline: '2026-12-13' }, days, '2026-12-11');

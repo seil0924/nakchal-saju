@@ -214,7 +214,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
               <span><em>오늘 {res.today.label} · 일진 {res.today.ganji}</em><strong className={'t-' + res.today.tone}>{TODAY[res.today.tone]}</strong><small>{res.today.line}{res.week ? ' ' + weekLine(res.week) : ''}</small></span>
               <i aria-hidden="true">→</i>
             </Link>
-            {res.days && res.days.length > 0 && <BidPlanner days={res.days} today={res.days[0].ymd} place={place} />}
+            {res.days && res.days.length > 0 && <BidPlanner days={res.days} today={res.days[0].ymd} place={place} onCompare={() => passBirth({ birth: f.birth, cal: f.cal, leap: f.cal === 'lunar' && f.leap })} />}
             {res.month && (
               <div className="bc-row">
                 <span><em>지금 달 · {res.month.from}부터 {res.month.to}까지</em><strong className={'t-' + res.month.tone}>{res.month.head}</strong>{monthLine(res.month) && <small>{monthLine(res.month)}</small>}</span>

@@ -4,12 +4,17 @@
 // 공고는 이 기기에만 적어 둔다(localStorage). 이름과 날짜뿐이고 서버로 보내지 않는다.
 import { useEffect, useState } from 'react';
 import { BID_KEY, BID_MAX, bidError, bidView, readBids, type Bid, type WinDay } from '@/lib/bid-window';
+import Link from 'next/link';
 import { gaEvent } from '@/lib/ga';
+import { bigyoHref, BIGYO_MIN } from '@/lib/bigyo-input';
+import { CAT_INFO } from '@/lib/report-categories';
+import { won } from '@/lib/constants';
 
 const TONE: Record<WinDay['tone'], string> = { go: '편함', mid: '보통', hold: '미룸' };
 const addDays = (ymd: string, k: number) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + k)).toISOString().slice(0, 10); };
 
-export default function BidPlanner({ days, today, place }: { days: WinDay[]; today: string; place: string }) {
+// onCompare: 유료 비교로 넘어가기 직전에 카드의 생년월일을 이 탭에 넘겨 둔다(lib/birth-pass).
+export default function BidPlanner({ days, today, place, onCompare }: { days: WinDay[]; today: string; place: string; onCompare?: () => void }) {
   const [bids, setBids] = useState<Bid[]>([]);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -67,6 +72,11 @@ export default function BidPlanner({ days, today, place }: { days: WinDay[]; tod
                   );
                 })}
               </ol>
+            )}
+            {v.compare.length >= BIGYO_MIN && (
+              <Link className="bp-cmp" href={bigyoHref('입찰일', v.compare)} onClick={() => { onCompare?.(); gaEvent('bid_compare', { place }); }}>
+                <span>이 {v.compare.length}일을 시간대까지 비교하기</span><small>{won(CAT_INFO.bigyo.price)} · 한 번 결제</small>
+              </Link>
             )}
           </section>
         );

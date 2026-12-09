@@ -99,3 +99,5 @@
 .bc-kr { display: flex; align-items: center; gap: 6px; margin: -6px 0 14px; font-size: 14px; color: var(--h6-sub); }
 .bc-kr strong { color: var(--h6-ink); font-weight: 800; }
 .bc-kr i { font-style: normal; margin-left: auto; color: var(--h6-blue-d); font-weight: 800; }
+.bp-cmp { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 0 12px; border-radius: 10px; background: var(--h6-gray); font-size: 14px; font-weight: 700; color: var(--h6-blue-d) !important; }
+.bp-cmp small { flex: none; font-size: 12px; font-weight: 600; color: var(--h6-sub); }

@@ -17,6 +17,13 @@ export const metadata = {
   openGraph: { url: 'https://nakchalsaju.com/pricing', type: 'website', locale: 'ko_KR', siteName: '낙찰사주', images: ogCard({ seal: '案', k: '처음 이용 가이드', t: '이용안내 · 요금', s: '무료 시작부터 구매한 리포트 다시 보기까지' }) },
 };
 
+// 상품을 상황별 셋으로 묶는다(2026-12-09). 990원짜리 아홉 개가 한 줄로 늘어서 있으면 무엇을 사야 할지 모른다.
+const GROUPS = [
+  { key: 'date', title: '입찰·계약 날짜를 정할 때', sub: '마감 전 언제 넣을지, 고른 날 중 어느 날이 나은지', names: ['투찰 택일 사주', '후보 날짜 비교', '사업운 캘린더 · 이달'] },
+  { key: 'people', title: '나와 상대를 알고 싶을 때', sub: '대표 성향, 협정 상대와의 궁합, 발주처 특성', names: ['대표 사주', '협정·궁합 사주', '발주처 프리미엄 패스'] },
+  { key: 'company', title: '회사의 긴 흐름을 볼 때', sub: '설립일로 보는 10년, 올해 열두 달, 사무실 자리', names: ['회사 대운', '사업운 캘린더 · 연간', '자리 사주'] },
+];
+
 const PRODUCTS = [
   { name: '투찰 택일 사주', price: CAT_INFO.sajeong.price, href: '/product/taekil', desc: '무료 7일에 나머지 23일을 더한 30일 전체 명리 흐름, 길일 날짜와 길일별 시진(시간대).' },
   { name: '대표 사주', price: CAT_INFO.daepyo.price, href: '/product/daepyo', desc: '태어난 달·지장간을 반영한 성향과 함께 나타난 강점·주의점의 조건별 풀이.' },
@@ -64,10 +71,16 @@ export default function Pricing() {
       <h2 id="prices-title">상품별 요금과 구매 범위</h2>
       <p>모든 표시 금액은 <b>부가세 포함 최종 금액</b>입니다. 정기 구독이나 자동 갱신 없이 한 번 결제합니다.</p>
       <p className="support-caption">리포트는 구매 화면에 표시된 대상과 상품에 적용됩니다. 한 상품을 샀다고 다른 상품이나 새로 만든 리포트가 모두 열리지는 않습니다. 발주처 패스는 아래 안내 범위에 적용됩니다.</p>
-      <dl className="guide-price-list">{PRODUCTS.map(p => {
-        const sample = PRODUCT_PAGES.find(item => `/product/${item.slug}` === p.href || item.href === p.href);
-        return <div className="guide-price-row" key={p.name}><dt>{p.name}</dt><dd className="guide-price">{won(p.price)}<span className="guide-price-meta">1회 결제</span></dd><dd className="guide-desc">{p.desc}<Link href={p.href}>{p.name === '후보 날짜 비교' ? '날짜 고르기' : '내용 살펴보기'} →</Link>{sample && <Link href={`/samples?product=${sample.slug}#sample-report`} aria-label={`${p.name} 내용 예시 보기`}>내용 예시 →</Link>}</dd></div>;
-      })}</dl>
+      <nav className="guide-groups" aria-label="상황별 상품">{GROUPS.map(g => <a key={g.key} href={`#prices-${g.key}`}><b>{g.title}</b><span>{g.sub}</span></a>)}</nav>
+      {GROUPS.map(g => (
+        <div key={g.key} id={`prices-${g.key}`} className="guide-group">
+          <h3>{g.title}</h3>
+          <dl className="guide-price-list">{PRODUCTS.filter(p => g.names.includes(p.name)).map(p => {
+            const sample = PRODUCT_PAGES.find(item => `/product/${item.slug}` === p.href || item.href === p.href);
+            return <div className="guide-price-row" key={p.name}><dt>{p.name}</dt><dd className="guide-price">{won(p.price)}<span className="guide-price-meta">1회 결제</span></dd><dd className="guide-desc">{p.desc}<Link href={p.href}>{p.name === '후보 날짜 비교' ? '날짜 고르기' : '내용 살펴보기'} →</Link>{sample && <Link href={`/samples?product=${sample.slug}#sample-report`} aria-label={`${p.name} 내용 예시 보기`}>내용 예시 →</Link>}</dd></div>;
+          })}</dl>
+        </div>
+      ))}
       <p className="support-caption">결제수단: 신용·체크카드(NHN KCP). 결제 전 구매 화면에서 상품명·대상·최종 금액과 <Link href="/refund">환불 기준</Link>을 확인해주세요.</p>
       <Link href="/samples">리포트 예시 먼저 보기 →</Link>
     </section>
