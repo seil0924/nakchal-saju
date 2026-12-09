@@ -16,3 +16,13 @@ describe('ads.txt', () => {
     expect(needsLogin('/ads.txt')).toBe(false);
   });
 });
+
+describe('기본 게시자 번호', () => {
+  it('환경 변수가 없으면 낙찰사주 게시자 번호로 켜진다', async () => {
+    const { ADSENSE_CLIENT, adsOn } = await import('./ads');
+    if (process.env.NEXT_PUBLIC_ADSENSE_CLIENT) return;
+    expect(ADSENSE_CLIENT).toBe('ca-pub-7324825776777220');
+    expect(adsOn()).toBe(true);
+    expect(adsTxt()).toBe('google.com, pub-7324825776777220, DIRECT, f08c47fec0942fa0\n');
+  });
+});

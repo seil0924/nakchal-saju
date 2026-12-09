@@ -1,7 +1,11 @@
-// 애드센스 설정(2026-12-09). 값이 비어 있으면 광고 코드는 한 줄도 나가지 않는다.
-// Vercel 환경 변수에 NEXT_PUBLIC_ADSENSE_CLIENT(ca-pub-…)를 넣어야 스크립트, 광고 칸, ads.txt가 켜진다.
-// 칸 번호(data-ad-slot)는 애드센스에서 만든 광고 단위 번호다. 없으면 그 칸은 그리지 않는다.
-export const ADSENSE_CLIENT = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? '').trim();
+// 애드센스 설정(2026-12-09).
+// 게시자 번호는 공개 값이라(ads.txt 에 그대로 실린다) 기본값으로 박아 둔다. 2026-12-06 계정 검토 제출.
+// 스크립트와 ads.txt 는 게시자 번호만 있으면 켜진다. 사이트 검토에도 이 둘이 필요하다.
+// 광고 칸(data-ad-slot)은 애드센스 승인 뒤 만든 광고 단위 번호를 NEXT_PUBLIC_ADSENSE_SLOT_TOOL 에 넣어야 그려진다.
+// 광고를 통째로 끄려면 NEXT_PUBLIC_ADSENSE_CLIENT=off.
+const DEFAULT_CLIENT = 'ca-pub-7324825776777220';
+const RAW_CLIENT = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? '').trim();
+export const ADSENSE_CLIENT = RAW_CLIENT === 'off' ? '' : (RAW_CLIENT || DEFAULT_CLIENT);
 export const ADSENSE_SLOT_TOOL = (process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOOL ?? '').trim();
 
 export function adsOn(): boolean {
