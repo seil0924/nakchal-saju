@@ -10,6 +10,9 @@ on:
     # 예약 칼럼은 모두 09:00 글이라 하루 한 번이면 된다. 18:00 배포는 2026-10-22 뺐다 —
     # 배포마다 빌드 결과가 쌓여 Vercel 무료 배포 저장 공간(10GB)이 가득 찼다.
     - cron: '0 0 * * *'   # 00:00 UTC = 09:00 KST
+    # Cloudflare 에서는 홈·오늘의 운세·띠별·달력·택일이 빌드 시점의 날짜로 멈춘다.
+    # 자정에 한 번 더 배포해 날짜를 넘긴다(Vercel 훅은 이 시각에 부르지 않는다).
+    - cron: '0 15 * * *'  # 15:00 UTC = 00:00 KST
   workflow_dispatch:       # 수동 실행도 가능
 
 jobs:
@@ -17,6 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Vercel deploy hook
+        if: github.event.schedule != '0 15 * * *'
         run: |
           if [ -z "${{ secrets.VERCEL_DEPLOY_HOOK }}" ]; then
             echo "VERCEL_DEPLOY_HOOK secret is not set. Skipping." && exit 0

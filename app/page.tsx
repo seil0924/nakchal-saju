@@ -29,8 +29,7 @@ export const metadata: Metadata = {
   },
 };
 // 공개 후기는 등록 즉시 갱신하며, 10분 주기로도 갱신한다.
-// 오늘 날짜로 그리는 화면이라 요청 때마다 그린다(Cloudflare 의 정적 캐시는 빌드 시점에 멈춘다).
-export const dynamic = 'force-dynamic';
+export const revalidate = 600;
 // 홈 첫 화면에 얼굴로 세우는 거장 여덟. 국내 창업주를 앞에 둔다(관리자 조회수에서 많이 읽힌 순서를 참고했다).
 const FACES = ['정주영', '이병철', '스티브 잡스', '코코 샤넬', '이건희', '존 록펠러', '월트 디즈니', '마쓰시타 고노스케'];
 const TYPE_ORDER = ['bi', 'sik', 'jae', 'gwan', 'in'] as const;
