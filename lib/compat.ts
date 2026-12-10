@@ -58,9 +58,20 @@ export type Compat = {
   ganHap: string | null;      // 천간합
   tti: { me: string; you: string; kind: TtiKind; line: string };   // 띠(년주의 지지)로 본 사이
   branch: { kind: 'chung' | 'hap' | 'same'; line: string } | null;
+  branchEl: string;           // 일지가 합도 충도 아닐 때 오행으로 읽은 한 줄
   give: number[]; take: number[];   // 내가 채워 줄 수 있는 오행, 상대가 채워 줄 수 있는 오행
   talk: string[]; note: string | null;
 };
+
+// 합도 충도 아닌 두 지지는 오행으로 읽는다. "표시가 없다"로 끝내면 읽을 것이 없다(2026-12-10).
+export function zhiElLine(x: number, y: number): string {
+  const k = ((ZHI_EL[y] - ZHI_EL[x]) % 5 + 5) % 5;
+  return ['오행으로는 같은 기운이라 흐름이 비슷하게 가기 쉽다고 읽습니다.',
+    '오행으로는 내 쪽이 상대 쪽을 낳는 자리라 내가 먼저 챙기는 쪽이 되기 쉽다고 읽습니다.',
+    '오행으로는 내 쪽이 상대 쪽을 다스리는 자리라 내가 정하는 일이 많아지기 쉽다고 읽습니다.',
+    '오행으로는 상대 쪽이 내 쪽을 다스리는 자리라 상대가 정하는 일이 많아지기 쉽다고 읽습니다.',
+    '오행으로는 상대 쪽이 내 쪽을 낳는 자리라 상대가 먼저 챙기는 쪽이 되기 쉽다고 읽습니다.'][k];
+}
 
 // 띠로 본 사이. 띠는 입춘 기준 년주의 지지다. 육합, 삼합, 충, 같은 띠만 가르고 나머지는 표시가 없다고 적는다.
 export type TtiKind = 'same' | 'hap' | 'samhap' | 'chung' | 'none';
@@ -72,7 +83,7 @@ export function ttiOf(x: number, y: number): Compat['tti'] {
     : kind === 'hap' ? `${a}띠와 ${b}띠는 육합을 이루는 띠입니다. 전통적으로 잘 어울리는 짝으로 읽습니다.`
     : kind === 'samhap' ? `${a}띠와 ${b}띠는 삼합으로 한 무리를 이루는 띠입니다. 뜻을 모으면 힘이 붙는 사이로 읽습니다.`
     : kind === 'chung' ? `${a}띠와 ${b}띠는 마주 보는 띠입니다. 전통적으로 부딪히기 쉬운 사이로 읽습니다. 서로 다른 점을 먼저 알아 두면 편합니다.`
-    : `${a}띠와 ${b}띠는 합도 충도 아닌 띠입니다. 띠만으로는 크게 끌리거나 부딪히는 표시가 없다고 읽습니다.`;
+    : `${a}띠와 ${b}띠는 합도 충도 아닌 띠입니다. ${zhiElLine(x, y)}`;
   return { me: a, you: b, kind, line };
 }
 
@@ -95,6 +106,6 @@ export function compat(a: Birth, b: Birth, kind: Kind): Compat | null {
       : x === y ? { kind: 'same', line: `두 사람의 일지가 같은 ${zx}입니다. 생활 습관이 닮기 쉽다고 읽습니다.` } : null;
   const give = [0, 1, 2, 3, 4].filter(e => you.dist[e] === 0 && me.dist[e] >= 2);
   const take = [0, 1, 2, 3, 4].filter(e => me.dist[e] === 0 && you.dist[e] >= 2);
-  return { me, you, rel, stem: STEM[rel], ganHap, tti: ttiOf(me.yZhi, you.yZhi), branch, give, take, talk: TALK[kind], note: KIND_NOTE[kind] ?? null };
+  return { me, you, rel, stem: STEM[rel], ganHap, tti: ttiOf(me.yZhi, you.yZhi), branch, branchEl: zhiElLine(x, y), give, take, talk: TALK[kind], note: KIND_NOTE[kind] ?? null };
 }
 export const STEM_TEXT = STEM;

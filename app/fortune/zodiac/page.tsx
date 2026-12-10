@@ -77,6 +77,7 @@ export default function FortuneZodiac() {
               <span className="n">{r.animal}띠 {r.zhi} · {r.years.map(yy).join(', ')}년생</span>
               <b>{r.head}</b>
               <p>{r.line}</p>
+              <p className="zd-sky">{r.sky}</p>
               <p className="zd-ask">{r.ask}</p>
               <p className="zd-next">내일 {nextLabel} · {next[r.idx].head}</p>
             </li>

@@ -3,8 +3,8 @@
 //   같은 글자, 육합, 삼합, 충은 전통 관계 그대로 읽는다.
 //   넷 중 어느 것도 아니면 두 지지의 오행이 서로 어떤 사이인지(같다, 내가 낳는다, 내가 다스린다, 나를 다스린다, 나를 낳는다)로 읽는다.
 // 지킬 것은 lib/fortune 과 같다. 점수를 매기지 않고, 결과를 단정하지 않는다. lib/__tests__/zodiac.test.ts 가 잡는다.
-import { ZHI, ZHI_EL } from './manse-core';
-import { ZHI_KO } from './siksin';
+import { ZHI, ZHI_EL, GAN_EL } from './manse-core';
+import { ZHI_KO, GAN_KO } from './siksin';
 import { dayPillar } from './fortune';
 import { josa } from './josa';
 
@@ -46,13 +46,22 @@ export function zodiacYears(me: number, from = 1936, to = 2025): number[] {
   return out;
 }
 
-export type ZodiacRead = { idx: number; animal: string; zhi: string; zhiKo: string; years: number[]; tie: Tie; tieKo: string; with: string } & Text3;
+// 그날 천간과 띠의 오행 사이. 지지끼리의 사이(tie)만 쓰면 같은 날 여러 띠가 같은 문장을 받는다. 천간을 겹쳐 띠마다 읽을거리를 가른다.
+const SKY_TEXT = [
+  '내 띠와 같은 기운이라 하던 대로 밀고 가는 힘이 붙기 쉽습니다.',
+  '내 띠가 낳는 기운이라 겉으로는 베풀고 내주는 일이 생기기 쉽습니다.',
+  '내 띠가 다스리는 기운이라 겉으로는 챙기고 정리할 거리가 눈에 띄기 쉽습니다.',
+  '내 띠를 다스리는 기운이라 겉으로는 지켜야 할 일이 먼저 보이기 쉽습니다.',
+  '내 띠를 살리는 기운이라 겉으로는 도움과 소식이 들어오기 쉽습니다.',
+];
+export type ZodiacRead = { idx: number; animal: string; zhi: string; zhiKo: string; years: number[]; tie: Tie; tieKo: string; with: string; sky: string } & Text3;
 
 export function zodiacDay(ymd: string): ZodiacRead[] {
-  const z = dayPillar(ymd).zhi;
+  const { zhi: z, gan } = dayPillar(ymd);
+  const g = GAN_KO[gan];
   return ANIMALS.map((animal, i) => {
     const tie = tieOf(i, z);
     const a = ZHI_KO[i], b = ZHI_KO[z];
-    return { idx: i, animal, zhi: ZHI[i], zhiKo: a, years: zodiacYears(i), tie, tieKo: TIE_KO[tie], with: `${a}${josa(a, '와')} ${b}`, ...ZODIAC_TEXT[tie] };
+    return { idx: i, animal, zhi: ZHI[i], zhiKo: a, years: zodiacYears(i), tie, tieKo: TIE_KO[tie], with: `${a}${josa(a, '와')} ${b}`, sky: `그날 천간 ${g}${josa(g, '는')} ${SKY_TEXT[((GAN_EL[gan] - ZHI_EL[i]) % 5 + 5) % 5]}`, ...ZODIAC_TEXT[tie] };
   });
 }

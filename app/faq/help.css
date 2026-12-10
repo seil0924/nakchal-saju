@@ -3,3 +3,7 @@
 @media(max-width:899px){.guide-steps,.guide-compare{grid-template-columns:1fr}.help-page h2{font-size:19px}.help-jumps a{font-size:13px;padding:9px 12px}.guide-price-row{gap:8px 12px}.guide-price-row dt{font-size:15px}.guide-price-row .guide-price{font-size:17px}.guide-steps li,.guide-compare article{padding:16px}}
 /* 페이지 진입 효과가 끝나도 연결된 제목이 화면 위에 가리지 않도록 여유를 둔다. */
 .help-page section[id],.help-page details[id],#help-top{scroll-margin-top:48px}
+
+/* 상황별 상품 묶음(2026-12-09) */
+.guide-groups{display:grid;gap:8px;margin:16px 0 6px}.guide-groups a{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--c-line);border-radius:12px;text-decoration:none;color:inherit}.guide-groups b{font-size:15px}.guide-groups span{font-size:13px;color:#536173}.guide-group{scroll-margin-top:24px}.guide-group h3{margin:22px 0 0;font-size:16px;color:var(--c-accent)}.guide-group .guide-price-list{margin-top:6px}
+@media (min-width:720px){.guide-groups{grid-template-columns:repeat(3,1fr)}}
