@@ -14,7 +14,8 @@ import FortuneMine from '../FortuneMine';
 import AdSlot from '@/app/_components/AdSlot';
 
 // 내용은 한국 자정에 바뀐다. 5분 주기로 다시 굽는다(계산뿐이라 비용이 거의 없다). /today 와 같은 주기다.
-export const revalidate = 300;
+// 오늘 날짜로 그리는 화면이라 요청 때마다 그린다(Cloudflare 의 정적 캐시는 빌드 시점에 멈춘다).
+export const dynamic = 'force-dynamic';
 const BASE = 'https://nakchalsaju.com';
 const T = '오늘의 운세';
 const D = '오늘 일진을 내 일간에 맞대어 그날의 주제와 스스로 물어볼 질문을 매일 적어 둡니다. 생년월일을 넣으면 내 일지와의 관계까지 넣어 오늘, 내일, 이번 주, 이번 달을 보여 드립니다. 가입 없이 무료입니다.';

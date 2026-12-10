@@ -12,7 +12,8 @@ import { calMonth, lunarText } from '@/lib/calendar';
 import CalendarView from './CalendarView';
 import AdSlot from '@/app/_components/AdSlot';
 
-export const revalidate = 300;
+// 오늘 날짜로 그리는 화면이라 요청 때마다 그린다(Cloudflare 의 정적 캐시는 빌드 시점에 멈춘다).
+export const dynamic = 'force-dynamic';
 const BASE = 'https://nakchalsaju.com';
 const T = '운세 달력';
 const D = '달마다 음력 날짜, 일진, 24절기, 공휴일, 손 없는 날을 한 장에 보여 드립니다. 한국 음력 기준입니다. 날짜를 누르면 그날의 음력과 일진을 볼 수 있습니다. 가입 없이 무료입니다.';

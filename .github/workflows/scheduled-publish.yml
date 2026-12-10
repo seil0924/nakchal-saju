@@ -23,3 +23,12 @@ jobs:
           fi
           curl -fsS -X POST "${{ secrets.VERCEL_DEPLOY_HOOK }}"
           echo "Deploy hook triggered."
+      # Cloudflare 로 옮긴 뒤에는 Workers Builds 의 Deploy Hook 주소를 CLOUDFLARE_DEPLOY_HOOK 에 넣는다.
+      # 미리 만든 쪽은 빌드 시점에 멈춰 있어서, 예약 칼럼·사이트맵·RSS 는 이 재배포로 갱신된다.
+      - name: Trigger Cloudflare deploy hook
+        run: |
+          if [ -z "${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}" ]; then
+            echo "CLOUDFLARE_DEPLOY_HOOK secret is not set. Skipping." && exit 0
+          fi
+          curl -fsS -X POST "${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}"
+          echo "Cloudflare deploy hook triggered."

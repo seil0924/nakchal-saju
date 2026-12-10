@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "nakchal-saju",
+  "compatibility_date": "2025-04-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nakchal-saju" }],
+  // 대시보드에서 넣은 변수와 비밀값을 배포가 지우지 않게 한다.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

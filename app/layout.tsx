@@ -92,8 +92,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Google Tag Manager (noscript) */}
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WZR46LPT" height="0" width="0" style={{ display: 'none', visibility: 'hidden' }} /></noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(LD) }} />
-        {/* Vercel Web Analytics · 대시보드에서 Analytics 활성화 시 조회수·유입경로 수집 */}
-        <script defer src="/_vercel/insights/script.js" />
         <ScrollTop />
         <TapFX />
         <AddToHome />

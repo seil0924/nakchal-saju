@@ -9,7 +9,10 @@
     "golden": "node scripts/golden.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:cov": "vitest run --coverage"
+    "test:cov": "vitest run --coverage",
+    "cf:build": "node scripts/cf-build.mjs",
+    "cf:preview": "opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@supabase/ssr": "0.4.0",
@@ -22,10 +25,12 @@
     "server-only": "0.0.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.14.4",
     "@types/node": "20.14.10",
     "@types/react": "18.3.3",
     "@vitest/coverage-v8": "^2.1.9",
     "typescript": "5.5.3",
-    "vitest": "^2.1.9"
+    "vitest": "^2.1.9",
+    "wrangler": "^4.172.1"
   }
 }

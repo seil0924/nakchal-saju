@@ -14,7 +14,8 @@ import ZodiacMine from './ZodiacMine';
 import AdSlot from '@/app/_components/AdSlot';
 
 // 내용은 한국 자정에 바뀐다. /fortune/today 와 같은 주기로 다시 굽는다.
-export const revalidate = 300;
+// 오늘 날짜로 그리는 화면이라 요청 때마다 그린다(Cloudflare 의 정적 캐시는 빌드 시점에 멈춘다).
+export const dynamic = 'force-dynamic';
 const BASE = 'https://nakchalsaju.com';
 const T = '띠별 오늘의 운세';
 const D = '쥐띠부터 돼지띠까지 열두 띠의 오늘을 매일 적어 둡니다. 띠와 그날 일진이 합인지 충인지로 그날의 주제와 스스로 물어볼 질문을 보여 드립니다. 가입 없이 무료입니다.';
