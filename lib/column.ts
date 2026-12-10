@@ -95,6 +95,15 @@ export function getAllColumnSlugs(): string[] {
   return getAllColumns().map(p => p.slug);
 }
 
+// 아직 공개 전인 예약 칼럼으로 가는 링크는 글자만 남긴다. 링크를 그대로 두면 공개일까지 404 가 되고,
+// 검색엔진이 그 주소를 '찾을 수 없음'으로 적는다(2026-12-10 운영 링크 점검에서 6건). 공개되면 다음 빌드에서 링크가 살아난다.
+export function unlinkUnpublished(html: string, published: Set<string>): string {
+  return html.replace(/<a href="\/column\/([^"#?\/]+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g,(m, slug: string, text: string) => {
+    let s = slug; try { s = decodeURIComponent(slug); } catch { /* 그대로 */ }
+    return published.has(s) ? m : text;
+  });
+}
+
 // 본문: slug로 단건 조회 + HTML 변환
 export function getColumn(slug: string): ColumnPost | null {
   const file = `${slug}.md`;
@@ -104,5 +113,5 @@ export function getColumn(slug: string): ColumnPost | null {
   const html = (marked.parse(boldToStrong(parsed.body), { async: false }) as string)
     .replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, table =>
       `<div class="column-table-wrap"><span class="column-table-hint">표를 좌우로 밀어 전체 내용을 확인하세요.</span><div class="column-table-scroll" role="region" aria-label="본문 표 · 좌우로 스크롤" tabindex="0">${table}</div></div>`);
-  return { ...parsed.meta, html };
+  return { ...parsed.meta, html: unlinkUnpublished(html, new Set(getAllColumnSlugs())) };
 }

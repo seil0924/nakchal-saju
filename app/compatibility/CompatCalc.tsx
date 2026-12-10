@@ -93,7 +93,7 @@ export default function CompatCalc() {
           </section>
           <section className="ms-card" aria-labelledby="cp-h-life">
             <h2 id="cp-h-life">생활에서 맞는 정도</h2>
-            <p className="ms-line">{c.branch ? c.branch.line : '두 사람의 일지는 합도 충도 아닌 자리입니다. 생활 방식에서 크게 끌리거나 부딪히는 표시가 없다고 읽습니다.'}</p>
+            <p className="ms-line">{c.branch ? c.branch.line : `두 사람의 일지는 합도 충도 아닌 자리입니다. ${c.branchEl}`}</p>
             {(c.give.length > 0 || c.take.length > 0) && (
               <p className="ms-note">
                 {c.take.length > 0 && <>내게 없는 {names(c.take)} 기운을 상대가 많이 가졌습니다. </>}
