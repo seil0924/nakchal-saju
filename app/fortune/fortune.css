@@ -85,3 +85,10 @@
 }
 .ft-years { display: block; }
 .ft-years > .ft-year { margin-bottom: 12px; }
+
+/* 하루를 네 갈래로: 일, 돈, 사람, 쉼 */
+.ft-areas { display: grid; gap: 0; margin: 4px 0; border-top: 1px solid #e6e8ea; }
+.ft-areas > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 11px 0; border-bottom: 1px solid #e6e8ea; }
+.ft-areas dt { font-weight: 800; color: #17181c; }
+.ft-areas dd { margin: 0; color: #33383f; }
+.zd-sky { color: #33383f; }

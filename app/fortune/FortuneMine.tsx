@@ -8,7 +8,7 @@ import DateSelect from '@/app/_components/DateSelect';
 import { chartFromInput } from '@/lib/preview';
 import { ILGAN } from '@/lib/ilgan';
 import { ZHI_KO } from '@/lib/siksin';
-import { dayRead, daysFrom, addDays, dayPillar, branchTie, monthRead, yearRead } from '@/lib/fortune';
+import { dayRead, daysFrom, addDays, dayPillar, branchTie, monthRead, yearRead, AREA_KO } from '@/lib/fortune';
 import { birthDateError, type Calendar } from '@/lib/reading-input';
 import { peopleOf, migrateLegacy } from '@/lib/people';
 import { kstYmd } from '@/lib/kst';
@@ -116,13 +116,18 @@ export default function FortuneMine(props: Props) {
         <p className="ft-k">오늘 {t.label} · 일진 {t.ganjiKo} · {t.star}의 날</p>
         <p className="ft-big">{t.head}</p>
         <p>{t.line}</p>
+        <p>{t.under}</p>
         {tie && <p className="ft-note">{tie.line}</p>}
+        <dl className="ft-areas">
+          {(Object.keys(AREA_KO) as (keyof typeof AREA_KO)[]).map(k => <div key={k}><dt>{AREA_KO[k]}</dt><dd>{t.areas[k]}</dd></div>)}
+        </dl>
         <p className="ft-ask"><b>스스로 물어볼 것</b>{t.ask}</p>
       </div>
       <div className="ft-card ft-small">
         <p className="ft-k">내일 {tm.label} · 일진 {tm.ganjiKo} · {tm.star}의 날</p>
         <p className="ft-mid">{tm.head}</p>
         <p>{tm.line}</p>
+        <p>{tm.under}</p>
         {tieTm && <p className="ft-note">{tieTm.line}</p>}
       </div>
       <div className="ft-card ft-small">

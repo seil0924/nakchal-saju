@@ -29,6 +29,37 @@ export const DAY_TEXT: Record<Star, Text3> = {
   정인: { head: '도움을 받는 날', line: '나를 살리는 기운이 들어오는 날로 읽습니다. 배우고 묻고 쉬는 일이 어울립니다.', ask: '누구에게 무엇을 물어보면 좋을까요?' },
 };
 
+// 하루를 네 갈래로 나눠 읽는다(2026-12-10). 일, 돈, 사람, 쉼. 한 줄씩, 단정하지 않는다.
+export type Areas = { work: string; money: string; people: string; rest: string };
+export const AREA_KO: Record<keyof Areas, string> = { work: '일', money: '돈', people: '사람', rest: '쉼' };
+export const AREA_TEXT: Record<Star, Areas> = {
+  비견: { work: '혼자 정해서 끝낼 수 있는 일부터 잡으면 손이 잘 나갑니다.', money: '남을 따라 쓰는 돈이 생기기 쉽습니다. 내 기준에 맞는지 한 번 봅니다.', people: '뜻이 맞는 사람과는 편하고, 고집이 맞서면 서로 물러서기 어렵습니다.', rest: '혼자 걷거나 혼자 있는 시간이 잘 맞습니다.' },
+  겁재: { work: '같이 하면 빨라지는 일을 꺼내기에 어울립니다. 누가 무엇을 맡을지는 먼저 정해 둡니다.', money: '밥값이나 모임처럼 사람 따라 나가는 돈이 늘기 쉽습니다.', people: '견주는 마음이 올라오기 쉽습니다. 견주는 말보다 묻는 말이 편합니다.', rest: '몸을 움직여 힘을 빼는 쉼이 어울립니다.' },
+  식신: { work: '손에 익은 일을 차분히 이어 가면 결과물이 남기 쉽습니다.', money: '먹고 즐기는 데 쓰는 돈이 아깝지 않게 느껴지기 쉽습니다.', people: '편하게 밥 한 끼 나누기에 어울립니다.', rest: '잘 먹고 일찍 쉬는 것이 이날의 주제와 맞습니다.' },
+  상관: { work: '새 생각과 고칠 점이 잘 보입니다. 적어 두었다가 다듬어 꺼내면 좋습니다.', money: '마음에 드는 것이 눈에 띄기 쉽습니다. 하루 두고 다시 봐도 늦지 않습니다.', people: '바른말이 날카롭게 들리기 쉽습니다. 윗사람과 규칙 앞에서는 말을 한 번 고릅니다.', rest: '글, 그림, 노래처럼 표현하는 일이 쉼이 되기도 합니다.' },
+  편재: { work: '바깥 약속과 새 제안이 들어오기 쉽습니다. 다 잡기보다 하나를 고릅니다.', money: '씀씀이가 커지기 쉬운 날로 읽습니다. 큰돈이 나갈 일은 숫자를 적어 놓고 봅니다.', people: '새 사람을 만나기에 어울립니다. 약속을 겹쳐 잡지 않게 살핍니다.', rest: '밖으로 나가 움직이는 쉼이 어울립니다.' },
+  정재: { work: '정리, 셈, 마감처럼 꼼꼼함이 필요한 일이 어울립니다.', money: '가계부나 통장을 정리하기에 맞는 날로 읽습니다.', people: '주고받은 것을 분명히 해 두면 서로 편합니다.', rest: '집을 치우고 정돈하는 일이 쉼이 되기도 합니다.' },
+  편관: { work: '급한 일과 요구가 몰리기 쉽습니다. 순서를 정해 하나씩 넘깁니다.', money: '예정에 없던 지출이 신경 쓰이기 쉽습니다. 오늘 꼭 내야 하는 것만 추립니다.', people: '윗사람이나 어려운 상대와 마주하기 쉽습니다. 짧고 분명한 말이 편합니다.', rest: '긴장이 쌓이기 쉬운 날이라 일찍 자리에 눕는 편이 좋습니다.' },
+  정관: { work: '보고, 서류, 절차처럼 형식을 갖추는 일이 어울립니다.', money: '정해진 것을 제때 내고 받는 일을 챙기기에 맞습니다.', people: '예의와 약속 시간이 평소보다 크게 보이는 날로 읽습니다.', rest: '늘 하던 순서대로 하루를 닫으면 마음이 놓입니다.' },
+  편인: { work: '깊이 파고드는 공부와 조사에 어울립니다. 결정은 한 박자 늦춰도 됩니다.', money: '필요한지 따져 보다가 미루게 되기 쉽습니다. 급하지 않으면 그래도 괜찮습니다.', people: '혼자 있고 싶은 마음이 들기 쉽습니다. 약속은 짧게 잡습니다.', rest: '책이나 영상에 조용히 빠져드는 쉼이 어울립니다.' },
+  정인: { work: '배우고 묻는 일이 어울립니다. 아는 사람에게 물으면 길이 짧아집니다.', money: '받을 것, 챙겨 받을 혜택이 있는지 살피기에 맞습니다.', people: '어른이나 선배에게 안부를 전하기에 어울립니다.', rest: '푹 자고 기대어 쉬는 것이 이날의 주제와 맞습니다.' },
+};
+// 그날 지지의 본기가 내 일간에게 무슨 별인가. 천간은 겉으로 드러난 기운, 지지는 바탕에 깔린 기운으로 읽는다.
+// 천간 별 열 가지에 지지 별 열 가지가 겹쳐, 같은 일간이라도 날마다 읽을거리가 달라진다.
+const ZHI_MAIN = [9, 5, 0, 1, 4, 2, 3, 5, 6, 7, 4, 8];   // 子癸 丑己 寅甲 卯乙 辰戊 巳丙 午丁 未己 申庚 酉辛 戌戊 亥壬
+export const UNDER_TEXT: Record<Star, string> = {
+  비견: '나와 같은 기운이 있어 내 뜻대로 하고 싶은 마음을 받쳐 줍니다.',
+  겁재: '겨루는 기운이 있어 사람과 엮이는 일이 뒤따르기 쉽습니다.',
+  식신: '순하게 풀어내는 기운이 있어 하루가 느긋하게 흐르기 쉽습니다.',
+  상관: '표현하는 기운이 있어 속말이 밖으로 나오기 쉽습니다.',
+  편재: '바깥으로 뻗는 기운이 있어 움직일 일이 뒤따르기 쉽습니다.',
+  정재: '챙기는 기운이 있어 마무리에 손이 가기 쉽습니다.',
+  편관: '누르는 기운이 있어 뒤로 갈수록 책임이 무겁게 느껴지기 쉽습니다.',
+  정관: '다잡는 기운이 있어 약속과 순서가 마음에 걸리기 쉽습니다.',
+  편인: '궁리하는 기운이 있어 생각이 길어지기 쉽습니다.',
+  정인: '받쳐 주는 기운이 있어 도움을 받을 자리가 생기기 쉽습니다.',
+};
+
 // 한 달(절기로 바뀌는 달).
 export const MONTH_TEXT: Record<Star, { head: string; line: string }> = {
   비견: { head: '내 기준을 세우는 달', line: '스스로 정하고 움직이는 일이 늘어나기 쉽습니다.' },
@@ -61,7 +92,7 @@ const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const p2 = (n: number) => String(n).padStart(2, '0');
 export const addDays = (ymd: string, k: number) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + k)).toISOString().slice(0, 10); };
 
-export type DayRead = { ymd: string; label: string; ganji: string; ganjiKo: string; star: Star } & Text3;
+export type DayRead = { ymd: string; label: string; ganji: string; ganjiKo: string; star: Star; underStar: Star; under: string; areas: Areas } & Text3;
 
 // 그날 일진(천간·지지).
 export function dayPillar(ymd: string) {
@@ -76,7 +107,9 @@ export function dayRead(me: number, ymd: string): DayRead {
   const p = dayPillar(ymd);
   const star = stemStar(me, p.gan);
   const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return { ymd, label: `${m}월 ${d}일(${DOW[dow]})`, ganji: GAN[p.gan] + ZHI[p.zhi], ganjiKo: GAN_KO[p.gan] + ZHI_KO[p.zhi], star, ...DAY_TEXT[star] };
+  const underStar = stemStar(me, ZHI_MAIN[p.zhi]);
+  const under = `지지 ${ZHI_KO[p.zhi]}의 바탕에는 ${UNDER_TEXT[underStar]}`;
+  return { ymd, label: `${m}월 ${d}일(${DOW[dow]})`, ganji: GAN[p.gan] + ZHI[p.zhi], ganjiKo: GAN_KO[p.gan] + ZHI_KO[p.zhi], star, underStar, under, areas: AREA_TEXT[star], ...DAY_TEXT[star] };
 }
 export const daysFrom = (me: number, ymd: string, n = 7): DayRead[] => Array.from({ length: n }, (_, k) => dayRead(me, addDays(ymd, k)));
 

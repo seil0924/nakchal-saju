@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAY_TEXT, MONTH_TEXT, YEAR_TEXT, dayRead, daysFrom, dayPillar, branchTie, monthRead, yearRead, addDays } from '../fortune';
+import { AREA_TEXT, UNDER_TEXT, DAY_TEXT, MONTH_TEXT, YEAR_TEXT, dayRead, daysFrom, dayPillar, branchTie, monthRead, yearRead, addDays } from '../fortune';
 import { daySignal } from '../today-ilgan';
 import { yearReading } from '../saeun-ilgan';
 import { HIDDEN_STEMS } from '../saju-interpretation';
@@ -21,7 +21,7 @@ describe('운세 문장', () => {
   });
   // 기획서 2·8·11번: 결과를 단정하지 않는다. 겁주지 않는다. 건강·투자·낙찰을 말하지 않는다.
   it('단정·공포·투자·건강·입찰 표현이 없다', () => {
-    const all = [...Object.values(DAY_TEXT).flatMap(x => [x.head, x.line, x.ask]), ...Object.values(MONTH_TEXT).flatMap(x => [x.head, x.line]), ...Object.values(YEAR_TEXT).flatMap(x => [x.head, x.body, x.ask])].join('\n');
+    const all = [...Object.values(AREA_TEXT).flatMap(x => Object.values(x)), ...Object.values(UNDER_TEXT), ...Object.values(DAY_TEXT).flatMap(x => [x.head, x.line, x.ask]), ...Object.values(MONTH_TEXT).flatMap(x => [x.head, x.line]), ...Object.values(YEAR_TEXT).flatMap(x => [x.head, x.body, x.ask])].join('\n');
     const BAN = /반드시|틀림없|확실히|무조건|대박|횡재|망합|망하|파산|사고가|죽|이별|이혼|병이|질병|수술|주식|코인|투자|로또|당첨|낙찰|투찰|입찰|합격합|성공합니다|실패합니다|조심하세요|위험합니다|—/;
     expect(all.match(BAN)?.[0] ?? '').toBe('');
   });

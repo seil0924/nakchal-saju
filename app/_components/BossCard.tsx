@@ -14,6 +14,8 @@ import { shareLink } from '@/lib/share-client';
 import { EL_HEX } from '@/lib/preview';
 import { gaEvent } from '@/lib/ga';
 import { passBirth } from '@/lib/birth-pass';
+import BidPlanner from '@/app/_components/BidPlanner';
+import type { WinDay } from '@/lib/bid-window';
 import './boss-card.css';
 
 type Tone = 'go' | 'mid' | 'hold';
@@ -22,6 +24,8 @@ type Card = {
   pills: string; el: number;
   boss: { group: string; name: string; one: string; fit: string; strong: string; watch: string; passed: number; verdict: string; signals: { title: string; ok: boolean }[]; second: string | null };
   twin: { name: string; en: string; co: string; slug: string; pills: string; el: number; level: 'twin' | 'near' | 'none'; count: number; matched: string[]; story: string };
+  twinKr?: { name: string; co: string; slug: string; count: number } | null;
+  days?: WinDay[];
   today: { label: string; ganji: string; tone: Tone; star: string; line: string };
   week: { label: string; tone: Tone; isToday: boolean } | null;
   month: { from: string; to: string; ganji: string; tone: Tone; head: string; nextGo: { from: string; head: string } | null } | null;
@@ -210,6 +214,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
               <span><em>오늘 {res.today.label} · 일진 {res.today.ganji}</em><strong className={'t-' + res.today.tone}>{TODAY[res.today.tone]}</strong><small>{res.today.line}{res.week ? ' ' + weekLine(res.week) : ''}</small></span>
               <i aria-hidden="true">→</i>
             </Link>
+            {res.days && res.days.length > 0 && <BidPlanner days={res.days} today={res.days[0].ymd} place={place} onCompare={() => passBirth({ birth: f.birth, cal: f.cal, leap: f.cal === 'lunar' && f.leap })} />}
             {res.month && (
               <div className="bc-row">
                 <span><em>지금 달 · {res.month.from}부터 {res.month.to}까지</em><strong className={'t-' + res.month.tone}>{res.month.head}</strong>{monthLine(res.month) && <small>{monthLine(res.month)}</small>}</span>
@@ -245,6 +250,11 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
               <i aria-hidden="true">→</i>
             </Link>
             {res.twin.matched.length > 0 && <p className="bc-chips">{res.twin.matched.map(m => <span key={m}>{m}</span>)}</p>}
+            {res.twinKr && (
+              <Link className="bc-kr" href={`/ceo/${enc(res.twinKr.slug)}`}>
+                <span>국내 창업주 중에서는 <strong>{res.twinKr.name}</strong>({res.twinKr.co.replace(' · 한국', '')}) · 겹치는 부호 {res.twinKr.count}가지</span><i aria-hidden="true">→</i>
+              </Link>
+            )}
             </div>
           </div>
 
