@@ -8,7 +8,7 @@ import Link from 'next/link';
 import DateSelect from '@/app/_components/DateSelect';
 import { useEntryJourney } from '@/app/_components/FunnelObserver';
 import { trackFunnel } from '@/lib/funnel-client';
-import { birthDateError } from '@/lib/reading-input';
+import { birthDateError, readNumericBirth } from '@/lib/reading-input';
 import { migrateLegacy, peopleOf, savePerson } from '@/lib/people';
 import { shareLink } from '@/lib/share-client';
 import { EL_HEX } from '@/lib/preview';
@@ -221,8 +221,8 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                   autoComplete={boss ? 'off' : 'bday'} value={f.birth.replace(/-/g, '')}
                   aria-invalid={err ? true : undefined} aria-describedby={err ? `${birthId}-error` : undefined}
                   onChange={event => {
-                    const digits = event.target.value.normalize('NFKC').replace(/\D/g, '').slice(0, 8);
-                    changeBirth(digits.length === 8 ? `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}` : digits);
+                    const { digits, date } = readNumericBirth(event.target.value);
+                    changeBirth(date || digits);
                   }} />
               )}
             </div>

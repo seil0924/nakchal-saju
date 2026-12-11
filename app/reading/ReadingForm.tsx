@@ -23,7 +23,7 @@ import { CLIENTS, isCoreClient, CORE_CLIENT_COUNT } from '@/lib/clients';
 import { CAT_INFO, isCatKey, productOfMk, catUI } from '@/lib/report-categories';
 import { parseCands, isPurpose, BIGYO_MIN, BIGYO_LABEL, type BigyoPurpose } from '@/lib/bigyo-input';
 import WonGuk, { type Pillar } from '@/app/_components/WonGuk';
-import { BID_CONDITIONS, birthDateError, relatedDateError, relatedSolarDate, birthMonthDays, updateBirthParts, validBirthTime, displayBirth } from '@/lib/reading-input';
+import { BID_CONDITIONS, birthDateError, readNumericBirth, relatedDateError, relatedSolarDate, birthMonthDays, updateBirthParts, validBirthTime, displayBirth } from '@/lib/reading-input';
 import { requestReading } from '@/lib/reading-request';
 import './reading.css';
 import DateSelect from '@/app/_components/DateSelect';
@@ -116,6 +116,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const [entrySource, setEntrySource] = useState<'home' | 'ceo' | 'sajang' | ''>('');
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; birth?: string; time?: string }>({});
   const [dateNotice, setDateNotice] = useState('');
+  const [pickBirth, setPickBirth] = useState(false);
+  const [birthDraft, setBirthDraft] = useState<string | null>(null);
   const [savedResult, setSavedResult] = useState(false);
   const generating = useRef(false);
   const reportRequest = useRef<AbortController | null>(null);
@@ -297,11 +299,12 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     const p = { company: f.company, legal: f.legal };
     setSavedLegal(prev => { const nx = [p, ...prev.filter(x => !(x.legal === p.legal && x.company === p.company))].slice(0, 8); try { sset(LEGAL_KEY, JSON.stringify(nx)); } catch {} return nx; });
   }
-  function loadSelf(p: any) { setF(s => ({ ...s, name: p.name || '', birth: p.birth, gender: p.gender || '', cal: p.cal || 'solar', leap: !!p.leap, timeMode: p.timeMode || 'N', time: p.time || '', sijin: p.sijin ?? -1 })); const [yy, mm, dd] = String(p.birth).split('-').map(Number); setBp({ y: yy, m: mm, d: dd }); }
+  function loadSelf(p: any) { setBirthDraft(null); setF(s => ({ ...s, name: p.name || '', birth: p.birth, gender: p.gender || '', cal: p.cal || 'solar', leap: !!p.leap, timeMode: p.timeMode || 'N', time: p.time || '', sijin: p.sijin ?? -1 })); const [yy, mm, dd] = String(p.birth).split('-').map(Number); setBp({ y: yy, m: mm, d: dd }); }
   function loadLegalProfile(p: any) { setF(s => ({ ...s, company: p.company || '', legal: p.legal })); }
   // 통합 사람/업체 시트에서 선택 → 해당 슬롯 채우기
   function handlePick(pp: Person) {
     if (pp.kind === 'self') {
+      setBirthDraft(null);
       setF(s => ({ ...s, name: pp.name || '', birth: pp.date, gender: pp.gender || '', cal: pp.cal || 'solar', leap: !!pp.leap, timeMode: (pp.timeMode as any) || (pp.time ? 'Y' : 'N'), time: pp.time || '' }));
       const [yy, mm, dd] = String(pp.date).split('-').map(Number); setBp({ y: yy, m: mm, d: dd });
     } else if (pp.kind === 'legal') {
@@ -337,12 +340,12 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     setErr('');
     const errors = {
       name: f.name.trim() ? '' : '성함을 입력해주세요. 리포트 제목에 사용합니다.',
-      birth: birthDateError(f.birth, f.cal, f.leap),
+      birth: !pickBirth && !f.birth ? '생년월일을 숫자 8자리로 입력해주세요.' : birthDateError(f.birth, f.cal, f.leap),
       time: f.timeMode === 'N' || validBirthTime(effTime) ? '' : '태어난 시간을 골라주세요. 모르면 ‘모름’으로 진행할 수 있습니다.',
     };
     setFieldErrors(errors);
     if (errors.name) { focusField('rd-name'); return; }
-    if (errors.birth) { focusField(!bp.y ? 'rd-year' : !bp.m ? 'rd-month' : 'rd-day'); return; }
+    if (errors.birth) { focusField(!pickBirth ? 'rd-birth-digits' : !bp.y ? 'rd-year' : !bp.m ? 'rd-month' : 'rd-day'); return; }
     if (errors.time) { setMore(true); focusField('rd-time-options'); return; }
     if (f.legal && relatedDateError(f.legal)) { setErr('회사 설립일을 다시 확인해주세요. 선택한 달에 있는 날짜여야 합니다.'); return; }
     if (targets.some(t => relatedDateError(t.date))) { setErr('상대방의 날짜를 다시 확인해주세요. 선택한 달에 있는 날짜여야 합니다.'); return; }
@@ -458,6 +461,21 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     trackFunnel(res.journey, res.sections.some(s => !s.free && !!s.html) ? 'paid_open' : 'free_result', res.admin);
   }, [res, level]);
   const toggleSec = (i: number) => setExpanded(ex => ex.includes(i) ? ex.filter(x => x !== i) : [...ex, i]);
+  const readableSections = res?.sections.flatMap((section, i) =>
+    section.html && (RANK[section.tier] ?? 2) <= level ? [{ index: i, title: section.t }] : [],
+  ) ?? [];
+  const preferredSection = res ? firstReadingSection(res.sections, res.focus) : -1;
+  const firstReadable = readableSections.find(({ index }) => index === preferredSection) ?? readableSections[0];
+
+  function goToSection(index: number) {
+    if (index < 0) return;
+    setExpanded((current) => current.includes(index) ? current : [...current, index]);
+    requestAnimationFrame(() => {
+      const header = document.getElementById(`report-heading-${index}`);
+      header?.focus({ preventScroll: true });
+      header?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    });
+  }
   const anyPass = !!res && res.sections.some(s => (s as any).passLock);   // 발주처 프리미엄 잠금 존재
 
   async function pay(chosen: 'taekil' | 'full' | 'baljuPass') {
@@ -514,14 +532,43 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     setFieldErrors(e => ({ ...e, birth: '' }));
     setDateNotice(next.cleared ? '선택한 달에 맞게 태어난 날을 다시 골라주세요.' : '');
   };
+  function changeNumericBirth(value: string) {
+    const { digits, date } = readNumericBirth(value);
+    const [y = 0, m = 0, d = 0] = date ? date.split('-').map(Number) : [];
+    setBirthDraft(date ? null : digits);
+    setBp({ y, m, d });
+    set('birth', date);
+    setFieldErrors((errors) => ({ ...errors, birth: '' }));
+    setDateNotice('');
+  }
+  function switchBirthMode() {
+    if (!pickBirth) {
+      const y = by || (birthDraft && birthDraft.length >= 4 ? Number(birthDraft.slice(0, 4)) : 0);
+      const m = bm || (birthDraft && birthDraft.length >= 6 ? Number(birthDraft.slice(4, 6)) : 0);
+      const next = updateBirthParts({ y: y >= 1900 && y <= 2100 ? y : 0, m: m >= 1 && m <= 12 ? m : 0, d: bd }, {}, f.cal, f.leap);
+      setBp(next.parts);
+      set('birth', next.birth);
+      setBirthDraft(null);
+    } else if (!f.birth && by) {
+      setBirthDraft(`${by}${bm ? String(bm).padStart(2, '0') : ''}`);
+    }
+    setFieldErrors((errors) => ({ ...errors, birth: '' }));
+    setDateNotice('');
+    setPickBirth(!pickBirth);
+  }
   const setCalendar = (cal: 'solar' | 'lunar', leap: boolean) => {
+    if (!pickBirth) {
+      setF(s => ({ ...s, cal, leap }));
+      setFieldErrors(e => ({ ...e, birth: '' }));
+      return;
+    }
     const next = updateBirthParts(bp, {}, cal, leap);
     setBp(next.parts); setF(s => ({ ...s, cal, leap, birth: next.birth }));
     setFieldErrors(e => ({ ...e, birth: '' }));
     setDateNotice(next.cleared ? '달력 기준이 바뀌었습니다. 태어난 날을 다시 골라주세요.' : '');
   };
   const birthDays = birthMonthDays(by, bm, f.cal, f.leap);
-  const dateError = fieldErrors.birth || (by && bm && !birthDays ? '선택한 월은 윤달이 아닙니다. 평달·윤달과 월을 확인해주세요.' : '');
+  const dateError = fieldErrors.birth || (pickBirth && by && bm && !birthDays ? '선택한 월은 윤달이 아닙니다. 평달·윤달과 월을 확인해주세요.' : '');
   const editInput = () => { const next = newJourney(journey?.source ?? 'direct', cat); setJourney(next); trackFunnel(next, 'input_view'); setPurchased(false); setRecovery(false); setRes(null); setLevel(0); setConfirm(false); setErr(''); focusField('rd-name'); };
 
   return (
@@ -589,7 +636,10 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <input id="rd-name" className="rd-name" value={f.name} maxLength={12} required aria-required="true" autoComplete="name" aria-invalid={!!fieldErrors.name} aria-describedby={fieldErrors.name ? 'rd-name-error' : 'rd-name-help'}
             placeholder="예) 홍길동" onChange={e => { set('name', e.target.value); setFieldErrors(x => ({ ...x, name: '' })); }} />
           {fieldErrors.name ? <p id="rd-name-error" className="rd-field-error" role="alert">{fieldErrors.name}</p> : <p id="rd-name-help" className="rd-help">리포트 제목과 보관함에서 구분할 이름입니다.</p>}
-          <div className="rd-namel">생년월일</div>
+          <div className="rd-birth-heading">
+            {pickBirth ? <span id="rd-birth-label" className="rd-namel">생년월일</span> : <label htmlFor="rd-birth-digits" className="rd-namel">생년월일</label>}
+            <button type="button" onClick={switchBirthMode}>{pickBirth ? '숫자로 입력' : '연월일 골라서 입력'}</button>
+          </div>
           <div className="rd-cal" role="group" aria-label="달력">
             <button type="button" className={f.cal === 'solar' ? 'on' : ''} aria-pressed={f.cal === 'solar'} onClick={() => setCalendar('solar', false)}>양력</button>
             <button type="button" className={f.cal === 'lunar' ? 'on' : ''} aria-pressed={f.cal === 'lunar'} onClick={() => setCalendar('lunar', f.leap)}>음력</button>
@@ -599,12 +649,17 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               <button type="button" className={f.leap ? 'on' : ''} aria-pressed={f.leap} onClick={() => setCalendar('lunar', true)}>윤달</button>
             </>)}
           </div>
-          <p id="rd-calendar-help" className="rd-help">{f.cal === 'lunar' ? '음력 생일 그대로 골라주세요. 윤달에 태어났다고 확인한 경우에만 ‘윤달’을 선택하세요.' : '양력 생일을 골라주세요. 음력으로 알고 있다면 먼저 ‘음력’을 선택하세요.'}</p>
-          <div className="bdate">
+          <p id="rd-calendar-help" className="rd-help">{f.cal === 'lunar' ? '음력 생일 그대로 입력해주세요. 윤달에 태어났다고 확인한 경우에만 ‘윤달’을 선택하세요.' : '음력으로 알고 있다면 먼저 ‘음력’을 선택하세요.'}</p>
+          {!pickBirth ? <input id="rd-birth-digits" className="rd-birth-digits" type="text" inputMode="numeric" autoComplete="bday" required
+            placeholder="예시 19900315" value={birthDraft ?? (f.birth || '').replace(/-/g, '')} aria-invalid={!!dateError}
+            aria-describedby={dateError ? 'rd-birth-error' : 'rd-calendar-help'}
+            onChange={event => changeNumericBirth(event.target.value)}
+            onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); void submit(); } }} /> :
+          <div className="bdate" role="group" aria-labelledby="rd-birth-label">
             <select id="rd-year" required aria-label="태어난 해" aria-invalid={!!dateError} aria-describedby={dateError ? 'rd-birth-error' : 'rd-calendar-help'} value={by || ''} onChange={e => setB({ y: +e.target.value })}><option value="" disabled>년도</option>{by && !YEARS.includes(by) ? <option value={by}>{by}년</option> : null}{YEARS.map(y => <option key={y} value={y}>{y}년</option>)}</select>
             <select id="rd-month" required aria-label="태어난 달" aria-invalid={!!dateError} aria-describedby={dateError ? 'rd-birth-error' : 'rd-calendar-help'} value={bm || ''} onChange={e => setB({ m: +e.target.value })}><option value="" disabled>월</option>{MONTHS.map(m => <option key={m} value={m}>{m}월</option>)}</select>
             <select id="rd-day" required aria-label="태어난 날" aria-invalid={!!dateError} aria-describedby={dateError ? 'rd-birth-error' : 'rd-calendar-help'} value={bd || ''} onChange={e => setB({ d: +e.target.value })}><option value="" disabled>일</option>{Array.from({ length: birthDays }, (_, i) => i + 1).map(d => <option key={d} value={d}>{d}일</option>)}</select>
-          </div>
+          </div>}
           {dateError && <p id="rd-birth-error" className="rd-field-error" role="alert">{dateError}</p>}
           {dateNotice && !dateError && <p className="rd-help" role="status">{dateNotice}</p>}
           <button type="button" className="rd-more" aria-expanded={more} onClick={() => setMore(v => !v)}>
@@ -777,11 +832,15 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <p className="rd-help">연결 상태에 따라 잠시 걸릴 수 있습니다.</p>
         </section>}
         {res && <section className="rd-result-intro" aria-labelledby="rd-result-title">
-          <h2 id="rd-result-title" tabIndex={-1}>{level > 0 ? '상세 결과가 열렸습니다' : '무료 결과가 나왔습니다'}</h2>
+          <h2 id="rd-result-title" tabIndex={-1}>{level > 0 ? '상세 풀이 결과' : '무료 풀이 결과'}</h2>
           <p>{f.name} · {displayBirth(f.birth, f.cal, f.leap)}</p>
-          <p className="rd-help">{bidCheck ? (res.focus?.open ? '이번 입찰의 점검 순서가 먼저 펼쳐져 있습니다.' : '먼저 살필 한 가지를 읽고 오늘의 해석과 7일 흐름을 확인하세요.') : cat === 'sajeong' ? '오늘의 해석과 7일 흐름은 아래 첫 풀이에서 확인하세요.' : '아래 첫 풀이가 펼쳐져 있습니다. 다른 제목을 누르면 이어서 볼 수 있습니다.'}</p>
-          <div className="rd-result-actions no-print"><button type="button" onClick={editInput}>입력 내용 수정</button><Link href="/vault">내 리포트 보관함 →</Link></div>
-          <p className="rd-help">{savedResult ? '이 기기의 보관함에 저장했습니다. 나중에 다시 열어볼 수 있습니다.' : '이 기기에 저장하지 못했습니다. 아래 [결과 공유]로 링크를 따로 보관해주세요.'}</p>
+          {firstReadable && <p className="rd-result-first">먼저 읽을 풀이 <strong>{firstReadable.title}</strong></p>}
+          <div className="rd-result-actions no-print">
+            {firstReadable && <button type="button" className="rd-result-primary" onClick={() => goToSection(firstReadable.index)}>첫 풀이 읽기</button>}
+            <button type="button" onClick={editInput}>입력 내용 수정</button>
+            <Link href="/vault">내 리포트 보관함</Link>
+          </div>
+          <p className="rd-help">{savedResult ? '이 기기의 보관함에 저장했습니다.' : '결과 링크를 복사해 두면 다시 열어볼 수 있습니다.'}</p>
         </section>}
         {res && (
           <div id="rep" className="rcols" style={{ marginTop: 6 }}>
@@ -798,7 +857,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             {res.wonguk && res.wonguk.length > 0 && <WonGuk p={res.wonguk} />}
             </div>
             <div className="rright">
-            <ReadingFocus focus={res.focus} onRead={() => { const i = firstReadingSection(res.sections, res.focus); setExpanded(i >= 0 ? [i] : []); requestAnimationFrame(() => document.getElementById('report-section-' + i)?.scrollIntoView({ block: 'start', behavior: 'smooth' })); }} />
+            <ReadingFocus focus={res.focus} onRead={() => goToSection(firstReadable?.index ?? -1)} />
             {/* 관리자는 결제 없이 전부 열려 보인다. 그걸 안 적어두면 손님 화면이 이런 줄 알고
                 유료 게이팅이 고장 난 걸 멀쩡한 걸로 착각하게 된다. */}
             {res.admin && (
@@ -806,19 +865,21 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                 관리자 열람 중: 손님에게는 잠겨 보입니다. 실제 화면은 시크릿 창에서 확인하는 편이 낫습니다.
               </div>
             )}
-            <div className="rephd">{res.title}</div>
+            <h2 className="rephd">{res.title}</h2>
             {res.sections.some(sec => sec.mk === '率') && <TaekilAccess unlocked={level >= 1} bidCheck={bidCheck} />}
-            <button className="topshare no-print" onClick={() => share()} aria-label="결과 링크 공유">↗ 결과 공유</button>
-            <button className="topshare no-print" style={{ marginLeft: 6 }} onClick={() => share(true)}>링크 복사</button>
-            {res.hero && <a className="topshare no-print" href={`/api/og/card?score=${encodeURIComponent(String(res.hero.big ?? res.hero.score))}&unit=${encodeURIComponent(res.hero.unit ?? '점')}&type=${encodeURIComponent(res.hero.label)}&note=${encodeURIComponent(res.hero.sub || '')}&up=${res.hero.up ? '1' : '0'}`} target="_blank" rel="noopener" style={{ marginLeft: 6 }}>카드 저장</a>}
+            <div className="rd-share-actions no-print" role="group" aria-label="결과 보관과 공유">
+              <button className="topshare" type="button" onClick={() => share()}>결과 공유</button>
+              <button className="topshare" type="button" onClick={() => share(true)}>링크 복사</button>
+              {res.hero && <a className="topshare" href={`/api/og/card?score=${encodeURIComponent(String(res.hero.big ?? res.hero.score))}&unit=${encodeURIComponent(res.hero.unit ?? '점')}&type=${encodeURIComponent(res.hero.label)}&note=${encodeURIComponent(res.hero.sub || '')}&up=${res.hero.up ? '1' : '0'}`} target="_blank" rel="noopener">카드 저장</a>}
+            </div>
             {res.selYear && ui.yearBar && <YearBar year={res.selYear} hanja={res.seun?.hanja} busy={busy} onChange={switchYear} />}
-            {(() => { const total = res.sections.length; const opened = res.sections.filter(s => (RANK[s.tier] ?? 2) <= level && s.html).length;
-              return (
-                <div className="rtoc">
-                  <b>{total}장 중 {opened}장 열림</b>
-                  <span>제목을 누르면 펼쳐집니다</span>
-                </div>
-              ); })()}
+            {readableSections.length > 0 && <nav className="rd-chapters no-print" aria-labelledby="rd-chapters-label">
+              <h3 id="rd-chapters-label">지금 읽을 수 있는 풀이 {readableSections.length}장</h3>
+              <ul>{readableSections.map(({ index, title }) => <li key={index}>
+                <button type="button" onClick={() => goToSection(index)}>{title}</button>
+              </li>)}</ul>
+              {lockedCount > 0 && <p className="rd-help">유료 풀이 {lockedCount}장의 제목과 열람 범위는 아래에서 확인할 수 있습니다.</p>}
+            </nav>}
             {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">내 유료 풀이 일부 미리보기 ↓</a>}
             <div id="acc">
               {(() => { const firstLockedIdx = res.sections.findIndex((s2: any) => (RANK[s2.tier] ?? 2) > level && !s2.html); return res.sections.map((sec, i) => {
@@ -838,20 +899,20 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                       <>
                         <div className="readyline"><b>{catInfo.name}</b> 계산은 끝났습니다. 열면 이걸 알게 됩니다</div>
                         {catInfo.gives?.length > 0 && <ul className="gives lockgives">{catInfo.gives.map((g: string) => <li key={g}>{g}</li>)}</ul>}
-                        <div className="cta" onClick={() => { setErr(''); setModal(true); }}>{catInfo.name} 열기<small>{catInfo.lead} · {won(catInfo.price)}</small></div>
+                        <button type="button" className="cta rd-purchase-action" onClick={() => { setErr(''); setModal(true); }}>{catInfo.name} 열기<small>{catInfo.lead} · {won(catInfo.price)}</small></button>
                         <div className="ctaassure">카드로 30초 · 결제하면 바로 열립니다</div>
                         <div className="ctapromise">낙찰을 약속하지 않습니다. 정하는 건 대표님입니다.</div>
                       </>
                     )}
                   <div id={'report-section-' + i} className={'sec' + (open && expanded.includes(i) ? ' open' : '') + (locked ? ' locked' : '')} style={{ animationDelay: Math.min(i * 55, 440) + 'ms' }}>
-                    <div className="hd" role="button" tabIndex={0} aria-expanded={locked ? undefined : expanded.includes(i)}
-                      onClick={locked ? openThis : () => toggleSec(i)}
-                      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (locked) openThis(); else toggleSec(i); } }}>
-                      <div className="ti">{sec.t}</div>
-                      {sec.mk === '率' ? <span className="lb free">{level >= 1 ? '30일 열림' : '7일 무료'}</span> : sec.free ? <span className="lb free">무료</span> : open ? <span className="lb free">열림</span> : <span className="lb lk" aria-label="잠김" />}
-                      <div className="cv">▾</div>
-                    </div>
-                    <div className="bd">
+                    <button type="button" id={`report-heading-${i}`} className="hd" aria-expanded={open ? expanded.includes(i) : undefined}
+                      aria-controls={open ? `report-content-${i}` : undefined} disabled={!locked && !open}
+                      onClick={locked ? openThis : () => toggleSec(i)}>
+                      <span className="ti">{sec.t}</span>
+                      {sec.mk === '率' ? <span className="lb free">{level >= 1 ? '30일 열림' : '7일 무료'}</span> : locked ? <span className="lb lk">유료</span> : open ? <span className="lb free">{sec.free ? '무료' : '열림'}</span> : <span className="lb">준비 중</span>}
+                      {open && <span className="cv" aria-hidden="true">▾</span>}
+                    </button>
+                    <div className="bd" id={`report-content-${i}`}>
                       {sec.html && res.focus?.mk === sec.mk && <p className="focus-chapter-question">처음 궁금했던 질문 · {res.focus.question}</p>}
                       {sec.html ? <div dangerouslySetInnerHTML={{ __html: sec.html }} />
                         : (
@@ -882,10 +943,10 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             {anyPass && (<>
               {/* 이 발주처 하나만: 로그인 없이 990원(발주처 사주). 핵심 발주처 전체는 아래 패스(로그인). */}
               {cat === 'balju' && catInfo && level < 2 && (
-                <div className="cta" onClick={() => { setErr(''); setPassMode(false); setSku('full'); setModal(true); }}>
+                <button type="button" className="cta rd-purchase-action" onClick={() => { setErr(''); setPassMode(false); setSku('full'); setModal(true); }}>
                   이 발주처 상세 열기
                   <small>{catInfo.name} · 로그인 없이 · {won(catInfo.price)}</small>
-                </div>
+                </button>
               )}
               <div className={cat === 'balju' && catInfo && level < 2 ? 'cta sub' : 'cta'} onClick={() => { setErr(''); setPassMode(true); setModal(true); }}>
                 발주처 프리미엄 패스 열기

@@ -7,6 +7,10 @@
 .reading-page .rd-field-error { margin: 8px 0 14px; font-size: 14px; color: #a52c23; line-height: 1.6; }
 html body .reading-page [aria-invalid="true"] { border-color: #b3382c !important; }
 .reading-page .rd-namel { margin-top: 16px; font-size: 15px; color: #344054; }
+.reading-page .rd-birth-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; margin-top: 10px; }
+.reading-page .rd-birth-heading .rd-namel { margin: 0; font-weight: 700; }
+.reading-page .rd-birth-heading button { min-height: 44px; padding: 4px 2px; border: 0; background: transparent; color: var(--c-accent); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+html body .reading-page .rd-birth-digits { width: 100%; box-sizing: border-box; min-height: 52px; margin: 0; padding: 10px 12px; border: 1px solid #9aa3ad; border-radius: 10px; background: #fff; color: #1e2124; font: inherit; font-size: 18px; font-variant-numeric: tabular-nums; }
 .reading-page .rd-more { justify-content: space-between; gap: 8px; }
 .reading-page .rd-fold .seg-b { min-height: 44px; font-size: 14px; }
 .reading-page .sijin .sj { cursor: pointer; font-family: inherit; min-height: 58px; }
@@ -30,6 +34,20 @@ html body .reading-page [aria-invalid="true"] { border-color: #b3382c !important
 .reading-page .rd-result-intro > p { margin: 8px 0; font-size: 14px; line-height: 1.7; }
 .reading-page .rd-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 12px 0; }
 .reading-page .rd-result-actions button, .reading-page .rd-result-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; font-size: 14px; font-weight: 700; color: var(--c-accent); cursor: pointer; }
+.reading-page .rd-result-actions .rd-result-primary { background: var(--c-fill); color: #fff; border-color: var(--c-fill); }
+.reading-page .rd-result-first { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; color: #475465; }
+.reading-page .rd-result-first strong { color: #1e2124; overflow-wrap: anywhere; }
+.reading-page .rd-share-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px; }
+.reading-page .rd-share-actions .topshare { display: inline-flex; align-items: center; min-height: 44px; margin: 0; }
+.reading-page .rd-chapters { padding: 16px; margin: 14px 0; border: 1px solid #cdd9e7; border-radius: 12px; background: var(--c-soft); }
+.reading-page .rd-chapters h3 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+.reading-page .rd-chapters ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; }
+.reading-page .rd-chapters button { min-height: 44px; padding: 6px; border: 0; background: transparent; color: var(--c-accent); font: inherit; font-size: 15px; font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: 4px; word-break: keep-all; cursor: pointer; }
+.reading-page .rd-chapters .rd-help { margin: 6px 0 0; }
+.reading-page .sec button.hd { width: 100%; margin: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; scroll-margin-block-start: 18px; }
+.reading-page .sec button.hd:disabled { cursor: default; }
+.reading-page .sec button.hd .ti { min-width: 0; overflow-wrap: anywhere; }
+.reading-page .rd-purchase-action { display: block; width: 100%; border: 0; font-family: inherit; }
 .reading-page :is(button, a, input, select, summary):focus-visible { outline: 3px solid var(--c-fill); outline-offset: 3px; }
 @media (max-width: 360px) {
   .reading-page .rd-steps { gap: 3px; }
