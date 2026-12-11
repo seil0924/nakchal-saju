@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { PAINS } from '@/lib/pains';
 import { PRODUCT_PAGES } from '@/lib/product-pages';
 import { CONCEPTS } from '@/lib/seo-concepts';
+import { DEEP_TERMS } from '@/lib/glossary';
 import { getAllColumns } from '@/lib/column';
 import { TYCOONS, tycoonSlug } from '@/lib/tycoon';
 import { TAEKIL } from '@/lib/taekil';
@@ -82,6 +83,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 같은 분야·같은 설립일 기관(발전 5사 등)은 문장이 78% 겹쳐 얇은 페이지로 읽히므로 계속 뺀다.
     ...indexableBalju().map(c => ({
       url: `${BASE}/balju/${clientSlug(c.name)}`,
+      changeFrequency: 'monthly' as const, priority: 0.7,
+    })),
+    // 용어사전 가운데 본문을 길게 쓴 것만(2026-12-11). 사이트맵에 없어도 관재수·관급공사·발주처는 노출 수백 회가 잡혔다.
+    // 두 문장짜리 용어는 계속 뺀다. 얇은 페이지를 한꺼번에 내밀었다가 색인이 막힌 적이 있다.
+    ...DEEP_TERMS.map(t => ({
+      url: `${BASE}/glossary/${encodeURIComponent(t.slug)}`,
       changeFrequency: 'monthly' as const, priority: 0.7,
     })),
     ...PAINS.map(p => ({
