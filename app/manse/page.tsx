@@ -45,42 +45,44 @@ export default function MansePage() {
     <div className="app il-app ms-app">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <SiteTop />
-      <header className="il-hero" data-glyph="命">
-        <p className="il-eye">가입 없이 무료</p>
-        <h1>무료 만세력</h1>
-        <p className="il-lead">생년월일을 넣으면 사주 여덟 글자와 오행, 십성, 지장간이 바로 나옵니다. 어떤 규칙으로 계산했는지도 같이 보여 드립니다.</p>
-      </header>
-      <section className="il-sec" aria-label="만세력 계산">
-        <ManseCalc />
-      </section>
-      <section className="il-sec" id="rules" aria-labelledby="ms-rules-h">
-        <h2 id="ms-rules-h" className="il-h">이렇게 계산합니다</h2>
-        <ul className="ms-rules">
-          {RULES.map(r => <li key={r.key}><b>{r.title}</b><p>{r.rule}</p>{r.note && <small>{r.note}</small>}</li>)}
-        </ul>
-        <p className="ms-ver">계산 버전 {ENGINE_VERSION} · 규칙 {RULE_PROFILE}. 규칙을 바꾸면 이 번호가 바뀝니다.</p>
-      </section>
-      <section className="il-sec" id="saved" aria-labelledby="ms-dev-h">
-        <h2 id="ms-dev-h" className="il-h">이 기기에 저장한 정보</h2>
-        <DeviceData />
-      </section>
-      <section className="il-sec ms-faq" aria-labelledby="ms-faq-h">
-        <h2 id="ms-faq-h" className="il-h">자주 묻는 질문</h2>
-        {FAQ.map(x => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
-      </section>
-      <AdSlot />
-      <section className="il-sec" aria-labelledby="ms-more-h">
-        <h2 id="ms-more-h" className="il-h">이어서 볼 것</h2>
-        <ul className="ms-more">
-          <li><Link href="/fortune/today"><span>오늘의 운세<small>내 일간으로 보는 오늘, 내일, 이번 주</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/calendar"><span>운세 달력<small>손 없는 날, 음력, 절기, 일진</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/compatibility"><span>무료 궁합<small>두 사람의 일간과 일지로 보는 사이</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/glossary"><span>명리 용어사전<small>일간, 십성, 지장간, 대운 뜻</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/method"><span>계산 방법 자세히<small>절기와 진태양시를 재는 법</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/business"><span>대표님 사업운 한 장<small>사업을 하신다면 여기서 이어 봅니다</small></span><span aria-hidden="true">→</span></Link></li>
-        </ul>
-        <p className="il-disc">만세력과 십성으로 낸 명리 기반 참고 정보입니다. 명리는 전통 해석이며 앞일을 맞히는 계산이 아닙니다.</p>
-      </section>
+      <main id="main-content" tabIndex={-1}>
+        <header className="il-hero" data-glyph="命">
+          <p className="il-eye">가입 없이 무료</p>
+          <h1>무료 만세력</h1>
+          <p className="il-lead">생년월일을 넣으면 사주 여덟 글자와 오행, 십성, 지장간이 바로 나옵니다. 어떤 규칙으로 계산했는지도 같이 보여 드립니다.</p>
+        </header>
+        <section className="il-sec" aria-label="만세력 계산">
+          <ManseCalc />
+        </section>
+        <section className="il-sec" id="rules" aria-labelledby="ms-rules-h">
+          <h2 id="ms-rules-h" className="il-h">이렇게 계산합니다</h2>
+          <ul className="ms-rules">
+            {RULES.map(r => <li key={r.key}><b>{r.title}</b><p>{r.rule}</p>{r.note && <small>{r.note}</small>}</li>)}
+          </ul>
+          <p className="ms-ver">계산 버전 {ENGINE_VERSION} · 규칙 {RULE_PROFILE}. 규칙을 바꾸면 이 번호가 바뀝니다.</p>
+        </section>
+        <section className="il-sec" id="saved" aria-labelledby="ms-dev-h">
+          <h2 id="ms-dev-h" className="il-h">이 기기에 저장한 정보</h2>
+          <DeviceData />
+        </section>
+        <section className="il-sec ms-faq" aria-labelledby="ms-faq-h">
+          <h2 id="ms-faq-h" className="il-h">자주 묻는 질문</h2>
+          {FAQ.map(x => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
+        </section>
+        <AdSlot />
+        <section className="il-sec" aria-labelledby="ms-more-h">
+          <h2 id="ms-more-h" className="il-h">이어서 볼 것</h2>
+          <ul className="ms-more">
+            <li><Link href="/fortune/today"><span>오늘의 운세<small>내 일간으로 보는 오늘, 내일, 이번 주</small></span><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/calendar"><span>운세 달력<small>손 없는 날, 음력, 절기, 일진</small></span><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/compatibility"><span>무료 궁합<small>두 사람의 일간과 일지로 보는 사이</small></span><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/glossary"><span>명리 용어사전<small>일간, 십성, 지장간, 대운 뜻</small></span><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/method"><span>계산 방법 자세히<small>절기와 진태양시를 재는 법</small></span><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/business"><span>대표님 사업운 한 장<small>사업을 하신다면 여기서 이어 봅니다</small></span><span aria-hidden="true">→</span></Link></li>
+          </ul>
+          <p className="il-disc">만세력과 십성으로 낸 명리 기반 참고 정보입니다. 명리는 전통 해석이며 앞일을 맞히는 계산이 아닙니다.</p>
+        </section>
+      </main>
     </div>
   );
 }

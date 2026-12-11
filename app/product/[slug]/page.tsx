@@ -42,7 +42,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
     provider: { '@id': 'https://nakchalsaju.com/#org' },
     offers: { '@type': 'Offer', name: productPurchaseName(p.key), price: productPrice(p.key), priceCurrency: 'KRW', url: `https://nakchalsaju.com/product/${p.slug}` },
   };
-  return <div className="app"><SiteTop /><main className="product-page">
+  return <div className="app"><SiteTop /><main className="product-page" id="main-content" tabIndex={-1}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <nav className="product-breadcrumb" aria-label="상품 안내"><Link href="/more">전체 메뉴</Link><span aria-hidden="true">/</span><Link href="/samples">상품별 예시·비교</Link><span aria-hidden="true">/</span><span aria-current="page">{name}</span></nav>
     <header className="product-heading">
