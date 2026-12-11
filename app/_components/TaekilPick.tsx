@@ -8,6 +8,7 @@ import { TAEKIL, OFFICER_KO, goodDays, badDays, taekilBySlug } from '@/lib/taeki
 import { kstYmd, dateFromYmd } from '@/lib/kst';
 import BigyoBar, { toggleCand } from '@/app/_components/BigyoBar';
 import { isPurpose } from '@/lib/bigyo-input';
+import { takeDateShortlist } from '@/lib/bigyo-shortlist';
 
 const TONE = ['a', 'b', 'c', 'd'];
 // 요일은 영어판 엔진이 Fri·Sun 으로 내준다. 계산을 갈라 놓지 않으려고 그대로 두고,
@@ -31,6 +32,11 @@ export default function TaekilPick({ slug, showTabs = false, todayYmd }: { slug:
   const bad = useMemo(() => badDays(today, 90), [today]);
   const [openAvoid, setOpenAvoid] = useState(false);
   const [sel, setSel] = useState<string[]>([]);   // 비교할 후보 날짜
+  useEffect(() => {
+    if (window.location.hash !== '#bigyo') return;
+    const dates = takeDateShortlist(slug);
+    if (dates.length) setSel(dates);
+  }, [slug]);
   const [month, setMonth] = useState('');
   const months = [...new Set([...good, ...bad].map(day => day.ymd.slice(0, 7)))].sort();
   const activeMonth = months.includes(month) ? month : '';

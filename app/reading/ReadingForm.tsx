@@ -22,6 +22,7 @@ import { recordReport, listVault } from '@/lib/vault';
 import { CLIENTS, isCoreClient, CORE_CLIENT_COUNT } from '@/lib/clients';
 import { CAT_INFO, isCatKey, productOfMk, catUI } from '@/lib/report-categories';
 import { parseCands, isPurpose, BIGYO_MIN, BIGYO_LABEL, type BigyoPurpose } from '@/lib/bigyo-input';
+import { saveDateShortlist } from '@/lib/bigyo-shortlist';
 import WonGuk, { type Pillar } from '@/app/_components/WonGuk';
 import { BID_CONDITIONS, birthDateError, readNumericBirth, relatedDateError, relatedSolarDate, birthMonthDays, updateBirthParts, validBirthTime, displayBirth } from '@/lib/reading-input';
 import { requestReading } from '@/lib/reading-request';
@@ -599,7 +600,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <div className="rd-hook rd-cands">
             <b>{BIGYO_LABEL[bigyo.purpose]} 후보 {bigyo.cands.length}개</b>
             <span>{bigyo.cands.map(d => { const [y, m, dd] = d.split('-').map(Number); return `${y !== new Date().getFullYear() ? y + '년 ' : ''}${m}월 ${dd}일`; }).join(' · ')}</span>
-            <a href={'/taekil/' + encodeURIComponent(bigyo.purpose) + '#bigyo'}>날짜 다시 고르기</a>
+            <Link href={'/taekil/' + encodeURIComponent(bigyo.purpose) + '#bigyo'}
+              onClick={() => saveDateShortlist(bigyo.purpose, bigyo.cands)}>날짜 다시 고르기</Link>
           </div>
         )}
         {!cat && (
