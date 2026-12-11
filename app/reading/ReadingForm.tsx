@@ -572,6 +572,11 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const birthDays = birthMonthDays(by, bm, f.cal, f.leap);
   const dateError = fieldErrors.birth || (pickBirth && by && bm && !birthDays ? '선택한 월은 윤달이 아닙니다. 평달·윤달과 월을 확인해주세요.' : '');
   const editInput = () => { const next = newJourney(journey?.source ?? 'direct', cat); setJourney(next); trackFunnel(next, 'input_view'); setPurchased(false); setRecovery(false); setRes(null); setLevel(0); setConfirm(false); setErr(''); focusField('rd-name'); };
+  const editReviewField = (id: string) => {
+    setConfirm(false);
+    if (id === 'rd-time-options') setMore(true);
+    focusField(id);
+  };
 
   return (
     <div className="app reading-page">
@@ -816,8 +821,14 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <dl className="rd-summary">
             {entryPrompt && <div><dt>이어서 볼 질문</dt><dd>{entryPrompt}</dd></div>}
             <div><dt>성함</dt><dd>{f.name}</dd></div>
-            <div><dt>생년월일</dt><dd>{displayBirth(f.birth, f.cal, f.leap)}</dd></div>
-            <div><dt>태어난 시간</dt><dd>{f.timeMode === 'Y' ? f.time : f.timeMode === 'grid' && f.sijin >= 0 ? `${SIJIN[f.sijin][0]} (${SIJIN[f.sijin][1]})` : '모름 · 생년월일만으로 풀이'}</dd></div>
+            <div><dt>생년월일</dt><dd className="rd-summary-editable">
+              <span>{displayBirth(f.birth, f.cal, f.leap)}</span>
+              <button type="button" aria-label="생년월일 수정" onClick={() => editReviewField(pickBirth ? 'rd-year' : 'rd-birth-digits')}>수정</button>
+            </dd></div>
+            <div><dt>태어난 시간</dt><dd className="rd-summary-editable">
+              <span>{f.timeMode === 'Y' ? f.time : f.timeMode === 'grid' && f.sijin >= 0 ? `${SIJIN[f.sijin][0]} (${SIJIN[f.sijin][1]})` : '모름 · 생년월일만으로 풀이'}</span>
+              <button type="button" aria-label="태어난 시간 수정" onClick={() => editReviewField('rd-time-options')}>수정</button>
+            </dd></div>
             {f.gender && <div><dt>성별</dt><dd>{f.gender === 'M' ? '남' : '여'}</dd></div>}
             {situation && <div><dt>입찰 상황</dt><dd>{situation}</dd></div>}
             {f.legal && <div><dt>{f.company || '회사 설립일'}</dt><dd>{f.legal}</dd></div>}
@@ -825,7 +836,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           </dl>
           <p className="rd-review-note">{cat === 'sajeong' ? '오늘의 해석과 7일 흐름을 무료로 확인합니다.' : '먼저 무료로 제공하는 결과를 확인합니다.'}<br />이 단계에서는 결제하지 않습니다.</p>
           <div className="rd-review-actions">
-            <button type="button" onClick={editInput}>입력 내용 수정</button>
+            <button type="button" onClick={() => editReviewField('rd-name')}>입력 내용 수정</button>
             <button type="button" className="primary" onClick={run} disabled={busy}>무료 결과 확인하기 →</button>
           </div>
         </section>}
