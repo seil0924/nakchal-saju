@@ -577,7 +577,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         <Link href="/" className="u-back" aria-label="홈으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></Link>
         <h1>{catInfo ? catInfo.name : '사주 보기'}</h1>
       </header>
-      <div className="wrap">
+      <main className="wrap" id="main-content" tabIndex={-1}>
         <ol className="rd-steps" aria-label="무료 풀이 진행 순서">
           {['정보 입력', '내용 확인', '무료 결과'].map((label, i) => <li key={label} aria-current={(res ? 2 : confirm || prog ? 1 : 0) === i ? 'step' : undefined}><span>{i + 1}</span>{label}</li>)}
         </ol>
@@ -972,7 +972,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             </div>
           </div>
         )}
-      </div>
+      </main>
 
       <PersonPicker open={picker.open} kind={picker.kind} onPick={handlePick} onClose={() => setPicker(pp => ({ ...pp, open: false }))} />
       <ClientPicker open={clientPick} onClose={() => setClientPick(false)}

@@ -110,3 +110,11 @@ body:has(.btab) .bg-bar{bottom:calc(60px + env(safe-area-inset-bottom))}
 .ty-nav a,.ty-nav a:visited{color:#4a4130}
 /* .app 의 overflow:hidden 은 붙박이(sticky) 막대를 죽인다. 택일 화면만 clip 으로 바꾼다(잘라내는 건 같고 스크롤 상자를 만들지 않는다) */
 .app.home.taekil-app{overflow:clip}
+.dp-ko#date-picker,.bg-own#bigyo{scroll-margin-top:56px}
+.dp-quick-start,.dp-month-filter a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--c-accent)}
+.dp-quick-start{margin-bottom:12px}
+.dp-month-filter{display:flex;flex-wrap:wrap;align-items:end;gap:6px 16px;margin:14px 0 8px}
+.dp-month-filter label{min-width:0;display:grid;gap:4px;font-size:14px;font-weight:700}
+.dp-month-filter select{width:100%;min-height:44px;padding:8px 10px;border:1px solid #7c8899;border-radius:8px;background:#fff;color:#263448;font:inherit}
+.dp-result-count{margin:0 0 10px;font-size:14px;font-weight:700;color:#43536b}
+.dp-ko .dp-b{min-height:44px}

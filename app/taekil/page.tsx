@@ -43,6 +43,7 @@ export default function TaekilHub() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
       <SiteTop />
+      <main id="main-content" tabIndex={-1}>
       <Mascot art="timing" className="pageart" eager />
 
       <div style={{ padding: '18px 18px 4px' }}>
@@ -52,6 +53,7 @@ export default function TaekilHub() {
           개업·법인 설립·계약·사무실 이전·입찰. 하는 일에 따라 좋은 날이 다릅니다. 건제십이신(建除十二神)으로
           앞으로 90일 중 결이 맞는 날을 가려 놓았습니다. 회원가입도 결제도 없습니다.
         </p>
+        <a className="dp-quick-start" href="#date-picker">달력에서 날짜 고르기</a>
       </div>
 
       <section style={{ padding: '0 18px' }}>
@@ -107,6 +109,7 @@ export default function TaekilHub() {
           용어가 낯설면 <Link href="/glossary">용어사전</Link>에 정리해 두었습니다.
           영어로 필요하시면 <Link href="/en/date-picker" hrefLang="en">Auspicious Date Picker</Link>가 같은 엔진으로 돕니다.</p>
       </section>
+      </main>
     </div>
   );
 }

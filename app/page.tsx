@@ -50,6 +50,7 @@ export default function Home() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </Link>
       </header>
+      <main id="main-content" tabIndex={-1}>
       <section className="h6-intro" aria-labelledby="h6-title">
         <div className="h6-intro-copy">
           <h1 id="h6-title">낙찰사주, 입찰하는 대표를 위한 사주</h1>
@@ -141,6 +142,7 @@ export default function Home() {
           {CONCEPTS.map(c => <Link key={c.slug} href={'/saju/' + c.slug}>{c.label}</Link>)}
         </nav></details>
       </section>
+      </main>
       <footer className="h6-foot">
         <p><b>낙찰사주</b> · 기업 대표와 예비 창업자를 위한 사주명리 서비스</p>
         <p className="h6-flinks"><Link href="/about">서비스 소개·운영 정보</Link><a href={BRAND.blog} rel="me">낙찰사주 공식 네이버 블로그</a><Link href="/contact">고객센터</Link></p>

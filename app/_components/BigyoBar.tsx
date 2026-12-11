@@ -22,22 +22,31 @@ export default function BigyoBar({ purpose, sel, setSel }: { purpose: BigyoPurpo
   const [own, setOwn] = useState('');
   const full = sel.length >= BIGYO_MAX;
   const ready = sel.length >= BIGYO_MIN;
+  const duplicate = sel.includes(own);
+  const canAdd = !full && !duplicate && parseCands([own]).length === 1;
+  const spansYears = new Set(sel.map(d => d.slice(0, 4))).size > 1;
   return (
     <>
-      <div className="bg-own" id="bigyo">
+      <div className="bg-own" id="bigyo" tabIndex={-1}>
         <p className="bg-own-h">이미 생각해 둔 날이 있으면 직접 넣으세요</p>
         <p className="bg-own-s">발주처가 정한 날, 법무사가 잡아 준 날처럼 목록에 없는 날도 됩니다. 최대 {BIGYO_MAX}개까지 비교합니다.</p>
-        <div className="bg-own-row">
-          <input id="bigyo-own" type="date" value={own} onChange={e => setOwn(e.target.value)} aria-label="비교할 날짜" />
-          <button type="button" disabled={!own || full} onClick={() => { if (own) { setSel(toggleCand(sel, own)); setOwn(''); } }}>넣기</button>
-        </div>
+        <form className="bg-own-row" onSubmit={event => {
+          event.preventDefault();
+          if (!canAdd) return;
+          setSel(parseCands([...sel, own]));
+          setOwn('');
+        }}>
+          <input id="bigyo-own" type="date" min="1950-01-01" max="2100-12-31" value={own} onChange={e => setOwn(e.target.value)} aria-label="비교할 날짜" />
+          <button type="submit" disabled={!canAdd}>후보에 추가</button>
+        </form>
+        {duplicate && <p className="bg-own-s" role="status">이미 고른 날짜입니다.</p>}
       </div>
       {sel.length > 0 && (
         <div className="bg-bar" role="region" aria-label="고른 날짜">
           <div className="bg-chips">
             {sel.map(d => (
-              <button key={d} type="button" className="bg-chip" onClick={() => setSel(sel.filter(x => x !== d))} aria-label={shortYmd(d) + ' 빼기'}>
-                {shortYmd(d)} <span aria-hidden="true">×</span>
+              <button key={d} type="button" className="bg-chip" onClick={() => setSel(sel.filter(x => x !== d))} aria-label={`${d.slice(0, 4)}년 ${shortYmd(d)} 빼기`}>
+                {spansYears && `${d.slice(0, 4)}년 `}{shortYmd(d)} <span aria-hidden="true">×</span>
               </button>
             ))}
           </div>

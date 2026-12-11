@@ -17,6 +17,7 @@ const dowKo = (ymd: string) => {
   const [y, m, d] = ymd.split('-').map(Number);
   return DOW_KO[new Date(y, m - 1, d).getDay()];
 };
+const monthLabel = (key: string) => `${key.slice(0, 4)}년 ${Number(key.slice(5))}월`;
 
 // todayYmd — 서버가 그린 날(한국 기준). 이걸로 첫 그림을 서버와 똑같이 그려야 하이드레이션이 맞는다.
 // 렌더 중에 new Date() 를 부르면 서버(UTC·빌드 시점)와 브라우저의 "오늘" 이 달라 React 오류 #425 가 났다.
@@ -30,15 +31,20 @@ export default function TaekilPick({ slug, showTabs = false, todayYmd }: { slug:
   const bad = useMemo(() => badDays(today, 90), [today]);
   const [openAvoid, setOpenAvoid] = useState(false);
   const [sel, setSel] = useState<string[]>([]);   // 비교할 후보 날짜
+  const [month, setMonth] = useState('');
+  const months = [...new Set([...good, ...bad].map(day => day.ymd.slice(0, 7)))].sort();
+  const activeMonth = months.includes(month) ? month : '';
+  const shownGood = activeMonth ? good.filter(day => day.ymd.startsWith(activeMonth)) : good;
+  const shownBad = activeMonth ? bad.filter(day => day.ymd.startsWith(activeMonth)) : bad;
   const t = taekilBySlug(cur);
   if (!t) return null;
 
   return (
-    <section className="dp">
+    <section className="dp dp-ko" id="date-picker" aria-label="택일 후보 고르기" tabIndex={-1}>
       {showTabs && (
         <div className="dp-pick">
-          <span className="dp-lab">무엇을 하려는 날인가</span>
-          <div className="dp-btns">
+          <span className="dp-lab" id="date-picker-purpose">무엇을 하려는 날인가</span>
+          <div className="dp-btns" role="group" aria-labelledby="date-picker-purpose">
             {TAEKIL.map(x => (
               <button key={x.slug} type="button" className={'dp-b' + (cur === x.slug ? ' on' : '')}
                 aria-pressed={cur === x.slug} onClick={() => setCur(x.slug)}>{x.kw.replace(' 택일', '')}</button>
@@ -57,14 +63,24 @@ export default function TaekilPick({ slug, showTabs = false, todayYmd }: { slug:
         ))}
       </div>
 
-      {good.length === 0 && <p className="dp-blurb">앞으로 90일 안에는 해당하는 날이 없습니다.</p>}
-
       <p className="bg-note">이 표는 모든 업체가 같이 보는 날입니다. 대표님 일간과 일지까지 따지면 남는 날이 달라집니다. 날을 두세 개 고르시면 대표님 사주로 순위를 매겨 드립니다.</p>
-
+      <div className="dp-month-filter">
+        <label>보고 싶은 달
+          <select value={activeMonth} onChange={event => setMonth(event.target.value)}>
+            <option value="">앞으로 90일 전체</option>
+            {months.map(key => <option key={key} value={key}>{monthLabel(key)}</option>)}
+          </select>
+        </label>
+        {isPurpose(cur) && <a href="#bigyo">날짜 직접 넣기</a>}
+      </div>
+      <p className="dp-result-count" role="status">
+        {activeMonth ? monthLabel(activeMonth) : '앞으로 90일'}에 볼 수 있는 후보 {shownGood.length}일{sel.length ? ` · ${sel.length}개 선택` : ''}
+      </p>
+      {shownGood.length === 0 && <p className="dp-blurb">이 기간에는 해당하는 날이 없습니다. 다른 달을 골라 보세요.</p>}
       <ul className="dp-days pick">
-        {good.map(d => (
+        {shownGood.map(d => (
           <li key={d.ymd} className={(TONE[d.rank] || 'd') + (sel.includes(d.ymd) ? ' sel' : '')}>
-            <span className="dd">{d.month}/{d.day}<em>{dowKo(d.ymd)}</em></span>
+            <time className="dd" dateTime={d.ymd}>{d.month}/{d.day}<em>{dowKo(d.ymd)}</em></time>
             <span className="dh">{OFFICER_KO[d.officer].hanja}</span>
             <span className="dw"><b>{OFFICER_KO[d.officer].name}</b>{OFFICER_KO[d.officer].gist}</span>
             <span className="dg">{d.ganji}
@@ -80,22 +96,24 @@ export default function TaekilPick({ slug, showTabs = false, todayYmd }: { slug:
 
       {isPurpose(cur) && <BigyoBar purpose={cur} sel={sel} setSel={setSel} />}
 
-      <button type="button" className="dp-toggle" onClick={() => setOpenAvoid(v => !v)} aria-expanded={openAvoid}>
-        피하는 날 {bad.length}일 {openAvoid ? '접기' : '펼쳐 보기'}
+      <button type="button" className="dp-toggle" onClick={() => setOpenAvoid(v => !v)} aria-expanded={openAvoid} aria-controls="date-picker-avoid">
+        피하는 날 {shownBad.length}일 {openAvoid ? '접기' : '펼쳐 보기'}
       </button>
 
-      {openAvoid && (
+      <div id="date-picker-avoid" hidden={!openAvoid}>
+        {openAvoid && (
         <ul className="dp-days avoid">
-          {bad.map(d => (
+          {shownBad.map(d => (
             <li key={d.ymd}>
-              <span className="dd">{d.month}/{d.day}<em>{dowKo(d.ymd)}</em></span>
+              <time className="dd" dateTime={d.ymd}>{d.month}/{d.day}<em>{dowKo(d.ymd)}</em></time>
               <span className="dh">{OFFICER_KO[d.officer].hanja}</span>
               <span className="dw"><b>{OFFICER_KO[d.officer].name}</b>{OFFICER_KO[d.officer].gist}</span>
               <span className="dg">{d.ganji}</span>
             </li>
           ))}
         </ul>
-      )}
+        )}
+      </div>
 
       <Link className="dp-cta" href={t.cta.href}>{t.cta.label}<em>{t.cta.note}</em></Link>
 

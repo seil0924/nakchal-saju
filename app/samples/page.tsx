@@ -41,8 +41,8 @@ export default function SamplesPage({ searchParams }: { searchParams: { product?
   const guide = PRODUCT_GUIDES[p.key];
   const other = typeof searchParams.compare === 'string' ? productPageBySlug(searchParams.compare) : undefined;
   const choices = [...PRODUCT_PAGES].sort((a, b) => Number(b.key === 'sajeong') - Number(a.key === 'sajeong'));
-  return <div className="app"><SiteTop /><main className="product-page sample-page" id="sample-top">
-    <nav className="product-breadcrumb" aria-label="리포트 안내"><Link href="/more">전체 메뉴</Link><span aria-hidden="true">/</span><Link href="/pricing">이용안내·요금</Link><span aria-hidden="true">/</span><span aria-current="page">리포트 예시</span></nav>
+  return <div className="app"><SiteTop /><main className="product-page sample-page" id="main-content" tabIndex={-1}>
+    <nav id="sample-top" className="product-breadcrumb" aria-label="리포트 안내"><Link href="/more">전체 메뉴</Link><span aria-hidden="true">/</span><Link href="/pricing">이용안내·요금</Link><span aria-hidden="true">/</span><span aria-current="page">리포트 예시</span></nav>
     <header className="product-heading"><span className="product-kicker">상품별 리포트 예시</span><h1>어떤 풀이를 볼 수 있나요?</h1><p className="product-lead">궁금한 주제에 맞는 상품을 고르고, 무료 항목과 구매 후 항목의 예시를 읽어보세요.</p><p className="product-caption">이 페이지의 모든 예시는 결제·정보 입력 없이 볼 수 있습니다.</p></header>
     <nav className="product-jumps sample-jumps" aria-label="리포트 예시에서 이동"><a href="#choose">풀이 고르기</a><a href="#sample-report">선택한 풀이 예시</a><a href="#compare-report">두 상품 비교</a></nav>
     <section className="product-section" id="choose" aria-labelledby="choose-title"><h2 id="choose-title">궁금한 내용에 맞춰 골라보세요</h2>
