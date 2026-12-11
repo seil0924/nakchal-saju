@@ -51,6 +51,12 @@ export default function TermPage({ params }: { params: { slug: string } }) {
             <p style={{ fontSize: 15, lineHeight: 1.78, color: '#33383f', margin: 0, fontWeight: 500 }}>{s.p}</p>
           </div>
         ))}
+        {t.see && t.see.length > 0 && (<>
+          <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '8px 0 10px' }}>더 읽을 글</div>
+          <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 18px', display: 'grid', gap: 8 }}>
+            {t.see.map(s => (<li key={s.href}><Link href={s.href} style={seeLink}>{s.label} →</Link></li>))}
+          </ul>
+        </>)}
         {rel.length > 0 && (<>
           <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '8px 0 10px' }}>연관 용어</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
@@ -76,4 +82,5 @@ export default function TermPage({ params }: { params: { slug: string } }) {
 }
 const cta: React.CSSProperties = { display: 'block', textAlign: 'center', background: '#0b6b57', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '15px', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 17, textDecoration: 'none', marginTop: 6 };
 const next: React.CSSProperties = { display: 'block', background: '#eef2fd', color: '#0b6b57', borderRadius: 12, padding: '13px 15px', fontSize: 15, fontWeight: 800, textDecoration: 'none', marginBottom: 10 };
+const seeLink: React.CSSProperties = { display: 'block', fontSize: 15, fontWeight: 700, color: 'var(--navy)', background: '#fff', border: '1px solid var(--line)', borderRadius: 10, padding: '11px 14px', textDecoration: 'none' };
 const chip: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: 'var(--navy)', background: '#f4f5f7', border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none' };
