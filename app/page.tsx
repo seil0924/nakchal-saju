@@ -50,18 +50,10 @@ export default function Home() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </Link>
       </header>
-      <section className="h6-day" aria-label="오늘 일진과 무료 도구">
-        <DayPlate ymd={kstYmd()} />
-        <nav className="h6-tools" aria-label="무료 도구">
-          {tools.map(n => <Link key={n.href} href={n.href}><b aria-hidden="true">{TOOL_GLYPH[n.href]}</b><span>{n.label}</span></Link>)}
-        </nav>
-      </section>
       <section className="h6-intro" aria-labelledby="h6-title">
         <div className="h6-intro-copy">
           <h1 id="h6-title">낙찰사주, 입찰하는 대표를 위한 사주</h1>
-          <p className="h6-lead">낙찰사주는 기업 대표와 예비 창업자를 위한 사주명리 서비스입니다. 생년월일로 대표 유형과 오늘·이번 달의 흐름, 거장 {total}인 중 닮은 CEO를 무료 대표 카드로 확인하세요.</p>
-          <Link href="/business" className="h6-business-link">대표님 사업운 한 장 무료로 보기 →</Link>
-          <Link href="/about">낙찰사주 서비스 소개 →</Link>
+          <p className="h6-lead">생년월일로 오늘과 이번 달의 흐름을 살펴보세요. 대표 유형과 거장 {total}인 중 닮은 CEO도 무료 카드에 나옵니다.</p>
         </div>
         <BossCard total={total} />
         <ul className="h6-gets">
@@ -71,6 +63,16 @@ export default function Home() {
           <li><b>대표 유형</b>닮은 거장 {total}인 중 한 사람</li>
         </ul>
       </section>
+      <section className="h6-day" aria-label="오늘 일진과 무료 도구">
+        <DayPlate ymd={kstYmd()} />
+        <nav className="h6-tools" aria-label="무료 도구">
+          {tools.map(n => <Link key={n.href} href={n.href}><b aria-hidden="true">{TOOL_GLYPH[n.href]}</b><span>{n.label}</span></Link>)}
+        </nav>
+      </section>
+      <nav className="h6-intro-links" aria-label="낙찰사주 이용 안내">
+        <Link href="/business">대표님 사업운 한 장 보기</Link>
+        <Link href="/about">서비스 소개</Link>
+      </nav>
       <section className="h6-sec h6-gray" aria-labelledby="h6-when">
         <div className="h6-section-head"><h2 id="h6-when" className="h6-h">이럴 때 봅니다</h2><Link href="/why">고민 17가지 전체 보기 →</Link></div>
         <ol className="h6-types h6-whens">

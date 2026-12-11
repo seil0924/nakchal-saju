@@ -3,7 +3,7 @@
 // 한 번 뽑은 기기에서는 다음 방문 때 입력 없이 카드가 먼저 뜬다. 오늘 줄이 날마다 바뀌어서 다시 올 이유가 된다.
 // 2026-12-01: 읽는 사람을 입찰하는 대표와 입찰 담당자로 좁혔다. 그래서 카드 맨 위에 '지금 흐름'(오늘·앞으로 7일·지금 달)을 두고,
 // 말도 투찰 화면과 같은 '넣기 편한 날'로 되돌렸다. 담당자가 대표님 생일로 뽑는 길(who='boss')도 열었다.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import DateSelect from '@/app/_components/DateSelect';
 import { useEntryJourney } from '@/app/_components/FunnelObserver';
@@ -98,6 +98,8 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   const embed = !!head;
   const STEPS = steps(total);
   const [f, setF] = useState<Input>({ birth: '', cal: 'solar', leap: false });
+  const [pickDate, setPickDate] = useState(false);
+  const birthId = useId();
   const [who, setWho] = useState<Who>('me');
   const [res, setRes] = useState<Card | null>(null);
   const [busy, setBusy] = useState(false);
@@ -108,7 +110,9 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
 
   async function run(input: Input, silent = false, w: Who = who) {
     setErr('');
-    const bad = birthDateError(input.birth, input.cal, input.leap);
+    const bad = !silent && !pickDate && input.birth.length < 10
+      ? '생년월일을 숫자 8자리로 입력해 주세요.'
+      : birthDateError(input.birth, input.cal, input.leap);
     if (bad) { if (!silent) setErr(bad); return; }
     if (!silent) { setBusy(true); setStep(0); }
     const tick = silent ? null : setInterval(() => setStep(s => Math.min(s + 1, STEPS.length - 1)), 600);
@@ -159,6 +163,12 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   const bridge = res ? '/reading?' + new URLSearchParams({ cat: 'daepyo', bp: '1', from: 'home', q: res.boss.group, ...(journey ? { j: journey.id } : {}) }).toString() : '';
   const enc = encodeURIComponent;
   const boss = who === 'boss';
+  const birthLabel = boss ? '대표님 생년월일' : '내 생년월일';
+
+  function changeBirth(birth: string) {
+    setF(current => ({ ...current, birth }));
+    setErr('');
+  }
 
   async function share() {
     if (!res) return;
@@ -183,24 +193,46 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   return (
     <div className={embed ? 'bc embed' : 'bc'} id={embed ? undefined : 'card'}>
       {!res && (
-        <div className="bc-form">
+        <form className="bc-form" onSubmit={event => { event.preventDefault(); if (!busy) void run(f); }}>
           {head && <p className="bc-head"><b>{head.eye}</b><strong>{head.title}</strong><span>{head.sub}</span></p>}
-          <div className="bc-who" role="group" aria-label="누구의 카드인지">
-            <button type="button" className={!boss ? 'on' : undefined} aria-pressed={!boss} onClick={() => setWho('me')}>내 생일로</button>
-            <button type="button" className={boss ? 'on' : undefined} aria-pressed={boss} onClick={() => setWho('boss')}>우리 대표님 생일로</button>
-          </div>
-          <div className="bc-cal" role="group" aria-label="달력">
-            <button type="button" className={f.cal === 'solar' ? 'on' : undefined} aria-pressed={f.cal === 'solar'} onClick={() => setF(s => ({ ...s, cal: 'solar', leap: false }))}>양력</button>
-            <button type="button" className={f.cal === 'lunar' && !f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && !f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: false }))}>음력</button>
-            <button type="button" className={f.cal === 'lunar' && f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: true }))}>음력 윤달</button>
-          </div>
-          <DateSelect value={f.birth} onChange={v => setF(s => ({ ...s, birth: v }))} cal={f.cal} leap={f.leap} />
-          <button type="button" className="bc-go" onClick={() => run(f)} disabled={busy} aria-busy={busy}>
-            {busy ? STEPS[step] : boss ? '대표님 카드 뽑기' : '내 대표 카드 뽑기'}
+          <fieldset className="bc-form-controls" disabled={busy} aria-label="대표 카드 정보">
+            <div className="bc-who" role="group" aria-label="누구의 카드인지">
+              <button type="button" className={!boss ? 'on' : undefined} aria-pressed={!boss} onClick={() => setWho('me')}>내 생일로</button>
+              <button type="button" className={boss ? 'on' : undefined} aria-pressed={boss} onClick={() => setWho('boss')}>우리 대표님 생일로</button>
+            </div>
+            <div className="bc-cal" role="group" aria-label="달력">
+              <button type="button" className={f.cal === 'solar' ? 'on' : undefined} aria-pressed={f.cal === 'solar'} onClick={() => setF(s => ({ ...s, cal: 'solar', leap: false }))}>양력</button>
+              <button type="button" className={f.cal === 'lunar' && !f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && !f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: false }))}>음력</button>
+              <button type="button" className={f.cal === 'lunar' && f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: true }))}>음력 윤달</button>
+            </div>
+            <div className="bc-birth">
+              <div className="bc-birth-heading">
+                {pickDate ? <span id={`${birthId}-label`}>{birthLabel}</span> : <label htmlFor={birthId}>{birthLabel}</label>}
+                <button type="button" className="bc-date-mode" onClick={() => { setPickDate(!pickDate); setErr(''); }}>
+                  {pickDate ? '숫자로 입력' : '연월일 골라서 입력'}
+                </button>
+              </div>
+              {pickDate ? (
+                <div role="group" aria-labelledby={`${birthId}-label`}>
+                  <DateSelect value={birthDateError(f.birth, f.cal, f.leap) ? '' : f.birth} onChange={changeBirth} cal={f.cal} leap={f.leap} />
+                </div>
+              ) : (
+                <input className="bc-date-input" id={birthId} type="text" inputMode="numeric" placeholder="예시 19900315"
+                  autoComplete={boss ? 'off' : 'bday'} value={f.birth.replace(/-/g, '')}
+                  aria-invalid={err ? true : undefined} aria-describedby={err ? `${birthId}-error` : undefined}
+                  onChange={event => {
+                    const digits = event.target.value.normalize('NFKC').replace(/\D/g, '').slice(0, 8);
+                    changeBirth(digits.length === 8 ? `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}` : digits);
+                  }} />
+              )}
+            </div>
+          </fieldset>
+          {err && <p className="bc-err" id={`${birthId}-error`} role="alert">{err}</p>}
+          <button type="submit" className="bc-go" disabled={busy} aria-busy={busy}>
+            {busy ? STEPS[step] : boss ? '대표님 카드 무료로 보기' : '내 대표 카드 무료로 보기'}
           </button>
-          {err && <p className="bc-err" role="alert">{err}</p>}
-          <p className="bc-assure">{boss ? '입찰 담당자가 대표님 생년월일로 뽑아 대표님께 보낼 수 있습니다' : '회원가입 없이 30초 · 무료 · 태어난 시간은 몰라도 됩니다'}</p>
-        </div>
+          <p className="bc-assure">{boss ? '카드를 만든 뒤 대표님께 보낼 수 있어요.' : '회원가입과 태어난 시간 입력이 필요 없어요.'}</p>
+        </form>
       )}
 
       {res && (
@@ -264,7 +296,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           <div className="bc-acts">
             <button type="button" onClick={share}>{boss ? '대표님께 보내기' : '카드 공유'}</button>
             <button type="button" onClick={save}>이미지로 저장</button>
-            <button type="button" onClick={() => { setRes(null); setActive(false); setF({ birth: '', cal: 'solar', leap: false }); }}>다른 생일로 보기</button>
+            <button type="button" onClick={() => { setRes(null); setActive(false); setPickDate(false); setF({ birth: '', cal: 'solar', leap: false }); }}>다른 생일로 보기</button>
           </div>
           </div>
           <p className="bc-note">일간과 여섯 글자로 본 명리 기반 참고 정보입니다. 날과 달의 흐름은 택일 신호이며 낙찰을 약속하지 않습니다. 태어난 시간은 넣지 않았습니다. 거장은 공개된 출생일 기준입니다.</p>

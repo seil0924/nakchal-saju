@@ -151,6 +151,8 @@
 .h6-gets b { display: block; font-size: 15px; color: var(--h6-ink); }
 /* 카드가 나온 뒤에는 같은 말을 되풀이하지 않는다. */
 .bc:has(.bc-out) + .h6-gets { display: none; }
+.h6-intro-links { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 8px 20px; }
+.h6-intro-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--h6-blue-d); text-decoration: underline; text-underline-offset: 4px; font-weight: 700; }
 
 /* 거장 얼굴 여덟 */
 .h6-faces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
