@@ -42,12 +42,27 @@ export default function CompatCalc() {
   const [b, setB] = useState<Birth>(EMPTY);
   const [res, setRes] = useState<{ c: Compat; kind: Kind } | null>(null);
   const [err, setErr] = useState('');
-  const out = useRef<HTMLDivElement>(null);
+  const [resetCount, setResetCount] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const otherBirth = useRef<HTMLDivElement>(null);
 
   // 이 기기에 저장한 내 생년월일이 있으면 내 칸만 채워 둔다. 상대 칸은 채우지 않는다.
   useEffect(() => {
     try { migrateLegacy(); const p = peopleOf('self')[0]; if (p?.date) setA({ birth: p.date, cal: p.cal === 'lunar' ? 'lunar' : 'solar', leap: !!p.leap }); } catch { /* 빈 칸으로 시작 */ }
   }, []);
+
+  useEffect(() => {
+    if (!res) return;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: 'start' });
+  }, [res]);
+
+  useEffect(() => {
+    if (resetCount === 0) return;
+    const year = otherBirth.current?.querySelector('select');
+    year?.focus({ preventScroll: true });
+    year?.scrollIntoView({ block: 'center' });
+  }, [resetCount]);
 
   function run() {
     const A = { ...a, leap: a.cal === 'lunar' && a.leap }, B = { ...b, leap: b.cal === 'lunar' && b.leap };
@@ -57,7 +72,6 @@ export default function CompatCalc() {
     if (!c) { setErr('계산하지 못했습니다. 날짜를 다시 골라 주세요.'); return; }
     setErr(''); setRes({ c, kind });
     gaEvent('service_complete', { service: 'compatibility', kind });   // 생년월일은 보내지 않는다
-    setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }
   const c = res?.c;
   const names = (xs: number[]) => xs.map(e => EL_KO[e]).join(', ');
@@ -72,14 +86,17 @@ export default function CompatCalc() {
           </div>
         </fieldset>
         <Who title="내 생년월일" v={a} onChange={v => { setErr(''); setA(v); }} />
-        <Who title="상대 생년월일" v={b} onChange={v => { setErr(''); setB(v); }} />
+        <div ref={otherBirth}>
+          <Who key={resetCount} title="상대 생년월일" v={b} onChange={v => { setErr(''); setB(v); }} />
+        </div>
         <button type="button" className="ms-go" onClick={run}>궁합 보기</button>
         {err && <p className="ms-err" role="alert">{err}</p>}
         <p className="ms-assure">상대의 생년월일은 본인이 알려 준 경우에만 넣어 주세요. 이 화면에서만 계산하고 서버로 보내지 않습니다.</p>
       </div>
 
       {c && res && (
-        <div className="ms-out" ref={out} aria-live="polite">
+        <div className="ms-out">
+          <h2 className="ms-result-heading" ref={heading} tabIndex={-1}>궁합 결과</h2>
           <section className="ms-card" aria-labelledby="cp-h-two">
             <h2 id="cp-h-two">두 사람의 일간</h2>
             <div className="cp-two"><Person label="나" s={c.me} /><Person label="상대" s={c.you} /></div>
@@ -114,7 +131,12 @@ export default function CompatCalc() {
             <p className="ms-cap">명리는 전통 해석입니다. 상대의 마음이나 두 사람의 앞날을 맞히는 계산이 아닙니다. 관계의 결정은 두 사람이 나눈 이야기로 하세요.</p>
           </section>
           <div className="ms-acts">
-            <button type="button" className="ms-btn" onClick={() => { setRes(null); setB(EMPTY); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>다른 사람과 보기</button>
+            <button type="button" className="ms-btn" onClick={() => {
+              setRes(null);
+              setErr('');
+              setB(EMPTY);
+              setResetCount((count) => count + 1);
+            }}>다른 사람과 보기</button>
             <Link className="ms-btn cp-linkbtn" href="/manse">내 만세력 보기</Link>
           </div>
         </div>

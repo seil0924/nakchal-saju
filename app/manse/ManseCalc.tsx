@@ -39,7 +39,8 @@ export default function ManseCalc() {
   const [res, setRes] = useState<{ v: ManseView; f: Form; place: City | null } | null>(null);
   const [err, setErr] = useState('');
   const [savedId, setSavedId] = useState('');
-  const out = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const cityInput = useRef<HTMLInputElement>(null);
   const started = useRef(false);
   const hits = useMemo(() => searchCities(q), [q]);
 
@@ -54,6 +55,12 @@ export default function ManseCalc() {
       }
     } catch { /* 저장소를 못 읽으면 빈 입력으로 시작 */ }
   }, []);
+
+  useEffect(() => {
+    if (!res) return;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: 'start' });
+  }, [res]);
 
   const touch = () => { if (!started.current) { started.current = true; gaEvent('service_start', { service: 'manse' }); } };
   const set = (p: Partial<Form>) => { touch(); setErr(''); setF(s => ({ ...s, ...p })); };
@@ -71,7 +78,6 @@ export default function ManseCalc() {
     setRes({ v, f, place: f.abroad ? place : null }); setSavedId('');
     // 생년월일 같은 값은 보내지 않는다. 어떤 종류의 입력이었는지만 남긴다.
     gaEvent('service_complete', { service: 'manse', calendar: f.cal, time_known: f.knowTime, abroad: f.abroad, daeun: !!f.gender });
-    setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }
 
   function save() {
@@ -120,15 +126,28 @@ export default function ManseCalc() {
             <button type="button" className={f.abroad ? 'on' : undefined} aria-pressed={f.abroad} onClick={() => set({ abroad: true })}>해외</button>
           </div>
           {f.abroad && (
-            <div className="ms-place">
-              <input className="ms-in" aria-label="태어난 도시" value={open ? q : (place ? cityKey(place) : '')} placeholder="도시 이름을 영어로 찾습니다. 예) Tokyo"
-                onFocus={() => { setOpen(true); setQ(''); }} onChange={e => setQ(e.target.value)} onBlur={() => setTimeout(() => setOpen(false), 150)} />
+            <div className="ms-place" onBlur={(event) => {
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+            }} onKeyDown={(event) => {
+              if (event.key !== 'Escape' || !open) return;
+              cityInput.current?.focus();
+              setOpen(false);
+            }}>
+              <input ref={cityInput} className="ms-in" aria-label="태어난 도시" aria-describedby="ms-place-hint" value={open ? q : (place ? cityKey(place) : '')} placeholder="도시 이름을 영어로 찾습니다. 예) Tokyo"
+                onFocus={() => { setOpen(true); setQ(''); }} onChange={e => { setOpen(true); setQ(e.target.value); }} />
               {open && hits.length > 0 && (
-                <ul className="ms-hits">
-                  {hits.map(c => <li key={cityKey(c)}><button type="button" onMouseDown={() => { touch(); setErr(''); setPlace(c); setOpen(false); }}>{c.city}<em>{c.country}</em></button></li>)}
+                <ul className="ms-hits" aria-label="도시 검색 결과">
+                  {hits.map(c => <li key={cityKey(c)}><button type="button" onClick={() => {
+                    touch();
+                    setErr('');
+                    setPlace(c);
+                    cityInput.current?.focus();
+                    setOpen(false);
+                  }}>{c.city}<em>{c.country}</em></button></li>)}
                 </ul>
               )}
-              <p className="ms-help">목록에 없으면 가장 가까운 큰 도시를 고르세요. 경도 1도 차이는 4분입니다.</p>
+              {open && q.trim() && hits.length === 0 && <p className="ms-help" role="status">맞는 도시가 없습니다.</p>}
+              <p id="ms-place-hint" className="ms-help">목록에 없으면 가장 가까운 큰 도시를 고르세요. 경도 1도 차이는 4분입니다.</p>
             </div>
           )}
         </fieldset>
@@ -147,7 +166,8 @@ export default function ManseCalc() {
       </div>
 
       {v && rf && (
-        <div className="ms-out" ref={out} aria-live="polite">
+        <div className="ms-out">
+          <h2 className="ms-result-heading" ref={heading} tabIndex={-1}>만세력 결과</h2>
           <p className="ms-sum">
             {rf.cal === 'lunar' ? (rf.leap ? '음력 윤달 ' : '음력 ') : '양력 '}{dateText({ y: +rf.birth.slice(0, 4), m: +rf.birth.slice(5, 7), d: +rf.birth.slice(8, 10) })}
             {rf.knowTime ? ` ${rf.time}` : ' · 시각 모름'} · {res.place ? cityKey(res.place) : '한국'}

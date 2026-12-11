@@ -28,6 +28,8 @@
 
 /* 결과 */
 .ms-out { display: grid; gap: 12px; scroll-margin-top: 12px; }
+.ms-result-heading { margin: 0; font-size: 21px; line-height: 1.4; scroll-margin-top: 98px; }
+.ms-result-heading:focus-visible, .ms-hits button:focus-visible { outline: 3px solid var(--ms-blue); outline-offset: -3px; }
 .ms-pack { display: grid; gap: 12px; }
 .ms-sum { font-size: 13px; font-weight: 700; color: var(--ms-sub); }
 .ms-card { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--ms-line); border-radius: 12px; background: #fff; }

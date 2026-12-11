@@ -50,6 +50,7 @@ type Result = { focus?: Focus | null; journey?: Journey | null; reportId: string
 const BID_TYPES = ['관급 공사', '민간 공사', '용역', '물품·구매', '아직 미정'];
 const YEARS = Array.from({ length: 83 }, (_, i) => 2012 - i); // 2012..1930
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
+const readingScroll = (): ScrollBehavior => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 
 // 관계 유형 (사주아이식: 유형 선택 → 대상 저장/재사용)
 const REL_KINDS = [
@@ -147,7 +148,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const set = (k: string, v: any) => setF(s => ({ ...s, [k]: v }));
   const focusField = (id: string) => requestAnimationFrame(() => {
     const el = document.getElementById(id);
-    el?.focus({ preventScroll: true }); el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el?.focus({ preventScroll: true }); el?.scrollIntoView({ block: 'center', behavior: readingScroll() });
   });
   useEffect(() => {
     const id = res ? 'rd-result-title' : prog ? 'rd-progress-title' : confirm ? 'rd-review-title' : null;
@@ -352,10 +353,10 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     if (targets.some(t => relatedDateError(t.date))) { setErr('상대방의 날짜를 다시 확인해주세요. 선택한 달에 있는 날짜여야 합니다.'); return; }
     // 카테고리별 필수 입력 안내
     const req = ui.requires;   // 카테고리 필수 입력(스키마 기반)
-    if (req === 'legal' && !f.legal) { setErr('회사 대운은 법인 설립일이 필요합니다. 아래 「회사 정보」에 설립일을 넣어주세요.'); document.getElementById('cocard')?.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (req === 'legal' && !f.legal) { setErr('회사 대운은 법인 설립일이 필요합니다. 아래 「회사 정보」에 설립일을 넣어주세요.'); document.getElementById('cocard')?.scrollIntoView({ behavior: readingScroll() }); return; }
     // 빠진 칸으로 화면을 옮긴다. 안내만 띄우면 아래 결제 막대에 가려 손님이 못 봤다(2026-10-23 협정·궁합에서 대표 지적).
-    const toRel = () => setTimeout(() => document.getElementById('relcard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
-    if (req === 'client' && !targets.some(t => t.kind === 'client')) { setErr('발주처를 먼저 골라 주세요.'); setTimeout(() => document.getElementById('baljupick')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); setClientPick(true); return; }
+    const toRel = () => setTimeout(() => document.getElementById('relcard')?.scrollIntoView({ behavior: readingScroll(), block: 'center' }), 50);
+    if (req === 'client' && !targets.some(t => t.kind === 'client')) { setErr('발주처를 먼저 골라 주세요.'); setTimeout(() => document.getElementById('baljupick')?.scrollIntoView({ behavior: readingScroll(), block: 'center' }), 50); setClientPick(true); return; }
     if (req === 'partnerOrAlly' && !targets.some(t => t.kind === 'partner' || t.kind === 'ally')) { setErr('동업 또는 협정 상대를 먼저 추가해 주세요. 위 관계·궁합 칸에서 고르거나 새로 넣을 수 있습니다.'); toRel(); return; }
     // 자리 사주는 주소·방위가 있어야 읽을 게 생긴다. 없이 팔면 빈 리포트가 나간다.
     if (cat === 'bigyo' && !bigyo) { setErr('비교할 날짜가 없습니다. 택일 화면에서 날짜를 두세 개 고른 뒤 다시 오세요.'); return; }
@@ -474,7 +475,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     requestAnimationFrame(() => {
       const header = document.getElementById(`report-heading-${index}`);
       header?.focus({ preventScroll: true });
-      header?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      header?.scrollIntoView({ block: 'start', behavior: readingScroll() });
     });
   }
   const anyPass = !!res && res.sections.some(s => (s as any).passLock);   // 발주처 프리미엄 잠금 존재
