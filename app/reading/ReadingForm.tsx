@@ -811,7 +811,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         </>)}
 
         {confirm && !prog && <section className="card rd-review" aria-labelledby="rd-review-title">
-          <h2 id="rd-review-title" tabIndex={-1}>입력 내용을 확인해주세요</h2>
+          <h2 id="rd-review-title" tabIndex={-1}>이 정보로 무료 풀이를 볼까요?</h2>
           <p className="rd-help">특히 양력·음력과 생년월일이 맞는지 확인해주세요.</p>
           <dl className="rd-summary">
             {entryPrompt && <div><dt>이어서 볼 질문</dt><dd>{entryPrompt}</dd></div>}
@@ -830,8 +830,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           </div>
         </section>}
         {prog && <section className="card rd-progress" aria-busy="true" aria-labelledby="rd-progress-title">
-          <h2 id="rd-progress-title" tabIndex={-1}>무료 결과를 준비하고 있습니다</h2>
-          <p role="status">입력한 생년월일로 풀이 중입니다. 완료되면 바로 결과를 보여드립니다.</p>
+          <h2 id="rd-progress-title" tabIndex={-1}>무료 풀이를 준비하고 있어요</h2>
+          <p role="status">풀이가 끝나면 바로 보여드릴게요.</p>
           <p className="rd-help">연결 상태에 따라 잠시 걸릴 수 있습니다.</p>
         </section>}
         {res && <section className="rd-result-intro" aria-labelledby="rd-result-title">
@@ -998,7 +998,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             <b>{catInfo ? catInfo.name : '사주 보기'}</b>
             <span>{cat === 'sajeong' ? `7일 흐름 무료 · 30일 전체 ${won(CAT_INFO.sajeong.price)}` : catInfo ? `명식·방향 무료 · 전체 ${won(catInfo.price)}` : '명식·오늘의 신호 무료'}</span>
           </div>
-<button type="button" className="go" disabled={busy} onClick={submit}>입력 내용 확인 →</button>
+<button type="button" className="go" disabled={busy} onClick={submit}>입력한 정보 확인하기</button>
         </div>
       , document.body)}
 

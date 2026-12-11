@@ -24,9 +24,9 @@ function ComparisonCard({ item }: { item: ProductPage }) {
       <p>{guide.purpose}</p>
     </div>
     <div><h4>준비할 정보</h4><ul className="product-list">{guide.prepare.map(x => <li key={x}>{x}</li>)}</ul></div>
-    <div><h4>무료로 먼저</h4><ul className="product-list">{item.free.map(x => <li key={x}>{x}</li>)}</ul></div>
+    <div><h4>무료로 보는 내용</h4><ul className="product-list">{item.free.map(x => <li key={x}>{x}</li>)}</ul></div>
     <div>
-      <h4>선택 구매 · {won(productPrice(item.key))}</h4>
+      <h4>구매 후 보는 내용 · {won(productPrice(item.key))}</h4>
       <ul className="product-list">{item.paid.map(x => <li key={x}>{x}</li>)}</ul>
     </div>
     <div className="product-actions">
@@ -43,17 +43,17 @@ export default function SamplesPage({ searchParams }: { searchParams: { product?
   const choices = [...PRODUCT_PAGES].sort((a, b) => Number(b.key === 'sajeong') - Number(a.key === 'sajeong'));
   return <div className="app"><SiteTop /><main className="product-page sample-page" id="main-content" tabIndex={-1}>
     <nav id="sample-top" className="product-breadcrumb" aria-label="리포트 안내"><Link href="/more">전체 메뉴</Link><span aria-hidden="true">/</span><Link href="/pricing">이용안내·요금</Link><span aria-hidden="true">/</span><span aria-current="page">리포트 예시</span></nav>
-    <header className="product-heading"><span className="product-kicker">상품별 리포트 예시</span><h1>어떤 풀이를 볼 수 있나요?</h1><p className="product-lead">궁금한 주제에 맞는 상품을 고르고, 무료 항목과 구매 후 항목의 예시를 읽어보세요.</p><p className="product-caption">이 페이지의 모든 예시는 결제·정보 입력 없이 볼 수 있습니다.</p></header>
-    <nav className="product-jumps sample-jumps" aria-label="리포트 예시에서 이동"><a href="#choose">풀이 고르기</a><a href="#sample-report">선택한 풀이 예시</a><a href="#compare-report">두 상품 비교</a></nav>
-    <section className="product-section" id="choose" aria-labelledby="choose-title"><h2 id="choose-title">궁금한 내용에 맞춰 골라보세요</h2>
+    <header className="product-heading"><h1>풀이 예시를 먼저 보세요</h1><p className="product-lead">궁금한 풀이를 고르면 무료로 보는 내용과 구매 후 보는 내용을 확인할 수 있어요.</p><p className="product-caption">예시는 누구나 정보 입력 없이 무료로 볼 수 있어요.</p></header>
+    <nav className="product-jumps sample-jumps" aria-label="리포트 예시에서 이동"><a href="#choose">풀이 예시 고르기</a><a href="#sample-report">고른 예시 보기</a><a href="#compare-report">두 상품 비교하기</a></nav>
+    <section className="product-section" id="choose" aria-labelledby="choose-title"><h2 id="choose-title">어떤 풀이가 궁금하세요?</h2>
       <nav className="sample-choices" aria-label="예시를 볼 상품 선택">{choices.map(item => <Link key={item.key} href={`/samples?product=${item.slug}${other ? `&compare=${other.slug}` : ''}#sample-report`} aria-current={p.key === item.key ? 'true' : undefined}><span className="sample-choice-name">{CAT_INFO[item.key].name}{p.key === item.key && <small>선택됨</small>}</span><span>{PRODUCT_GUIDES[item.key].purpose}</span></Link>)}</nav>
       <details className="product-faq"><summary>투찰 택일·이달·연간 캘린더는 어떻게 다른가요?</summary><p><b>투찰 택일</b>은 오늘의 해석과 길일별 시간대를, <b>이달 캘린더</b>는 30일의 계약·채용·발표 등 용도별 날짜와 주차별 풀이를, <b>연간 캘린더</b>는 월별·분기별 큰 흐름을 살펴보는 상품입니다.</p></details>
     </section>
     <section className="product-section sample-report" id="sample-report" aria-labelledby="sample-report-title">
       <span className="product-kicker">선택한 풀이 예시</span><h2 id="sample-report-title">{CAT_INFO[p.key].name}</h2><p className="product-lead">{guide.purpose}</p>
-      <Preview k={p.key} />
-      <div className="sample-read-guide"><h3>이 예시는 이렇게 읽어주세요</h3><p>왼쪽 또는 위쪽은 무료로 확인할 수 있는 항목, 오른쪽 또는 아래쪽은 구매 후 열리는 항목을 설명합니다. 실제 결과는 입력 정보와 리포트 기준일에 따라 달라집니다.</p></div>
       <div className="product-scope-grid"><div><h3>무료로 먼저 보는 내용</h3><ul className="product-list">{p.free.map(x => <li key={x}>{x}</li>)}</ul></div><div><h3>구매 후 추가되는 내용</h3><ul className="product-list">{p.paid.map(x => <li key={x}>{x}</li>)}</ul></div></div>
+      <Preview k={p.key} />
+      <p className="product-caption">실제 풀이는 입력한 정보와 기준일에 따라 달라요.</p>
       <p className="product-caption">{guide.scope}</p>
       <div className="sample-prepare"><h3>내 결과를 보려면 준비할 정보</h3><ul className="product-list">{guide.prepare.map(x => <li key={x}>{x}</li>)}</ul></div>
       <div className="product-price"><div><b>선택 구매 · {productPurchaseName(p.key)}</b><span>1회 결제 · 부가세 포함 · 자동 갱신 없음</span></div><strong>{won(productPrice(p.key))}</strong></div>
@@ -74,7 +74,7 @@ export default function SamplesPage({ searchParams }: { searchParams: { product?
             {choices.map(item => <option key={item.slug} value={item.slug}>{CAT_INFO[item.key].name}</option>)}
           </select>
         </label>
-        <button className="product-primary" type="submit">비교 보기</button>
+        <button className="product-primary" type="submit">고른 두 상품 비교하기</button>
       </form>
       {other && p.key === other.key && <p role="status" className="sample-compare-message">같은 상품을 골랐어요. 두 번째 상품을 바꿔주세요.</p>}
       {other && p.key !== other.key && <div className="sample-compare-results" aria-label="선택한 상품 비교">
