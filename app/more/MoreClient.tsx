@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
 import SiteTop from '@/app/_components/SiteTop';
 import { CARD_START, GROUPS, MINE, type NavItem } from '@/lib/nav';
 import './menu.css';
@@ -14,13 +13,7 @@ function MenuLinks({ items }: { items: NavItem[] }) {
   ))}</ul>;
 }
 
-export default function MoreClient({ initial }: { initial: { loggedIn: boolean; email?: string; name?: string } }) {
-  const [acct, setAcct] = useState(initial.loggedIn ? { email: initial.email, name: initial.name } : null);
-  async function logout() {
-    try { await fetch('/api/auth/signout', { method: 'POST' }); } catch {}
-    setAcct(null);
-    window.location.href = '/';
-  }
+export default function MoreClient() {
   return (
     <div className="app menu-page">
       <SiteTop />
@@ -42,7 +35,6 @@ export default function MoreClient({ initial }: { initial: { loggedIn: boolean; 
           <section id="reports" className="menu-group" aria-labelledby="menu-reports">
             <h2 id="menu-reports">내 리포트</h2><p>저장한 결과나 구매한 리포트를 다시 볼 때</p>
             <MenuLinks items={MINE.filter(n => n.href === '/vault' || n.href === '/find')} />
-            {acct && <div className="menu-account"><span>{acct.name || '대표님'}<small>{acct.email}</small></span><button className="acctbtn ghost" onClick={logout}>로그아웃</button></div>}
           </section>
           <section id="help" className="menu-group" aria-labelledby="menu-help">
             <h2 id="menu-help">이용안내·문의</h2><p>시작 방법·가격·구매 후 다시 보기가 궁금할 때</p>
