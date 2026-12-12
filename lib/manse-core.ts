@@ -4,7 +4,7 @@
 export const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'] as const;
 export const ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'] as const;
 export const EL  = ['木','火','土','金','水'] as const;
-export const EL_HEX = ['#2e8b57','#b5402f','#b58a2f','#6b7280','#2e5aa8'];
+export const EL_HEX = ['#237449','#b7412c','#936823','#676e65','#336f89'];
 export const SIP = ['비겁','식상','재성','관성','인성'] as const;
 export const GAN_EL = [0,0,1,1,2,2,3,3,4,4];
 export const ZHI_EL = [4,2,0,0,2,1,1,2,3,3,2,4];

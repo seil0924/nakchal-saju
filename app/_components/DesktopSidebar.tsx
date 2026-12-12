@@ -54,7 +54,7 @@ export default function DesktopSidebar() {
   if (loc) return (
     <aside className="dsidebar" lang={path.startsWith('/zh') ? 'zh-Hant' : 'en'}>
       <Link href={loc.ctaHref} className="dbrand"><span className="ds"><BrandMark size={44} /></span><span className="dbt">{loc.brand}<small>{loc.sub}</small></span></Link>
-      <Link href={loc.ctaHref} className="dcta"><span className="dci">士</span> {loc.cta}</Link>
+      <Link href={loc.ctaHref} className="dcta"><span className="dci" aria-hidden="true">福</span> {loc.cta}</Link>
       <nav className="dnav">
         {loc.nav.map(n => (
           <Link key={n.href} href={n.href} className={'dnavi' + (path === n.href ? ' on' : '')}>
@@ -70,7 +70,7 @@ export default function DesktopSidebar() {
   );
   return (
     <aside className="dsidebar">
-      <Link href="/" className="dbrand"><span className="ds"><BrandMark size={44} /></span><span className="dbt">낙찰사주<small>입찰하는 대표를 위한 사주</small></span></Link>
+      <Link href="/" className="dbrand"><span className="ds"><BrandMark size={44} /></span><span className="dbt">낙찰사주<small>사업을 하는 사장님의 사주</small></span></Link>
       <Link href={CARD_START.href} className="dcta dcta-start">{CARD_START.label} →</Link>
       <nav className="dnav dnav-g" aria-label="서비스 메뉴">
         <Link href="/" className={'dnavi' + (path === '/' ? ' on' : '')} aria-current={path === '/' ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={IC.home} /></svg>홈</Link>

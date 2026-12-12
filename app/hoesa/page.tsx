@@ -78,7 +78,7 @@ export default function Hoesa({ searchParams }: { searchParams: { d?: string; n?
           <div className="st"><span className="b" />법인 설립일 · 사업자등록일</div>
           <form className="hsform" method="get" action="/hoesa">
             <div>
-              <label htmlFor="n">회사명 <span style={{ fontWeight: 500, color: '#58616a' }}>(선택)</span></label>
+              <label htmlFor="n">회사명 <span style={{ fontWeight: 'var(--krds-font-weight-regular)', color: 'var(--krds-color-light-gray-60)' }}>(선택)</span></label>
               <input id="n" name="n" type="text" maxLength={30} defaultValue={name} placeholder="○○건설" autoComplete="organization" />
             </div>
             <div>
@@ -87,7 +87,7 @@ export default function Hoesa({ searchParams }: { searchParams: { d?: string; n?
             </div>
             <button className="hsgo" type="submit">회사 사주 보기 →</button>
           </form>
-          {bad && <p className="note" style={{ color: '#a3341f', fontWeight: 700 }}>날짜를 다시 확인해 주세요. 실제로 있는 날이어야 합니다.</p>}
+          {bad && <p className="note" style={{ color: 'var(--krds-color-light-primary-60)', fontWeight: 'var(--krds-font-weight-bold)' }}>날짜를 다시 확인해 주세요. 실제로 있는 날이어야 합니다.</p>}
           <p className="note">사람에게 생년월일이 있듯, 회사에는 설립일이 있습니다. 그날의 여섯 글자가 회사의 타고난 결과 10년 흐름을 정합니다.</p>
         </div>
 
@@ -97,8 +97,8 @@ export default function Hoesa({ searchParams }: { searchParams: { d?: string; n?
           <div className="st"><span className="b" />자주 묻는 질문</div>
           {FAQ.map(([q, a]) => (
             <div key={q} style={{ marginBottom: 13 }}>
-              <p style={{ fontWeight: 800, fontSize: 13, color: 'var(--navy)', marginBottom: 4 }}>Q. {q}</p>
-              <p style={{ fontSize: 13, color: '#4a4636', lineHeight: 1.75 }}>{a}</p>
+              <p style={{ fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--navy)', marginBottom: 4 }}>Q. {q}</p>
+              <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-70)', lineHeight: 1.75 }}>{a}</p>
             </div>
           ))}
         </div>
@@ -129,7 +129,7 @@ function Result({ ch, label, curYear, raw, name }: {
   return (
     <>
       <div className="card">
-        <div className="st"><span className="b" />{label}의 명식 <span style={{ fontWeight: 500, color: '#58616a', fontSize: 13 }}>· 설립 {ch.foundYear}년</span></div>
+        <div className="st"><span className="b" />{label}의 명식 <span style={{ fontWeight: 'var(--krds-font-weight-regular)', color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)' }}>· 설립 {ch.foundYear}년</span></div>
         <div className="_hspil">
           {(['년주', '월주', '일주'] as const).map((lb, i) => {
             const [g, z] = [[ch.yGan, ch.yZhi], [ch.mGan, ch.mZhi], [ch.dGan, ch.dZhi]][i];
@@ -153,7 +153,7 @@ function Result({ ch, label, curYear, raw, name }: {
           <div className="k">지금 {label}{eunNeun(label)}</div>
           <div className="v">{PHASE_LABEL[d.phase]}</div>
           <div className="d">{DAEUN_LINE[d.rel]}</div>
-          <div className="d" style={{ marginTop: 6, fontWeight: 700 }}>{PHASE_HINT[d.phase]}</div>
+          <div className="d" style={{ marginTop: 6, fontWeight: 'var(--krds-font-weight-bold)' }}>{PHASE_HINT[d.phase]}</div>
           <div className="age">설립 {d.age}년차 · {cur.from}~{cur.to}년차 구간 ({ganjaOf(cur.gan, cur.zhi)})</div>
         </div>
         <p className="note">계절을 거스르면 탈이 납니다. 겨울의 무리한 확장과 봄의 과한 몸사림, 둘 다 손해입니다.</p>
@@ -170,7 +170,7 @@ function Result({ ch, label, curYear, raw, name }: {
             </div>
           ))}
         </div>
-        <p className="note">확장은 사람과 자금을 태울 때, 수확은 벌여 둔 것을 거둘 때, 수성은 내실을 다질 때입니다. 지금 칸이 파랗게 표시됩니다.</p>
+        <p className="note">확장은 사람과 자금을 태울 때, 수확은 벌여 둔 것을 거둘 때, 수성은 내실을 다질 때입니다. 지금에 해당하는 칸은 테두리로 표시됩니다.</p>
       </div>
 
       <div className="card">

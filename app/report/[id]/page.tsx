@@ -1,8 +1,13 @@
 'use client';
+import { TigerBusy, TigerScene, TigerLoader, ReadingMeter } from '@/app/_components/TigerMotion';
+import OwnerRhythm from '@/app/_components/OwnerRhythm';
+import type { OwnerCycle } from '@/lib/owner-cycle';
+import { ReadingArt } from '@/app/_components/Mascot';
 import ReadingFocus from '@/app/_components/ReadingFocus';
 import { BID_CHECK, firstReadingSection, type Focus } from '@/lib/reading-focus';
 import type { Journey } from '@/lib/funnel';
 import { trackFunnel } from '@/lib/funnel-client';
+import { useReadingOffer } from '@/app/_components/useReadingOffer';
 import PaidReadingPreview from '@/app/_components/PaidReadingPreview';
 import type { PaidPreview } from '@/lib/paid-preview';
 import TaekilAccess from '@/app/_components/TaekilAccess';
@@ -25,7 +30,7 @@ import { startPurchase, requestJSON, PurchaseError, PURCHASE_PENDING } from '@/l
 import { paymentReturnState, PAYMENT_RETURN_COPY } from '@/lib/payment-status';
 
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string };
-type Result = { focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
+type Result = { rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
 const RANK: Record<string, number> = { free: 0, taekil: 1, full: 2 };
 
 export default function ReportView({ params }: { params: { id: string } }) {
@@ -46,21 +51,12 @@ export default function ReportView({ params }: { params: { id: string } }) {
   // 카테고리 없는 리포트에서 손님이 고른 상품(결제 직전까지만 들고 있는다)
   const [pending, setPending] = useState<string | undefined>(undefined);
   const sku = 'full' as const;
-  const [sticky, setSticky] = useState(false);
   const level = res?.level ?? (res?.unlocked ? 2 : 0);
   const catInfo = isCatKey(res?.cat) ? CAT_INFO[res!.cat as string] : null;
   const bidCheck = res?.focus?.id === BID_CHECK.id;
   const offerPurchase = level < (res?.cat === 'sajeong' ? 1 : 2);
 
-  useEffect(() => {
-    const on = () => {
-      const el = document.getElementById('rep');
-      if (!el) { setSticky(false); return; }
-      setSticky(el.getBoundingClientRect().top < -420);
-    };
-    window.addEventListener('scroll', on, { passive: true }); on();
-    return () => window.removeEventListener('scroll', on);
-  }, [res, level]);
+  const sticky = useReadingOffer(res?.reportId, level);
 
   async function load() {
     setChecking(true); setErr('');
@@ -129,6 +125,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
       <div className="wrap">
         {err && !modal && <div className="errbox" role="alert">{err}</div>}
         {(payNote || (checking && !res)) && <div id="purchase-status" className={'purchase-notice ' + (payNote?.kind ?? '')} role="status">
+          {checking ? <TigerBusy>확인 중</TigerBusy> : payNote?.kind === 'ok' && <TigerScene mood="celebrate" />}
           <h2>{checking ? '리포트 열람 상태를 확인하고 있습니다' : payNote?.kind === 'ok' ? '구매한 리포트 다시 보기' : payNote?.kind === 'stuck' ? PAYMENT_RETURN_COPY.pending.title : payNote?.kind === 'cancel' ? PAYMENT_RETURN_COPY.cancelled.title : PAYMENT_RETURN_COPY.failed.title}</h2>
           <p>{payNote?.text}</p>
           <div className="purchase-actions">
@@ -144,12 +141,14 @@ export default function ReportView({ params }: { params: { id: string } }) {
             <div className="rleft">
             {res.hero && (
               <div className="rhero">
+      <ReadingArt category={res.cat} />
                 <div className="hl" dangerouslySetInnerHTML={{ __html: res.hero.headline }} />
-                <div className={'num' + (res.hero.big && res.hero.big.length > 2 ? ' numtx' : '')} style={{ color: res.hero.up ? '#0b6b57' : '#b3382c' }}>{res.hero.big ?? res.hero.score}<span style={{ fontSize: 22 }}>{res.hero.unit ?? '점'}</span></div>
+                <div className={'num' + (res.hero.big && res.hero.big.length > 2 ? ' numtx' : '')} style={{ color: res.hero.up ? 'var(--krds-color-light-primary-60)' : 'var(--krds-color-light-primary-60)' }}>{res.hero.big ?? res.hero.score}<span style={{ fontSize: 'var(--krds-pc-font-size-heading-medium)' }}>{res.hero.unit ?? '점'}</span></div>
                 <div className="lab">{res.hero.label}</div><div className="sub2">{res.hero.sub}</div>
               </div>
             )}
             {res.wonguk && res.wonguk.length > 0 && <WonGuk p={res.wonguk} />}
+            <OwnerRhythm rhythm={res.rhythm} />
             </div>
             <div className="rright">
             <ReadingFocus focus={res.focus} onRead={() => { const i = firstReadingSection(res.sections, res.focus); setExpanded(i >= 0 ? [i] : []); requestAnimationFrame(() => document.getElementById('report-section-' + i)?.scrollIntoView({ block: 'start', behavior: 'smooth' })); }} />
@@ -165,7 +164,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
             {(() => { const total = res.sections.length; const opened = res.sections.filter(s => (RANK[s.tier] ?? 2) <= level && s.html).length;
               return (
                 <div className="rtoc">
-                  <b>{total}장 중 {opened}장 열림</b>
+                  <ReadingMeter open={opened} total={total} />
                   <span>제목을 누르면 펼쳐집니다</span>
                 </div>
               ); })()}
@@ -202,13 +201,13 @@ export default function ReportView({ params }: { params: { id: string } }) {
               <>
                 {/* 분량이 아니라 내용을 말한다. "5장·수십항목"은 아무도 안 궁금하다 —
                     궁금한 건 "돈 내면 내가 뭘 알게 되냐"다. */}
-                <div className="readyline"><b>{catInfo.name}</b> 계산은 끝났습니다. 열면 이걸 알게 됩니다</div>
+                <div className="readyline"><b>{catInfo.name}</b>에 포함된 상세 풀이</div>
                 {catInfo.gives?.length > 0 && (
                   <ul className="gives lockgives">
                     {catInfo.gives.map((g: string) => <li key={g}>{g}</li>)}
                   </ul>
                 )}
-                                <div className="cta" onClick={(e) => openModal(e)}>{catInfo.name} 열기<small>{catInfo.lead} · {won(catInfo.price)}</small></div>
+                                <button type="button" className="cta" onClick={(e) => openModal(e)}>{catInfo.name} 열기<small>{catInfo.lead} · {won(catInfo.price)}</small></button>
                 <div className="ctaassure">카드로 30초 · 결제하면 바로 열립니다</div>
                 <div className="ctapromise">낙찰을 약속하지 않습니다. 정하는 건 대표님입니다.</div>
               </>
@@ -226,8 +225,8 @@ export default function ReportView({ params }: { params: { id: string } }) {
             </>)}
             {/* 본인 리포트에서만 후기를 청한다: 공유받은 사람은 아직 써 본 게 아니다 */}
             {res.mine && (
-              <p className="no-print" style={{ fontSize: 13, color: '#58616a', lineHeight: 1.7, textAlign: 'center', margin: '16px 0 0' }}>
-                도움이 되셨다면 한 줄 남겨 주세요: <Link href="/review" style={{ color: 'var(--navy)', fontWeight: 700 }}>후기 남기기</Link>
+              <p className="no-print" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.7, textAlign: 'center', margin: '16px 0 0' }}>
+                도움이 되셨다면 한 줄 남겨 주세요: <Link href="/review" style={{ color: 'var(--navy)', fontWeight: 'var(--krds-font-weight-bold)' }}>후기 남기기</Link>
               </p>
             )}
             <SupportLinks reportId={id} />
@@ -235,18 +234,18 @@ export default function ReportView({ params }: { params: { id: string } }) {
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z" /></svg>
               PDF로 내보내기 · 저장
             </button>
-            {offerPurchase && <div className="no-print" style={{ textAlign: 'center', fontSize: 13, color: '#636d77', marginTop: 6 }}>상품을 열면 잠긴 섹션까지 담아 PDF로 저장됩니다</div>}
+            {offerPurchase && <div className="no-print" style={{ textAlign: 'center', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginTop: 6 }}>상품을 열면 잠긴 섹션까지 담아 PDF로 저장됩니다</div>}
             </div>
           </div>
         )}
-        {!res && !err && <div style={{ textAlign: 'center', color: '#636d77', padding: 30 }}>불러오는 중…</div>}
+        {!res && !err && <TigerLoader label="저장한 리포트를 불러오고 있어요" />}
       </div>
 
       {res && offerPurchase && catInfo && sticky && !modal && (
-        <div className="stickycta no-print" onClick={(e) => openModal(e)}>
-          <span className="sl"><b>{bidCheck ? '내 입찰 점검 풀이 열기' : `${catInfo.name} 열기`}</b><em>{bidCheck ? '30일 전체 흐름 · 길일별 시진' : '계산은 끝났습니다 · 열면 바로 보입니다'}</em></span>
+        <button type="button" className="stickycta no-print" onClick={(e) => openModal(e)}>
+          <span className="sl"><b>{bidCheck ? '내 입찰 점검 풀이 열기' : `${catInfo.name} 열기`}</b><em>{bidCheck ? '30일 전체 흐름 · 길일별 시진' : catInfo === CAT_INFO.daepyo ? '사업·금전·계약·동업 · 1회 결제' : '상세 풀이 · 1회 결제'}</em></span>
           <span className="sr">{won(catInfo.price)} →</span>
-        </div>
+        </button>
       )}
 
       {modal && <Checkout journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} name={(catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.name ?? '선택한 풀이'}

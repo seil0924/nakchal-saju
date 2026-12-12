@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   const { paymentId } = await req.json();
   const order = await getOrder(paymentId);
   if (!order) return NextResponse.json({ error: 'order_not_found' }, { status: 400 });
-  // 데모: 사용자가 결제창에서 주문금액(택일팩 990 / 전체 12,900)을 냈다고 가정하고 재검증 통과
+  // 데모에서는 저장된 주문 금액으로 승인 결과를 재현한다.
   const o = await confirmOrder(paymentId, order.amount);
   if (!o) return NextResponse.json({ error: 'confirm_failed' }, { status: 400 });
   const res = NextResponse.json({ ok: true, reportId: o.reportId, level: o.level });

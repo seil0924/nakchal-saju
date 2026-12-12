@@ -2,6 +2,7 @@
 // 자리 사주(宅) — ① 지금 앉은 자리를 보고 ② 옮길 자리를 견준다.
 // 지도 타일 대신 나침반을 그린다. 좌표는 방위와 거리를 내는 데만 쓰고 저장하지 않는다
 // (브이월드 이용조건상 응답을 저장할 수 없다).
+import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { chartFromInput } from '@/lib/preview';
@@ -121,14 +122,14 @@ export default function JariMap() {
             <path key={'w' + i} d={wedge(i, 74, 150)}
               fill={i === desk ? 'rgba(199,154,58,.34)' : i === door ? 'rgba(179,56,44,.30)'
                 : (i === caution.daejanggun || i === caution.samsal) ? 'rgba(179,56,44,.12)' : '#fff'}
-              stroke="#e6e8ea" strokeWidth={0.8} />
+              stroke="var(--krds-color-light-gray-10)" strokeWidth={0.8} />
           ))}
           {DIR8.map((h, i) => {
             const [x, y] = px(168, i * 45);
             const on = i === door || i === desk;
             return (
               <text key={h} x={x} y={y + 4} textAnchor="middle" fontSize={i % 2 ? 11 : 13.5}
-                fontWeight={on ? 900 : 600} fill={on ? '#1e2124' : '#636d77'}
+                fontWeight={on ? 900 : 600} fill={on ? 'var(--krds-color-light-gray-90)' : 'var(--krds-color-light-gray-60)'}
                 style={{ fontFamily: 'var(--serif)' }}>{h}</text>
             );
           })}
@@ -136,15 +137,15 @@ export default function JariMap() {
             const [x, y] = px(146, verdict.deg);
             return (
               <g>
-                <line x1={C} y1={C} x2={x} y2={y} stroke="#c79a3a" strokeWidth={2.4} />
-                <circle cx={x} cy={y} r={7} fill="#c79a3a" />
+                <line x1={C} y1={C} x2={x} y2={y} stroke="var(--krds-color-light-secondary-60)" strokeWidth={2.4} />
+                <circle cx={x} cy={y} r={7} fill="var(--krds-color-light-secondary-60)" />
                 <text x={x} y={y + 3.2} textAnchor="middle" fontSize={8} fontWeight={900} fill="#fff"></text>
               </g>
             );
           })()}
-          <circle cx={C} cy={C} r={40} fill="#fff" stroke="#e6e8ea" />
-          <text x={C} y={C - 3} textAnchor="middle" fontSize={13} fontWeight={800} fill="#1e2124">자리</text>
-          <text x={C} y={C + 13} textAnchor="middle" fontSize={9} fill="#58616a">{verdict ? `${verdict.km}km` : '지금 자리'}</text>
+          <circle cx={C} cy={C} r={40} fill="#fff" stroke="var(--krds-color-light-gray-10)" />
+          <text x={C} y={C - 3} textAnchor="middle" fontSize={13} fontWeight={800} fill="var(--krds-color-light-gray-90)">자리</text>
+          <text x={C} y={C + 13} textAnchor="middle" fontSize={9} fill="var(--krds-color-light-gray-60)">{verdict ? `${verdict.km}km` : '지금 자리'}</text>
         </svg>
         <div className="jr-cap">
           {verdict
@@ -220,7 +221,7 @@ export default function JariMap() {
           <input value={addrB} onChange={e => setAddrB(e.target.value)} placeholder="예) 서울 강남구 테헤란로 152" />
         </label>
         <button type="button" className="jr-go" onClick={look} disabled={busy || !addrA.trim() || !addrB.trim()}>
-          {busy ? '방위 재는 중…' : '방위 보기'}
+          {busy ? <TigerBusy>방위 재는 중…</TigerBusy> : '방위 보기'}
         </button>
         {err && <div className="jr-err">{err}</div>}
 

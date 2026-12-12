@@ -5,7 +5,7 @@ import { getReport, createOrder, unlockLevel, reportHasPayment, hasBaljuPass, BA
 import { checkBuyer, buyerKeyFromCookie } from '@/lib/buyer';
 import { PRICE_BALJU_PASS } from '@/lib/constants';
 import { isCatKey, CAT_INFO, canSellCat } from '@/lib/report-categories';
-import { requireUser, authEnabled } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/supabase/server';
 
 export async function POST(req: Request) {
  try {

@@ -2,29 +2,44 @@
 // 생년월일 하나로 네 가지를 한 번에 낸다: 닮은 거장, 대표 유형, 오늘의 흐름, 2027년 흐름.
 // 예전 홈은 투찰 택일 입력으로 바로 보냈고 이용이 적었다. 실제로 읽히는 건 닮은 CEO와 일간 이야기였다.
 // 그래서 첫 화면에서 가입·결제 없이 '나는 어떤 대표인가'부터 보여 준다. 깊은 풀이(원국 전체·시기)는 리포트 몫이다.
+import { ownerCycle } from '@/lib/owner-cycle';
+import { koreaCity } from '@/lib/korea-city';
 import { NextResponse } from 'next/server';
 import { chartFromBirth, pil } from '@/lib/engine';
 import { matchTycoon, tycoonSlug, isKorean } from '@/lib/tycoon';
+import { contractBasis, contracts, ownerScenes, moneyBasis, monthScenes, cardScene } from '@/lib/owner-reading';
+import { interpretChart } from '@/lib/saju-interpretation';
 import { judgeSajang } from '@/lib/sajang';
 import { ILGAN } from '@/lib/ilgan';
 import { daySignal, weekSignals, bestWeekday, daySignals } from '@/lib/today-ilgan';
 import { yearReading, monthNow, SAEUN_YEARS } from '@/lib/saeun-ilgan';
 import { kstYmd } from '@/lib/kst';
-import { birthDateError } from '@/lib/reading-input';
+import { birthDateError, validBirthTime, relatedSolarDate } from '@/lib/reading-input';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
-    const { birth, cal, leap } = await req.json();
-    if (typeof birth !== 'string' || birthDateError(birth)) return NextResponse.json({ error: 'birth_required' }, { status: 400 });
-    const lunar = cal === 'lunar';
-    const c = chartFromBirth(birth, null, lunar ? 'lunar' : 'solar', lunar && !!leap);
+    const { birth, cal, leap, time, gender, city } = await req.json();
+    if ((cal != null && cal !== 'solar' && cal !== 'lunar') ||
+        (gender && gender !== 'M' && gender !== 'F') || (city && !koreaCity(city))) {
+      return NextResponse.json({ error: 'invalid_birth' }, { status: 400 });
+    }
+    const calendar = cal === 'lunar' ? 'lunar' : 'solar';
+    const isLeap = calendar === 'lunar' && leap === true;
+    const ymd = kstYmd();
+    if (birthDateError(birth, calendar, isLeap) || relatedSolarDate(birth, calendar, isLeap) > ymd ||
+        (time != null && time !== '' && !validBirthTime(time))) {
+      return NextResponse.json({ error: 'invalid_birth' }, { status: 400 });
+    }
+    const c = chartFromBirth(birth, time || null, calendar, isLeap, city);
     const il = ILGAN[c.dGan];
     const boss = judgeSajang(c);
+    const reading = interpretChart(c);
+    const scenes = ownerScenes(reading);
+    const primary = cardScene(reading, boss.type.group);
     const tm = matchTycoon(c);
-    const ymd = kstYmd();
     const today = daySignal(c.dGan, ymd);
     const yr = yearReading(c.dGan, SAEUN_YEARS[SAEUN_YEARS.length - 1]);
     // 입찰하는 대표가 먼저 보는 두 줄(2026-12-01): 앞으로 7일 중 가장 편한 평일, 지금 달과 다음 움직일 달.
@@ -35,9 +50,29 @@ export async function POST(req: Request) {
     // 닮은 거장이 외국인이면 국내 창업주 한 명을 같이 보여 준다. 국내 대표에게는 그쪽이 더 와닿는다.
     const kr = isKorean(tm.tycoon) ? null : matchTycoon(c, isKorean);
     return NextResponse.json({
+      rhythm: ownerCycle({ birth, time, cal: calendar, leap: isLeap, gender, city }, c, ymd),
       ilgan: { slug: il.slug, name: il.ko + il.el, hanja: il.hanja, image: il.image },
       pills: pil(c.dGan, c.dZhi), el: c.dayMasterEl,
+      contract: {
+        question: contracts[primary.group].question, body: contracts[primary.group].body, tip: contractBasis(reading),
+      },
+      partner: {
+        question: primary.partnerQuestion,
+        body: primary.partnerAdvice,
+        tip: '비용이 늘거나 납기가 바뀔 때 누구의 동의를 받을지 먼저 정해 보세요. 상대방 정보 없이 대표님 한 분의 협업 성향만 읽은 풀이예요.',
+      },
+      insights: {
+        counts: c.dist,
+        basis: `${reading.hourKnown ? '시주를 포함한 여덟' : '생시를 뺀 여섯'} 글자에서 나를 뜻하는 일간을 제외하면 ${scenes.map(s => s.group).join('·')}의 비중이 가장 커요${scenes.length > 1 ? ' (동률)' : ''}. 태어난 달의 중심 기운은 ${reading.monthStar}입니다.`,
+        pillars: [pil(c.yGan, c.yZhi), pil(c.mGan, c.mZhi), pil(c.dGan, c.dZhi), ...(c.hGan !== null && c.hZhi !== null ? [pil(c.hGan,c.hZhi)] : [])],
+        topics: [
+          { name: '일하는 방식', question: primary.question, body: primary.reading },
+          { name: '금전운', question: primary.money, body: primary.tip, basis: moneyBasis(reading) },
+          { name: '사업 기질', question: '일을 맡으면 어떤 순간에 내 기질이 드러날까요?', body: monthScenes[reading.monthStar] },
+        ],
+      },
       boss: {
+        question: scenes.length === 1 ? scenes[0].question : undefined,
         group: boss.type.group, name: boss.type.name, one: boss.type.one, fit: boss.type.fit,
         strong: boss.type.strong[0], watch: boss.type.watch[0],
         passed: boss.passed, verdict: boss.verdict,

@@ -47,9 +47,9 @@ export default function TaekilHub() {
       <Mascot art="timing" className="pageart" eager />
 
       <div style={{ padding: '18px 18px 4px' }}>
-        <div style={{ fontSize: 13, color: '#0b6b57', fontWeight: 700, marginBottom: 6 }}>택일</div>
-        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 22, lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 8px' }}>언제 시작할 것인가</h1>
-        <p style={{ fontSize: 15, lineHeight: 1.8, color: '#3a3630', fontWeight: 500, margin: '0 0 16px' }}>
+        <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-primary-60)', fontWeight: 'var(--krds-font-weight-bold)', marginBottom: 6 }}>택일</div>
+        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 8px' }}>언제 시작할 것인가</h1>
+        <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 16px' }}>
           개업·법인 설립·계약·사무실 이전·입찰. 하는 일에 따라 좋은 날이 다릅니다. 건제십이신(建除十二神)으로
           앞으로 90일 중 결이 맞는 날을 가려 놓았습니다. 회원가입도 결제도 없습니다.
         </p>
@@ -60,8 +60,8 @@ export default function TaekilHub() {
         <div style={{ display: 'grid', gap: 8 }}>
           {TAEKIL.map(t => (
             <Link key={t.slug} href={`/taekil/${encodeURIComponent(t.slug)}`} style={card}>
-              <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', marginBottom: 4 }}>{t.kw}</div>
-              <div style={{ fontSize: 13, lineHeight: 1.7, color: '#3a3630' }}>{t.lead}</div>
+              <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', marginBottom: 4 }}>{t.kw}</div>
+              <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.7, color: 'var(--krds-color-light-gray-80)' }}>{t.lead}</div>
               <div style={{ marginTop: 7, display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                 {t.good.map(o => (
                   <span key={o} style={pill}>{OFFICER_KO[o].hanja} {OFFICER_KO[o].name}</span>
@@ -74,17 +74,17 @@ export default function TaekilHub() {
 
       {TAEKIL_YEARS.map(y => (
         <section key={y} style={{ padding: '18px 18px 0' }}>
-          <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', marginBottom: 8 }}>{y}년 열두 달 표</div>
+          <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', marginBottom: 8 }}>{y}년 열두 달 표</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
             {TAEKIL.map(t => (
-              <Link key={t.slug} href={`/taekil/${encodeURIComponent(t.slug)}/${y}`} style={{ ...pill, fontSize: 14, color: '#0b6b57', padding: '7px 12px', textDecoration: 'none' }}>{t.kw.replace(' 택일', '')}</Link>
+              <Link key={t.slug} href={`/taekil/${encodeURIComponent(t.slug)}/${y}`} style={{ ...pill, fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--krds-color-light-primary-60)', padding: '7px 12px', textDecoration: 'none' }}>{t.kw.replace(' 택일', '')}</Link>
             ))}
           </div>
         </section>
       ))}
 
       <div style={{ padding: '18px 18px 0' }}>
-        <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', marginBottom: 8 }}>바로 골라 보기</div>
+        <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', marginBottom: 8 }}>바로 골라 보기</div>
       </div>
       <TaekilPick slug="개업일" showTabs todayYmd={kstYmd()} />
 
@@ -119,7 +119,7 @@ const card: React.CSSProperties = {
   borderRadius: 12, padding: '13px 15px', textDecoration: 'none',
 };
 const pill: React.CSSProperties = {
-  fontSize: 13, fontWeight: 700, color: '#58616a',
-  background: '#f4f5f7', border: '1px solid #e2cd97', borderRadius: 999, padding: '3px 8px',
+  fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-gray-60)',
+  background: 'var(--krds-color-light-gray-5)', border: '1px solid var(--krds-color-light-secondary-20)', borderRadius: 'var(--krds-radius-max)', padding: '3px 8px',
 };
 

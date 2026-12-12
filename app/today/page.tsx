@@ -41,7 +41,7 @@ export default function TodayHub() {
           {rows.map(({ x, s }) => (
             <li key={x.slug}>
               <Link href={`/today/${encodeURIComponent(x.slug)}`}>
-                <b>{x.ko}{x.el} <small style={{ fontSize: 13, color: '#58616a', fontWeight: 600 }}>{x.hanja}</small></b>
+                <b>{x.ko}{x.el} <small style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', fontWeight: 'var(--krds-font-weight-bold)' }}>{x.hanja}</small></b>
                 <span className={'il-tag t-' + s.tone}>{TONE_LABEL[s.tone]}</span>
               </Link>
             </li>

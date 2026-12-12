@@ -1,5 +1,6 @@
 // lib/preview.ts — 클라이언트용 명식 미리보기 (안전 부분집합)
 // 만세력 공통 계산은 ./manse-core 공용. 사정률(방향·밴드·소수점)은 여기 없음 — 서버(engine.ts)에서만.
+import { birthPlace } from './korea-city';
 import { GAN, ZHI, EL, EL_HEX, SIP, pil, GAN_EL, ZHI_EL, corePillars, resolveBirth, lunarToSolar } from './manse-core';
 export { GAN, ZHI, EL, EL_HEX, SIP, pil, lunarToSolar };
 export const GAN_ELc=GAN_EL; export const ZHI_ELc=ZHI_EL;
@@ -9,11 +10,11 @@ export type PChart = { yGan:number;yZhi:number;mGan:number;mZhi:number;dGan:numb
 export function computePreview(y:number,m:number,d:number,hourFloat:number|null,yaja=false,jd?:number):PChart{
   return corePillars(y,m,d,hourFloat,yaja,jd) as PChart;
 }
-export function chartFromInput(dateISO:string,timeHHMM:string|null,cal:'solar'|'lunar'='solar',isLeap=false):PChart|null{
+export function chartFromInput(dateISO:string,timeHHMM:string|null,cal:'solar'|'lunar'='solar',isLeap=false,city?:string):PChart|null{
   if(!dateISO) return null;
   const [yy,mm,dd]=dateISO.split('-').map(Number);
   if(!yy||!mm||!dd) return null;
-  const r=resolveBirth(dateISO,timeHHMM,cal,isLeap);
+  const r=resolveBirth(dateISO,timeHHMM,cal,isLeap,birthPlace(city));
   return computePreview(r.y,r.m,r.d,r.hf,r.yaja,r.jd);
 }
 export function sipsungPreview(c:PChart):number[]{

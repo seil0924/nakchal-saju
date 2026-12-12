@@ -10,11 +10,11 @@ export default function ConfirmSubmit({ label, message, disabled, small }: {
       disabled={disabled}
       onClick={(e) => { if (!window.confirm(message)) e.preventDefault(); }}
       style={{
-        fontFamily: 'inherit', fontWeight: 700, cursor: disabled ? 'not-allowed' : 'pointer',
+        fontFamily: 'inherit', fontWeight: 'var(--krds-font-weight-bold)', cursor: disabled ? 'not-allowed' : 'pointer',
         fontSize: small ? 12 : 13.5, padding: small ? '6px 10px' : '10px 16px', minHeight: small ? 32 : 40,
-        borderRadius: 8, border: '1px solid ' + (disabled ? '#ddd3bd' : '#c0392b'),
-        background: disabled ? '#f4f1ea' : small ? '#fff' : '#c0392b',
-        color: disabled ? '#a39c8e' : small ? '#c0392b' : '#fff',
+        borderRadius: 8, border: '1px solid ' + (disabled ? 'var(--krds-color-light-gray-10)' : 'var(--krds-color-light-danger-50)'),
+        background: disabled ? 'var(--krds-color-light-gray-5)' : small ? '#fff' : 'var(--krds-color-light-danger-50)',
+        color: disabled ? 'var(--krds-color-light-gray-60)' : small ? 'var(--krds-color-light-danger-50)' : '#fff',
       }}
     >{label}</button>
   );

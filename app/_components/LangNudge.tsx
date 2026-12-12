@@ -15,15 +15,15 @@ const KEY = 'nakchal_lang_nudge';
 
 const wrap: CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-  padding: '9px 14px', background: '#1c1c1d', color: '#f4f5f7',
-  fontSize: 13, lineHeight: 1.5,
+  padding: '9px 14px', background: '#1c1c1d', color: 'var(--krds-color-light-gray-5)',
+  fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.5,
 };
 const go: CSSProperties = {
-  color: '#f0d79a', fontWeight: 800, textDecoration: 'underline', textUnderlineOffset: 3,
+  color: 'var(--krds-color-light-secondary-20)', fontWeight: 'var(--krds-font-weight-bold)', textDecoration: 'underline', textUnderlineOffset: 3,
 };
 const x: CSSProperties = {
   marginLeft: 'auto', border: 0, background: 'none', cursor: 'pointer',
-  color: 'rgba(239,234,224,.7)', fontSize: 17, lineHeight: 1, padding: '2px 4px',
+  color: 'rgba(239,234,224,.7)', fontSize: 'var(--krds-pc-font-size-body-medium)', lineHeight: 1, padding: '2px 4px',
 };
 
 export default function LangNudge() {

@@ -1,301 +1,273 @@
 'use client';
-import CeoRoleReading, { type CeoBirth } from '@/app/_components/CeoRoleReading';
-import type { CeoRoleIntro } from '@/lib/interpretation-copy';
-import { useState } from 'react';
-import Link from 'next/link';
-import { EL_HEX } from '@/lib/preview';
-import { sealSvg } from '@/lib/seal';
-import RiteProgress from '@/app/_components/RiteProgress';
-import DateSelect from '@/app/_components/DateSelect';
-import SiteTop from '@/app/_components/SiteTop';
-import { shareLink } from '@/lib/share-client';
 
-const CEO_STEPS = [
-  '삼주(三柱) 구성: 년·월·일',
-  '여섯 부호 추출: 오행·음양·십성·신살',
-  '국내외 거장 111인 명식과 대조',
-];
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import SiteTop from '@/app/_components/SiteTop';
+import { TigerScene, TigerLoader, LuckyCoin } from '@/app/_components/TigerMotion';
+import CeoRoleReading, { type CeoBirth } from '@/app/_components/CeoRoleReading';
+import { readBirthPass } from '@/lib/birth-pass';
+import type { CeoRoleIntro } from '@/lib/interpretation-copy';
+import type { TyPick, shortlist } from '@/lib/tycoon';
+import { birthDateError, readNumericBirth, relatedSolarDate } from '@/lib/reading-input';
+import { kstYmd } from '@/lib/kst';
+import { EL_HEX } from '@/lib/preview';
+import { shareLink } from '@/lib/share-client';
+import { gaEvent } from '@/lib/ga';
+import { josa } from '@/lib/josa';
+import './twin.css';
 
 type Twin = {
+  input: CeoBirth; type: string; typeDesc: string; way: string;
+  myPills: string; myDist: number[]; me: number;
   leadership: { delegation: CeoRoleIntro };
-  input: CeoBirth;
-  type: string; typeDesc: string; good: string; risk: string; way: string; me: number;
-  myeong: string; user: string; biz: string; hope: string;
-  myPills: string; myDist: number[]; level: 'twin' | 'near' | 'none'; count: number; matched: string[];
-  tycoon: { name: string; en: string; co: string; born: string }; tyPills: string; tyEl: number;
-  tyDist: number[]; story: string;
-  profile: { rep: string; field: string; life: string; scale: string; arc: string } | null;
+  picks: ReturnType<typeof shortlist>;
 };
-const ELC = ['木', '火', '土', '金', '水'];
-// 닮은 결 풀이 — 겹치는 부호(matched)를 성향 언어로 옮긴다 ("오 나랑 이래서 비슷하네")
-const EL_KO: Record<string, string> = { '木': '나무', '火': '불', '土': '흙', '金': '쇠', '水': '물' };
-const ILGAN_TRAIT: Record<string, string> = { '木': '맨땅에서 판을 세우는 개척 기질', '火': '사람을 끌어모으고 판을 달구는 추진 기질', '土': '신용으로 오래 버티는 뚝심', '金': '군더더기 없이 끊고 매듭짓는 결단', '水': '흐름을 읽어 파고드는 지략' };
-const STRONG_TRAIT: Record<string, string> = { '木': '뻗어나가는 추진력', '火': '사람을 끄는 표현력', '土': '버티는 무게', '金': '끊는 결단력', '水': '읽는 지혜' };
-const WEAK_TRAIT: Record<string, string> = { '木': '새로 뻗을 활로', '火': '드러내고 알리는 힘', '土': '든든한 기반과 안정', '金': '칼같은 매듭', '水': '물러설 여유' };
-const SIP_TRAIT: Record<string, string> = { '비겁': '남에게 기대지 않고 스스로 짊어지는', '식상': '통찰과 결과물로 승부하는', '재성': '실리를 현실로 쥐는', '관성': '무게를 견디며 이끄는', '인성': '신중히 쌓고 인정으로 지키는' };
-const SINSAL_TRAIT: Record<string, string> = { '괴강살': '남다른 카리스마와 극단의 승부 기질', '백호살': '강렬한 돌파력', '양인살': '칼 같은 결단과 승부욕', '천을귀인': '위기에 귀인이 드는 복', '현침살': '바늘처럼 예리한 통찰', '역마살': '끊임없이 움직이는 확장성', '화개살': '남다른 독창적 사유' };
-function explainMatch(m: string): [string, string] {
-  if (m.startsWith('일간 ')) { const e = m.slice(3); return ['타고난 본질', `두 분 다 ${EL_KO[e] || ''}(${e})의 명: ${ILGAN_TRAIT[e] || '같은 뿌리의 기질'}이 뼛속에 같습니다`]; }
-  if (m === '양간') return ['기질의 음양', '드러내고 밀어붙이는 양(陽)의 기질이 같습니다'];
-  if (m === '음간') return ['기질의 음양', '안으로 벼리고 신중히 움직이는 음(陰)의 기질이 같습니다'];
-  if (m.startsWith('강한 ')) { const e = m.slice(3); return ['무기가 같음', `둘 다 ${e} 기운이 강해: ${STRONG_TRAIT[e] || '같은 힘'}이 무기입니다`]; }
-  if (m.endsWith(' 부족')) { const e = m.slice(0, -3); return ['함께 보완할 방향', `두 명식에서 ${e}의 비중이 상대적으로 작습니다. 기운이 전혀 없다는 뜻은 아니며, ${WEAK_TRAIT[e] || '해당 기운'}을 보완할 방향으로 참고하세요.`]; }
-  if (m.endsWith(' 주도')) { const s = m.slice(0, -3); return ['생각의 결', `주도하는 기운이 같은 ${s}: ${SIP_TRAIT[s] || '같은'} 방식으로 판단하고 결정합니다`]; }
-  return ['특수 부호', SINSAL_TRAIT[m] ? `똑같이 ${m}이 앉아: ${SINSAL_TRAIT[m]}을 타고났습니다` : `같은 특수 부호 ${m}을 지녔습니다`];
+type Pool = keyof Twin['picks'];
+const pools = { all: '전체', korea: '국내', global: '해외', challenge: '친구의 인물' };
+const LV = (level: TyPick['level']) => level === 'twin' ? '닮은 사주' : level === 'near' ? '가까운 사주' : '사주 비교';
+const questions = [
+  ['새 판을 짠다', '첫 고객에게 만들고 싶은 결과를 한 장으로 그려 보여 주세요.', '새 일을 맡기 전에 기존 주문의 납기는 누가 챙길까요?'],
+  ['사람을 설득한다', '첫 설명을 들은 사람이 어떤 말에 반응했는지 기록해 보세요.', '열기를 실제 주문으로 이어갈 다음 약속이 정해졌나요?'],
+  ['기존 고객을 챙긴다', '다시 주문한 이유를 물어보세요. 다음 상품의 첫 단서가 될 수 있어요.', '오래된 고객에게도 지금의 원가를 반영한 가격을 받고 있나요?'],
+  ['조건부터 살핀다', '협상 중 바꿀 수 있는 조건과 꼭 지킬 조건을 하나씩 정해 두세요.', '가격을 조정하는 대신 납기나 수량을 바꿀 여지도 있나요?'],
+  ['다른 길을 찾는다', '고객이 이미 써 본 방법을 물어보세요. 불편했던 지점이 내 제안의 출발점이에요.', '후보를 더 찾는 동안 첫 제안에 답할 시한을 놓치고 있지는 않나요?'],
+];
+
+function Evidence({ item, data }: { item: TyPick; data: Twin }) {
+  const same = item.rows.filter(r => r.same);
+  const diff = item.rows.find(r => !r.same && r.me !== r.them);
+  const delta = data.myDist.map((n, i) => Math.abs(n - item.tyDist[i]));
+  const i = delta.indexOf(Math.max(...delta));
+  return <section className="tw-proof">
+    <h2>어디가 닮았을까?</h2>
+    <p>{same.length ? <><b>{same.map(r => r.label).join('·')}</b>에서 공통점이 보여요. </> : '여섯 항목에 공통점은 없어요. '}
+      {delta[i] ? <>가장 큰 차이 중 하나는 <b>{'목화토금수'[i]}</b> 기운이에요. 나는 {data.myDist[i]}자리, 상대는 {item.tyDist[i]}자리예요.</> :
+        diff ? <>{diff.label} 항목에서 나는 {diff.me}, 상대는 {diff.them}으로 갈려요.</> : '여섯 글자에 담긴 오행의 개수도 모두 같아요.'}</p>
+    <table><caption>두 사람의 사주 비교</caption>
+      <thead><tr><th scope="col">비교 항목</th><th scope="col">나</th><th scope="col">{item.name}</th></tr></thead>
+      <tbody>{item.rows.map(r => <tr key={r.key} className={r.same ? 'shared' : ''}>
+        <th scope="row">{r.label}{r.same && <span aria-label="공통"> ✓</span>}</th><td>{r.me}</td><td>{r.them}</td>
+      </tr>)}</tbody>
+    </table>
+    <details><summary>여섯 항목과 순위를 정하는 법</summary>
+      <p>공개 출생일을 바탕으로 두 사람 모두 연·월·일 세 기둥만 비교해요. 일간의 오행과 음양, 가장 많고 적은 오행, 일간을 제외한 주요 십성은 동률인 항목까지 같아야 한 점이에요. 신살은 하나 이상 겹쳐야 한 점이에요.</p>
+      <p>일치 수가 같으면 공동 순위예요. 오행별 개수 차이의 합이 작은 순서로 세 명까지 보여드려요. 국내·해외를 골라도 표시한 순위는 전체 {item.total}명 기준이에요. 인물의 실제 성격이나 성공 가능성을 뜻하지 않아요.</p>
+    </details>
+  </section>;
 }
 
-const LV = (l: Twin['level']) => (l === 'twin' ? '닮은 사주' : l === 'near' ? '가까운 사주' : '결이 비슷한 사주');
-// 받침 유무로 와/과 조사 선택
-const gwa = (s: string) => { const ch = (s || '').charCodeAt((s || '').length - 1); if (ch < 0xAC00 || ch > 0xD7A3) return '과'; return (ch - 0xAC00) % 28 ? '과' : '와'; };
-
-export default function CeoTwin() {
-  const [f, setF] = useState({ name: '', birth: '', cal: 'solar' as 'solar' | 'lunar', leap: false });
-  const [res, setRes] = useState<Twin | null>(null);
+export default function CeoTwin({ names }: { names: Record<string,string> }) {
+  const [digits, setDigits] = useState('');
+  const [lunar, setLunar] = useState(false);
+  const [leap, setLeap] = useState(false);
+  const [data, setData] = useState<Twin | null>(null);
+  const [pool, setPool] = useState<Pool>('all');
+  const [choice, setChoice] = useState(0);
+  const [habit, setHabit] = useState<number | null>(null);
+  const [challenge, setChallenge] = useState('');
   const [busy, setBusy] = useState(false);
-  const [prog, setProg] = useState(false);
   const [err, setErr] = useState('');
-  const set = (k: string, v: any) => setF(s => ({ ...s, [k]: v }));
-  const seg = (on: boolean) => 'seg-b' + (on ? ' on' : '');
+  const started = useRef(false);
+  const result = useRef<HTMLElement>(null);
+  const list = data && (pool === 'challenge' ? (data.picks.challenge ? [data.picks.challenge] : []) : data.picks[pool]);
+  const selected = list?.[choice];
+  const res = data && selected && { ...data, ...selected, tyEl: selected.el, tyPills: selected.pills };
+  const total = Object.keys(names).length;
 
-  async function run() {
-    setErr('');
-    if (!f.birth) { setErr('생년월일을 넣어주세요.'); return; }
-    setBusy(true); setRes(null); setProg(true);
+  async function run(input: CeoBirth, target = challenge) {
+    const invalid = birthDateError(input.birth, input.cal, input.leap);
+    if (invalid || relatedSolarDate(input.birth, input.cal, input.leap) > kstYmd()) {
+      setErr(!input.birth ? '생년월일을 숫자 8자리로 입력해 주세요.' : invalid || '오늘까지의 생년월일을 입력해 주세요.');
+      return;
+    }
+    setBusy(true); setErr('');
     try {
-      const minWait = new Promise(r => setTimeout(r, 3400)); // 리추얼(도장 연출) 최소 상영: 천천히 각인
-      const r = await fetch('/api/twin', { method: 'POST', body: JSON.stringify({ birth: f.birth, cal: f.cal, leap: f.leap }) });
+      const { birth, cal, leap, city, time } = input;
+      const r = await fetch('/api/twin', { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ birth, cal, leap, time, city, target }) });
       if (!r.ok) throw new Error();
-      const j = await r.json();
-      await minWait;
-      setRes({ ...j, input: f });
-      setTimeout(() => document.getElementById('twinres')?.scrollIntoView({ behavior: 'smooth' }), 60);
-    } catch { setErr('결과를 뽑는 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.'); }
-    finally { setBusy(false); setProg(false); }
+      const response = await r.json();
+      setChoice(0); setHabit(null); setPool(response.picks.challenge ? 'challenge' : 'all');
+      setData({ ...response, input });
+      gaEvent('founder_result', { entry: response.picks.challenge ? 'challenge' : 'test' });
+    } catch { setErr('비교 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); }
+    finally { setBusy(false); }
   }
 
-  const shareText = res
-    ? `[낙찰사주] 나는 ${res.type}: 세계 거장 중 ${res.tycoon.name}${gwa(res.tycoon.name)} ${LV(res.level)}래요${res.count ? ` (겹치는 부호 ${res.count}가지)` : ''}. 대표님도 한번 보시죠:`
-    : '';
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const key = new URLSearchParams(location.search).get('challenge');
+    if (key && Object.prototype.hasOwnProperty.call(names, key)) { setChallenge(key); return; }
+    const input = readBirthPass(location.search);
+    if (input) {
+      setDigits(readNumericBirth(input.birth).digits); setLunar(input.cal === 'lunar'); setLeap(input.leap);
+      void run(input);
+    }
+  }, []);
+  useEffect(() => {
+    if (data) { result.current?.focus({ preventScroll: true }); result.current?.scrollIntoView({ block: 'start' }); }
+  }, [data]);
 
-  // 결과 카드 이미지 생성 (캔버스) — 카톡/인스타 공유용 세로 카드
+  const shareText = res ? `[낙찰사주] 내 사주는 ${res.name}${josa(res.name,'와')} 여섯 항목 중 ${res.count}개가 겹쳤어요. 당신은 몇 개나 닮았을까요?` : '';
   async function drawCard(): Promise<Blob | null> {
     if (!res) return null;
     const W = 1080, H = 1350, cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const x = cv.getContext('2d'); if (!x) return null;
-    try { await (document as any).fonts?.ready; } catch {}
-    const serif = '"Noto Serif KR", serif', sans = '"Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif';
-    // 배경(먹빛)
-    x.fillStyle = '#181b21'; x.fillRect(0, 0, W, H);
-    x.fillStyle = 'rgba(255,255,255,.03)'; x.font = `900 620px ${serif}`; x.textAlign = 'right';
-    x.fillText('士', W + 40, H - 30);
-    x.textAlign = 'left';
+    const tiger = new Image();
+    tiger.src = '/tiger/team.webp';
+    await Promise.allSettled([document.fonts.load('80px Jua'), document.fonts.load('700 32px "Pretendard GOV"'), tiger.decode()]);
+    const serif = 'Jua, serif', sans = '"Pretendard GOV", sans-serif';
+    x.fillStyle = '#ffdf76'; x.fillRect(0, 0, W, H);
+    if (tiger.naturalWidth) {
+      x.save();
+      roundRect(x, 665, 200, 345, 230, 48); x.clip();
+      x.drawImage(tiger, 665, 200, 345, 230); x.restore();
+    }
     const cx = 84;
     // 상단 브랜드/키커
-    x.fillStyle = '#d8b25f'; x.font = `700 30px ${sans}`;
-    x.fillText('運  七  技  三', cx, 130);
-    x.fillStyle = '#9298a4'; x.font = `600 26px ${sans}`; x.textAlign = 'right';
-    x.fillText('낙찰사주 · 會社 사주', W - cx, 130); x.textAlign = 'left';
+    x.fillStyle = '#b83516'; x.font = `38px ${serif}`;
+    x.fillText('낙찰사주', cx, 130);
+    x.fillStyle = '#553c2b'; x.font = `600 26px ${sans}`; x.textAlign = 'right';
+    x.fillText('대표와 회사의 사주', W - cx, 130); x.textAlign = 'left';
     x.strokeStyle = '#a5862f'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, 165); x.lineTo(cx + 70, 165); x.stroke();
     // 타이틀
-    x.fillStyle = '#f2ede0'; x.font = `700 44px ${sans}`;
-    x.fillText('나와 닮은 세계적 CEO', cx, 250);
+    x.fillStyle = '#103f72'; x.font = `700 44px ${sans}`;
+    x.fillText('내 사주와 닮은 사업가', cx, 250);
     // 유형(대형)
-    x.fillStyle = '#d8b25f'; x.font = `900 150px ${serif}`;
-    x.fillText(res.type, cx, 420);
-    x.fillStyle = '#c9cdd6'; x.font = `500 34px ${sans}`;
-    x.fillText(`${res.typeDesc} 그릇`, cx, 480);
+    x.fillStyle = '#b83516'; x.font = `112px ${serif}`;
+    x.fillText(res.type, cx, 400, 550);
+    x.fillStyle = '#301d10'; x.font = `500 34px ${sans}`;
+    x.fillText(`${res.typeDesc} 대표`, cx, 485, 910);
     // 닮은 CEO 카드
     const cardY = 540, cardH = 300;
-    x.fillStyle = '#20242c'; roundRect(x, cx, cardY, W - cx * 2, cardH, 26); x.fill();
+    x.fillStyle = '#fff7e3'; roundRect(x, cx, cardY, W - cx * 2, cardH, 26); x.fill();
     const face = 200, fx = cx + 40, fy = cardY + 50;
     x.fillStyle = EL_HEX[res.tyEl] || '#8a8270'; roundRect(x, fx, fy, face, face, 24); x.fill();
     x.fillStyle = '#fff'; x.font = `900 92px ${serif}`; x.textAlign = 'center';
     x.fillText(res.tyPills, fx + face / 2, fy + face / 2 + 34);
     x.textAlign = 'left';
     const tx = fx + face + 44;
-    x.fillStyle = '#d8b25f'; x.font = `700 30px ${sans}`;
+    x.fillStyle = '#b83516'; x.font = `38px ${serif}`;
     x.fillText(LV(res.level), tx, cardY + 70);
-    x.fillStyle = '#f4efe3'; x.font = `800 62px ${serif}`;
-    x.fillText(res.tycoon.name, tx, cardY + 150);
-    x.fillStyle = '#9298a4'; x.font = `600 30px ${sans}`;
-    x.fillText(res.tycoon.en, tx, cardY + 200);
-    x.fillStyle = '#c98b4a'; x.font = `700 30px ${sans}`;
-    x.fillText(res.tycoon.co, tx, cardY + 246);
+    x.fillStyle = '#301d10'; x.font = `800 62px ${serif}`;
+    x.fillText(res.tycoon.name, tx, cardY + 150, 587);
+    x.fillStyle = '#553c2b'; x.font = `600 30px ${sans}`;
+    x.fillText(res.tycoon.en, tx, cardY + 200, 587);
+    x.fillStyle = '#773720'; x.font = `38px ${serif}`;
+    x.fillText(res.tycoon.co, tx, cardY + 246, 587);
     // 겹치는 부호 칩
     let chy = cardY + cardH + 80, chx = cx;
     x.font = `700 32px ${sans}`;
     if (res.count) {
-      x.fillStyle = '#9298a4'; x.fillText(`겹치는 명식 부호 ${res.count}가지`, cx, chy); chy += 60;
+      x.fillStyle = '#553c2b'; x.fillText(`겹치는 명식 부호 ${res.count}가지`, cx, chy); chy += 60;
     }
     for (const m of res.matched.slice(0, 4)) {
-      const w = x.measureText(m).width + 56;
-      x.fillStyle = '#2a2b26'; roundRect(x, chx, chy - 42, w, 60, 30); x.fill();
+      const w = Math.min(W - cx * 2, x.measureText(m).width + 56);
+      if (chx + w > W - cx) { chx = cx; chy += 78; }
+      if (chy > H - 235) break;
+      x.fillStyle = '#fff7e3'; roundRect(x, chx, chy - 42, w, 60, 30); x.fill();
       x.strokeStyle = '#a5862f'; x.lineWidth = 2; roundRect(x, chx, chy - 42, w, 60, 30); x.stroke();
-      x.fillStyle = '#e7cf95'; x.fillText(m, chx + 28, chy);
+      x.fillStyle = '#301d10'; x.fillText(m, chx + 28, chy, w - 56);
       chx += w + 18;
       if (chx > W - cx - 200) { chx = cx; chy += 78; }
     }
     // 푸터
-    x.fillStyle = '#f2ede0'; x.font = `800 40px ${serif}`;
-    x.fillText('나와 닮은 CEO 찾기: 낙찰사주', cx, H - 150);
-    x.fillStyle = '#7f786c'; x.font = `500 26px ${sans}`;
+    x.fillStyle = '#103f72'; x.font = `800 40px ${serif}`;
+    x.fillText('낙찰사주 · 나와 닮은 CEO 찾기', cx, H - 150);
+    x.fillStyle = '#5c3816'; x.font = `500 26px ${sans}`;
     x.fillText('공개 출생일 기준 · 생시 미상(삼주) · 재미로 보는 유형 비교', cx, H - 100);
     return await new Promise<Blob | null>(r => cv.toBlob(b => r(b), 'image/png', 0.95));
   }
 
   async function share(copyOnly = false) {
     if (!res) return;
-    const url = `${location.origin}/ceo`;   // 이미지 카드 대신 URL(링크) 공유: 받은 사람이 열어 '나도 보기'
+    const url = `${location.origin}/ceo?challenge=${encodeURIComponent(res.slug)}`;
+    gaEvent('founder_share_start', { mode: copyOnly ? 'copy' : 'share' });
     await shareLink({ title: '낙찰사주 · 나와 닮은 CEO', text: shareText, url }, copyOnly);
   }
 
   async function saveImage() {
     const blob = await drawCard(); if (!blob) return;
+    gaEvent('founder_card_save');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'nakchal-ceo.png'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  return (
-    <div className="app">
-      <SiteTop />
-      <div className="hero">
-        <h1>나와 닮은<br />세계적 CEO는?</h1>
-        <p style={{ color: '#c3cfe3', marginTop: 10, fontSize: 13, lineHeight: 1.7 }}>
-          생년월일만 넣으면 30초. 잡스·록펠러·샤넬… 국내외 거장 111인 중<br />당신의 사주와 가장 닮은 대표를 찾아 드립니다. <b style={{ color: 'var(--gold2)' }}>무료</b>
-        </p>
-        <p style={{ marginTop: 8 }}><Link href="/" style={{ color: '#c3cfe3', textDecoration: 'underline' }}>← 홈으로</Link></p>
-      </div>
-
-      <div className="wrap">
-        {!res && (<>
-        <div className="card">
-          <label>성함 <span className="opt">(선택)</span></label>
-          <input value={f.name} maxLength={12} aria-label="성함" placeholder="예) 홍길동" onChange={e => set('name', e.target.value)} />
-          <label>달력</label>
-          <div className="seg">
-            <button className={seg(f.cal === 'solar')} onClick={() => set('cal', 'solar')}>양력</button>
-            <button className={seg(f.cal === 'lunar')} onClick={() => set('cal', 'lunar')}>음력</button>
+  function reset() {
+    setData(null); setDigits(''); setLunar(false); setLeap(false); setChallenge(''); setErr('');
+    window.history.replaceState(null,'',location.pathname);
+    window.scrollTo(0,0);
+  }
+  return <div className="app twins">
+    <SiteTop />
+    <main className="tw-main" ref={result} tabIndex={-1}>
+      {busy ? <TigerLoader match label={`사업가 ${total}명의 사주와 비교하고 있어요`} /> :
+        !res || !list ? <div className="tw-entry">
+          <header>
+            <span className="tw-tag">복호랑이의 사업가 테스트</span>
+            <h1>{challenge ? <>{names[challenge]}<br/>나도 닮았을까?</> : <>내 사주와 닮은<br/><em>사업가</em>는 누구?</>}</h1>
+            <TigerScene mood="match" />
+            <p>정주영, 샤넬, 스티브 잡스…<br/>국내외 {total}명 중 나와 닮은 <b>세 명</b>을 찾아봐요.</p>
+          </header>
+          <form onSubmit={e => { e.preventDefault(); void run({ birth: readNumericBirth(digits).date, cal: lunar ? 'lunar' : 'solar', leap: lunar && leap }); }}>
+            <label htmlFor="twin-birth">생년월일</label>
+            <div className="tw-toggle">{['양력','음력'].map((x,i) => <button type="button" key={x} aria-pressed={lunar === !!i} onClick={() => {setLunar(!!i); setLeap(false); setErr('');}}>{x}</button>)}</div>
+            {lunar && <div className="tw-toggle">{['평달','윤달'].map((x,i) => <button type="button" key={x} aria-pressed={leap === !!i} onClick={() => {setLeap(!!i);setErr('');}}>{x}</button>)}</div>}
+            <input id="twin-birth" inputMode="numeric" autoComplete="off" placeholder="예) 19880521" value={digits} onChange={e => { setDigits(readNumericBirth(e.target.value).digits); setErr(''); }} />
+            {err && <p className="tw-error" role="alert">{err}</p>}
+            <button className="tw-primary" type="submit">{challenge ? '친구와 같은 인물로 비교하기' : '닮은 사업가 3명 무료로 보기'} →</button>
+            <small>가입 없이 무료 · 태어난 시간은 몰라도 돼요</small>
+          </form>
+        </div> : <>
+          <header className="tw-heading"><span className="tw-tag">{res.myPills} 일주 · {res.type}</span>
+            <h1>나와 닮은 사업가</h1>
+          </header>
+          <div className="tw-toggle" role="group" aria-label="비교할 사업가">
+            {(Object.keys(pools) as Pool[]).map(k => (k !== 'challenge' || res.picks.challenge) &&
+              <button key={k} aria-pressed={pool===k} onClick={() => {setChoice(0);setPool(k);}}>{pools[k]}</button>)}
           </div>
-          {f.cal === 'lunar' && (
-            <div className="seg" style={{ marginTop: 8 }}>
-              <button className={seg(!f.leap)} onClick={() => set('leap', false)}>평달</button>
-              <button className={seg(f.leap)} onClick={() => set('leap', true)}>윤달</button>
-            </div>
-          )}
-          <label>생년월일</label>
-          <DateSelect value={f.birth} onChange={v => set('birth', v)} cal={f.cal} leap={f.leap} yearFrom={1930} yearTo={2012} />
-          <div className="note">※ 태어난 시간은 몰라도 됩니다(삼주 기준). 닮은 유형만 보는 재미용입니다.</div>
-        </div>
-
-        <button className="go" onClick={run} disabled={busy}>{busy ? '거장 111인과 견주는 중…' : '나와 닮은 CEO 찾기 →'}</button>
-        {err && <div className="errbox">{err}</div>}
-        </>)}
-        {res && (
-          <button className="reinput no-print" onClick={() => { setRes(null); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 30); }}>← 다시 찾기</button>
-        )}
-
-        {res && (
-          <div id="twinres" style={{ marginTop: 8 }}>
-            {/* 1막: 거장의 명(命): 명리학 기반 칭찬일색 */}
-            <div className="ceoreveal">
-              <video autoPlay muted loop playsInline><source src="/ceoreveal.mp4" type="video/mp4" /></video>
-              <span className="crlab">鏡 · 거울에 비추다</span>
-            </div>
-            <div className="twinlead" style={{ marginTop: 4 }}>
-              대표님의 명을 국내외 거장 111인과 견줬습니다.<br />
-              가장 <b>{LV(res.level)}</b>는 이 사람: <b>{res.tycoon.name}</b>입니다.
-            </div>
-            <div className="sealcmp"><div className="scin">
-              <div className="scside"><div className="scwrap" dangerouslySetInnerHTML={{ __html: sealSvg(res.myDist, res.myPills?.[0] || ELC[res.me], 132) }} /><div className="scnm">대표님</div><div className="scr">{ELC[res.me]} 기운</div></div>
-              <div className="scmid"><div className="scpct">{res.count ? Math.round(52 + res.count / 6 * 46) : 68}<em>%</em></div><div className="scpl">닮음</div></div>
-              <div className="scside"><div className="scwrap" dangerouslySetInnerHTML={{ __html: sealSvg(res.tyDist, res.tyPills?.[0] || ELC[res.tyEl], 132) }} /><div className="scnm">{res.tycoon.name}</div><div className="scr">{ELC[res.tyEl]} 기운</div></div>
-            </div><div className="sccap">얼굴이 아니라 <b>명식(命式)의 문양</b>입니다. 두 인장의 오행 비율이 이만큼 겹칩니다</div></div>
-            <div className="twincard">
-              <div className="tface" style={{ background: EL_HEX[res.tyEl] }}>{res.tyPills}</div>
-              <div className="tinfo">
-                <div className="tnm">{res.tycoon.name}</div>
-                <div className="ten">{res.tycoon.en}</div>
-                <div className="tco">{res.tycoon.co}</div>
-              </div>
-            </div>
-
-            <CeoRoleReading input={res.input} intro={res.leadership.delegation} ceo={res.tycoon.name}
-              commonSign={res.matched.find(s => s.endsWith(' 주도')) ?? res.matched[0]} />
-
-            {/* 거장 프로필: 상징·분야·전성기 규모·연혁 (이미지처럼 각인) */}
-            {res.profile && (
-              <div className="typrof">
-                <div className="tprep">“{res.profile.rep}”</div>
-                <div className="tpmeta">
-                  <span className="tpm"><i>분야</i>{res.profile.field}</span>
-                  <span className="tpm"><i>활동</i>{res.profile.life}</span>
-                </div>
-                <div className="tpscale">
-                  <span className="tpsl">전성기 · 이룬 것</span>
-                  <p>{res.profile.scale}</p>
-                </div>
-                <div className="tparc">
-                  <span className="tpsl">연혁</span>
-                  <p>{res.profile.arc}</p>
-                </div>
-              </div>
-            )}
-
-            <div className="myeong">
-              <div className="myl">{res.type}: {res.typeDesc} 명</div>
-              <p>{res.myeong}</p>
-              <p className="mys">이 거장을 일으킨 것은 재능이나 운이 아니라 <b>바로 이 명</b>이었습니다. <b>{res.tycoon.name}</b>: {res.story}</p>
-              <p className="mys2">맨손에서 시작해 <b>무(無)에서 유(有)를 이룬 사람</b>. 그 뿌리에 있던 기운이, 지금부터 말씀드릴 대표님의 여덟 글자와 같은 것입니다.</p>
-            </div>
-
-            {/* 2막: 근거: 명식 대조 (오행이 몇 자씩) */}
-            <div className="distcmp">
-              <div className="dch">명식 대조 <small>삼주 기준: 오행이 몇 자씩 앉았는가</small></div>
-              <div className="dcg">
-                <span className="dcl" />
-                {ELC.map((e, i) => <span key={i} className="dce" style={{ color: EL_HEX[i] }}>{e}</span>)}
-                <span className="dcl">대표님</span>
-                {res.myDist.map((n, i) => <span key={i} className={'dcn' + (n === 0 ? ' zero' : '')}>{n}</span>)}
-                <span className="dcl">{res.tycoon.name.length > 5 ? res.tycoon.name.slice(0, 5) + '…' : res.tycoon.name}</span>
-                {res.tyDist.map((n, i) => <span key={i} className={'dcn' + (n === 0 ? ' zero' : '')}>{n}</span>)}
-              </div>
-              <p className="dcs">
-                이렇게 놓고 보면 두 명식은 <b>{res.matched.join(' · ')}</b>{res.count ? ` · 여섯 부호 중 ${res.count}가지가 겹칩니다.` : '에서 결이 닿습니다.'}
-              </p>
-            </div>
-            {res.matched.length > 0 && (
-              <div className="twinchips">{res.matched.map((m, i) => <span key={i} className="twc">{m}</span>)}</div>
-            )}
-
-            {/* 왜 닮았나: 겹치는 부호를 성향으로 풀어, "오 나랑 이래서 비슷하네"를 만든다 */}
-            {res.matched.length > 0 && (
-              <div className="whymatch">
-                <div className="wmh">왜 닮았나: 겹치는 결(結)</div>
-                {res.matched.map((m, i) => { const [k, v] = explainMatch(m); return (
-                  <div key={i} className="wmrow"><span className="wmk">{k}</span><span className="wmv">{v}</span></div>
-                ); })}
-                <p className="wmsum">그래서 대표님과 <b>{res.tycoon.name}</b>은 <b>같은 자리에서 강하고, 같은 자리에서 비고, 같은 방식으로 판단</b>합니다. 사주가 닮으면: 세상을 보는 눈과 결정하는 습관이 닮습니다. 생각이 비슷하게 느껴지셨다면, 그건 우연이 아닙니다.</p>
-              </div>
-            )}
-
-            <div className="sharewrap">
-              <button className="sharebtn primary" onClick={() => share()}>결과 링크 공유<span style={{ fontWeight: 500, fontSize: 13, display: 'block', marginTop: 2 }}>카카오톡 · 문자</span></button>
-              <button className="sharebtn" onClick={() => share(true)}>링크 복사</button>
-              <button className="sharebtn" onClick={saveImage}>카드 저장<span style={{ fontWeight: 500, fontSize: 13, display: 'block', marginTop: 2 }}>이미지 파일</span></button>
-            </div>
-
-            <p className="twinnote" style={{ marginTop: 14 }}>
-              ※ 인물 명식은 널리 공개된 출생일 기준이며 생시(生時)는 미상이라 삼주로만 계산했습니다. 명식의 구조를 견준 재미용 유형 비교로, 그분들의 삶이나 대표님의 운을 단정하는 것이 아닙니다.
-            </p>
+          <div className="tw-picks" role="group" aria-label="인물 선택">
+            {list.map((item,i) => <button key={item.slug} aria-pressed={choice===i} onClick={() => setChoice(i)}>
+              <span>{item.tycoon.co.split(' · ')[0]}</span><b>{item.name}</b>
+            </button>)}
           </div>
-        )}
-        <div className="note" style={{ textAlign: 'center', marginTop: 10 }}>※ 재미로 보는 명리 기반 참고 정보.</div>
-      </div>
-      <RiteProgress open={prog} title="거장 111인과 견줍니다" steps={CEO_STEPS} stepMs={950} />
-    </div>
-  );
+          <article key={res.slug} className="tw-reveal" aria-live="polite">
+            <div className="tw-person">
+              <TigerScene mood="celebrate"/>
+              <div><small>전체 {res.total}명 중 {res.rank}위 · 공통 {res.count}/6</small>
+                <h2>{res.name}</h2><p>{res.tycoon.co} · {res.tyPills} 일주</p></div>
+            </div>
+            {res.profile && <b className="tw-rep">{res.profile.rep}</b>}
+            <p>{res.story}</p>
+            <Link href={'/ceo/' + encodeURIComponent(res.slug)}>{res.name} 사주와 이야기 →</Link>
+          </article>
+          {pool === 'challenge' && <button className="tw-primary" onClick={() => setPool('all')}>내 사주와 가장 닮은 세 명 보기 →</button>}
+          <div className="tw-actions">
+            <button onClick={() => share()}>친구에게 도전</button>
+            <button onClick={() => share(true)}>링크 복사</button>
+            <button onClick={saveImage}>카드 저장</button>
+          </div>
+          <small>공유할 때 내 생년월일은 포함되지 않아요.</small>
+          <Evidence key={res.slug + '-proof'} item={res} data={res}/>
+          <section className="tw-quiz">
+            <span className="tw-tag"><LuckyCoin /> 내 사업 감각 확인하기</span>
+            <h2>큰 주문이 들어왔다!<br/>내가 가장 먼저 하는 일은?</h2>
+            <div>{questions.map(([q],i) => <button key={i} aria-pressed={i===habit} onClick={() => setHabit(i)}>{q}</button>)}</div>
+            {habit !== null && <div className="tw-answer" key={habit} aria-live="polite">
+              <b>{habit===res.me ? `${res.type}의 기질과 통하네요` : `${res.type}에 다른 강점도 보이네요`}</b>
+              <p>{questions[habit][1]}</p><p>{questions[habit][2]}</p>
+              <small>이 선택은 사주 비교 순위에 영향을 주지 않아요.</small>
+            </div>}
+          </section>
+          <CeoRoleReading input={res.input} intro={res.leadership.delegation} ceo={res.name}
+            commonSign={res.matched.find(s => s.endsWith(' 주도')) ?? res.matched[0]} />
+          <button className="tw-retry" onClick={reset}>다른 생년월일로 다시 찾기</button>
+        </>}
+    </main>
+  </div>;
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {

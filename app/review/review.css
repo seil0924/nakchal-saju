@@ -1,55 +1,56 @@
 /* app/review/review.css — 이용 후기. 폼도 목록도 서버가 그린다(JS 없이 동작). */
 
-.rvform { display: flex; flex-direction: column; gap: 12px; }
-.rvform label { font-size: 13px; font-weight: 700; color: #57523f; display: block; margin-bottom: 5px; }
+.rvform { display: flex; flex-direction: column; gap: var(--krds-gap-4); }
+.rvform label { font-size: var(--krds-pc-font-size-body-xsmall); font-weight: var(--krds-font-weight-bold); color: var(--krds-color-light-gray-70); display: block; margin-bottom: var(--krds-number-4); }
 .rvform input[type="text"], .rvform textarea, .rvform select {
-  width: 100%; padding: 12px 13px; font-size: 15px; color: #26231c; font-family: inherit;
-  background: #fff; border: 1px solid #e6e8ea; border-radius: 11px;
+  width: 100%; padding: var(--krds-padding-5) var(--krds-padding-5); font-size: var(--krds-pc-font-size-body-small); color: var(--krds-color-light-gray-90); font-family: inherit;
+  background: var(--krds-color-light-gray-0); border: 1px solid var(--krds-color-light-gray-10); border-radius: var(--krds-radius-xlarge1);
 }
-.rvform textarea { min-height: 118px; resize: vertical; line-height: 1.7; }
+.rvform textarea { min-height: 118px; resize: vertical; line-height: var(--krds-line-height-base); }
 .rvform input:focus, .rvform textarea:focus, .rvform select:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
 .rvhp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* 별점 — 라디오를 눌러도 되고 키보드로도 고를 수 있게 남겨 둔다 */
-.rvstars { display: flex; gap: 6px; }
+.rvstars { display: flex; gap: var(--krds-number-4); }
 .rvstars label {
+  position: relative;
   flex: 1; text-align: center; cursor: pointer; margin: 0;
-  border: 1px solid #e6e8ea; border-radius: 10px; padding: 9px 0; background: #fff;
-  font-size: 13px; font-weight: 700; color: #57523f;
+  border: 1px solid var(--krds-color-light-gray-10); border-radius: var(--krds-radius-large1); padding: var(--krds-padding-4) 0; background: var(--krds-color-light-gray-0);
+  font-size: var(--krds-pc-font-size-body-xsmall); font-weight: var(--krds-font-weight-bold); color: var(--krds-color-light-gray-70);
 }
-.rvstars input { position: absolute; opacity: 0; width: 0; height: 0; }
+.rvstars input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .rvstars input:checked + span { color: var(--navy); }
 .rvstars label:has(input:checked) { border-color: var(--navy); background: var(--c-soft); }
 .rvstars label:focus-within { outline: 2px solid var(--navy); outline-offset: 1px; }
 
 .rvgo {
-  width: 100%; padding: 14px; border: 0; border-radius: 12px; cursor: pointer;
-  background: var(--navy); color: #fff; font-size: 15px; font-weight: 800; font-family: inherit;
+  width: 100%; padding: var(--krds-padding-6); border: 0; border-radius: var(--krds-radius-xlarge1); cursor: pointer;
+  background: var(--navy); color: var(--krds-color-light-gray-0); font-size: var(--krds-pc-font-size-body-small); font-weight: var(--krds-font-weight-bold); font-family: inherit;
 }
 
-.rvmsg { border-radius: 12px; padding: 13px 15px; font-size: 13px; line-height: 1.7; font-weight: 600; }
-.rvmsg.ok { background: #eef6f1; border: 1px solid #bcdccb; color: #14684c; }
-.rvmsg.no { background: #fbf0ee; border: 1px solid #e6c4bc; color: #8f2f1c; }
+.rvmsg { border-radius: var(--krds-radius-xlarge1); padding: var(--krds-padding-5) var(--krds-padding-6); font-size: var(--krds-pc-font-size-body-xsmall); line-height: var(--krds-line-height-base); font-weight: var(--krds-font-weight-bold); }
+.rvmsg.ok { background: var(--krds-color-light-primary-5); border: 1px solid var(--krds-color-light-success-20); color: var(--krds-color-light-primary-50); }
+.rvmsg.no { background: var(--krds-color-light-danger-5); border: 1px solid var(--krds-color-light-danger-20); color: var(--krds-color-light-point-60); }
 
-.rvitem { border-top: 1px solid #e6e8ea; padding: 14px 0; }
+.rvitem { border-top: 1px solid var(--krds-color-light-gray-10); padding: var(--krds-padding-6) 0; }
 .rvitem:first-child { border-top: 0; padding-top: 0; }
-.rvhd { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.rvhd .who { font-weight: 800; color: #26231c; font-size: 13px; }
-.rvhd .biz { font-size: 13px; color: #58616a; background: #f4f5f7; border: 1px solid #e6e8ea; border-radius: 999px; padding: 3px 8px; }
-.rvhd .st { color: #b58a2f; font-size: 13px; letter-spacing: .04em; }
-.rvhd .dt { font-size: 13px; color: #58616a; margin-left: auto; }
-.rvbody { font-size: 15px; color: #3a3630; line-height: 1.8; margin-top: 7px; white-space: pre-wrap; }
+.rvhd { display: flex; align-items: baseline; gap: var(--krds-gap-3); flex-wrap: wrap; }
+.rvhd .who { font-weight: var(--krds-font-weight-bold); color: var(--krds-color-light-gray-90); font-size: var(--krds-pc-font-size-body-xsmall); }
+.rvhd .biz { font-size: var(--krds-pc-font-size-body-xsmall); color: var(--krds-color-light-gray-60); background: var(--krds-color-light-gray-5); border: 1px solid var(--krds-color-light-gray-10); border-radius: var(--krds-radius-max); padding: var(--krds-padding-2) var(--krds-padding-3); }
+.rvhd .st { color: var(--krds-color-light-secondary-50); font-size: var(--krds-pc-font-size-body-xsmall); letter-spacing: var(--krds-letter-spacing-none); }
+.rvhd .dt { font-size: var(--krds-pc-font-size-body-xsmall); color: var(--krds-color-light-gray-60); margin-left: auto; }
+.rvbody { font-size: var(--krds-pc-font-size-body-small); color: var(--krds-color-light-gray-80); line-height: var(--krds-line-height-base); margin-top: var(--krds-gap-3); white-space: pre-wrap; }
 
-.rvempty { text-align: center; padding: 26px 12px; }
-.rvempty .big { font-family: var(--serif); font-size: 15px; font-weight: 800; color: #57523f; }
-.rvempty .sm { font-size: 13px; color: #58616a; line-height: 1.75; margin-top: 8px; }
+.rvempty { text-align: center; padding: var(--krds-number-11) var(--krds-padding-5); }
+.rvempty .big { font-family: var(--serif); font-size: var(--krds-pc-font-size-body-small); font-weight: var(--krds-font-weight-bold); color: var(--krds-color-light-gray-70); }
+.rvempty .sm { font-size: var(--krds-pc-font-size-body-xsmall); color: var(--krds-color-light-gray-60); line-height: var(--krds-line-height-base); margin-top: var(--krds-gap-3); }
 
 /* 작성 안내. 후기 카드와 절대 안 닮게 — 점선 테두리, 회색, 별점·이름·날짜 없음.
    손님 말처럼 보이는 순간 그건 가짜 후기다. */
-.rvguide { border: 1px dashed #e6e8ea; border-radius: 12px; background: #f4f5f7; padding: 15px 16px; margin-top: 4px; }
-.rvguide .gh { font-size: 13px; font-weight: 800; color: #57523f; margin-bottom: 10px; }
-.rvguide .gh span { font-weight: 600; color: #636d77; }
-.rvguide ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
-.rvguide li { font-size: 13px; line-height: 1.7; color: #58616a; }
-.rvguide li b { color: #3a3630; }
-.rvguide .gn { font-size: 13px; line-height: 1.75; color: #58616a; margin: 12px 0 0; padding-top: 11px; border-top: 1px solid #e6e8ea; }
+.rvguide { border: 1px dashed var(--krds-color-light-gray-10); border-radius: var(--krds-radius-xlarge1); background: var(--krds-color-light-gray-5); padding: var(--krds-padding-6) var(--krds-padding-6); margin-top: var(--krds-gap-2); }
+.rvguide .gh { font-size: var(--krds-pc-font-size-body-xsmall); font-weight: var(--krds-font-weight-bold); color: var(--krds-color-light-gray-70); margin-bottom: var(--krds-number-6); }
+.rvguide .gh span { font-weight: var(--krds-font-weight-bold); color: var(--krds-color-light-gray-50); }
+.rvguide ol { margin: 0; padding-left: var(--krds-padding-7); display: flex; flex-direction: column; gap: var(--krds-gap-3); }
+.rvguide li { font-size: var(--krds-pc-font-size-body-xsmall); line-height: var(--krds-line-height-base); color: var(--krds-color-light-gray-60); }
+.rvguide li b { color: var(--krds-color-light-gray-80); }
+.rvguide .gn { font-size: var(--krds-pc-font-size-body-xsmall); line-height: var(--krds-line-height-base); color: var(--krds-color-light-gray-60); margin: var(--krds-gap-4) 0 0; padding-top: var(--krds-padding-5); border-top: 1px solid var(--krds-color-light-gray-10); }

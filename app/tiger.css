@@ -1,0 +1,194 @@
+@font-face {
+  font-family: Jua;
+  src: url('/fonts/jua.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --tiger-gold: var(--krds-color-light-secondary-20);
+  --tiger-paper: var(--krds-color-light-secondary-5);
+  --tiger-blue: #103f72;
+  --tiger-ink: var(--krds-light-color-text-basic);
+  --tiger-rule: #dba34c;
+  --tiger-type: Jua, var(--krds-font-family-base), sans-serif;
+  --tiger-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
+}
+
+/* KRDS 본문과 입력 크기는 그대로 두고 브랜드 제목과 그림에만 주아체를 쓴다. */
+@media screen {
+  html body { background: var(--tiger-paper); }
+  html body .shell :is(.h6-top,.site-top,.u-top) {
+    background-color: var(--tiger-gold) !important;
+    background-image: var(--tiger-grain) !important;
+    background-size: 128px;
+    border: 0;
+    color: var(--tiger-ink);
+  }
+  html body .shell :is(.site-top,.h6-top)::before { display:none; }
+  html body .shell :is(.st-brand,.h6-brand,.dbrand .dbt) {
+    color:var(--tiger-blue) !important;
+    font: var(--krds-mobile-font-size-display-small)/1 var(--tiger-type) !important;
+    letter-spacing:var(--krds-letter-spacing-none);
+  }
+  html body .dbrand .dbt small { font: var(--krds-pc-font-size-body-xsmall)/1.5 var(--sans); margin-top:var(--krds-gap-2) }
+  .brandmark { border-radius:50%; }
+  html body .shell .dsidebar { background:var(--tiger-paper) !important; border-color:var(--tiger-rule) !important; }
+  html body .dsidebar .dcta { font:var(--krds-pc-font-size-body-large)/1.4 var(--tiger-type); border-radius:var(--krds-radius-xlarge1); }
+  html body .dsidebar .dnavi.on { background:var(--tiger-gold) !important; color:var(--tiger-ink) !important; }
+  html body .dsidebar .dnavi.on svg { stroke:var(--tiger-ink) !important; }
+  html body .btab { background:var(--tiger-paper); border-color:var(--tiger-rule); }
+  html body .btab a.on { color:var(--c-accent); }
+  html body .shell :is(.app,.pagein) { min-width:0; }
+  html body .shell .app :is(h1,h2,.h6-h,.rephd,.rhero .hl,.sec .ti,.checkout-panel h2,.bc-head strong),
+  html body .checkout-panel h2 {
+    font-family:var(--tiger-type) !important;
+    font-weight:400 !important;
+    letter-spacing:var(--krds-letter-spacing-none) !important;
+  }
+  html body .shell .app :is(.hero,.il-hero,.sj-hero,.rhero,.rd-hook,.purchase-notice,.product-hero,.br-hero) {
+    background-color:var(--tiger-paper) !important;
+    background-image:var(--tiger-grain) !important;
+    background-size:128px !important;
+    border-color:var(--tiger-rule) !important;
+    color:var(--tiger-ink) !important;
+  }
+  html body .shell .app :is(.hero,.il-hero,.sj-hero,.rhero,.rd-hook,.product-hero,.br-hero) :is(h1,h2,p,.sub,.hl) { color:var(--tiger-ink) !important; }
+  html body .app :is(.mascot,.pageart,.pagepic) { border-radius: var(--krds-radius-xlarge1); }
+  html body .app :is(.go,.paygo,.cta,.product-primary,.bc-go,.h6-cta,.dplate-go) {
+    border-radius:var(--krds-radius-xlarge1) !important;
+    font-family:var(--tiger-type);
+    font-weight:400;
+  }
+  html body :is(.app,.dsidebar,.checkout-panel) :focus-visible { outline:3px solid var(--tiger-blue); outline-offset:2px; }
+  html body .checkout-panel { border-top:var(--krds-number-4) solid var(--tiger-gold); }
+  html body .app .rhero { border:1px solid var(--tiger-rule) !important; }
+  html body .app .rhero .hl { font-size:var(--krds-mobile-font-size-heading-medium) !important; }
+  html body .app .wonguk { background:var(--tiger-paper) !important; border-color:var(--tiger-rule) !important; }
+  html body .app .interpretation-card { background:var(--tiger-paper); border-color:var(--krds-color-light-secondary-20); }
+  html body .app .interpretation-card h3 { color:var(--krds-color-light-secondary-80); }
+}
+
+/* 보조 그림은 본문보다 작게 두고, 인쇄할 때는 풀이만 남긴다. */
+@media screen {
+  .tiger-login { width:min(60%,198px); height:auto; margin:0 auto var(--krds-gap-4); border-radius:var(--krds-number-10); }
+  .login-app .logintitle { color:var(--tiger-blue) !important; }
+  html body .shell .app .tiger-art {
+    display:block; float:right; width:clamp(86px,28%,156px); height:auto;
+    margin:0 0 var(--krds-gap-3) var(--krds-gap-4);
+    border-radius:var(--krds-radius-xlarge1);
+  }
+  html body .shell .app .rd-hook:not(.rd-cands) {
+    display:flow-root;
+    padding:var(--krds-padding-6);
+    border-radius:var(--krds-radius-xlarge1);
+    border:1px solid var(--tiger-rule);
+  }
+  .rd-hook .tiger-art ~ b { display:block; font:var(--krds-pc-font-size-body-large)/1.4 var(--tiger-type); margin-bottom:var(--krds-gap-3); }
+  html body .shell .app .rhero .tiger-art { float:none; width:126px; margin:0 auto var(--krds-gap-5); }
+  .app .product-heading .product-overview { clear:both; }
+  html body .shell .app :is(.menu-heading,.br-intro,.colhead,.hero5,.sj-hero,.support-page,.hero,.h6-sec,.il-hero) { --scene:url('/tiger/consult.webp'); }
+  html body .shell .app :is(.br-intro,.sj-hero,.hero5) { --scene:url('/tiger/growth.webp'); }
+  html body .shell .app :is(.menu-heading,.h6-sec) { --scene:url('/tiger/cloud.webp'); }
+  html body .shell .app .il-hero[data-glyph="合"] { --scene:url('/tiger/team.webp'); }
+  html body .shell .app :is(.il-hero[data-glyph="日"],.il-hero[data-glyph="曆"]) { --scene:url('/tiger/timing.webp'); }
+  html body .shell .app :is(.il-hero[data-glyph="命"],.il-hero[data-glyph="年"]) { --scene:url('/tiger/think.webp'); }
+  html body .shell .app .il-hero[data-glyph]::before {
+    content:""; width:clamp(82px,24vw,132px); height:auto; aspect-ratio:1.5;
+    background:var(--scene) center/cover; border:0; border-radius:var(--krds-radius-xlarge1);
+  }
+  html body .shell .app :is(.menu-heading,.br-intro,.colhead,.hero5,.sj-hero,.il-hero:not([data-glyph]))::before,
+  html body .shell .app :is(.support-page,header.h6-sec,.hero:not(:has(.mascot),.pageart ~ .hero)):has(>h1) > h1::before {
+    content:""; display:block; float:right; position:static;
+    width:clamp(82px,27%,148px); aspect-ratio:1.5; height:auto;
+    margin:0 0 var(--krds-gap-3) var(--krds-gap-4);
+    background:var(--scene) center/cover;
+    border-radius:var(--krds-radius-xlarge1);
+  }
+  html body .shell .app.home5 .hero5::before { display:block !important; }
+  html body .shell .app :is(.menu-heading,.br-intro,.colhead,.hero5,.sj-hero,.il-hero:not([data-glyph])) {
+    display:flow-root;
+    background-color:var(--tiger-paper) !important;
+    background-image:var(--tiger-grain) !important;
+    background-size:128px;
+    padding:var(--krds-padding-7);
+    margin-bottom:var(--krds-gap-5);
+    border-radius:var(--krds-radius-xlarge1);
+  }
+  html body .shell .app :is(.menu-heading,.br-intro) p:last-child { margin-bottom:0; }
+  html body .shell .app :is(.support-page,.product-page,.br-main) :is(h1,h2,h3) { color:var(--tiger-ink); }
+}
+@media print {
+  .app .tiger-art { display:none; }
+}
+
+/* 개인의 대운은 회사 설립일로 보는 법인 대운과 분리한다. */
+.birth-city,.cycle-gender { display:grid; min-width:0; gap:var(--krds-gap-2); color:var(--tiger-ink); font-size:var(--krds-pc-font-size-label-small); font-weight:var(--krds-font-weight-bold); }
+.app .birth-city select {
+  width:100%; min-width:0; min-height:var(--krds-size-height-7);
+  padding-inline:var(--krds-padding-4);
+  color:var(--tiger-ink); background-color:var(--krds-color-light-gray-0);
+  border:1px solid var(--krds-color-light-gray-50); border-radius:var(--krds-radius-medium3);
+  font-size:var(--krds-pc-font-size-body-medium);
+}
+.birth-city small,.owner-rhythm small {
+  display:block; font-size:var(--krds-pc-font-size-body-xsmall); font-weight:400;
+  color:var(--krds-color-light-gray-70); line-height:var(--krds-line-height-base);
+}
+.app .owner-rhythm {
+  display:block; text-align:left; margin-block:var(--krds-gap-5);
+  border-radius:var(--krds-number-10); padding:var(--krds-padding-7);
+  background:var(--krds-color-light-gray-0);
+  border:1px solid var(--tiger-rule); color:var(--tiger-ink);
+  font:var(--krds-pc-font-size-body-medium)/1.6 var(--sans);
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+.bc .owner-rhythm { margin-block:0; }
+.h6-intro .owner-rhythm { margin-inline:var(--krds-gap-5); }
+.owner-rhythm header { display:flow-root; padding-bottom:var(--krds-padding-5); border-bottom:1px solid var(--tiger-rule); }
+.owner-rhythm header img { float:right; width:min(30%,130px); height:auto; border-radius:var(--krds-radius-xlarge1); margin-left:var(--krds-gap-4); }
+.app .owner-rhythm h3 { font:var(--krds-mobile-font-size-display-small)/1.3 var(--tiger-type); color:var(--tiger-blue); margin:0; }
+.app .owner-rhythm h4 { font:var(--krds-mobile-font-size-heading-medium)/1.4 var(--tiger-type); color:var(--c-accent); margin:var(--krds-gap-6) 0 var(--krds-gap-3); }
+.app .owner-rhythm p { margin:var(--krds-gap-3) 0 0; font:inherit; color:inherit; }
+.app .owner-rhythm header p { font-size:var(--krds-pc-font-size-body-small); color:var(--krds-color-light-gray-70); }
+.app .owner-rhythm details { padding:0; margin:var(--krds-gap-5) 0; border-radius:var(--krds-radius-xlarge1); background:var(--tiger-paper); border:1px solid var(--krds-color-light-secondary-20); }
+.app .owner-rhythm details > :not(summary) { margin:var(--krds-gap-4); }
+.app .owner-rhythm summary { padding:var(--krds-padding-5); cursor:pointer; color:var(--tiger-blue); font-weight:700; min-height:var(--krds-size-height-7); }
+.app .owner-rhythm :is(ol,ul) { display:grid; padding:0; list-style:none; margin-block:var(--krds-gap-5); }
+.app .owner-rhythm li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--krds-gap-2); border-bottom:1px solid var(--krds-color-light-gray-10); padding:var(--krds-padding-3); font-size:var(--krds-pc-font-size-body-small); }
+.app .owner-rhythm li[aria-current] { background:var(--tiger-gold); border-radius:var(--krds-radius-medium3); font-weight:700; }
+.app .owner-rhythm .cycle-money li { background:var(--tiger-paper); padding-inline:var(--krds-padding-5); }
+.app .owner-rhythm .cycle-year { border-top:1px solid var(--krds-color-light-gray-10); padding-top:var(--krds-padding-4); }
+@media (max-width:359px) {
+  .app .owner-rhythm { padding:var(--krds-padding-5); }
+  .app .owner-rhythm li { padding-inline:0; font-size:var(--krds-mobile-font-size-body-xsmall); }
+}
+.tiger-ritual { max-width:540px; margin:auto; padding:var(--krds-padding-6); }
+.tiger-ritual .ritual-paper { text-align:center; background:var(--tiger-grain) 0 0/128px,var(--tiger-gold); border:4px double var(--c-fill); border-radius:var(--krds-radius-xlarge1); padding:var(--krds-padding-6); color:var(--c-accent); }
+.tiger-ritual .ritual-paper h2 { font-size:var(--krds-pc-font-size-heading-large); }
+.tiger-ritual .ritual-paper img { display:block; margin:var(--krds-gap-5) auto; border-radius:var(--krds-radius-xlarge1); max-width:100%; height:auto; }
+.tiger-ritual .ritual-paper p { font:var(--krds-mobile-font-size-heading-medium)/1.5 var(--tiger-type); }
+.tiger-ritual .card { margin:var(--krds-gap-5) 0; }
+.tiger-ritual button { width:100%; }
+.tiger-ritual .donebar { margin-inline:0; }
+.tiger-band { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--krds-gap-4); background:var(--tiger-paper); padding:var(--krds-padding-6); }
+.tiger-band img,.emocore img,.bok-tiger { border-radius:var(--krds-radius-xlarge1); }
+.bok-tiger,.emocore img { display:block; margin:0 auto var(--krds-gap-5); max-width:100%; height:auto; }
+.app .tiger-error { display:grid; place-items:center; text-align:center; gap:var(--krds-gap-5); margin:auto; max-width:540px; padding:var(--krds-padding-9); }
+.tiger-error a { color:var(--c-accent); text-decoration:underline; }
+.app .profcard { padding:var(--krds-padding-6); background:var(--tiger-grain) 0 0/128px,var(--tiger-paper); border-radius:var(--krds-radius-xlarge1); }
+.app .profcard .pn { margin:0; font-size:var(--krds-mobile-font-size-heading-medium); }
+.app .profcard > div { min-width:0; overflow-wrap:anywhere; }
+.app .device-heading { font-size:var(--krds-pc-font-size-body-small); margin-top:var(--krds-gap-6); }
+.app .mychips a.c { text-decoration:none; text-align:center; min-width:0; }
+.app .mychips a.c .v { color:var(--c-accent); font:var(--krds-mobile-font-size-heading-medium)/1.4 var(--tiger-type); }
+html body .shell .app img.article-tiger {
+  display:block; float:right; width:clamp(76px,25%,135px); height:auto;
+  border-radius:var(--krds-radius-xlarge1); margin:0 0 var(--krds-gap-3) var(--krds-gap-5);
+}
+html body .shell .app img.article-tiger + h1 { text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere; }
+html body .shell .app .article-tiger ~ :is(.card,.pc-card,form,section) { clear:both; }
+@media print { html body .shell .app img.article-tiger { display:none; } }
+html body .pktx,html body .pktx :is(b,em) { white-space:normal; overflow-wrap:anywhere; }
+html body .sec .hd .ti { white-space:normal; min-width:0; overflow-wrap:anywhere; }
+html body button.stickycta { text-align:left; }
+html body .sec button.hd { white-space:normal; }

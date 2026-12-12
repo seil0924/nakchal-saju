@@ -26,11 +26,7 @@ export default function WhyPage({ params }: { params: { slug: string } }) {
     <div className="app home5 catpage" style={{ ['--acc' as any]: acc }}>
       <SiteTop />
 
-      {/* 통점 히어로 (상징 영상) */}
       <div className="hero5">
-        <video className="herovid" autoPlay muted loop playsInline>
-          <source src={`/why-${p.slug}.mp4`} type="video/mp4" />
-        </video>
         <div className="wm">{p.mk}</div>
         <h1>{p.q}</h1>
         <div className="rule" />

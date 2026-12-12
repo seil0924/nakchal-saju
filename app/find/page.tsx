@@ -1,4 +1,5 @@
 // /find — 구매한 리포트 찾기. 회원가입 없이, 결제 때 넣은 성함·휴대폰 번호로 찾는다(2026-10-23).
+import Mascot from '@/app/_components/Mascot';
 import type { Metadata } from 'next';
 import SiteTop from '@/app/_components/SiteTop';
 import FindClient from './FindClient';
@@ -15,6 +16,7 @@ export default function FindPage() {
     <div className="app">
       <SiteTop />
       <div className="wrap">
+        <Mascot className="article-tiger" art="think" width={135} decorative eager />
         <h1 className="ct-h">구매한 리포트 찾기</h1>
         <p className="ct-lead">결제할 때 넣은 성함과 휴대폰 번호를 넣으면, 다른 기기에서도 구매한 리포트를 다시 열 수 있습니다. 회원가입은 없습니다.</p>
         <FindClient />

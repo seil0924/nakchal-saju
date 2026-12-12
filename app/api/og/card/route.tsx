@@ -1,33 +1,29 @@
-// GET /api/og/card — 익명 공유 카드(부적/대표유형). ?score=&type=&note=&up=1
-// 개인정보(이름·생일·입찰명) 없이 오늘 점수/유형/주의 한마디만 노출.
+// 익명 결과 카드. 이름, 생일, 입찰명은 받지 않는다.
 import { ImageResponse } from 'next/og';
-export const runtime = 'edge';
-const FONT = 'https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/public/static/Pretendard-Bold.otf';
+import { shareArt, shortLine } from '../art';
+export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
-  const score = (p.get('score') || '').slice(0, 6);       // '30' 또는 '공격형'
-  const unit = p.get('unit') ?? '점';
-  const type = (p.get('type') || '오늘의 투찰 신호').slice(0, 24);
-  const note = (p.get('note') || '큰 건 앞에서 조급해질 때, 오늘 흐름부터.').slice(0, 60);
-  const up = p.get('up') === '1';
-  const accent = up ? '#7fb5a4' : '#ffb4a8';
-  let fonts: any[] = [];
-  try { const d = await fetch(FONT).then(r => r.arrayBuffer()); fonts = [{ name: 'Pretendard', data: d, weight: 700 as const }]; } catch {}
+  const score = shortLine(p.get('score') || '', 8);
+  const unit = score ? shortLine(p.get('unit') ?? '점', 5) : '';
+  const type = shortLine(p.get('type') || '오늘의 투찰 신호', 24);
+  const note = shortLine(p.get('note') || '큰 건 앞에서 조급해질 때, 오늘 흐름부터.', 60);
+  const accent = p.get('up') === '1' ? '#103f72' : '#b83516';
+  const { fonts, tiger } = await shareArt();
   return new ImageResponse(
-    (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg,#17181c,#33363d)', padding: '64px 72px', position: 'relative' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 84, height: 84, borderRadius: 18, border: '3px solid rgba(255,255,255,0.85)', color: '#ffffff', fontSize: 46, background: '#0b6b57', marginBottom: 26 }}>落</div>
-        <div style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, letterSpacing: 6, marginBottom: 14 }}>落札四柱 · 사주 풀이 요약</div>
-        <div style={{ display: 'flex', alignItems: 'baseline', color: accent, fontSize: 132, fontWeight: 700, lineHeight: 1 }}>
-          {score}<span style={{ fontSize: 46, marginLeft: 6 }}>{unit}</span>
-        </div>
-        <div style={{ color: '#fff', fontSize: 40, fontWeight: 700, marginTop: 18 }}>{type}</div>
-        <div style={{ color: '#cfe3db', fontSize: 28, marginTop: 20, textAlign: 'center', maxWidth: 760, lineHeight: 1.4 }}>{note}</div>
-        <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: 24, marginTop: 34 }}>nakchalsaju.com · 내 사주도 보기</div>
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 10, background: '#b3382c' }} />
+    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#ffdf76', color: '#301d10', padding: 60, fontFamily: 'Jua, Noto' }}>
+      <div style={{ color: '#103f72', fontSize: 60, marginBottom: 24 }}>낙찰사주</div>
+      <img alt="" src={tiger} width={285} height={285} style={{ borderRadius: 150 }} />
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#fff7e3', borderRadius: 56, padding: '32px 48px', marginTop: 30, width: '100%', height: 460, textAlign: 'center' }}>
+        <div style={{ fontSize: type.length > 17 ? 38 : 50 }}>{type}</div>
+        {score && <div style={{ display: 'flex', alignItems: 'baseline', color: accent, fontSize: score.length > 5 ? 80 : 124, marginTop: 24 }}>
+          {score}<span style={{ fontSize: 44, marginLeft: 6 }}>{unit}</span>
+        </div>}
+        <div style={{ fontSize: 36, marginTop: 20, lineHeight: 1.35, wordBreak: 'break-all' }}>{note}</div>
       </div>
-    ),
+      <div style={{ fontSize: 30, marginTop: 36 }}>nakchalsaju.com · 명리 기반 참고 정보</div>
+    </div>,
     { width: 1080, height: 1080, fonts },
   );
 }

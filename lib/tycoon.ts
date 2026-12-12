@@ -2,6 +2,7 @@
 // ⚠️ 출생일은 널리 공개된 기록 기준(웹 교차검증 완료). 생시는 미상 → 삼주로 계산.
 //    유사도는 명식의 구조적 비교(객관)이며, 해당 인물의 실제 운세 단정이 아님.
 import 'server-only';
+import { GAN_EL, ZHI_EL } from './manse-core';
 import { compute, sipsung, sinsal, EL, pil, type Chart } from './engine';
 
 export type Tycoon = { name: string; en: string; co: string; born: string; story: string };
@@ -522,12 +523,26 @@ export const TYPE_WAY = [
   '흐름을 읽는 지혜가 강점이나, 재느라 결정적 순간을 놓치지 않도록 매듭은 단호히 지으세요.',
 ];
 
-function argmax(a: number[]) { let x = 0; for (let i = 1; i < a.length; i++) if (a[i] > a[x]) x = i; return x; }
-function argmin(a: number[]) { let x = 0; for (let i = 1; i < a.length; i++) if (a[i] < a[x]) x = i; return x; }
+// 양쪽 모두 연·월·일 여섯 글자만 비교한다. 보정된 날짜와 절입은 유지한다.
+export function threePillars(c: Chart): Chart {
+  if (c.hGan === null || c.hZhi === null) return c;
+  const dist = [...c.dist];
+  dist[GAN_EL[c.hGan]]--;
+  dist[ZHI_EL[c.hZhi]]--;
+  return { ...c, hGan: null, hZhi: null, dist };
+}
 
-type Traits = { el: number; yin: number; strong: number; weak: number; sip: number; sinsal: Set<string> };
+function tied(values: number[], names: readonly string[], value: number) {
+  return names.filter((_, i) => values[i] === value).join('·');
+}
+type Traits = { el: number; yin: number; strong: string; weak: string; sip: string; sinsal: Set<string> };
 function traitsOf(c: Chart): Traits {
-  return { el: c.dayMasterEl, yin: c.dGan % 2, strong: argmax(c.dist), weak: argmin(c.dist), sip: argmax(sipsung(c)), sinsal: new Set(sinsal(c).map(s => s.key)) };
+  const sip = sipsung(c);
+  return {
+    el: c.dayMasterEl, yin: c.dGan % 2,
+    strong: tied(c.dist, EL, Math.max(...c.dist)), weak: tied(c.dist, EL, Math.min(...c.dist)),
+    sip: tied(sip, SIP, Math.max(...sip)), sinsal: new Set(sinsal(c).map(s => s.key)),
+  };
 }
 const SINSAL_KO: Record<string, string> = { 괴강: '괴강살', 백호: '백호살', 양인: '양인살', 천을: '천을귀인', 현침: '현침살', 역마: '역마살', 화개: '화개살' };
 const SIP = ['비겁', '식상', '재성', '관성', '인성'];
@@ -548,9 +563,9 @@ function traitRows(u: Traits, T: Traits): TraitRow[] {
   return [
     { key: 'el', label: '일간 오행', me: EL[u.el], them: EL[T.el], same: u.el === T.el },
     { key: 'yin', label: '음양', me: u.yin ? '음간' : '양간', them: T.yin ? '음간' : '양간', same: u.yin === T.yin },
-    { key: 'strong', label: '가장 강한 기운', me: EL[u.strong], them: EL[T.strong], same: u.strong === T.strong },
-    { key: 'weak', label: '가장 약한 기운', me: EL[u.weak], them: EL[T.weak], same: u.weak === T.weak },
-    { key: 'sip', label: '주도하는 십성', me: SIP[u.sip], them: SIP[T.sip], same: u.sip === T.sip },
+    { key: 'strong', label: '많은 오행', me: u.strong, them: T.strong, same: u.strong === T.strong },
+    { key: 'weak', label: '적은 오행', me: u.weak, them: T.weak, same: u.weak === T.weak },
+    { key: 'sip', label: '주요 십성', me: u.sip, them: T.sip, same: u.sip === T.sip },
     { key: 'sinsal', label: '신살', me: sinLabel(u.sinsal), them: sinLabel(T.sinsal), same: !!sin },
   ];
 }
@@ -558,44 +573,65 @@ function matchedLabels(u: Traits, T: Traits): string[] {
   const m: string[] = [];
   if (u.el === T.el) m.push(`일간 ${EL[u.el]}`);
   if (u.yin === T.yin) m.push(u.yin ? '음간' : '양간');
-  if (u.strong === T.strong) m.push(`강한 ${EL[u.strong]}`);
-  if (u.weak === T.weak) m.push(`${EL[u.weak]} 부족`);
-  if (u.sip === T.sip) m.push(`${SIP[u.sip]} 주도`);
+  if (u.strong === T.strong) m.push(`강한 ${u.strong}`);
+  if (u.weak === T.weak) m.push(`${u.weak} 적음`);
+  if (u.sip === T.sip) m.push(`${u.sip} 주도`);
   const inter = [...u.sinsal].find(k => T.sinsal.has(k));
   if (inter) m.push(SINSAL_KO[inter] || '신살');
   return m;
 }
 
-// only 를 주면 그 거장들 가운데서만 찾는다(2026-12-09: 국내 창업주 한 명을 같이 보여 주려고).
-export function matchTycoon(userChart: Chart, only?: (t: Tycoon) => boolean): TyMatch {
-  const u = traitsOf(userChart);
-  const pool = only ? TY.filter(e => only(e.t)) : TY;
-  let best = pool[0] ?? TY[0], bestCount = -1, bestMatched: string[] = [];
-  for (const e of pool) {
-    const matched = matchedLabels(u, e.tr);
-    if (matched.length > bestCount) { best = e; bestCount = matched.length; bestMatched = matched; }
-  }
-  const level = bestCount >= 3 ? 'twin' : bestCount === 2 ? 'near' : 'none';
+type Candidate = { entry: typeof TY[number]; matched: string[]; distance: number };
+function ranked(chart: Chart) {
+  const c = threePillars(chart);
+  const u = traitsOf(c);
+  const list = TY.map(entry => ({
+    entry, matched: matchedLabels(u, entry.tr),
+    distance: c.dist.reduce((sum, n, i) => sum + Math.abs(n - entry.c.dist[i]), 0),
+  })).sort((a, b) => b.matched.length - a.matched.length || a.distance - b.distance);
+  return { u, list };
+}
+
+function materialize({ entry, matched }: Candidate): TyMatch {
+  const count = matched.length;
   return {
-    tycoon: best.t, level, count: bestCount, matched: bestMatched,
-    pills: pil(best.c.dGan, best.c.dZhi), el: best.c.dayMasterEl,
-    tyDist: best.c.dist, story: best.t.story, profile: tyProfile(best.t.en),
+    tycoon: entry.t, level: count >= 3 ? 'twin' : count === 2 ? 'near' : 'none', count, matched,
+    pills: pil(entry.c.dGan, entry.c.dZhi), el: entry.c.dayMasterEl,
+    tyDist: entry.c.dist, story: entry.t.story, profile: tyProfile(entry.t.en),
   };
 }
 
-// 거장 상세 페이지에서 '이 사람과 나'를 바로 견준다(2026-10-21).
-// 검색으로 '스티브 잡스 사주'를 치고 들어온 사람에게 다른 화면으로 보내 다시 입력시키면 떠난다.
+export function matchTycoon(userChart: Chart, only?: (t: Tycoon) => boolean): TyMatch {
+  const { list } = ranked(userChart);
+  return materialize((only && list.find(r => only(r.entry.t))) || list[0]);
+}
+
 export type TyCompare = { name: string; count: number; rows: TraitRow[]; rank: number; total: number };
+export type TyPick = TyMatch & TyCompare & { slug: string };
+function comparison(u: Traits, list: Candidate[], r: Candidate): TyCompare {
+  const count = r.matched.length;
+  // 일치 수가 같으면 공동 순위. 표시에만 오행 개수 차이가 작은 순서를 적용.
+  const rank = list.findIndex(other => other.matched.length === count) + 1;
+  return { name: r.entry.t.name, count, rows: traitRows(u, r.entry.tr), rank, total: list.length };
+}
+
 export function compareTycoon(userChart: Chart, name: string): TyCompare | null {
-  const e = TY.find(x => x.t.name === name);
-  if (!e) return null;
-  const u = traitsOf(userChart);
-  const rows = traitRows(u, e.tr);
-  const count = rows.filter(r => r.same).length;
-  // 거장 전체 가운데 몇 번째로 닮았는가(같은 개수는 같은 순위)
-  const counts = TY.map(x => matchedLabels(u, x.tr).length);
-  const rank = 1 + counts.filter(n => n > count).length;
-  return { name, count, rows, rank, total: TY.length };
+  const { u, list } = ranked(userChart);
+  const r = list.find(item => item.entry.t.name === name);
+  return r ? comparison(u, list, r) : null;
+}
+
+export function shortlist(chart: Chart, target?: string) {
+  const { u, list } = ranked(chart);
+  function pick(r: Candidate): TyPick {
+    return { ...materialize(r), ...comparison(u, list, r), slug: tycoonSlug(r.entry.t.name) };
+  }
+  const top = (rows: Candidate[]) => rows.slice(0, 3).map(pick);
+  const requested = list.find(r => r.entry.t.name === target || tycoonSlug(r.entry.t.name) === target);
+  return {
+    all: top(list), korea: top(list.filter(r => isKorean(r.entry.t))),
+    global: top(list.filter(r => !isKorean(r.entry.t))), challenge: requested ? pick(requested) : null,
+  };
 }
 
 // 국내 창업주인가. 색인과 상세 페이지에서 국내를 먼저 보여 준다.

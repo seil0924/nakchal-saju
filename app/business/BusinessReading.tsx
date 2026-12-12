@@ -1,4 +1,5 @@
 'use client';
+import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -125,7 +126,7 @@ export default function BusinessReading() {
         <div className="br-date"><DateSelect value={birth} onChange={setBirth} yearFrom={1900} yearTo={Number(currentDay.slice(0, 4))} cal={cal} leap={leap} /></div>
       </fieldset>
       {error && <p role="alert" className="br-error">{error}</p>}
-      <button className="br-primary" disabled={busy}>{busy ? '풀이를 불러오는 중…' : '무료 사업운 한 장 보기'}</button>
+      <button className="br-primary" disabled={busy}>{busy ? <TigerBusy>풀이를 불러오는 중…</TigerBusy> : '무료 사업운 한 장 보기'}</button>
     </form>}
     {sheet && reading && <>
       <article className="br-sheet">

@@ -1,3 +1,5 @@
+import DeviceSummary from './DeviceSummary';
+import BrandMark from '@/app/_components/BrandMark';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { authEnabled, currentUserRole } from '@/lib/supabase/server';
@@ -18,7 +20,7 @@ export default async function MyPage() {
     provider = user.app_metadata?.provider ?? '';
     admin = role === 'admin';
   } else {
-    name = '대표님'; email = '데모 모드 (로그인 미설정)'; provider = 'kakao';
+    name = '대표님'; email = '데모 모드 (로그인 미설정)'; provider = '';
   }
   const provKo: Record<string, string> = { kakao: '카카오', naver: '네이버', google: '구글' };
   return (
@@ -26,22 +28,18 @@ export default async function MyPage() {
       <SiteTop />
       <div style={{ padding: '0 16px 24px' }}>
         <div className="profcard" style={{ marginTop: 14 }}>
-          <div className="pav">士</div>
+          <BrandMark size={64} />
           <div>
-            <div className="pn">{name}{provider && <span className={'provbadge ' + provider}>{provKo[provider] ?? provider}</span>}</div>
+            <h1 className="pn">{name}{provider && <span className={'provbadge ' + provider}>{provKo[provider] ?? provider}</span>}</h1>
             <div className="ps">{email || '회사 정보 미입력'}</div>
           </div>
         </div>
-        <div className="mychips">
-          <div className="c"><div className="k">열람 리포트</div><div className="v">0건</div></div>
-          <div className="c"><div className="k">보관 리포트</div><div className="v">0건</div></div>
-          <div className="c"><div className="k">등록 회사</div><div className="v">0곳</div></div>
-        </div>
+        <DeviceSummary />
 
         <div className="sechd"><span className="t"><span className="b" />내 정보</span></div>
         <div className="setrow">
-          <Link href="/reading">대표 사주 정보<span className="r">입력·수정 ›</span></Link>
-          <Link href="/reading">회사(법인) 정보<span className="r">설립일·상호 ›</span></Link>
+          <Link href="/reading?cat=daepyo">대표 사주 정보<span className="r">입력·수정 ›</span></Link>
+          <Link href="/hoesa">회사(법인) 정보<span className="r">설립일·상호 ›</span></Link>
           <Link href="/vault">보관함 · 내 리포트<span className="r">›</span></Link>
         </div>
 

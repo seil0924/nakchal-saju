@@ -4,10 +4,11 @@
 // 기획서 5·13·15번: 생년월일·시각·성함은 주소·분석·광고 요청에 넣지 않는다.
 // 그래서 값은 이 탭의 sessionStorage 에만 두고, 주소에는 '넘긴 값이 있다'는 표시(bp=1)만 붙인다.
 // 새 탭으로 열면 값이 따라가지 않아 입력 화면이 빈 채로 열린다. 그건 받아들인다.
+import { koreaCity } from './korea-city';
 import { scopedKey } from './scope';
 import { birthDateError, validBirthTime, type Calendar } from './reading-input';
 
-export type BirthPass = { birth: string; cal: Calendar; leap: boolean; name?: string; time?: string; gender?: string };
+export type BirthPass = { birth: string; cal: Calendar; leap: boolean; name?: string; time?: string; city?: string; gender?: string };
 
 export const PASS_PARAM = 'bp';
 // 옛 링크·즐겨찾기로 들어오면 아직 주소에 실려 있을 수 있는 칸. 읽은 뒤 주소에서 지운다.
@@ -23,7 +24,7 @@ function clean(v: unknown): BirthPass | null {
   if (typeof o.birth !== 'string' || birthDateError(o.birth, cal, leap)) return null;
   const name = typeof o.name === 'string' ? o.name.trim().slice(0, 12) : '';
   const gender = o.gender === 'M' || o.gender === 'F' ? o.gender : '';
-  return { birth: o.birth, cal, leap, ...(name ? { name } : {}), ...(validBirthTime(o.time) ? { time: o.time as string } : {}), ...(gender ? { gender } : {}) };
+  return { birth: o.birth, cal, leap, ...(name ? { name } : {}), ...(validBirthTime(o.time) ? { time: o.time as string, ...(koreaCity(o.city) && { city: koreaCity(o.city) }) } : {}), ...(gender ? { gender } : {}) };
 }
 
 // 넘길 값을 이 탭에 적어 둔다. 링크를 누르는 순간(onClick)에 부른다. 저장이 막힌 브라우저에서는 false.

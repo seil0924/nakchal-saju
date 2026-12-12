@@ -1,4 +1,5 @@
 'use client';
+import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useState } from 'react';
 import Link from 'next/link';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -55,14 +56,7 @@ export default function Login() {
   return (
     <div className="app login-app">
       <div className="loginwrap">
-        <div className="loginseal">
-          <svg viewBox="0 0 40 40" width="60" height="60">
-            <defs><linearGradient id="lginju" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b23a2b" /><stop offset="1" stopColor="#7d1d12" /></linearGradient></defs>
-            <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#lginju)" />
-            <rect x="5" y="5" width="30" height="30" rx="7" fill="none" stroke="#e6c680" strokeWidth="1" opacity="0.9" />
-            <text x="20" y="21.5" textAnchor="middle" dominantBaseline="central" fontFamily="'Noto Serif KR',serif" fontWeight="900" fontSize="21" fill="#f7ecd4">士</text>
-          </svg>
-        </div>
+        <img src="/tiger/cloud.webp" className="tiger-login" width="198" height="132" alt="" />
         <h1 className="logintitle">낙찰사주</h1>
 
         <div className="loginbtns">
@@ -70,7 +64,7 @@ export default function Login() {
             <span className="lgic" aria-hidden>
               <svg viewBox="0 0 24 24" width="20" height="20"><path fill="#000" d="M12 3C6.48 3 2 6.48 2 10.8c0 2.77 1.9 5.2 4.76 6.57-.2.72-.72 2.62-.83 3.03-.13.5.18.5.39.36.16-.11 2.6-1.77 3.66-2.49.63.09 1.28.13 1.95.13 5.52 0 10-3.48 10-7.8S17.52 3 12 3z" /></svg>
             </span>
-            {busy === 'kakao' ? '카카오로 이동 중…' : '카카오로 3초 만에 시작'}
+            {busy === 'kakao' ? <TigerBusy>카카오로 이동 중…</TigerBusy> : '카카오로 3초 만에 시작'}
           </button>
         </div>
 
@@ -82,7 +76,7 @@ export default function Login() {
           <input className="lgin" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} aria-label="비밀번호" placeholder="비밀번호 (6자 이상)"
             value={pw} onChange={e => setPw(e.target.value)} disabled={!!busy} />
           <button className="lgbtn email" type="submit" disabled={!!busy}>
-            {busy === 'email' ? '처리 중…' : mode === 'signup' ? '이메일로 가입하기' : '이메일로 로그인'}
+            {busy === 'email' ? <TigerBusy>처리 중…</TigerBusy> : mode === 'signup' ? '이메일로 가입하기' : '이메일로 로그인'}
           </button>
         </form>
         <div className="loginswitch">

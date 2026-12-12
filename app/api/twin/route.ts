@@ -7,20 +7,27 @@ import { interpretChart } from '@/lib/saju-interpretation';
 import { ceoRoleIntro } from '@/lib/interpretation-copy';
 import { NextResponse } from 'next/server';
 import { chartFromBirth, pil } from '@/lib/engine';
-import { matchTycoon, compareTycoon, TYPE_NAME, TYPE_DESC, TYPE_GOOD, TYPE_RISK, TYPE_WAY, TYPE_MYEONG, TYPE_USER, TYPE_BIZ, TYPE_HOPE } from '@/lib/tycoon';
+import { koreaCity } from '@/lib/korea-city';
+import { kstYmd } from '@/lib/kst';
+import { birthDateError, validBirthTime, relatedSolarDate } from '@/lib/reading-input';
+import { shortlist, threePillars, TYPE_NAME, TYPE_DESC, TYPE_GOOD, TYPE_RISK, TYPE_WAY, TYPE_MYEONG, TYPE_USER, TYPE_BIZ, TYPE_HOPE } from '@/lib/tycoon';
 
 export async function POST(req: Request) {
   try {
-    const { birth, time, cal, leap, target } = await req.json();
-    if (!birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth)) {
-      return NextResponse.json({ error: 'birth_required' }, { status: 400 });
+    const { birth, time, cal = 'solar', leap = false, target, city } = await req.json();
+    if ((cal !== 'solar' && cal !== 'lunar') || typeof leap !== 'boolean' || (cal === 'solar' && leap) ||
+        birthDateError(birth, cal, leap) || relatedSolarDate(birth, cal, leap) > kstYmd() ||
+        (time != null && time !== '' && !validBirthTime(time)) || (city && !koreaCity(city))) {
+      return NextResponse.json({ error: 'invalid_birth' }, { status: 400 });
     }
-    const c = chartFromBirth(birth, time ?? null, cal ?? 'solar', leap ?? false);
+    const c = chartFromBirth(birth, time || null, cal, leap, city);
     const me = c.dayMasterEl;
     const interpretation = interpretChart(c);
-    const tm = matchTycoon(c);
-    const vs = typeof target === 'string' && target.length <= 40 ? compareTycoon(c, target) : null;
+    const picks = shortlist(c, typeof target === 'string' && target.length <= 40 ? target : undefined);
+    const tm = picks.all[0];
+    const vs = picks.challenge;
     return NextResponse.json({
+      picks,
       type: TYPE_NAME[me], typeDesc: TYPE_DESC[me],
       good: TYPE_GOOD[me], risk: TYPE_RISK[me], way: TYPE_WAY[me],
       myeong: TYPE_MYEONG[me], user: TYPE_USER[me], biz: TYPE_BIZ[me], hope: TYPE_HOPE[me],
@@ -32,7 +39,7 @@ export async function POST(req: Request) {
         delegation: ceoRoleIntro(interpretation),
       },
       myPills: pil(c.dGan, c.dZhi),           // 내 일주(맛보기): 전체 원국은 리포트에서
-      myDist: c.dist,                          // 내 여덟 글자 오행 분포
+      myDist: threePillars(c).dist,
       level: tm.level, count: tm.count, matched: tm.matched,
       tycoon: tm.tycoon, tyPills: tm.pills, tyEl: tm.el,
       tyDist: tm.tyDist, story: tm.story,      // 인물 삼주 오행 분포 + 성장 서사

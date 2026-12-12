@@ -63,8 +63,8 @@ export default function BaziZhPage() {
       </div>
 
       <div className="hero"><div className="kick">八 字 · 四 柱</div>
-        <h1 style={{ fontSize: 17, marginTop: 8, lineHeight: 1.35 }}>你的八字，<br />時柱算得對的那一種</h1>
-        <div style={{ color: '#c3cfe3', fontSize: 13, marginTop: 8, fontWeight: 500 }}>免費 · 免註冊 · 依出生地校正真太陽時</div>
+        <h1 style={{ fontSize: 'var(--krds-pc-font-size-body-medium)', marginTop: 8, lineHeight: 1.35 }}>你的八字，<br />時柱算得對的那一種</h1>
+        <div style={{ color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', marginTop: 8, fontWeight: 'var(--krds-font-weight-regular)' }}>免費 · 免註冊 · 依出生地校正真太陽時</div>
       </div>
 
       <BaziCalc lang="zh" />

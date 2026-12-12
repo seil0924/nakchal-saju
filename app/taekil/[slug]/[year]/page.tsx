@@ -1,3 +1,4 @@
+import Mascot from '@/app/_components/Mascot';
 import '@/app/en/date-picker/date-picker.css';
 // /taekil/계약일/2027 — 택일 연도판(2026-10-28). 휴대폰으로 보는 사람이 대부분이라 달 단위로 끊어 위아래로 넘긴다.
 // 열두 달을 전부 HTML 에 싣는다(탭으로 감추면 검색엔진은 1월만 본다). 달 이동은 위에 붙은 달 막대로 한다.
@@ -72,15 +73,16 @@ export default function TaekilYearPage({ params }: { params: { slug: string; yea
       <SiteTop />
 
       <div style={{ padding: '18px 18px 4px' }}>
-        <nav aria-label="위치" style={{ fontSize: 13, color: '#58616a', marginBottom: 10 }}>
+        <nav aria-label="위치" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginBottom: 10 }}>
           <Link href="/taekil" style={lk}>택일</Link> › <Link href={'/taekil/' + encodeURIComponent(t.slug)} style={lk}>{t.kw}</Link> › {year}년
         </nav>
-        <div style={{ fontSize: 13, letterSpacing: '.24em', color: '#58616a', fontWeight: 700, marginBottom: 6 }}>{yn.hanja}年 {t.kicker}</div>
-        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 22, lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 10px' }}>{h1}</h1>
-        <p style={{ fontSize: 15, lineHeight: 1.8, color: '#3a3630', fontWeight: 500, margin: '0 0 6px' }}>
+        <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', letterSpacing: '.24em', color: 'var(--krds-color-light-gray-60)', fontWeight: 'var(--krds-font-weight-bold)', marginBottom: 6 }}>{yn.hanja}年 {t.kicker}</div>
+        <Mascot className="article-tiger" art="timing" width={135} decorative eager />
+        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 10px' }}>{h1}</h1>
+        <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 6px' }}>
           {year}년({yn.ko}년) 한 해 동안 {t.kw.replace(' 택일', '')}에 맞는 날은 {total}일입니다. 그중 가장 힘이 실리는 {top.name}({top.hanja})이면서 평일인 날이 {bestTotal}일이고, 달마다 맨 위에 모았습니다.
         </p>
-        <p style={{ fontSize: 13, lineHeight: 1.7, color: '#58616a', margin: '0 0 12px' }}>{t.pick}</p>
+        <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.7, color: 'var(--krds-color-light-gray-60)', margin: '0 0 12px' }}>{t.pick}</p>
       </div>
 
       <TaekilYear slug={t.slug} year={year} months={months} />
@@ -89,8 +91,8 @@ export default function TaekilYearPage({ params }: { params: { slug: string; yea
         <h2 style={h2}>자주 묻는 질문</h2>
         {faq.map((f, i) => (
           <div key={i} style={card}>
-            <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', marginBottom: 6 }}>Q. {f.q}</div>
-            <p style={{ fontSize: 13, lineHeight: 1.75, color: '#33383f', margin: 0 }}>{f.a}</p>
+            <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', marginBottom: 6 }}>Q. {f.q}</div>
+            <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.75, color: 'var(--krds-color-light-gray-80)', margin: 0 }}>{f.a}</p>
           </div>
         ))}
       </section>
@@ -103,7 +105,7 @@ export default function TaekilYearPage({ params }: { params: { slug: string; yea
           ))}
           <Link href={'/taekil/' + encodeURIComponent(t.slug)} style={chip}>오늘부터 90일 보기</Link>
         </div>
-        <p style={{ fontSize: 13, color: '#58616a', lineHeight: 1.65, margin: '14px 0 22px' }}>
+        <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.65, margin: '14px 0 22px' }}>
           절기로 나눈 달과 그날의 일지로 건제십이신을 낸 책력의 셈법입니다. 예언이 아니고 결과를 보장하지 않습니다.
           계약 조건과 일정과 사람이 먼저이고, 이 표는 그 위에 얹는 참고입니다. 투찰금액 산정 근거가 아닙니다.
         </p>
@@ -112,10 +114,10 @@ export default function TaekilYearPage({ params }: { params: { slug: string; yea
   );
 }
 
-const lk: React.CSSProperties = { color: '#0b6b57', textDecoration: 'none', fontWeight: 600 };
-const h2: React.CSSProperties = { fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '10px 0 8px' };
+const lk: React.CSSProperties = { color: 'var(--krds-color-light-primary-60)', textDecoration: 'none', fontWeight: 'var(--krds-font-weight-bold)' };
+const h2: React.CSSProperties = { fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', margin: '10px 0 8px' };
 const card: React.CSSProperties = { background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '13px 15px', marginBottom: 9 };
 const chip: React.CSSProperties = {
-  fontSize: 13, fontWeight: 700, color: '#0b6b57', background: '#f4f5f7',
-  border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none',
+  fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-primary-60)', background: 'var(--krds-color-light-gray-5)',
+  border: '1px solid var(--krds-color-light-secondary-20)', borderRadius: 'var(--krds-radius-max)', padding: '7px 12px', textDecoration: 'none',
 };

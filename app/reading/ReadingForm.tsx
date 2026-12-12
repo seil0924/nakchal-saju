@@ -1,4 +1,10 @@
 'use client';
+import { TigerGlyph, TigerScene, TigerLoader, ReadingMeter, LuckyCoin } from '@/app/_components/TigerMotion';
+import BirthCity from '@/app/_components/BirthCity';
+import { koreaCity } from '@/lib/korea-city';
+import OwnerRhythm from '@/app/_components/OwnerRhythm';
+import type { OwnerCycle } from '@/lib/owner-cycle';
+import { ReadingArt } from '@/app/_components/Mascot';
 import ReadingFocus from '@/app/_components/ReadingFocus';
 import { BID_CHECK, CEO_ROLE_FOCUS, entryQuestion, firstReadingSection, type Focus } from '@/lib/reading-focus';
 import { businessTopicOfFocus } from '@/lib/business-reading';
@@ -7,6 +13,7 @@ import { readBirthPass, withoutBirthParams } from '@/lib/birth-pass';
 import { gaEvent } from '@/lib/ga';
 import { cleanJourney, type Journey } from '@/lib/funnel';
 import { newJourney, trackFunnel } from '@/lib/funnel-client';
+import { useReadingOffer } from '@/app/_components/useReadingOffer';
 import PaidReadingPreview from '@/app/_components/PaidReadingPreview';
 import type { PaidPreview } from '@/lib/paid-preview';
 import Checkout from '@/app/_components/Checkout';
@@ -45,7 +52,7 @@ type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t:
 const RANK: Record<string, number> = { free: 0, taekil: 1, full: 2 };
 type Gauge = { dir: string; band: [string, string]; pos: number; precise?: string };
 type Hero = { score: number; big?: string; unit?: string; label: string; headline: string; sub: string; up: boolean };
-type Result = { focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
+type Result = { rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
 
 const BID_TYPES = ['관급 공사', '민간 공사', '용역', '물품·구매', '아직 미정'];
 const YEARS = Array.from({ length: 83 }, (_, i) => 2012 - i); // 2012..1930
@@ -67,10 +74,10 @@ function dayElOf(y:number,m:number,d:number){ const a=Math.floor((14-m)/12),yy=y
 function relCat(me:number,td:number){ if(td===me)return'bi'; if((td+1)%5===me)return'in'; if((me+1)%5===td)return'sik'; if((me+2)%5===td)return'jae'; if((td+2)%5===me)return'gwan'; return'bi'; }
 // 카테고리별 '혹하게 하는' 컨셉 훅 — 입력 화면 상단에서 몰입을 잡는다.
 const HOOK: Record<string, { seal: string; t: string; d: string }> = {
-  daepyo:  { seal: '鏡', t: '잡스·록펠러와 같은 그릇일지 모릅니다', d: '타고난 승부 기질·재물·사람 다루는 법을 여덟 글자로 낱낱이: 위기에 드러나는 그 약점까지.' },
+  daepyo:  { seal: '鏡', t: '내 사업에서 돈이 남는 조건은?', d: '사업운·금전운·계약운·동업운을 함께 읽어요. 대표님의 사주와 상세 풀이 한 대목을 무료로 확인하세요.' },
   sajeong: { seal: '率', t: '성함과 생년월일을 입력해주세요', d: '오늘의 해석과 7일 흐름은 무료입니다. 태어난 시간을 몰라도 시작할 수 있습니다.' },
   balju:   { seal: '宮', t: '그 발주처, 애초에 나와 맞는 판입니까', d: '설립일 사주 × 대표님 사주 궁합 점수: 큰 판에 손대기 전에 확인해주세요.' },
-  gunghap: { seal: '合', t: '손잡기 전에, 깨질 궁합인지부터', d: '지분·역할·최종 결정권을 어떻게 나눠야 안 깨지는지: 계약 전에 봐야 할 궁합.' },
+  gunghap: { seal: '合', t: '손을 잡기 전에 무엇부터 정할까요?', d: '서로 강한 부분과 의견이 갈릴 때의 결정권, 함께 일할 때 나눌 역할을 살펴봐요.' },
   daeun:   { seal: '運', t: '회사가 대표님을 밀어줍니까, 누릅니까', d: '법인 설립일로 본 회사의 그릇과 10년 대운의 길목: 지금이 확장기인지 정비기인지.' },
   calendar:{ seal: '曆', t: '이달, 언제 움직이고 언제 멈출까', d: '계약·채용·발표에 좋은 날과 갈등·지출을 조심할 날을 달력에 짚어 드립니다.' },
   bigyo:   { seal: '較', t: '고르신 날 가운데, 대표님께 맞는 날은', d: '모두가 보는 길일표에 대표님 일간과 일지를 겹쳐 순위를 매깁니다. 성함과 생년월일만 넣으면 됩니다.' },
@@ -88,9 +95,9 @@ function dedupe<T>(arr: T[], keyFn: (x: T) => string): T[] {
 export default function ReadingForm({ initialCat = '' }: { initialCat?: string }) {
   const [f, setF] = useState({
     name: '', cal: 'solar' as 'solar' | 'lunar', leap: false,
-    // 성별은 계산에 쓰지 않는다(보관함 표시용). 시간은 '모름'이 기본 — 예전엔 '예 · 09:20'이 미리 골라져 있어
+    // 대표 사주에서 성별을 선택하면 개인 대운의 방향을 계산한다. 시간은 '모름'이 기본 — 예전엔 '예 · 09:20'이 미리 골라져 있어
     // 손대지 않고 넘어간 사람이 전부 09:20생(巳時)으로 계산됐다(2026-09-14).
-    birth: '', gender: '' as '' | 'M' | 'F',
+    birth: '', city: '', gender: '' as '' | 'M' | 'F',
     timeMode: 'N' as 'Y' | 'grid' | 'N', time: '', sijin: -1,
     legal: '', company: '', client: '', partner: '', ally: '',
     bidType: '', condition: '', worry: '',
@@ -128,7 +135,6 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const [prog, setProg] = useState(false);
   const [recovery, setRecovery] = useState(false);
   const [purchased, setPurchased] = useState(false);     // 결제 후 개봉 연출
-  const [sticky, setSticky] = useState(false); // 스크롤 스티키 CTA
   const [cat, setCat] = useState(isCatKey(initialCat) ? initialCat : ''); // 카테고리(대표·택일·발주처·궁합·대운)
   const [bp, setBp] = useState({ y: 0, m: 0, d: 0 }); // 생년월일 3분할 선택 누적
   const [picker, setPicker] = useState<{ open: boolean; kind: PersonKind }>({ open: false, kind: 'self' });
@@ -137,7 +143,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const catInfo = isCatKey(cat) ? CAT_INFO[cat] : null;
   const startsBidCheck = cat === 'sajeong' && focusId !== 'preview';
   const entryPrompt = startsBidCheck ? BID_CHECK.question :
-    focusId === CEO_ROLE_FOCUS || businessTopicOfFocus(focusId) ? entryQuestion(focusId, cat)?.question : null;
+    entrySource === 'home' || focusId?.startsWith('card-') || focusId === CEO_ROLE_FOCUS || businessTopicOfFocus(focusId) ? entryQuestion(focusId, cat)?.question : null;
   const bidCheck = res?.focus?.id === BID_CHECK.id;
   const ui = catUI(cat);   // 카테고리별 UI 스키마(단일 소스)
   // 카테고리 개별 결제가 (카테고리 모드면 단일가, 아니면 sku 기준가)
@@ -158,16 +164,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     });
   }, [res?.reportId, confirm, prog]);
 
-  // 잠긴 섹션을 지나 스크롤하면 슬림 CTA 노출 (결과 없거나 전체 열람이면 숨김)
-  useEffect(() => {
-    const on = () => {
-      const el = document.getElementById('rep');
-      if (!el) { setSticky(false); return; }
-      setSticky(el.getBoundingClientRect().top < -420);
-    };
-    window.addEventListener('scroll', on, { passive: true }); on();
-    return () => window.removeEventListener('scroll', on);
-  }, [res, level]);
+  const sticky = useReadingOffer(res?.reportId, level);
 
   // 관계 대상: 추가 목록 + 저장(재사용)
   const [targets, setTargets] = useState<Target[]>([]);
@@ -211,7 +208,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         const leap = transfer?.leap ?? (cal === 'lunar' && p.get('leap') === '1');
         const time = pass?.time ?? (validBirthTime(p.get('time')) ? p.get('time')! : '');
         const gender = pass?.gender ?? p.get('gender');
-        setF(s => ({ ...s, birth: b, name: n || s.name, cal, leap, time, timeMode: time ? 'Y' : 'N', sijin: -1, gender: gender === 'M' || gender === 'F' ? gender : s.gender }));
+        setF(s => ({ ...s, birth: b, city: pass?.city || '', name: n || s.name, cal, leap, time, timeMode: time ? 'Y' : 'N', sijin: -1, gender: gender === 'M' || gender === 'F' ? gender : s.gender }));
         const [yy, mm, dd] = b.split('-').map(Number); setBp({ y: yy, m: mm, d: dd });
         const source = p.get('from');
         setEntrySource(p.get('cat') === 'daepyo' && (source === 'home' || source === 'ceo' || source === 'sajang') ? source : '');
@@ -223,7 +220,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           const me = peopleOf('self')[0];
           if (me?.date && /^\d{4}-\d{2}-\d{2}$/.test(me.date)) {
             const savedTime = me.timeMode !== 'N' && validBirthTime(me.time) ? me.time! : '';
-            setF(s => s.birth ? s : ({ ...s, birth: me.date, name: s.name || (me.name || '').trim(), cal: me.cal || s.cal, leap: !!me.leap, gender: me.gender || s.gender, time: savedTime, timeMode: savedTime ? 'Y' : 'N' }));
+            setF(s => s.birth ? s : ({ ...s, birth: me.date, city: koreaCity(me.city) || '', name: s.name || (me.name || '').trim(), cal: me.cal || s.cal, leap: !!me.leap, gender: me.gender || s.gender, time: savedTime, timeMode: savedTime ? 'Y' : 'N' }));
             const [yy, mm, dd] = me.date.split('-').map(Number); setBp(prev => (prev.y ? prev : { y: yy, m: mm, d: dd }));
           }
         } catch { /* 저장소를 못 읽으면 빈 폼 */ }
@@ -293,7 +290,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   }, []);
   function saveSelfProfile() {
     if (!f.birth) return;
-    const p = { name: f.name, birth: f.birth, gender: f.gender, cal: f.cal, leap: f.leap, timeMode: f.timeMode, time: f.time, sijin: f.sijin };
+    const p = { name: f.name, birth: f.birth, city: f.city, gender: f.gender, cal: f.cal, leap: f.leap, timeMode: f.timeMode, time: f.time, sijin: f.sijin };
     setSavedSelf(prev => { const nx = [p, ...prev.filter(x => !(x.birth === p.birth && x.name === p.name))].slice(0, 8); try { sset(SELF_KEY, JSON.stringify(nx)); } catch {} return nx; });
   }
   function saveLegalProfile() {
@@ -301,13 +298,13 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     const p = { company: f.company, legal: f.legal };
     setSavedLegal(prev => { const nx = [p, ...prev.filter(x => !(x.legal === p.legal && x.company === p.company))].slice(0, 8); try { sset(LEGAL_KEY, JSON.stringify(nx)); } catch {} return nx; });
   }
-  function loadSelf(p: any) { setBirthDraft(null); setF(s => ({ ...s, name: p.name || '', birth: p.birth, gender: p.gender || '', cal: p.cal || 'solar', leap: !!p.leap, timeMode: p.timeMode || 'N', time: p.time || '', sijin: p.sijin ?? -1 })); const [yy, mm, dd] = String(p.birth).split('-').map(Number); setBp({ y: yy, m: mm, d: dd }); }
+  function loadSelf(p: any) { setBirthDraft(null); setF(s => ({ ...s, name: p.name || '', birth: p.birth, city: koreaCity(p.city) || '', gender: p.gender || '', cal: p.cal || 'solar', leap: !!p.leap, timeMode: p.timeMode || 'N', time: p.time || '', sijin: p.sijin ?? -1 })); const [yy, mm, dd] = String(p.birth).split('-').map(Number); setBp({ y: yy, m: mm, d: dd }); }
   function loadLegalProfile(p: any) { setF(s => ({ ...s, company: p.company || '', legal: p.legal })); }
   // 통합 사람/업체 시트에서 선택 → 해당 슬롯 채우기
   function handlePick(pp: Person) {
     if (pp.kind === 'self') {
       setBirthDraft(null);
-      setF(s => ({ ...s, name: pp.name || '', birth: pp.date, gender: pp.gender || '', cal: pp.cal || 'solar', leap: !!pp.leap, timeMode: (pp.timeMode as any) || (pp.time ? 'Y' : 'N'), time: pp.time || '' }));
+      setF(s => ({ ...s, name: pp.name || '', birth: pp.date, city: koreaCity(pp.city) || '', gender: pp.gender || '', cal: pp.cal || 'solar', leap: !!pp.leap, timeMode: (pp.timeMode as any) || (pp.time ? 'Y' : 'N'), time: pp.time || '' }));
       const [yy, mm, dd] = String(pp.date).split('-').map(Number); setBp({ y: yy, m: mm, d: dd });
     } else if (pp.kind === 'legal') {
       setF(s => ({ ...s, company: pp.name || '', legal: relatedSolarDate(pp.date, pp.cal, pp.leap) }));
@@ -322,7 +319,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const situation = f.bidType ? [f.bidType, f.condition].filter(Boolean).join(' · ') : '';
 
   // 실시간 명식 미리보기 (클라이언트 계산 — 사정률 정밀값은 서버에서만)
-  const chart = useMemo(() => !birthDateError(f.birth, f.cal, f.leap) && (f.timeMode === 'N' || validBirthTime(effTime)) ? chartFromInput(f.birth, effTime, f.cal, f.leap) : null, [f.birth, effTime, f.cal, f.leap, f.timeMode]);
+  const chart = useMemo(() => !birthDateError(f.birth, f.cal, f.leap) && (f.timeMode === 'N' || validBirthTime(effTime)) ? chartFromInput(f.birth, effTime, f.cal, f.leap, f.timeMode === 'Y' ? f.city : undefined) : null, [f.birth, effTime, f.cal, f.leap, f.timeMode, f.city]);
   const sip = chart ? sipsungPreview(chart) : null;
   const dom = sip ? sip.indexOf(Math.max(...sip)) : 0;
 
@@ -375,7 +372,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       const tg = (k: RelKind) => targets.find(t => t.kind === k);
       const body = {
         name: f.name, birth: f.birth, time: f.timeMode === 'N' ? null : effTime,
-        cal: f.cal, leap: f.leap,
+        cal: f.cal, leap: f.leap, city: f.timeMode === 'Y' ? f.city || undefined : undefined, gender: f.gender || undefined,
         legal: f.legal || null, legalName: f.company || undefined,
         client: tg('client')?.date || null, clientName: tg('client')?.name, clientCore: isCoreClient(tg('client')?.name),
         partner: tg('partner')?.date || null, partnerName: tg('partner')?.name,
@@ -416,7 +413,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       const tg = (k: RelKind) => targets.find(t => t.kind === k);
       const body = {
         name: f.name, birth: f.birth, time: f.timeMode === 'N' ? null : effTime,
-        cal: f.cal, leap: f.leap,
+        cal: f.cal, leap: f.leap, city: f.timeMode === 'Y' ? f.city || undefined : undefined, gender: f.gender || undefined,
         legal: f.legal || null, legalName: f.company || undefined,
         client: tg('client')?.date || null, clientName: tg('client')?.name, clientCore: isCoreClient(tg('client')?.name),
         partner: tg('partner')?.date || null, partnerName: tg('partner')?.name,
@@ -586,18 +583,18 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       </header>
       <main className="wrap" id="main-content" tabIndex={-1}>
         <ol className="rd-steps" aria-label="무료 풀이 진행 순서">
-          {['정보 입력', '내용 확인', '무료 결과'].map((label, i) => <li key={label} aria-current={(res ? 2 : confirm || prog ? 1 : 0) === i ? 'step' : undefined}><span>{i + 1}</span>{label}</li>)}
+          {['정보 입력', '내용 확인', '무료 결과'].map((label, i) => <li key={label} aria-current={(res ? 2 : confirm || prog ? 1 : 0) === i ? 'step' : undefined}>{(res ? 2 : confirm || prog ? 1 : 0) === i ? <TigerGlyph /> : (res ? 2 : confirm || prog ? 1 : 0) > i ? <LuckyCoin /> : <span>{i + 1}</span>}{label}</li>)}
         </ol>
-        {purchased && res && <div className="purchase-notice" id="purchase-success" role="status"><h2>구매한 풀이가 열렸습니다</h2><p>{catInfo?.name ?? '구매한 리포트'} · 다음에도 보관함에서 다시 열 수 있습니다. 다른 기기에서는 결제할 때 입력한 성함과 번호로 찾아주세요.</p><div className="purchase-actions"><Link href={`/report/${res.reportId}?t=${encodeURIComponent(tokParam(res.reportId))}`}>구매한 리포트 보기</Link><Link href="/vault">보관함으로</Link><Link href="/find">다른 기기에서 찾기</Link></div></div>}
+        {purchased && res && <div className="purchase-notice" id="purchase-success" role="status"><TigerScene mood="celebrate" /><h2>구매한 풀이가 열렸습니다</h2><p>{catInfo?.name ?? '구매한 리포트'} · 다음에도 보관함에서 다시 열 수 있습니다. 다른 기기에서는 결제할 때 입력한 성함과 번호로 찾아주세요.</p><div className="purchase-actions"><Link href={`/report/${res.reportId}?t=${encodeURIComponent(tokParam(res.reportId))}`}>구매한 리포트 보기</Link><Link href="/vault">보관함으로</Link><Link href="/find">다른 기기에서 찾기</Link></div></div>}
         {err && !modal && <div id="rd-request-error" className="errbox" role="alert" tabIndex={-1}>{err}</div>}
         {!res && !confirm && !prog && (<>
         {/* 0. 컨셉 훅: 카테고리별 몰입 배너 */}
-        {entrySource && !entryPrompt && <div className="rd-hook"><b>{entrySource === 'ceo' ? '내가 대표가 된다면, 나의 강점과 일하는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '대표 카드' : entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 확인 후 무료 성향과 유료 풀이 일부를 볼 수 있습니다.</span></div>}
-        {entryPrompt && <div className="rd-hook"><b>{entryPrompt}</b><span>{startsBidCheck
+        {entrySource && !entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entrySource === 'ceo' ? '내가 대표가 된다면, 나의 강점과 일하는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '대표 카드' : entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 확인 후 무료 성향과 유료 풀이 일부를 볼 수 있습니다.</span></div>}
+        {entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entryPrompt}</b><span>{startsBidCheck
           ? '생년월일로 이번 입찰에서 먼저 살필 한 가지와 오늘부터 7일 흐름을 무료로 봅니다. 태어난 시간을 몰라도 괜찮습니다.'
-          : `${focusId === CEO_ROLE_FOCUS ? '닮은 CEO' : '대표님 사업운 한 장'}에서 이어 온 질문입니다. 대표님의 정보를 확인하고 무료 풀이를 이어 보세요.`}</span></div>}
+          : `${entrySource === 'home' ? '대표 카드' : focusId?.startsWith('card-') ? '대표 사주' : focusId === CEO_ROLE_FOCUS ? '닮은 CEO' : '대표님 사업운 한 장'}에서 이어 온 질문입니다. 대표님의 정보를 확인하고 무료 풀이를 이어 보세요.`}</span></div>}
         {!entrySource && !entryPrompt && cat && HOOK[cat] && (
-          <div className="rd-hook">
+          <div className="rd-hook"><ReadingArt category={cat} />
             <b>{HOOK[cat].t}</b>
             <span>{HOOK[cat].d}</span>
           </div>
@@ -611,7 +608,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           </div>
         )}
         {!cat && (
-          <div className="rd-hook">
+          <div className="rd-hook"><ReadingArt category={cat} />
             <b>성함과 생년월일을 입력해주세요</b>
             <span>무료 풀이를 먼저 확인합니다. 태어난 시간을 몰라도 시작할 수 있습니다.</span>
           </div>
@@ -671,7 +668,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           {dateError && <p id="rd-birth-error" className="rd-field-error" role="alert">{dateError}</p>}
           {dateNotice && !dateError && <p className="rd-help" role="status">{dateNotice}</p>}
           <button type="button" className="rd-more" aria-expanded={more} onClick={() => setMore(v => !v)}>
-            {more ? '태어난 시간·성별 접기' : '태어난 시간·성별 추가'}<span>선택</span>
+            {more ? '시간·출생지·성별 접기' : '시간·출생지·성별 추가'}<span>선택</span>
           </button>
           {!more && <p className="rd-help">{f.timeMode === 'N' ? '시간을 모르면 추가하지 않고 다음으로 넘어가세요.' : `태어난 시간: ${effTime || '선택 필요'}`}</p>}
           {more && (<div className="rd-fold">
@@ -696,10 +693,11 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               ))}
             </div>
           )}
-          <label>성별 <span className="opt">(선택 · 계산에는 쓰지 않습니다)</span></label>
+          {f.timeMode === 'Y' && <BirthCity city={f.city} onChange={value => set('city', value)} />}
+          <label>성별 <span className="opt">{cat === 'daepyo' ? '(선택 · 개인 대운 계산)' : '(선택)'}</span></label>
           <div className="seg">
-            <button className={seg(f.gender === 'M')} onClick={() => set('gender', f.gender === 'M' ? '' : 'M')}>남</button>
-            <button className={seg(f.gender === 'F')} onClick={() => set('gender', f.gender === 'F' ? '' : 'F')}>여</button>
+            <button type="button" aria-pressed={f.gender === 'M'} className={seg(f.gender === 'M')} onClick={() => set('gender', f.gender === 'M' ? '' : 'M')}>남</button>
+            <button type="button" aria-pressed={f.gender === 'F'} className={seg(f.gender === 'F')} onClick={() => set('gender', f.gender === 'F' ? '' : 'F')}>여</button>
           </div>
           </div>)}
 
@@ -829,6 +827,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               <span>{f.timeMode === 'Y' ? f.time : f.timeMode === 'grid' && f.sijin >= 0 ? `${SIJIN[f.sijin][0]} (${SIJIN[f.sijin][1]})` : '모름 · 생년월일만으로 풀이'}</span>
               <button type="button" aria-label="태어난 시간 수정" onClick={() => editReviewField('rd-time-options')}>수정</button>
             </dd></div>
+            {f.timeMode === 'Y' && f.city && <div><dt>출생지</dt><dd>{f.city}</dd></div>}
             {f.gender && <div><dt>성별</dt><dd>{f.gender === 'M' ? '남' : '여'}</dd></div>}
             {situation && <div><dt>입찰 상황</dt><dd>{situation}</dd></div>}
             {f.legal && <div><dt>{f.company || '회사 설립일'}</dt><dd>{f.legal}</dd></div>}
@@ -842,7 +841,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         </section>}
         {prog && <section className="card rd-progress" aria-busy="true" aria-labelledby="rd-progress-title">
           <h2 id="rd-progress-title" tabIndex={-1}>무료 풀이를 준비하고 있어요</h2>
-          <p role="status">풀이가 끝나면 바로 보여드릴게요.</p>
+          <TigerLoader label="명식과 사업 흐름을 살펴보고 있어요" />
           <p className="rd-help">연결 상태에 따라 잠시 걸릴 수 있습니다.</p>
         </section>}
         {res && <section className="rd-result-intro" aria-labelledby="rd-result-title">
@@ -862,13 +861,15 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             {/* 결론(오늘 넣어도 되나)을 맨 앞으로, 명리 원국은 그 아래로 */}
             {res.hero && (
               <div className="rhero">
+      <ReadingArt category={cat} />
                 <div className="hl" dangerouslySetInnerHTML={{ __html: res.hero.headline }} />
-                <div className={'num' + (res.hero.big && (res.hero.big as any).length > 2 ? ' numtx' : '')} style={{ color: res.hero.up ? '#0b6b57' : '#b3382c' }}>{res.hero.big ?? res.hero.score}<span style={{ fontSize: 22 }}>{res.hero.unit ?? '점'}</span></div>
+                <div className={'num' + (res.hero.big && (res.hero.big as any).length > 2 ? ' numtx' : '')} style={{ color: res.hero.up ? 'var(--krds-color-light-primary-60)' : 'var(--krds-color-light-primary-60)' }}>{res.hero.big ?? res.hero.score}<span style={{ fontSize: 'var(--krds-pc-font-size-heading-medium)' }}>{res.hero.unit ?? '점'}</span></div>
                 <div className="lab">{res.hero.label}</div>
                 <div className="sub2">{res.hero.sub}</div>
               </div>
             )}
             {res.wonguk && res.wonguk.length > 0 && <WonGuk p={res.wonguk} />}
+            <OwnerRhythm rhythm={res.rhythm} />
             </div>
             <div className="rright">
             <ReadingFocus focus={res.focus} onRead={() => goToSection(firstReadable?.index ?? -1)} />
@@ -888,7 +889,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             </div>
             {res.selYear && ui.yearBar && <YearBar year={res.selYear} hanja={res.seun?.hanja} busy={busy} onChange={switchYear} />}
             {readableSections.length > 0 && <nav className="rd-chapters no-print" aria-labelledby="rd-chapters-label">
-              <h3 id="rd-chapters-label">지금 읽을 수 있는 풀이 {readableSections.length}장</h3>
+              <h3 id="rd-chapters-label">지금 읽을 수 있는 풀이</h3>
+              <ReadingMeter open={readableSections.length} total={res.sections.length} />
               <ul>{readableSections.map(({ index, title }) => <li key={index}>
                 <button type="button" onClick={() => goToSection(index)}>{title}</button>
               </li>)}</ul>
@@ -911,7 +913,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                     }} />}
                     {!res.purchasePreview && catInfo && level < 2 && i === firstLockedIdx && (
                       <>
-                        <div className="readyline"><b>{catInfo.name}</b> 계산은 끝났습니다. 열면 이걸 알게 됩니다</div>
+                        <div className="readyline"><b>{catInfo.name}</b>에 포함된 상세 풀이</div>
                         {catInfo.gives?.length > 0 && <ul className="gives lockgives">{catInfo.gives.map((g: string) => <li key={g}>{g}</li>)}</ul>}
                         <button type="button" className="cta rd-purchase-action" onClick={() => { setErr(''); setModal(true); }}>{catInfo.name} 열기<small>{catInfo.lead} · {won(catInfo.price)}</small></button>
                         <div className="ctaassure">카드로 30초 · 결제하면 바로 열립니다</div>
@@ -955,30 +957,30 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               </div>
             ) : null)}
             {anyPass && (<>
-              {/* 이 발주처 하나만: 로그인 없이 990원(발주처 사주). 핵심 발주처 전체는 아래 패스(로그인). */}
+              {/* 이 발주처 하나만: 로그인 없이 990원(발주처 사주). 핵심 발주처 전체는 아래 패스. */}
               {cat === 'balju' && catInfo && level < 2 && (
                 <button type="button" className="cta rd-purchase-action" onClick={() => { setErr(''); setPassMode(false); setSku('full'); setModal(true); }}>
                   이 발주처 상세 열기
                   <small>{catInfo.name} · 로그인 없이 · {won(catInfo.price)}</small>
                 </button>
               )}
-              <div className={cat === 'balju' && catInfo && level < 2 ? 'cta sub' : 'cta'} onClick={() => { setErr(''); setPassMode(true); setModal(true); }}>
+              <button type="button" className={cat === 'balju' && catInfo && level < 2 ? 'cta sub' : 'cta'} onClick={() => { setErr(''); setPassMode(true); setModal(true); }}>
                 발주처 프리미엄 패스 열기
                 <small>한 번 결제로 핵심 발주처 {CORE_CLIENT_COUNT}곳 상세 · {won(PRICE_BALJU_PASS)}</small>
-              </div>
-              <div className="ctaassure">✓ 30초 · 한 번 열면 모든 발주처</div>
+              </button>
+              <div className="ctaassure">구매자 성함과 휴대폰 번호로 다른 기기에서도 패스를 찾을 수 있어요.</div>
             </>)}
             {level >= 1 && ui.gauge && (
               <div className="unlocked-note">✓ 결제 확인됨 · 오늘부터 30일 투찰 길일과 유리한 시진이 전부 열렸습니다</div>
             )}
-            <button className="sharebtn no-print" onClick={() => share()}>결과 링크 공유하기 <span style={{ fontWeight: 500, fontSize: 13, color: 'var(--sub)' }}>· 카카오톡·문자</span></button>
+            <button className="sharebtn no-print" onClick={() => share()}>결과 링크 공유하기 <span style={{ fontWeight: 'var(--krds-font-weight-regular)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--sub)' }}>· 카카오톡·문자</span></button>
             <button className="sharebtn no-print" style={{ marginTop: 9 }} onClick={() => window.print()}>
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z" /></svg>
               PDF로 내보내기 · 저장
             </button>
             {res.sections.some((s2: any) => s2.mk === '曆' || s2.mk === '曆詳' || s2.mk === '曆年') && (
             <button className="sharebtn no-print" style={{ marginTop: 9 }} onClick={exportIcs}>
-              30일 길일 <b style={{ color: 'var(--navy)' }}>캘린더 담기</b> · .ics <span style={{ fontWeight: 500, fontSize: 13, color: 'var(--sub)' }}>· 구글·애플·네이버</span>
+              30일 길일 <b style={{ color: 'var(--navy)' }}>캘린더 담기</b> · .ics <span style={{ fontWeight: 'var(--krds-font-weight-regular)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--sub)' }}>· 구글·애플·네이버</span>
             </button>)}
             <SupportLinks reportId={res.reportId} />
             <TrustStrip />
@@ -996,10 +998,10 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
 
       {/* 스크롤 스티키 CTA (전체 미열람 시) */}
       {res && level < 2 && catInfo && anyLocked && sticky && !modal && !prog && mounted && createPortal(
-        <div className="stickycta no-print" onClick={() => { setErr(''); setModal(true); }}>
-          <span className="sl"><b>{bidCheck ? '내 입찰 점검 풀이 열기' : cat === 'sajeong' ? '30일 전체 흐름 열기' : `${catInfo.name} 열기`}</b><em>{cat === 'sajeong' ? '30일 전체 흐름 · 길일별 시진' : '계산은 끝났습니다 · 열면 바로 보입니다'}</em></span>
+        <button type="button" className="stickycta no-print" onClick={() => { setErr(''); setModal(true); }}>
+          <span className="sl"><b>{bidCheck ? '내 입찰 점검 풀이 열기' : cat === 'sajeong' ? '30일 전체 흐름 열기' : `${catInfo.name} 열기`}</b><em>{cat === 'sajeong' ? '30일 전체 흐름 · 길일별 시진' : catInfo === CAT_INFO.daepyo ? '사업·금전·계약·동업 · 1회 결제' : '상세 풀이 · 1회 결제'}</em></span>
           <span className="sr">{won(catInfo.price)} →</span>
-        </div>
+        </button>
       , document.body)}
 
       {/* 바닥 막대: 무엇을 얼마에 사는지 늘 보이게. 누르면 무료 결과부터 뽑는다(결제는 결과 뒤). */}
@@ -1016,7 +1018,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       {modal && res && mounted && <Checkout journey={passMode ? null : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId}
         name={passMode ? '발주처 프리미엄 패스' : catInfo?.name ?? '선택한 풀이'}
         price={passMode ? PRICE_BALJU_PASS : unlockPrice} subject={res.title}
-        details={passMode ? [`핵심 발주처 ${CORE_CLIENT_COUNT}곳의 상세 풀이`] : (bidCheck && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives?.slice(0, 3)) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}
+        details={passMode ? [`핵심 발주처 ${CORE_CLIENT_COUNT}곳의 상세 풀이`] : ((bidCheck || res.focus?.id.startsWith('card-')) && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives?.slice(0, 3)) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent}
         busy={busy} error={err} recovery={recovery} onPay={() => passMode ? payPass() : pay(sku)}
         onClose={() => { setModal(false); setPassMode(false); }}

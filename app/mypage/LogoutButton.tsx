@@ -6,5 +6,5 @@ export default function LogoutButton() {
     try { await supabaseBrowser().auth.signOut(); } catch {}
     window.location.href = '/';
   }
-  return <button onClick={logout} style={{ color: 'var(--red)', fontWeight: 700 }}>로그아웃</button>;
+  return <button onClick={logout} style={{ color: 'var(--red)', fontWeight: 'var(--krds-font-weight-bold)' }}>로그아웃</button>;
 }

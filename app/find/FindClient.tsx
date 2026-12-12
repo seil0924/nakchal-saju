@@ -1,4 +1,5 @@
 'use client';
+import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useState, useRef } from 'react';
 import Link from 'next/link';
 import { setTok } from '@/lib/rtok';
@@ -46,7 +47,7 @@ export default function FindClient() {
         <label htmlFor="fd-phone">휴대폰 번호</label>
         <input id="fd-phone" disabled={busy} value={phone} onChange={e => setPhone(e.target.value)} type="tel" maxLength={24} inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" required />
         {err && <div className="errbox" role="alert">{err}</div>}
-        <button type="submit" className="ct-go" disabled={busy}>{busy ? '찾는 중' : '구매한 리포트 찾기'}</button>
+        <button type="submit" className="ct-go" disabled={busy}>{busy ? <TigerBusy>찾는 중</TigerBusy> : '구매한 리포트 찾기'}</button>
         <p className="ct-note">성함과 번호가 둘 다 맞아야 열립니다. 가입·로그인·추가 결제 없이 찾습니다. 조회는 한 시간에 10번까지 가능합니다.</p>
       </form>
 

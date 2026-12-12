@@ -1,0 +1,94 @@
+/* 복호랑이의 접점마다 같은 손그림, 다른 움직임. 시간 표시는 응답 속도에 맡긴다. */
+.ft-loader { display:grid; place-items:center; gap:var(--krds-gap-3); padding-block:var(--krds-padding-5); color:var(--tiger-ink); text-align:center; }
+.ft-loader > span { font:var(--krds-pc-font-size-body-large)/1.4 var(--tiger-type); }
+.ft-scene { display:block; width:min(100%,220px); height:auto; overflow:visible; }
+.ft-glyph { display:inline-block; width:36px; height:28px; flex:none; overflow:visible; vertical-align:middle; }
+.ft-coin { display:inline-block; flex:none; width:24px; height:24px; vertical-align:middle; }
+.ft-track { width:min(80%,220px); height:10px; margin:var(--krds-gap-4) auto; position:relative; border-radius:var(--krds-radius-max); background:var(--krds-color-light-secondary-20); box-shadow:inset 0 0 0 1px var(--tiger-rule); }
+.ft-track i { display:block; height:100%; width:39%; background:var(--c-fill); border-radius:inherit; transform-origin:left center; }
+.ft-track .ft-coin { position:absolute; left:39%; top:50%; transform:translate(-50%,-50%); }
+.ft-head { transform-origin:110px 91px; }
+.ft-tail { transform-origin:75px 139px; }
+.ft-eyes,.ft-ink,.ft-coin,.ft-spark { transform-box:fill-box; transform-origin:center; }
+.ft-wing { transform-origin:195px 51px; }
+.ft-book,.ft-medal { transform-origin:111px 153px; }
+.ft-bird { transform-origin:192px 47px; }
+.ft-match .ft-book { transform-origin:110px 128px; }
+.ft-scene.ft-celebrate { width:138px; margin:0 auto; }
+.app .rd-progress { text-align:center; }
+.app .rd-progress .ft-loader { padding-top:0; }
+.app .rd-steps li[aria-current] > .ft-glyph { color:var(--tiger-ink); }
+.app .rd-steps li .ft-coin { width:23px; height:23px; }
+.app .rd-steps li { min-width:0; }
+.bc .bc-form:has(.ft-loader) .bc-form-controls { display:none; }
+.bc .bc-form .ft-loader { min-height:220px; }
+.bc .bc-form .ft-loader .ft-scene { width:180px; }
+.app .ft-glyph + span { overflow-wrap:anywhere; }
+.app .ft-read-meter { display:flex; align-items:center; gap:var(--krds-gap-3); margin:var(--krds-gap-4) 0; }
+.ft-read-meter .ft-track { flex:1; margin:0; }
+.ft-read-meter .ft-track i { background:var(--c-fill); }
+.ft-read-meter .ft-coin { width:20px; height:20px; }
+.ft-read-meter small { font-size:var(--krds-mobile-font-size-body-xsmall); color:var(--krds-color-light-gray-70); }
+.ft-busy { display:inline-flex; align-items:center; justify-content:center; gap:var(--krds-gap-2); vertical-align:middle; }
+.ft-busy .ft-glyph { width:30px; height:24px; }
+@media(max-width:359px) {
+  .app .rd-steps li { gap:var(--krds-gap-1); }
+  .app .rd-steps li .ft-glyph { width:27px; height:22px; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .ft-loader .ft-head,.ft-busy .ft-head { animation:ft-read 2.3s ease-in-out infinite; }
+  .ft-eyes { animation:ft-blink 3.2s infinite; }
+  .ft-tail { animation:ft-tail 1.65s ease-in-out infinite alternate; }
+  .ft-bird { animation:ft-bird 1.55s ease-in-out infinite; }
+  .ft-wing { animation:ft-wing .55s ease-in-out infinite alternate; }
+  .ft-ink { stroke-dasharray:24; animation:ft-write 2.6s ease-in-out infinite; }
+  .ft-spark { animation:ft-spark 1.3s ease-in-out infinite alternate; }
+  .ft-medal { animation:ft-seal .55s cubic-bezier(.2,.8,.3,1.35) both; }
+  .ft-match .ft-book { animation:ft-flip 1.85s ease-in-out infinite; }
+  .ft-loader .ft-track i { animation:ft-run 1.95s ease-in-out infinite alternate; }
+  .ft-loader .ft-track .ft-coin { animation:ft-chase 1.95s ease-in-out infinite alternate; }
+  .ft-read-meter .ft-track i,.ms-bt i,.bz-bt i,.pc-el i em,.bz-axes i em { animation:ft-in .68s cubic-bezier(.23,.75,.18,1) both; transform-origin:left; }
+  .ft-read-meter .ft-track i { transition:width .3s; }
+  .ft-read-meter .ft-coin { transition:left .3s; }
+  .app .rd-steps .ft-glyph,.ft-result .ft-scene { animation:ft-pop .55s cubic-bezier(.2,.84,.35,1.3) both; }
+  .app .tiger-elements span,.app .wgcol,.app .tiger-tabs [aria-pressed=true] { animation:ft-show .46s ease-out both; }
+  .app :is(.tiger-elements span,.wgcol):nth-child(2) { animation-delay:.06s; }
+  .app :is(.tiger-elements span,.wgcol):nth-child(3) { animation-delay:.12s; }
+  .app :is(.tiger-elements span,.wgcol):nth-child(4) { animation-delay:.18s; }
+  .app .tiger-elements span:nth-child(5) { animation-delay:.24s; }
+  .app .tiger-entry[open],.checkout-panel,.app .tiger-panel,.app .rhero,.app .owner-rhythm details[open] > :not(summary) { animation:ft-show .32s ease-out; }
+  .app .tiger-start .tiger-go span { animation:ft-arrow 1.8s ease-in-out 3; }
+  .app .tiger-go:hover .ft-coin,.app .tiger-go:focus-visible .ft-coin { animation:ft-flip .65s ease-out; }
+  .app .tiger-panel .tiger-flower { animation:ft-show .42s ease-out both; }
+  html body .tapfx { width:26px; height:24px; background:none; border:0; box-shadow:none; animation:ft-print .53s ease-out both; }
+  html body .tapfx i { inset:0; border:0; background:radial-gradient(ellipse at 49% 69%,#b93716 0 27%,transparent 29%),radial-gradient(ellipse at 15% 40%,#d75516 0 11%,transparent 13%),radial-gradient(ellipse at 39% 19%,#d75516 0 11%,transparent 13%),radial-gradient(ellipse at 65% 19%,#d75516 0 11%,transparent 13%),radial-gradient(ellipse at 88% 41%,#d75516 0 11%,transparent 13%); animation:none; }
+}
+@keyframes ft-read { 0%,100%{transform:translate(0,-2px) rotate(-3deg)} 30%{transform:translate(0,3px) rotate(2deg)} 68%{transform:translate(0,2px) rotate(-2deg)} }
+@keyframes ft-blink { 0%,36%,41%,92%,97%,100%{transform:scaleY(1)} 38%,95%{transform:scaleY(.08)} }
+@keyframes ft-tail { from{transform:rotate(-12deg)} to{transform:rotate(19deg)} }
+@keyframes ft-bird { 0%,100%{transform:translateY(-3px) rotate(-6deg)} 50%{transform:translateY(6px) rotate(4deg)} }
+@keyframes ft-wing { from{transform:rotate(-26deg)} to{transform:rotate(22deg)} }
+@keyframes ft-write { 0%,10%{stroke-dashoffset:24} 66%,100%{stroke-dashoffset:0} }
+@keyframes ft-spark { from{opacity:.32;transform:scale(.93)} to{opacity:1;transform:scale(1.04)} }
+@keyframes ft-flip { 0%,35%,100%{transform:scaleX(1)} 55%{transform:scaleX(.12)} }
+@keyframes ft-seal { from{transform:translateY(-27px) scale(.6);opacity:0} to{transform:none;opacity:1} }
+@keyframes ft-run { from {width:9%} to {width:94%} }
+@keyframes ft-chase { from{left:9%;transform:translate(-50%,-50%) rotate(-35deg)} to{left:94%;transform:translate(-50%,-50%) rotate(350deg)} }
+@keyframes ft-in { from{transform:scaleX(0)} to{transform:scaleX(1)} }
+@keyframes ft-pop { from{transform:translateY(6px) scale(.75)} to{transform:none} }
+@keyframes ft-show { from{opacity:.1;transform:translateY(8px)} to{opacity:1;transform:none} }
+@keyframes ft-arrow { 0%,100%{transform:translateX(0)} 50%{transform:translateX(4px)} }
+@keyframes ft-print { 0%{opacity:0;transform:rotate(-18deg) scale(1.3)} 18%{opacity:.85;transform:rotate(-18deg) scale(.95)} 100%{opacity:0;transform:translateY(-10px) rotate(-18deg) scale(.7)} }
+@media (prefers-reduced-motion:reduce) {
+  html body *,html body *::before,html body *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+@media print { .ft-loader,.ft-read-meter,.ft-glyph,.ft-scene,.ft-coin { display:none; } }
+.ft-read-meter .ft-track > span { transition:left .3s ease; height:100%; }
+.ft-read-meter .ft-track .ft-coin { left:0; }
+.checkout-top .ft-glyph { width:27px; height:21px; }
+@media screen and (prefers-reduced-motion:no-preference) {
+  .ft-scene:not(.ft-loader *) :is(.ft-eyes,.ft-tail,.ft-wing,.ft-bird,.ft-ink,.ft-spark,.ft-book),.ft-glyph .ft-eyes { animation-iteration-count:2; }
+  .ft-scene:not(.ft-loader *) .ft-wing { animation-iteration-count:6; }
+  .ft-scene:not(.ft-loader *) .ft-eyes { animation-iteration-count:1; }
+  .tiger-ceo:hover .ft-head,.tiger-ceo:focus-visible .ft-head { animation:ft-read 1s; }
+}

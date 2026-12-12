@@ -3,7 +3,7 @@ import { CAT_INFO } from '@/lib/report-categories';
 import { PRODUCT_PAGES } from '@/lib/product-pages';
 import { PRICE_BALJU_PASS, won } from '@/lib/constants';
 import { bizFooterLine } from '@/lib/bizinfo';
-import { FREE_START } from '@/lib/nav';
+import { CARD_START } from '@/lib/nav';
 import { ogCard } from '@/lib/og';
 import SiteTop from '@/app/_components/SiteTop';
 import HelpNav from '@/app/_components/HelpNav';
@@ -12,21 +12,21 @@ import '../faq/help.css';
 
 export const metadata = {
   title: '이용안내·요금: 무료 시작부터 리포트 다시 보기까지',
-  description: '성함·생년월일 입력, 무료 결과 확인, 선택 구매, 구매한 리포트 다시 보기까지 순서대로 안내합니다. 상품별 요금과 무료·유료 범위도 확인하세요.',
+  description: '생년월일 입력, 무료 결과 확인, 선택 구매, 구매한 리포트 다시 보기까지 순서대로 안내합니다. 상품별 요금과 무료·유료 범위도 확인하세요.',
   alternates: { canonical: '/pricing' },
   openGraph: { url: 'https://nakchalsaju.com/pricing', type: 'website', locale: 'ko_KR', siteName: '낙찰사주', images: ogCard({ seal: '案', k: '처음 이용 가이드', t: '이용안내 · 요금', s: '무료 시작부터 구매한 리포트 다시 보기까지' }) },
 };
 
-// 상품을 상황별 셋으로 묶는다(2026-12-09). 990원짜리 아홉 개가 한 줄로 늘어서 있으면 무엇을 사야 할지 모른다.
 const GROUPS = [
-  { key: 'date', title: '입찰·계약 날짜를 정할 때', sub: '마감 전 언제 넣을지, 고른 날 중 어느 날이 나은지', names: ['투찰 택일 사주', '후보 날짜 비교', '사업운 캘린더 · 이달'] },
-  { key: 'people', title: '나와 상대를 알고 싶을 때', sub: '대표 성향, 협정 상대와의 궁합, 발주처 특성', names: ['대표 사주', '협정·궁합 사주', '발주처 프리미엄 패스'] },
-  { key: 'company', title: '회사의 긴 흐름을 볼 때', sub: '설립일로 보는 10년, 올해 열두 달, 사무실 자리', names: ['회사 대운', '사업운 캘린더 · 연간', '자리 사주'] },
+  { key: 'people', title: '내 사업과 동업을 고민할 때', sub: '업종, 수익, 계약 조건과 역할 분담', names: ['대표 사주', '협정·궁합 사주'] },
+  { key: 'company', title: '계약과 확장 시기를 볼 때', sub: '이번 달 일정부터 회사의 10년 흐름까지', names: ['사업운 캘린더 · 이달', '사업운 캘린더 · 연간', '회사 대운', '자리 사주'] },
+  { key: 'date', title: '입찰과 발주처를 살필 때', sub: '투찰 시기와 발주처 한 곳 또는 전체 비교', names: ['투찰 택일 사주', '후보 날짜 비교', '발주처 사주', '발주처 프리미엄 패스'] },
 ];
 
 const PRODUCTS = [
   { name: '투찰 택일 사주', price: CAT_INFO.sajeong.price, href: '/product/taekil', desc: '무료 7일에 나머지 23일을 더한 30일 전체 명리 흐름, 길일 날짜와 길일별 시진(시간대).' },
-  { name: '대표 사주', price: CAT_INFO.daepyo.price, href: '/product/daepyo', desc: '태어난 달·지장간을 반영한 성향과 함께 나타난 강점·주의점의 조건별 풀이.' },
+  { name: '대표 사주', price: CAT_INFO.daepyo.price, href: '/product/daepyo', desc: '사업운·금전운·계약운·동업운을 한 리포트로. 업종과 첫 상품, 견적·정산·검수 조건, 동업자와 나눌 대화까지 봅니다.' },
+  { name: '발주처 사주', price: CAT_INFO.balju.price, href: '/reading?cat=balju', desc: '선택한 발주처 한 곳과의 관계, 거래 시나리오와 연도별 풀이. 패스 보유자는 포함 여부를 먼저 확인하세요.' },
   { name: '발주처 프리미엄 패스', price: PRICE_BALJU_PASS, href: '/balju', desc: '발주처 기본 점수·기관 특성은 무료. 패스를 구매하면 모든 발주처의 상세 풀이(삼계·시나리오·주의신호·연도별 흐름)를 열람할 수 있습니다.' },
   { name: '협정·궁합 사주', price: CAT_INFO.gunghap.price, href: '/product/gunghap', desc: '동업·협정 상대와의 성향, 지분·역할·결정권을 나눌 때 참고할 풀이.' },
   { name: '후보 날짜 비교', price: CAT_INFO.bigyo.price, href: '/taekil', desc: '택일 화면에서 고른 날짜 2~3개의 비교 순위와 근거, 날짜별 참고 시간대.' },
@@ -41,16 +41,16 @@ export default function Pricing() {
     <HelpNav current="/pricing" />
     <span className="help-eyebrow">처음 이용 가이드</span>
     <h1>무료로 시작하고,<br />필요한 풀이만 선택하세요</h1>
-    <p className="support-lead">성함과 생년월일로 오늘의 흐름을 먼저 확인하세요. 회원가입 없이 이용하며, 상세 풀이는 내용을 살펴본 뒤 구매할 수 있습니다.</p>
-    <Link className="guide-start" href={FREE_START.href}>{FREE_START.label} →</Link>
+    <p className="support-lead">생년월일로 사업운·금전운·계약운·동업운을 먼저 확인하세요. 회원가입 없이 이용하며, 상세 풀이는 내용을 살펴본 뒤 구매할 수 있습니다.</p>
+    <Link className="guide-start" href={CARD_START.href}>{CARD_START.label} →</Link>
     <nav className="help-jumps" aria-label="이용안내 바로가기"><a href="#steps">이용 순서</a><a href="#free-paid">무료·유료 차이</a><a href="#prices">상품별 요금</a><a href="#reopen">구매 후 다시 보기</a><a href="#help">문의·환불</a></nav>
 
     <section className="support-card" id="steps" aria-labelledby="steps-title">
       <h2 id="steps-title">처음이라면 이 순서대로</h2>
-      <p className="support-caption">‘오늘의 흐름 무료로 보기’를 기준으로 안내합니다.</p>
+      <p className="support-caption">‘내 대표 카드 무료로 뽑기’를 기준으로 안내합니다.</p>
       <ol className="guide-steps">
-        <li><h3>성함·생년월일 입력</h3><p>양력·음력을 먼저 고르고 날짜를 입력하세요. 태어난 시간을 모르면 추가하지 않고 진행할 수 있습니다. 회사·궁합 서비스는 추가 정보가 필요할 수 있습니다.</p></li>
-        <li><h3>입력 확인 후 무료 결과 보기</h3><p>‘입력 내용 확인’에서 대상과 생일을 확인한 뒤 ‘무료 결과 확인하기’를 누르세요. 잘못 입력했다면 ‘입력 내용 수정’으로 돌아갈 수 있습니다.</p></li>
+        <li><h3>생년월일 입력</h3><p>양력·음력을 먼저 고르고 날짜를 입력하세요. 태어난 시간을 모르면 추가하지 않고 진행할 수 있습니다. 회사·궁합 서비스는 추가 정보가 필요할 수 있습니다.</p></li>
+        <li><h3>입력 확인 후 무료 결과 보기</h3><p>‘무료 풀이 보기’를 누른 뒤 궁금한 주제를 골라 읽으세요. 더 보고 싶다면 대표 사주에서 내 풀이 일부를 미리 확인할 수 있어요.</p></li>
         <li><h3>더 보고 싶을 때만 구매</h3><p>무료 내용을 읽은 뒤 상품·대상·가격을 확인하세요. 구매자 성함과 휴대폰 번호를 입력하고 카드 결제를 완료하면 구매한 풀이가 열립니다.</p></li>
         <li><h3>다음에는 보관함에서 다시 보기</h3><p>같은 기기에서는 보관함을 확인하세요. 다른 기기이거나 기록이 안 보이면 결제할 때 입력한 구매자 정보로 다시 찾을 수 있습니다.</p></li>
       </ol>
@@ -59,10 +59,10 @@ export default function Pricing() {
 
     <section className="support-card" id="free-paid" aria-labelledby="free-paid-title">
       <h2 id="free-paid-title">무료와 유료, 무엇이 다른가요?</h2>
-      <p>오늘의 투찰 택일은 아래처럼 나뉩니다. 다른 상품의 무료 범위는 각 서비스 화면에서 안내합니다.</p>
+      <p>대표 사주를 예로 들면 아래와 같아요. 회사 설립일이나 동업 상대의 정보까지 넣는 풀이는 별도 상품입니다.</p>
       <div className="guide-compare">
-        <article><span className="guide-label">결제 없이 확인</span><h3>무료 결과</h3><ul><li>기본 명식: 생년월일로 계산한 사주</li><li>오늘의 해석과 시진(시간대)</li><li>오늘부터 7일간의 흐름</li><li>30일 안의 길일 개수</li></ul></article>
-        <article><span className="guide-label">원할 때 선택 · {won(CAT_INFO.sajeong.price)}</span><h3>구매하면 추가되는 내용</h3><ul><li>나머지 23일을 포함한 30일 전체 흐름</li><li>30일 안의 길일 날짜</li><li>길일별 참고 시진(시간대)</li></ul><p className="support-caption">1회 결제 · 부가세 포함</p></article>
+        <article><span className="guide-label">결제 없이 확인</span><h3>무료 대표 카드</h3><ul><li>나의 대표 유형과 오행 분포</li><li>사업·금전·계약·동업 기본 풀이</li><li>나와 닮은 사업가와 비교</li><li>연도별 흐름과 개인 대운(성별 선택 시)</li></ul></article>
+        <article><span className="guide-label">대표 사주 · {won(CAT_INFO.daepyo.price)}</span><h3>상세 리포트 한 건</h3><ul>{CAT_INFO.daepyo.gives.slice(0,4).map(x => <li key={x}>{x}</li>)}</ul><p className="support-caption">네 주제 포함 · 1회 결제 · 부가세 포함</p></article>
       </div>
       <p className="support-caption">명리 기반 참고·오락용 정보입니다. 실제 사정률·낙찰 확률을 예측하거나 낙찰을 보장하지 않으며, 투찰금액 산정 근거로 사용할 수 없습니다.</p>
     </section>

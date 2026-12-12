@@ -42,10 +42,10 @@ async function addReview(formData: FormData) {
 }
 
 const inp: React.CSSProperties = {
-  width: '100%', padding: '10px 12px', fontSize: 14, fontFamily: 'inherit',
-  border: '1px solid #ddd3bd', borderRadius: 9, background: '#fff', color: '#26231c',
+  width: '100%', padding: '10px 12px', fontSize: 'var(--krds-pc-font-size-body-small)', fontFamily: 'inherit',
+  border: '1px solid var(--krds-color-light-gray-10)', borderRadius: 9, background: '#fff', color: 'var(--krds-color-light-gray-90)',
 };
-const lbl: React.CSSProperties = { fontSize: 12, fontWeight: 700, color: '#57523f', display: 'block', marginBottom: 5 };
+const lbl: React.CSSProperties = { fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-gray-70)', display: 'block', marginBottom: 5 };
 
 export default async function AdminReviews() {
   const { ready, rows, why } = await listAllReviews();
@@ -66,14 +66,14 @@ export default async function AdminReviews() {
           <div className="acard"><div className="empty">
             후기를 읽지 못했습니다.<br />
             Supabase → SQL Editor 에서 <b>supabase/reviews.sql</b> 을 한 번 실행하면 이 화면이 채워집니다.
-            {why && <div style={{ marginTop: 10, fontSize: 12, color: '#8f2f1c', background: '#fbf0ee', border: '1px solid #e6c4bc', borderRadius: 8, padding: '9px 11px', textAlign: 'left', wordBreak: 'break-word' }}>
+            {why && <div style={{ marginTop: 10, fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-primary-70)', background: 'var(--krds-color-light-danger-5)', border: '1px solid var(--krds-color-light-danger-10)', borderRadius: 8, padding: '9px 11px', textAlign: 'left', wordBreak: 'break-word' }}>
               <b>실제 사유</b> — {why}
             </div>}
           </div></div>
         )}
 
         {ready && why && (
-          <div className="acard"><div style={{ fontSize: 12.5, color: '#8f2f1c', background: '#fbf0ee', border: '1px solid #e6c4bc', borderRadius: 9, padding: '10px 12px', lineHeight: 1.7 }}>
+          <div className="acard"><div style={{ fontSize: 12.5, color: 'var(--krds-color-light-primary-70)', background: 'var(--krds-color-light-danger-5)', border: '1px solid var(--krds-color-light-danger-10)', borderRadius: 9, padding: '10px 12px', lineHeight: 1.7 }}>
             {why}
           </div></div>
         )}
@@ -81,8 +81,8 @@ export default async function AdminReviews() {
           <>
             {/* 직접 입력 — 전화·카톡으로 받은 후기를 옮겨 적는 자리 */}
             <div className="acard" style={{ marginBottom: 20 }}>
-              <h2 style={{ fontSize: 15, fontWeight: 800, margin: '0 0 4px' }}>후기 직접 입력</h2>
-              <p style={{ fontSize: 12.5, color: '#7c7768', lineHeight: 1.7, margin: '0 0 14px' }}>
+              <h2 style={{ fontSize: 'var(--krds-pc-font-size-body-small)', fontWeight: 'var(--krds-font-weight-bold)', margin: '0 0 4px' }}>후기 직접 입력</h2>
+              <p style={{ fontSize: 12.5, color: 'var(--krds-color-light-gray-60)', lineHeight: 1.7, margin: '0 0 14px' }}>
                 전화·카톡으로 받은 후기를 옮겨 적는 자리입니다. 입력하면 <b>바로 게시</b>됩니다.
               </p>
               <form action={addReview} style={{ display: 'grid', gap: 11 }}>
@@ -111,63 +111,63 @@ export default async function AdminReviews() {
                   <textarea style={{ ...inp, minHeight: 96, lineHeight: 1.7, resize: 'vertical' }}
                     id="a-body" name="body" required maxLength={BODY_MAX}
                     placeholder="받은 말씀을 그대로 옮겨 적어 주십시오." /></div>
-                <button type="submit" style={{ justifySelf: 'start', padding: '10px 20px', borderRadius: 10, border: 0, background: 'var(--navy)', color: '#fff', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>
+                <button type="submit" style={{ justifySelf: 'start', padding: '10px 20px', borderRadius: 10, border: 0, background: 'var(--navy)', color: '#fff', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 13.5, cursor: 'pointer' }}>
                   등록하고 바로 게시
                 </button>
               </form>
-              <p style={{ fontSize: 12, color: '#a09884', lineHeight: 1.65, margin: '12px 0 0' }}>
+              <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.65, margin: '12px 0 0' }}>
                 받은 경로와 날짜는 관리자 화면에만 남고 손님에게는 안 보입니다.
               </p>
             </div>
 
-            <div className="atop" style={{ marginTop: 4 }}><div><h1 style={{ fontSize: 17 }}>승인 대기 {pending.length}건</h1></div></div>
+            <div className="atop" style={{ marginTop: 4 }}><div><h1 style={{ fontSize: 'var(--krds-pc-font-size-body-medium)' }}>승인 대기 {pending.length}건</h1></div></div>
             <div className="acard">
               {pending.length === 0 && <div className="empty">대기 중인 후기가 없습니다.</div>}
               {pending.map(r => (
-                <div key={r.id} style={{ borderTop: '1px solid #efe7d6', padding: '12px 0' }}>
+                <div key={r.id} style={{ borderTop: '1px solid var(--krds-color-light-gray-10)', padding: '12px 0' }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
                     <b>{r.nickname}</b>
-                    {r.biz && <span style={{ fontSize: 12, color: '#7c7768' }}>{r.biz}</span>}
-                    <span style={{ color: '#b58a2f', fontSize: 13 }}>{stars(r.rating)}</span>
-                    <span style={{ fontSize: 12, color: '#8d8672' }}>{(r.created_at || '').slice(0, 16).replace('T', ' ')}</span>
+                    {r.biz && <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{r.biz}</span>}
+                    <span style={{ color: 'var(--krds-color-light-secondary-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)' }}>{stars(r.rating)}</span>
+                    <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{(r.created_at || '').slice(0, 16).replace('T', ' ')}</span>
                     {looksPromotional(r.body) && (
-                      <span style={{ fontSize: 12, fontWeight: 800, color: '#8f2f1c', background: '#fbf0ee', border: '1px solid #e6c4bc', borderRadius: 999, padding: '2px 8px' }}>
+                      <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-primary-70)', background: 'var(--krds-color-light-danger-5)', border: '1px solid var(--krds-color-light-danger-10)', borderRadius: 'var(--krds-radius-max)', padding: '2px 8px' }}>
                         광고 의심 — 링크·연락처
                       </span>
                     )}
                   </div>
-                  <p style={{ fontSize: 13.5, lineHeight: 1.75, color: '#3a3630', margin: '6px 0 9px', whiteSpace: 'pre-wrap' }}>{r.body}</p>
+                  <p style={{ fontSize: 13.5, lineHeight: 1.75, color: 'var(--krds-color-light-gray-80)', margin: '6px 0 9px', whiteSpace: 'pre-wrap' }}>{r.body}</p>
                   <form action={approve}>
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="to" value="1" />
-                    <button type="submit" style={{ padding: '7px 14px', borderRadius: 9, border: 0, background: 'var(--navy)', color: '#fff', fontWeight: 800, fontSize: 12.5, cursor: 'pointer' }}>올리기</button>
+                    <button type="submit" style={{ padding: '7px 14px', borderRadius: 9, border: 0, background: 'var(--navy)', color: '#fff', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 12.5, cursor: 'pointer' }}>올리기</button>
                   </form>
                 </div>
               ))}
             </div>
 
-            <div className="atop" style={{ marginTop: 22 }}><div><h1 style={{ fontSize: 17 }}>게시 중 {live.length}건</h1></div></div>
+            <div className="atop" style={{ marginTop: 22 }}><div><h1 style={{ fontSize: 'var(--krds-pc-font-size-body-medium)' }}>게시 중 {live.length}건</h1></div></div>
             <div className="acard">
               {live.length === 0 && <div className="empty">게시된 후기가 없습니다.</div>}
               {live.map(r => (
-                <div key={r.id} style={{ borderTop: '1px solid #efe7d6', padding: '12px 0' }}>
+                <div key={r.id} style={{ borderTop: '1px solid var(--krds-color-light-gray-10)', padding: '12px 0' }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
                     <b>{r.nickname}</b>
-                    {r.biz && <span style={{ fontSize: 12, color: '#7c7768' }}>{r.biz}</span>}
-                    <span style={{ color: '#b58a2f', fontSize: 13 }}>{stars(r.rating)}</span>
-                    <span style={{ fontSize: 12, color: '#8d8672' }}>{(r.created_at || '').slice(0, 16).replace('T', ' ')}</span>
-                    {r.source && <span style={{ fontSize: 12, color: '#7c7768', background: '#faf6ec', border: '1px solid #e6dcc4', borderRadius: 999, padding: '2px 8px' }}>{r.source}로 받음</span>}
+                    {r.biz && <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{r.biz}</span>}
+                    <span style={{ color: 'var(--krds-color-light-secondary-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)' }}>{stars(r.rating)}</span>
+                    <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{(r.created_at || '').slice(0, 16).replace('T', ' ')}</span>
+                    {r.source && <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', background: 'var(--krds-color-light-gray-5)', border: '1px solid var(--krds-color-light-gray-10)', borderRadius: 'var(--krds-radius-max)', padding: '2px 8px' }}>{r.source}로 받음</span>}
                   </div>
-                  <p style={{ fontSize: 13.5, lineHeight: 1.75, color: '#3a3630', margin: '6px 0 9px', whiteSpace: 'pre-wrap' }}>{r.body}</p>
+                  <p style={{ fontSize: 13.5, lineHeight: 1.75, color: 'var(--krds-color-light-gray-80)', margin: '6px 0 9px', whiteSpace: 'pre-wrap' }}>{r.body}</p>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <form action={approve}>
                       <input type="hidden" name="id" value={r.id} />
                       <input type="hidden" name="to" value="0" />
-                      <button type="submit" style={{ padding: '7px 14px', borderRadius: 9, border: '1px solid #ddd3bd', background: '#fff', color: '#57523f', fontWeight: 700, fontSize: 12.5, cursor: 'pointer' }}>내리기</button>
+                      <button type="submit" style={{ padding: '7px 14px', borderRadius: 9, border: '1px solid var(--krds-color-light-gray-10)', background: '#fff', color: 'var(--krds-color-light-gray-70)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 12.5, cursor: 'pointer' }}>내리기</button>
                     </form>
                     <form action={remove}>
                       <input type="hidden" name="id" value={r.id} />
-                      <button type="submit" style={{ padding: '7px 14px', borderRadius: 9, border: '1px solid #e6c4bc', background: '#fff', color: '#8f2f1c', fontWeight: 700, fontSize: 12.5, cursor: 'pointer' }}>삭제</button>
+                      <button type="submit" style={{ padding: '7px 14px', borderRadius: 9, border: '1px solid var(--krds-color-light-danger-10)', background: '#fff', color: 'var(--krds-color-light-primary-70)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 12.5, cursor: 'pointer' }}>삭제</button>
                     </form>
                   </div>
                 </div>
