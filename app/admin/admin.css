@@ -1,0 +1,47 @@
+/* 운영 화면의 표는 너비를 보존하고 표 안에서만 가로로 이동한다. */
+.shell:has(.adminroot) { max-width:none; width:100%; padding:0; }
+.shell .adminroot { background:var(--tiger-paper); color:var(--tiger-ink); font-family:var(--sans); }
+.adminroot .aside {
+  background:var(--tiger-grain) 0 0/128px,var(--tiger-gold);
+  border-right:1px solid var(--tiger-rule); color:var(--tiger-ink);
+}
+.adminroot .abrand { border-color:var(--tiger-rule); }
+.adminroot .abrand .n { font:var(--krds-mobile-font-size-display-small)/1.2 var(--tiger-type); color:var(--tiger-blue); }
+.adminroot .abrand .n em,.adminroot .agrp,.adminroot .afoot { color:var(--krds-color-light-secondary-80); border-color:var(--tiger-rule); }
+.adminroot .anav { color:var(--tiger-ink); min-height:var(--krds-size-height-7); }
+.adminroot .anav svg { stroke:currentColor; flex:none; }
+.adminroot .anav.on,.adminroot .anav:not(.on):hover { background:var(--tiger-paper); color:var(--c-accent); border-left-color:var(--c-accent); }
+.adminroot .anav.on svg,.adminroot .anav:not(.on):hover svg { stroke:currentColor; }
+.adminroot .atop { display:flex; flex-wrap:wrap; gap:var(--krds-gap-3); background:var(--krds-color-light-gray-0); }
+.adminroot .atop h1,.adminroot .atop h2 { font:var(--krds-mobile-font-size-display-small)/1.3 var(--tiger-type); }
+.adminroot .kpi,.adminroot .acard { min-width:0; border-radius:var(--krds-radius-xlarge1); border-color:var(--krds-color-light-secondary-20); }
+.adminroot .acard { overflow-x:auto; }
+.adminroot .acard .h { flex-wrap:wrap; gap:var(--krds-gap-3); }
+.adminroot .fx.on { color:var(--krds-color-light-gray-0); background:var(--c-fill); border-color:var(--c-fill); }
+.adminroot .kpi .v { color:var(--tiger-blue); font:var(--krds-mobile-font-size-display-small)/1.2 var(--tiger-type); }
+.adminroot .abody :is(input,textarea,select) { width:auto; max-width:100%; min-width:0 !important; }
+.adminroot :focus-visible { outline:3px solid var(--tiger-blue); outline-offset:2px; }
+@media (max-width:1023px) {
+  .adminroot { flex-direction:column; min-width:0; }
+  .adminroot .aside {
+    flex:auto; width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:var(--krds-gap-2); padding:var(--krds-padding-5);
+    border-right:none; border-bottom:1px solid var(--tiger-rule);
+  }
+  .adminroot .abrand { grid-column:1/-1; margin:0; padding:0 0 var(--krds-padding-3); }
+  .adminroot .agrp,.adminroot .afoot { display:none; }
+  .adminroot .anav { margin:0; padding:var(--krds-padding-3); gap:var(--krds-gap-2); font-size:var(--krds-mobile-font-size-body-small); }
+  .adminroot .amain { width:100%; flex:auto; }
+  .adminroot :is(.atop,.abody) { padding:var(--krds-padding-6); }
+  .adminroot .cols { grid-template-columns:minmax(0,1fr) !important; }
+  .adminroot .kpis { grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)) !important; gap:var(--krds-gap-3); }
+  .adminroot td,.adminroot th { min-width:84px; word-break:keep-all; overflow-wrap:anywhere; }
+  .adminroot form { flex-wrap:wrap; }
+}
+@media (max-width:599px) {
+  .adminroot .aside { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .adminroot .anav { font-size:var(--krds-mobile-font-size-body-xsmall); }
+  .adminroot .kpi { padding:var(--krds-padding-5); }
+  .adminroot .atop { position:static; }
+}
+.adminroot .acard .h a { color:var(--c-accent); }

@@ -20,8 +20,8 @@ export default function WonGuk({ p }: { p: Pillar[] }) {
           </div>
         ))}
       </div>
-      <div className="wgnote">한국천문연구원 절기 기준으로 계산했습니다{p.length === 3 ? ' · 태어난 시를 넣으면 시주까지 완성됩니다' : ''}</div>
-      <div className="wgtrust">진태양시 −30분 · 서머타임 · 경도 127.5° 보정</div>
+      <div className="wgnote">절입을 기준으로 연주와 월주를 계산합니다{p.length === 3 ? ' · 태어난 시를 넣으면 시주까지 완성됩니다' : ''}</div>
+      {p.length === 4 && <div className="wgtrust">한국 시간대 · 경도와 서머타임 보정 적용</div>}
     </div>
   );
 }

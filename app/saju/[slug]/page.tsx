@@ -1,3 +1,4 @@
+import Mascot from '@/app/_components/Mascot';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -53,15 +54,16 @@ export default function ConceptPage({ params }: { params: { slug: string } }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <SiteTop />
       <div style={{ padding: '18px 18px 4px' }}>
-        <nav aria-label="위치" style={{ fontSize: 13, color: '#58616a', marginBottom: 10 }}>{c.group} › {c.label}</nav>
-        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 22, lineHeight: 1.4, color: 'var(--ink)', margin: '4px 0 12px' }}>{c.h1}</h1>
-        <p style={{ fontSize: 15, lineHeight: 1.8, color: '#3a3630', fontWeight: 500, margin: '0 0 18px' }}>{c.lead}</p>
+        <nav aria-label="위치" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginBottom: 10 }}>{c.group} › {c.label}</nav>
+        <Mascot className="article-tiger" art="growth" width={135} decorative eager />
+        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '4px 0 12px' }}>{c.h1}</h1>
+        <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 18px' }}>{c.lead}</p>
         {/* 검색해서 온 사람은 설명보다 '내 경우'를 먼저 본다. 판정을 글 위에 둔다. */}
         {PATTERN_OF[c.slug] && <SipsungCheck pattern={PATTERN_OF[c.slug]} />}
         {c.sections.map((s, i) => (
           <div key={i} style={card}>
-            <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', marginBottom: 6 }}>{s.h}</div>
-            <p style={{ fontSize: 15, lineHeight: 1.78, color: '#33383f', margin: 0, fontWeight: 500 }}>{s.p}</p>
+            <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', marginBottom: 6 }}>{s.h}</div>
+            <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.78, color: 'var(--krds-color-light-gray-80)', margin: 0, fontWeight: 'var(--krds-font-weight-regular)' }}>{s.p}</p>
           </div>
         ))}
         {/* 일간 페이지는 검색 노출이 많다(을목 30일 2,829회). 새로 만든 일간별 페이지로 바로 넘긴다(2026-10-28). */}
@@ -69,28 +71,28 @@ export default function ConceptPage({ params }: { params: { slug: string } }) {
           const il = c.slug.replace(/-일간$/, '');
           return (
             <div style={{ ...card, display: 'grid', gap: 8 }}>
-              <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)' }}>{il} 일간 대표님께</div>
-              <Link href={`/saeobunse/2027/${encodeURIComponent(il)}`} style={{ fontSize: 15, fontWeight: 700, color: '#0b6b57' }}>2027년 정미년 {il} 일간 사업운, 움직일 달과 조심할 달</Link>
-              <Link href={`/today/${encodeURIComponent(il)}`} style={{ fontSize: 15, fontWeight: 700, color: '#0b6b57' }}>오늘 {il} 일간에게 넣기 편한 날인지</Link>
+              <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)' }}>{il} 일간 대표님께</div>
+              <Link href={`/saeobunse/2027/${encodeURIComponent(il)}`} style={{ fontSize: 'var(--krds-pc-font-size-body-small)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-primary-60)' }}>2027년 정미년 {il} 일간 사업운, 움직일 달과 조심할 달</Link>
+              <Link href={`/today/${encodeURIComponent(il)}`} style={{ fontSize: 'var(--krds-pc-font-size-body-small)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-primary-60)' }}>오늘 {il} 일간에게 넣기 편한 날인지</Link>
             </div>
           );
         })()}
         <BossCard total={TYCOONS.length} place="saju" head={{ eye: '무료 · 30초', title: '내 사주로는 어떤 대표일까', sub: '생년월일만 넣으면 오늘이 넣기 편한 날인지, 지금 달의 흐름, 대표 유형과 닮은 거장이 카드 한 장으로 나옵니다.' }} />
-        <Link href="/reading?cat=daepyo" style={cta}>내 일간·오행으로 대표 사주 보기 →<span style={{ display: 'block', fontSize: 13, fontWeight: 600, marginTop: 3 }}>성함·생년월일만 · 30초 무료 · 6대 축 스코어카드</span></Link>
-        <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '22px 0 10px' }}>자주 묻는 질문</div>
-        {faqs.map((x, i) => (<div key={i} style={card}><div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', marginBottom: 6 }}>Q. {x.q}</div><p style={{ fontSize: 15, lineHeight: 1.78, color: '#33383f', margin: 0, fontWeight: 500 }}>{x.a}</p></div>))}
+        <Link href="/reading?cat=daepyo" style={cta}>내 일간·오행으로 대표 사주 보기 →<span style={{ display: 'block', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', marginTop: 3 }}>성함·생년월일만 · 30초 무료 · 6대 축 스코어카드</span></Link>
+        <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', margin: '22px 0 10px' }}>자주 묻는 질문</div>
+        {faqs.map((x, i) => (<div key={i} style={card}><div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', marginBottom: 6 }}>Q. {x.q}</div><p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.78, color: 'var(--krds-color-light-gray-80)', margin: 0, fontWeight: 'var(--krds-font-weight-regular)' }}>{x.a}</p></div>))}
         {/* 같은 갈래가 하나뿐이면 제목만 남고 아래가 빈다. 그럴 땐 통째로 뺀다. */}
         {siblings.length > 0 && (<>
-          <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '20px 0 10px' }}>다른 {c.group} 보기</div>
+          <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', margin: '20px 0 10px' }}>다른 {c.group} 보기</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 24 }}>
             {siblings.map(x => (<Link key={x.slug} href={`/saju/${x.slug}`} style={chip}>{x.label}</Link>))}
           </div>
         </>)}
-        <p style={{ fontSize: 13, color: '#58616a', lineHeight: 1.65, marginBottom: 20 }}>※ 만세력·십성·오행 상성으로 산출한 명리 기반 참고·오락용 정보입니다.</p>
+        <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.65, marginBottom: 20 }}>※ 만세력·십성·오행 상성으로 산출한 명리 기반 참고·오락용 정보입니다.</p>
       </div>
     </div>
   );
 }
 const card: React.CSSProperties = { background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '15px 16px', marginBottom: 11 };
-const cta: React.CSSProperties = { display: 'block', textAlign: 'center', background: '#0b6b57', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '15px', fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 17, textDecoration: 'none', marginTop: 6 };
-const chip: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#0b6b57', background: '#f4f5f7', border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none' };
+const cta: React.CSSProperties = { display: 'block', textAlign: 'center', background: 'var(--krds-color-light-primary-60)', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '15px', fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-medium)', textDecoration: 'none', marginTop: 6 };
+const chip: React.CSSProperties = { fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-primary-60)', background: 'var(--krds-color-light-gray-5)', border: '1px solid var(--krds-color-light-secondary-20)', borderRadius: 'var(--krds-radius-max)', padding: '7px 12px', textDecoration: 'none' };

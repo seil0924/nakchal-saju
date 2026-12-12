@@ -2,10 +2,11 @@
 // 환경변수(SUPABASE_URL + SERVICE_ROLE_KEY)가 있으면 Supabase를,
 // 없으면 인메모리(데모/로컬)를 자동 선택합니다. 둘 다 같은 async API.
 import 'server-only';
+import { CAT_INFO, type CatKey, isCatKey } from './report-categories';
 import type { ReportInput } from './report';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-export type Order = { paymentId: string; reportId: string; amount: number; level: number; status: 'pending' | 'paid' | 'failed' | 'cancelled' };
+export type Order = { item?: string; paymentId: string; reportId: string; amount: number; level: number; status: 'pending' | 'paid' | 'failed' | 'cancelled' };
 
 // ── Supabase 백엔드 (서버 전용 · SERVICE_ROLE) ───────────
 let _sb: SupabaseClient | null | undefined;
@@ -145,10 +146,18 @@ export async function createOrder(reportId: string, amount: number, level: numbe
     if (error) throw error;
     return { paymentId, reportId, amount, level, status: 'pending' };
   }
-  const o: Order = { paymentId, reportId, amount, level, status: 'pending' };
+  const o: Order = { paymentId, reportId, amount, level, status: 'pending', ...(item && { item }) };
   memOrders.set(paymentId, o);
   if (buyer) memBuyer.set(paymentId, buyer);
   return o;
+}
+
+// 통합 무료 리포트에서 뒤늦게 상품을 선택하는 경우에만 적용한다.
+// 승인된 주문의 서버 상품명을 쓴다. 취소한 주문이나 다른 탭의 선택은 반영하지 않는다.
+function purchasedInput(input: ReportInput | undefined, item: string | undefined, level: number) {
+  if (!input || isCatKey(input.cat) || level !== 2 || !item) return;
+  const cat = (Object.keys(CAT_INFO) as CatKey[]).find(k => CAT_INFO[k].name === item);
+  if (cat) return { ...input, cat };
 }
 
 // 실서비스: KCP 승인응답으로 검증한 실제 금액을 paidAmount로 넘김
@@ -175,9 +184,11 @@ export async function confirmOrder(paymentId: string, paidAmount: number): Promi
       return { paymentId, reportId: null, amount: o.amount, level: o.level ?? 0, status: 'paid' };
     }
     const lvl = o.level ?? 2;
-    const { data: cur } = await c.from('reports').select('unlock_level').eq('id', o.report_id).maybeSingle();
+    const { data: cur, error: readError } = await c.from('reports').select('unlock_level,input').eq('id', o.report_id).single();
+    if (readError || !cur) throw readError ?? new Error('report_missing');
+    const scoped = purchasedInput(cur.input, o.item, lvl);
     const next = Math.max(cur?.unlock_level ?? 0, lvl);   // 상위 레벨은 유지 (다운그레이드 방지)
-    { const { error: e2 } = await c.from('reports').update({ unlock_level: next }).eq('id', o.report_id); if (e2) throw e2; }
+    { const { error: e2 } = await c.from('reports').update({ unlock_level: next, ...(scoped && { input: scoped }) }).eq('id', o.report_id); if (e2) throw e2; }
     await markPaid();
     return { paymentId, reportId: o.report_id, amount: o.amount, level: lvl, status: 'paid' };
   }
@@ -186,7 +197,12 @@ export async function confirmOrder(paymentId: string, paidAmount: number): Promi
   if (o.status === 'paid') return o;                     // ★멱등: 재생/중복 승인 방어
   o.status = 'paid';
   if (o.reportId.startsWith('pass:')) memPasses.add(o.reportId);
-  else memUnlockLvl.set(o.reportId, Math.max(memUnlockLvl.get(o.reportId) ?? 0, o.level));
+  else {
+    const report = memReports.get(o.reportId);
+    const scoped = purchasedInput(report?.input, o.item, o.level);
+    if (report && scoped) report.input = scoped;
+    memUnlockLvl.set(o.reportId, Math.max(memUnlockLvl.get(o.reportId) ?? 0, o.level));
+  }
   return o;
 }
 
@@ -236,7 +252,7 @@ export async function reportHasPayment(reportId: string): Promise<boolean> {
 // 알림용 결제 요약(lib/notify). 손님 개인정보는 담지 않는다.
 export async function paymentSummary(paymentId: string): Promise<{ item: string; amount: number; member: boolean } | null> {
   const c = sb();
-  if (!c) { const o = memOrders.get(paymentId); return o ? { item: '리포트', amount: o.amount, member: false } : null; }
+  if (!c) { const o = memOrders.get(paymentId); return o ? { item: o.item ?? '리포트', amount: o.amount, member: false } : null; }
   const { data } = await c.from('payments').select('*').eq('payment_id', paymentId).maybeSingle();
   if (!data) return null;
   return { item: String(data.item ?? (data.pass_key ? '발주처 프리미엄 패스' : data.report_id ? '리포트' : '복채')), amount: Number(data.amount ?? 0), member: !!data.user_id };
@@ -262,7 +278,7 @@ export async function purchasesOf(key: string): Promise<{ reportId: string | nul
   const c = sb();
   if (!c) {
     return [...memOrders.values()].filter(o => o.status === 'paid' && memBuyer.get(o.paymentId)?.key === key)
-      .map(o => ({ reportId: o.reportId.startsWith('pass:') ? null : o.reportId, passKey: o.reportId.startsWith('pass:') ? o.reportId : null, item: '리포트', amount: o.amount, paidAt: null }));
+      .map(o => ({ reportId: o.reportId.startsWith('pass:') ? null : o.reportId, passKey: o.reportId.startsWith('pass:') ? o.reportId : null, item: o.item ?? '리포트', amount: o.amount, paidAt: null }));
   }
   const { data, error } = await c.from('payments').select('report_id,pass_key,item,amount,paid_at,status').eq('buyer_key', key).eq('status', 'paid').order('paid_at', { ascending: false }).limit(100);
   if (error) return [];

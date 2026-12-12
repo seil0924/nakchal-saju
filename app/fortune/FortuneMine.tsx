@@ -2,6 +2,7 @@
 // 내 생년월일로 보는 운세(2026-12-08, 기획서 11·12·13번). 공개 운세는 일간만 보고, 여기서는 내 일지와의 관계까지 본다.
 // 이 화면에서만 계산한다. 생년월일을 서버로 보내지 않고 주소에도 싣지 않는다.
 // 이 기기에 저장해 둔 생년월일이 있으면 그것으로 바로 보여 주고, 없으면 그 자리에서 받는다(이 방문 동안만 쓴다).
+import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import DateSelect from '@/app/_components/DateSelect';
@@ -52,7 +53,7 @@ export default function FortuneMine(props: Props) {
   }
   useEffect(() => { if (me?.saved) gaEvent('service_complete', { service, calendar: me.cal, saved_profile: true }); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [me?.saved]);
 
-  if (!ready) return <div className="ft-mine ft-wait" aria-hidden="true" />;
+  if (!ready) return <div className="ft-mine"><TigerBusy>내 운세 준비 중</TigerBusy></div>;
 
   if (!me || !chart) {
     return (

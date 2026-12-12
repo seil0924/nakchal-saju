@@ -106,8 +106,8 @@ export default function BaljuMap() {
               </g>
             ))}
             <circle className="bm-pulse" cx={C} cy={C} r={29} fill="none" stroke="rgba(23,24,28,.55)" strokeWidth={1.5} strokeDasharray="4 3" />
-            <text x={C} y={C + 1} textAnchor="middle" fontSize={10.5} fill="#1e2124">대표님</text>
-            <text x={C} y={C + 15} textAnchor="middle" fontSize={9} fill="#58616a">자리</text>
+            <text x={C} y={C + 1} textAnchor="middle" fontSize={10.5} fill="var(--krds-color-light-gray-90)">대표님</text>
+            <text x={C} y={C + 15} textAnchor="middle" fontSize={9} fill="var(--krds-color-light-gray-60)">자리</text>
             {OH_HANJA.map((h, i) => {
               const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
               return <text key={h} x={C + 228 * Math.cos(a)} y={C + 228 * Math.sin(a)} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={OH_COLOR[i]} style={{ fontFamily: 'var(--serif)' }}>{h}</text>;
@@ -147,20 +147,20 @@ export default function BaljuMap() {
           ))}
           {pts.map(p => p.lock ? (
             <g key={p.k}>
-              <circle cx={p.x} cy={p.y} r={(p.t.core ? 10 : 7.5) + 3} fill="none" stroke="#b3382c" strokeWidth={1.2} strokeDasharray="3 2.5" opacity={0.85} />
-              <circle cx={p.x} cy={p.y} r={p.t.core ? 10 : 7.5} fill="#e6e8ea" />
-              <text x={p.x} y={p.y + 3.6} textAnchor="middle" fontSize={9.5} fontWeight={900} fill="#58616a">🔒</text>
+              <circle cx={p.x} cy={p.y} r={(p.t.core ? 10 : 7.5) + 3} fill="none" stroke="var(--krds-color-light-primary-60)" strokeWidth={1.2} strokeDasharray="3 2.5" opacity={0.85} />
+              <circle cx={p.x} cy={p.y} r={p.t.core ? 10 : 7.5} fill="var(--krds-color-light-gray-10)" />
+              <text x={p.x} y={p.y + 3.6} textAnchor="middle" fontSize={9.5} fontWeight={900} fill="var(--krds-color-light-gray-60)">🔒</text>
             </g>
           ) : (
             <g key={p.k}>
               <circle cx={p.x} cy={p.y} r={p.t.core ? 10 : 7.5} fill={OH_COLOR[p.t.oh]} opacity={0.95}>
                 <title>{p.t.name} · 궁합 {p.t.score}</title>
               </circle>
-              <text x={p.x} y={p.y - 12.5} textAnchor="middle" fontSize={8.5} fill="#1e2124">{p.t.name.slice(0, 7)}</text>
+              <text x={p.x} y={p.y - 12.5} textAnchor="middle" fontSize={8.5} fill="var(--krds-color-light-gray-90)">{p.t.name.slice(0, 7)}</text>
               <text x={p.x} y={p.y + 3.2} textAnchor="middle" fontSize={8} fontWeight={800} fill="#fff">{p.t.score}</text>
             </g>
           ))}
-          <circle cx={C} cy={C} r={28} fill="#c79a3a" />
+          <circle cx={C} cy={C} r={28} fill="var(--krds-color-light-secondary-60)" />
           <circle cx={C} cy={C} r={28} fill="none" stroke="#fff" strokeWidth={1.5} opacity={0.85} />
           <text x={C} y={C + 1} textAnchor="middle" fontSize={13} fontWeight={800} fill="#fff">{me?.name.slice(0, 4)}</text>
           <text x={C} y={C + 14} textAnchor="middle" fontSize={8.5} fill="rgba(255,255,255,.9)">{OH_HANJA[[0, 0, 1, 1, 2, 2, 3, 3, 4, 4][me!.gan]]} 일간</text>

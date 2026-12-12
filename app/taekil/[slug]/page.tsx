@@ -1,3 +1,4 @@
+import Mascot from '@/app/_components/Mascot';
 import '@/app/en/date-picker/date-picker.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -75,19 +76,20 @@ export default function TaekilPage({ params }: { params: { slug: string } }) {
       <SiteTop />
 
       <div style={{ padding: '18px 18px 4px' }}>
-        <nav aria-label="위치" style={{ fontSize: 13, color: '#58616a', marginBottom: 10 }}>
-          <Link href="/taekil" style={{ color: '#0b6b57', textDecoration: 'none', fontWeight: 600 }}>택일</Link> › {t.kw}
+        <nav aria-label="위치" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginBottom: 10 }}>
+          <Link href="/taekil" style={{ color: 'var(--krds-color-light-primary-60)', textDecoration: 'none', fontWeight: 'var(--krds-font-weight-bold)' }}>택일</Link> › {t.kw}
         </nav>
-        <div style={{ fontSize: 13, letterSpacing: '.24em', color: '#58616a', fontWeight: 700, marginBottom: 6 }}>{t.kicker}</div>
-        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 22, lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 10px' }}>{t.h1}</h1>
-        <p style={{ fontSize: 15, lineHeight: 1.8, color: '#3a3630', fontWeight: 500, margin: '0 0 14px' }}>{t.lead}</p>
+        <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', letterSpacing: '.24em', color: 'var(--krds-color-light-gray-60)', fontWeight: 'var(--krds-font-weight-bold)', marginBottom: 6 }}>{t.kicker}</div>
+        <Mascot className="article-tiger" art="timing" width={135} decorative eager />
+        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 10px' }}>{t.h1}</h1>
+        <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 14px' }}>{t.lead}</p>
       </div>
 
       <TaekilPick slug={t.slug} todayYmd={kstYmd()} />
 
       <div style={{ padding: '0 18px 6px', display: 'flex', flexWrap: 'wrap', gap: 7 }}>
         {TAEKIL_YEARS.map(y => (
-          <Link key={y} href={`/taekil/${encodeURIComponent(t.slug)}/${y}`} style={{ ...chip, fontSize: 14 }}>{y}년 열두 달 표 보기</Link>
+          <Link key={y} href={`/taekil/${encodeURIComponent(t.slug)}/${y}`} style={{ ...chip, fontSize: 'var(--krds-pc-font-size-body-small)' }}>{y}년 열두 달 표 보기</Link>
         ))}
       </div>
 
@@ -101,23 +103,23 @@ export default function TaekilPage({ params }: { params: { slug: string } }) {
       </section>
 
       <section style={{ padding: '4px 18px 0' }}>
-        <h2 style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '10px 0 8px' }}>자주 묻는 질문</h2>
+        <h2 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', margin: '10px 0 8px' }}>자주 묻는 질문</h2>
         {t.faq.map((f, i) => (
           <div key={i} style={card}>
-            <div style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', marginBottom: 6 }}>Q. {f.q}</div>
-            <p style={{ fontSize: 13, lineHeight: 1.75, color: '#33383f', margin: 0 }}>{f.a}</p>
+            <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', marginBottom: 6 }}>Q. {f.q}</div>
+            <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.75, color: 'var(--krds-color-light-gray-80)', margin: 0 }}>{f.a}</p>
           </div>
         ))}
       </section>
 
       <section style={{ padding: '10px 18px 0' }}>
-        <h2 style={{ fontFamily: 'var(--serif)', fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '10px 0 8px' }}>다른 날 고르기</h2>
+        <h2 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', margin: '10px 0 8px' }}>다른 날 고르기</h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
           {others.map(x => (
             <Link key={x.slug} href={'/taekil/' + encodeURIComponent(x.slug)} style={chip}>{x.kw.replace(' 택일', '')}</Link>
           ))}
         </div>
-        <p style={{ fontSize: 13, color: '#58616a', lineHeight: 1.65, margin: '14px 0 22px' }}>
+        <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.65, margin: '14px 0 22px' }}>
           ※ 절기로 나눈 달과 그날의 일지로 건제십이신을 낸 참고·오락용 정보입니다.
           계약 조건·비용·사람이 먼저이고 이 글은 그 위에 얹는 것입니다. 투찰금액 산정 근거가 아닙니다.
         </p>
@@ -131,7 +133,7 @@ const card: React.CSSProperties = {
   padding: '13px 15px', marginBottom: 9,
 };
 const chip: React.CSSProperties = {
-  fontSize: 13, fontWeight: 700, color: '#0b6b57', background: '#f4f5f7',
-  border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none',
+  fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-primary-60)', background: 'var(--krds-color-light-gray-5)',
+  border: '1px solid var(--krds-color-light-secondary-20)', borderRadius: 'var(--krds-radius-max)', padding: '7px 12px', textDecoration: 'none',
 };
 

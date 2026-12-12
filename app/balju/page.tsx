@@ -43,8 +43,8 @@ export default function Balju() {
       <Mascot art="client" className="pageart" eager />
 
       <div className="hero">
-        <h1 style={{ fontSize: 17, marginTop: 8, lineHeight: 1.35 }}>어느 발주처와<br />붙어볼까요</h1>
-        <div style={{ color: '#c3cfe3', fontSize: 13, marginTop: 8, fontWeight: 500 }}>발주처 설립일 사주 × 대표님 사주로 궁합을 봅니다</div>
+        <h1 style={{ fontSize: 'var(--krds-pc-font-size-body-medium)', marginTop: 8, lineHeight: 1.35 }}>어느 발주처와<br />붙어볼까요</h1>
+        <div style={{ color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', marginTop: 8, fontWeight: 'var(--krds-font-weight-regular)' }}>발주처 설립일 사주 × 대표님 사주로 궁합을 봅니다</div>
       </div>
 
       {/* 관계지도: 목록만 있으면 훑고 나간다. 지도로 먼저 보여주고 목록은 아래 그대로 둔다. */}
@@ -71,16 +71,16 @@ export default function Balju() {
           <button key={i} data-reveal className="li" onClick={() => setPick({ name: c.name, date: c.date })}>
             <span className={'favstar' + (fav.includes(c.name) ? ' on' : '')} role="button" aria-label="즐겨찾기" onClick={(e) => toggleFav(c.name, e)}>{fav.includes(c.name) ? '★' : '☆'}</span>
             <div className="t"><b>{c.name} {c.core && <span className="corelock">핵심</span>}</b><span>{c.date.slice(0, 4)} 설립 · {c.cat}</span></div>
-            <div className="r" style={c.core ? undefined : { background: '#eaf3ec', color: '#2f6b42' }}>{c.core ? '🔒 궁합 보기' : '무료 궁합'} ›</div>
+            <div className="r" style={c.core ? undefined : { background: 'var(--krds-color-light-success-5)', color: 'var(--krds-color-light-success-60)' }}>{c.core ? '🔒 궁합 보기' : '무료 궁합'} ›</div>
           </button>
         ))}
       </div>
       <div className="balnote"><b>핵심</b> 표시가 붙은 발주처(LH·조달청·도로공사 등 큰 판)의 궁합은 유료입니다. 일반 발주처 궁합은 무료로 열립니다.<br />설립일은 공개 연혁 기준의 자체 구축 DB이며, 더 많은 발주처가 계속 추가됩니다.</div>
 
       <nav aria-label="발주처별 상세 분석" style={{ padding: '4px 15px 10px' }}>
-        <div style={{ fontSize: 13, fontWeight: 800, color: '#58616a', margin: '6px 0 8px' }}>발주처별 상세 분석</div>
+        <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-gray-60)', margin: '6px 0 8px' }}>발주처별 상세 분석</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {CLIENTS.map(c => (<Link key={c.name} href={`/balju/${clientSlug(c.name)}`} style={{ fontSize: 13, fontWeight: 600, color: '#58616a', background: '#f4f5f7', border: '1px solid #e6e8ea', borderRadius: 999, padding: '5px 10px', textDecoration: 'none' }}>{c.name}</Link>))}
+          {CLIENTS.map(c => (<Link key={c.name} href={`/balju/${clientSlug(c.name)}`} style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-gray-60)', background: 'var(--krds-color-light-gray-5)', border: '1px solid var(--krds-color-light-gray-10)', borderRadius: 'var(--krds-radius-max)', padding: '5px 10px', textDecoration: 'none' }}>{c.name}</Link>))}
         </div>
       </nav>
 

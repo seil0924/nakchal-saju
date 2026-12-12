@@ -2,13 +2,15 @@
 // ⚠️ 유료 섹션 텍스트는 이 모듈에서만 생성됩니다. 클라이언트로 직접 노출 금지.
 import 'server-only';
 import { GAN, ZHI, EL, EL_HEX, SIP, pil, sipsung, relation, todayPillar, sinsal, sajuYearOf, type Chart, type Sajeong } from './engine';
-import { matchTycoon, TYPE_NAME, TYPE_DESC, TYPE_GOOD, TYPE_RISK, TYPE_WAY, TYPE_MYEONG, TYPE_USER, TYPE_BIZ, type TyMatch } from './tycoon';
+import { threePillars, matchTycoon, TYPE_NAME, TYPE_DESC, TYPE_GOOD, TYPE_RISK, TYPE_WAY, TYPE_MYEONG, TYPE_USER, TYPE_BIZ, type TyMatch } from './tycoon';
 import { sealSvg } from './seal';
-import { clientTip, CORE_CLIENT_COUNT } from './clients';
+import { clientTip } from './clients';
 import { josa } from './josa';
 import { kstYmd } from './kst';
 import { CAT_INFO } from './report-categories';
 import { representativeSections } from './interpretation-copy';
+import { contracts, cardScene, ownerScenes } from './owner-reading';
+import { judgeSajang } from './sajang';
 import { interpretChart } from './saju-interpretation';
 import type { PaidPreview } from './paid-preview';
 import { PARTNER_EXCERPT } from './partnership-reading';
@@ -27,7 +29,6 @@ function twinHtml(tm:TyMatch, me:number, myDist:number[], myGan?:string){
   const chips = tm.matched.length
     ? `<div class="twinchips">${tm.matched.map(m=>`<span class="twc">${m}</span>`).join('')}</div>`
     : '';
-  const sim = tm.count ? Math.round(52+tm.count/6*46) : 68;
   const myGanChar = myGan || EL[me];
   const tyGanChar = (tm.pills||'')[0] || EL[tm.el];
   const sealcmp = `<div class="sealcmp"><div class="scin">`+
@@ -36,7 +37,7 @@ function twinHtml(tm:TyMatch, me:number, myDist:number[], myGan?:string){
     `<div class="scside"><div class="scwrap">${sealSvg(tm.tyDist,tyGanChar,132)}</div><div class="scnm">${t.name}</div><div class="scr">${EL[tm.el]} 기운</div></div>`+
     `</div><div class="sccap">얼굴이 아니라 <b>명식의 문양</b>입니다. 인장은 두 명식의 표면 오행 분포를 보여줍니다</div></div>`;
   return `<div class="twinlead">대표님의 명을 국내외 거장 111인과 견줬습니다.<br>`+
-    `가장 <b>${lv}</b>${josa(lv, '는')} 이 사람이 <b>${t.name}</b>입니다.</div>`+
+    `가장 <b>${lv}</b>를 가진 사람은 <b>${t.name}</b>입니다.</div>`+
     sealcmp+
     `<div class="twincard">`+
       `<div class="tface" style="background:${EL_HEX[tm.el]}">${tm.pills}</div>`+
@@ -47,10 +48,10 @@ function twinHtml(tm:TyMatch, me:number, myDist:number[], myGan?:string){
       `<div class="tpmeta"><span class="tpm"><i>분야</i>${tm.profile.field}</span><span class="tpm"><i>활동</i>${tm.profile.life}</span></div>`+
       `<div class="tpscale"><span class="tpsl">전성기 · 이룬 것</span><p>${tm.profile.scale}</p></div>`+
       `<div class="tparc"><span class="tpsl">연혁</span><p>${tm.profile.arc}</p></div></div>`:'')+
-    `<p class="twbasis">대표님 명식 <b>${dl(myDist)}</b> · ${t.name} 삼주 <b>${dl(tm.tyDist)}</b>: `+
+    `<p class="twbasis">대표님 삼주 <b>${dl(myDist)}</b> · ${t.name} 삼주 <b>${dl(tm.tyDist)}</b>: `+
     (tm.count?`두 명식에서 <b>${tm.matched.join('</b>·<b>')}</b>, 여섯 부호 중 ${tm.count}가지가 겹칩니다.`:`구조의 결이 닿습니다.`)+`</p>`+
     chips+
-    `<p class="twinnote">※ 인물 명식은 널리 공개된 출생일 기준이며 생시는 미상이라 삼주로만 계산했습니다. 명식의 구조를 견준 것으로, 재미로 보는 유형 비교일 뿐 그분들의 삶이나 대표님의 운을 단정하는 것이 아닙니다.</p>`;
+    `<p class="twinnote">※ 사업가의 출생 시각이 알려지지 않아 양쪽 모두 연·월·일 세 기둥만 비교했습니다. 명식의 구조를 견준 것으로, 재미로 보는 유형 비교일 뿐 그분들의 삶이나 대표님의 운을 단정하는 것이 아닙니다.</p>`;
 }
 
 // 투찰 택일은 '오늘부터 30일'로 본다(2026-10-21). 예전에는 달력의 이번 달(1일~말일)이라
@@ -558,7 +559,7 @@ function baljuHtml(cm:any,c:any,otherLabel:string,tip:string|undefined,premium:b
     const taste = X ? `<p>${X[0]}</p><div class="threekye"><div class="tkt">이 발주처를 대하는 3계 <span class="tkfree">첫 계 미리보기</span></div>`+
       `<div class="tkrow"><span class="tkdot"></span><span class="tktx">${X[1][0]}</span></div>`+
       `<div class="tkrow tklock"><span class="tkdot"></span><span class="tktx"><b>어떻게 · 무엇을</b>: 나머지 두 계는 프리미엄에서 이어집니다</span></div></div>` : '';
-    return basic + taste + `<div class="baljulock">방금 <b>첫 계(언제)</b>까지 맛보셨습니다. <b>발주처 프리미엄</b>을 열면. 나머지 <b>2계(어떻게·무엇을) 실전 시나리오</b>, <b>주의신호</b>, <b>연도별 세운(올해 밀어주는 해/조이는 해)</b>까지 손에 잡히게 이어지고, 한 번 열면 <b>핵심 발주처 ${CORE_CLIENT_COUNT}곳</b>이 함께 열립니다.</div>`;
+    return basic + taste + `<div class="baljulock">여기까지는 <b>언제 제안하면 좋을지</b> 살펴봤어요. 상세 풀이에서는 어떻게 접근할지, 무엇을 준비할지와 함께 주의할 점과 연도별 흐름을 확인할 수 있어요. <b>이 발주처 한 곳</b>과 <b>여러 발주처를 보는 패스</b>는 별도 상품이에요.</div>`;
   }
   const yearLine = cm.seun ? `<div class="cyear"><span class="cyl">${cm.seun.year}년 기준</span><span class="cyd">바탕 ${cm.base} → 올해 <b style="color:${cm.gc}">${cm.score2}</b> <em>${cm.score2>cm.base?'▲ 세운이 밀어주는 해':cm.score2<cm.base?'▼ 세운이 조이는 해':'· 평이한 해'}</em></span></div>` : '';
   const deep = X ? `<p>${X[0]}</p><div class="threekye"><div class="tkt">이 발주처를 대하는 3계</div>`+X[1].map((s2:string)=>`<div class="tkrow"><span class="tkdot"></span><span class="tktx">${s2}</span></div>`).join('')+`</div><p class="cwarn">${X[2]}</p>` : '';
@@ -957,7 +958,7 @@ function secDaepyoIntro(x:any):any[]{
   const tm=matchTycoon(x.c);
   out.splice(1,0,{mk:'鏡',tier:'free',t:'명식 비교 · '+tm.tycoon.name,html:
     '<p>아래 비교는 일부 글자와 오행 구성이 닮은 정도입니다. 같은 성격이나 성과를 뜻하지 않습니다.</p>'+
-    twinHtml(tm,x.me,x.c.dist,GAN[x.c.dGan])});
+    twinHtml(tm,x.me,threePillars(x.c).dist,GAN[x.c.dGan])});
   const ss=sinsal(x.c);
   if(ss.length) out.push({mk:'符',tier:'free',t:'전통 명리의 참고 부호',html:
     '<p>명식에 표시된 부호는 '+ss.map(v=>v.name+'('+v.hanja+')').join(' · ')+'입니다.</p>'+
@@ -1128,8 +1129,13 @@ export function reportHeroFor(cat:string|undefined, ctx:any):Hero{
   }
   if(cat==='daepyo'){
     const reading=interpretChart(c);
+    const scene=cardScene(reading,judgeSajang(c).type.group);
+    const question = ctx.focusId === 'card-business' ? scene.question
+      : ctx.focusId === 'card-contract' ? contracts[scene.group].question
+      : ctx.focusId === 'card-partner' ? scene.partnerQuestion
+      : ctx.focusId === 'card-money' ? scene.money : null;
     return {score:0,big:reading.label,unit:'',label:'구성으로 본 성향',
-      headline:reading.label+' 중심으로 읽는 사주',
+      headline:question ?? (reading.leaders.length === 1 ? ownerScenes(reading)[0].money : '내가 일을 따올 때와 맡은 일을 끝낼 때, 어떤 기질이 드러날까요?'),
       sub:'일간 '+GAN[c.dGan]+'('+EL[me]+') · '+reading.season+' · '+(reading.hourKnown?'시주 포함':'시주 제외'),up:true};
   }
   if(cat==='balju'&&cli){const cm=compat(c,cli,seunSelf);

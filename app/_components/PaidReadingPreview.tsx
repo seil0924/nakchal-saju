@@ -1,4 +1,5 @@
 'use client';
+import { TigerGlyph } from '@/app/_components/TigerMotion';
 import FunnelObserver from './FunnelObserver';
 import type { Journey } from '@/lib/funnel';
 import { useId } from 'react';
@@ -26,9 +27,10 @@ export default function PaidReadingPreview({ preview, onOpen, busy = false, jour
     <h3 className="prp-next-title">이어서 확인할 내용</h3>
     <ul>{preview.next.map(item => <li key={item}>{item}</li>)}</ul>
     <button type="button" className="prp-open" onClick={onOpen} disabled={busy}>
+      {busy && <TigerGlyph />}
       {action} · {won(product.price)}
     </button>
-    <p className="prp-scope">{product.name} 한 리포트 · 1회 결제 · 구매 내용을 확인한 뒤 결제합니다.</p>
+    <p className="prp-scope">{preview.cat === 'daepyo' ? '사업운·금전운·계약운·동업운 모두 포함 · 1회 결제' : product.name + ' 한 리포트 · 1회 결제'}<br />구매 내용을 확인한 뒤 결제합니다.</p>
     {preview.cat==='sajeong' && <p className="prp-scope">명리 기준 참고 시간대입니다. 실제 제출은 공고 마감 시각과 참가 조건을 우선합니다.</p>}
   </section></FunnelObserver>;
 }

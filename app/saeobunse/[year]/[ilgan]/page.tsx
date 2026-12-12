@@ -77,7 +77,7 @@ export default function SaeunIlgan({ params }: { params: { year: string; ilgan: 
           <div className="il-date">{year}년 한 해</div>
           <div className="il-big t-mid">{r.head}</div>
           <p className="il-line">{r.body}</p>
-          <p className="il-line" style={{ marginBottom: 0, color: '#58616a' }}>{r.branchLine}</p>
+          <p className="il-line" style={{ marginBottom: 0, color: 'var(--krds-color-light-gray-60)' }}>{r.branchLine}</p>
         </div>
         <ul className="il-rows" style={{ marginTop: 12 }}>
           <li><b>움직일 달</b><span className="il-tag t-go">{r.go.length}번</span><small>{r.go.length ? r.go.map(m => `${m.from}부터`).join(', ') : '없음'}</small></li>

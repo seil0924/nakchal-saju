@@ -1,6 +1,7 @@
 // /gosa — 착공 고사 축문 만들기와 고사 날짜(2026-10-27).
 // 낙찰받은 대표님이 착공 때 지내는 고사. 축문을 매번 인터넷에서 베끼고 날짜 줄을 손으로 고치는 일을 덜어 드린다.
 // 축문 틀은 『가례』 후토 축문(lib/gosa). 계산은 브라우저에서(날짜가 '오늘' 기준이라).
+import Mascot from '@/app/_components/Mascot';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SiteTop from '@/app/_components/SiteTop';
@@ -39,6 +40,7 @@ export default function GosaPage() {
       <SiteTop />
       <div className="wrap gosa-wrap">
         <div className="gosa-head">
+          <Mascot className="article-tiger" art="client" width={135} decorative eager />
           <h1 className="ct-h">착공 고사 축문 만들기</h1>
           <p className="ct-lead">회사명, 대표 성함, 공사명, 고사 날짜를 넣으면 날짜 줄까지 채운 축문이 나옵니다. 그대로 인쇄해 읽으시면 됩니다. 회원가입도 결제도 없습니다.</p>
         </div>

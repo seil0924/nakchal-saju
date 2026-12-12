@@ -98,7 +98,7 @@ async function scenario(route,mode,index) {
     const prepare=()=>request('/api/payment/prepare',{reportId:free.reportId,sku:'full',amount:1,...buyer});
     if(mode===4) await request('/api/payment/prepare',{reportId:free.reportId,sku:'full',...buyer,agree:false},400);
     let order=(await prepare()).data;
-    check('금액은 서버 상품가로 확정',()=>assert.equal(order.amount,990));
+    check('금액은 서버 상품가로 확정',()=>assert.equal(order.amount,route.cat==='daepyo'?3900:990));
     if(mode===2||mode===4) {
       const callback=await request('/api/payment/kcp/mobile-return',{ordr_idxx:order.paymentId,...(mode===2?{res_cd:'3001'}:{})},303,true);
       const dest=new URL(callback.location);
@@ -113,7 +113,22 @@ async function scenario(route,mode,index) {
     // Repeat confirmation must not create a second purchase or lose the first one.
     await request('/api/payment/mock-confirm',{paymentId:order.paymentId});
     const paid=(await request('/api/report/paid'+suffix)).data;
-    check('결제 완료 후 본문 확장',()=>{assert.equal(paid.level,2);assert(paid.sections.filter(s=>s.html).length>free.sections.filter(s=>s.html).length);});
+    check('결제 완료 후 본문 확장', () => {
+      assert.equal(paid.level, 2);
+      if (route.cat === 'balju') {
+        // 발주처는 한 장 안에서 첫 계만 열었다가 구매 후 세 계와 주의 신호까지 연다.
+        const before = free.sections.find(s => s.mk === '處').html;
+        const after = paid.sections.find(s => s.mk === '處').html;
+        assert.match(before, /class="baljulock"/);
+        assert.doesNotMatch(before, /class="cwarn"/);
+        assert.doesNotMatch(after, /class="baljulock"|tklock/);
+        assert.equal(after.match(/class="tkrow"/g)?.length, 3);
+        assert.match(after, /class="cwarn"/);
+        assert.match(after, /class="cyear"/);
+      } else {
+        assert(paid.sections.filter(s => s.html).length > free.sections.filter(s => s.html).length);
+      }
+    });
     check('결제 후 최초 질문·관련 본문 연결',()=>{assert.equal(paid.focus?.question,free.focus?.question);if(paid.focus){assert.equal(paid.focus.open,true);assert(paid.sections.some(s=>s.mk===paid.focus.mk&&s.html));}});
     await request('/api/payment/prepare',{reportId:free.reportId,sku:'full',...buyer},409);
     result.checks.push('이미 구매한 리포트 중복 결제 차단');

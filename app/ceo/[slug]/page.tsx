@@ -1,3 +1,4 @@
+import Mascot from '@/app/_components/Mascot';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -55,13 +56,14 @@ export default function TycoonLanding({ params }: { params: { slug: string } }) 
       <SiteTop />
 
       <div style={{ padding: '18px 18px 4px' }}>
-        <nav aria-label="위치" style={{ fontSize: 13, color: '#58616a', marginBottom: 10 }}>
-          <Link href="/ceo" style={{ color: '#0b6b57', textDecoration: 'none', fontWeight: 600 }}>나와 닮은 CEO</Link> › {t.name}
+        <nav aria-label="위치" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginBottom: 10 }}>
+          <Link href="/ceo" style={{ color: 'var(--krds-color-light-primary-60)', textDecoration: 'none', fontWeight: 'var(--krds-font-weight-bold)' }}>나와 닮은 CEO</Link> › {t.name}
         </nav>
-        <h1 style={{ fontWeight: 800, fontSize: 22, lineHeight: 1.35, color: 'var(--ink)', margin: '0 0 8px' }}>
+        <Mascot className="article-tiger" art="team" width={135} decorative eager />
+        <h1 style={{ fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.35, color: 'var(--ink)', margin: '0 0 8px' }}>
           {t.name} 사주 · 명식
         </h1>
-        <p style={{ fontSize: 15, lineHeight: 1.7, color: '#58616a', margin: '0 0 4px' }}>
+        <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.7, color: 'var(--krds-color-light-gray-60)', margin: '0 0 4px' }}>
           일주 <b style={{ color: 'var(--ink)' }}>{f.pills}</b>, {f.type}. 명식과 십성, 걸어온 길을 차례로 보여 드립니다.
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0 16px' }}>
@@ -89,9 +91,9 @@ export default function TycoonLanding({ params }: { params: { slug: string } }) 
         {/* 다 보여 준 다음에 묻는다. 다른 화면으로 보내 다시 입력시키면 검색으로 온 사람은 떠난다. */}
         <BizCheck name={t.name} tycoon={t.name} />
 
-        <div className="pc-card" style={{ background: '#f4f5f7' }}>
+        <div className="pc-card" style={{ background: 'var(--krds-color-light-gray-5)' }}>
           <div className="pc-h">닮은 사람을 아는 것으로는 오늘이 안 바뀝니다</div>
-          <p style={{ fontSize: 13, lineHeight: 1.75, color: '#4a4636', margin: '0 0 10px' }}>
+          <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.75, color: 'var(--krds-color-light-gray-70)', margin: '0 0 10px' }}>
             같은 유형이라도 <b>오늘 일진</b>은 사람마다 다릅니다. 공공입찰을 하시는 대표님이라면
             오늘의 흐름과 발주처 궁합, 그리고 계약·개업·이전에 맞는 날이 실제로 필요한 것들입니다.
           </p>
@@ -103,14 +105,14 @@ export default function TycoonLanding({ params }: { params: { slug: string } }) 
           </div>
         </div>
 
-        <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--navy)', margin: '20px 0 10px' }}>다른 거장과도 비교해 보기</div>
+        <div style={{ fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', margin: '20px 0 10px' }}>다른 거장과도 비교해 보기</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 24 }}>
           {others.map((o) => (
             <Link key={o.name} href={`/ceo/${tycoonSlug(o.name)}`} style={chip}>{o.name}</Link>
           ))}
         </div>
 
-        <p style={{ fontSize: 13, color: '#58616a', lineHeight: 1.65, marginBottom: 20 }}>
+        <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.65, marginBottom: 20 }}>
           ※ 출생일은 공개 기록 기준이며, 생시가 미상이라 시주(時柱)를 뺀 삼주(三柱)로 계산했습니다.
           유사도는 명식의 구조적 비교이며 해당 인물의 실제 운세 단정이 아닙니다. 명리 기반 참고·오락용 정보입니다.
         </p>
@@ -119,5 +121,5 @@ export default function TycoonLanding({ params }: { params: { slug: string } }) 
   );
 }
 
-const tag: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#58616a', background: '#f4f5f7', padding: '5px 11px', borderRadius: 999 };
-const chip: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#0b6b57', background: '#f4f5f7', border: '1px solid #e2cd97', borderRadius: 999, padding: '7px 12px', textDecoration: 'none' };
+const tag: React.CSSProperties = { fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-gray-60)', background: 'var(--krds-color-light-gray-5)', padding: '5px 11px', borderRadius: 999 };
+const chip: React.CSSProperties = { fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-primary-60)', background: 'var(--krds-color-light-gray-5)', border: '1px solid var(--krds-color-light-secondary-20)', borderRadius: 'var(--krds-radius-max)', padding: '7px 12px', textDecoration: 'none' };

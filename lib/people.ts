@@ -1,6 +1,7 @@
 // lib/people.ts — 통합 사람/업체 저장소 (사주아이식 선택 풀)
 // 본인(대표)·법인·발주처·동업·협정 상대를 한 풀에 저장하고, 어디서든 골라 쓴다.
 'use client';
+import { koreaCity } from './korea-city';
 import { scopedKey } from './scope';
 
 export type PersonKind = 'self' | 'legal' | 'client' | 'partner' | 'ally';
@@ -10,6 +11,7 @@ export type Person = {
   name: string;
   date: string;                 // YYYY-MM-DD (생년월일/설립일)
   gender?: 'M' | 'F';
+  city?: string;
   cal?: 'solar' | 'lunar';
   leap?: boolean;
   time?: string | null;         // HH:MM (self만)
@@ -36,7 +38,7 @@ export function loadPeople(): Person[] {
 export function peopleOf(kind: PersonKind): Person[] { return loadPeople().filter(p => p.kind === kind); }
 export function savePerson(p: Partial<Person> & { kind: PersonKind; date: string }): Person {
   const rec: Person = { id: p.id || newId(), kind: p.kind, name: (p.name || '').trim(), date: p.date,
-    gender: p.gender, cal: p.cal || 'solar', leap: !!p.leap, time: p.time ?? null, timeMode: p.timeMode };
+    gender: p.gender, city: p.time ? koreaCity(p.city) : undefined, cal: p.cal || 'solar', leap: !!p.leap, time: p.time ?? null, timeMode: p.timeMode };
   const arr = loadPeople().filter(x => !(x.kind === rec.kind && x.date === rec.date && x.name === rec.name) && x.id !== rec.id);
   arr.unshift(rec);
   try { localStorage.setItem(scopedKey(KEY), JSON.stringify(arr.slice(0, 60))); } catch {}
@@ -54,7 +56,7 @@ export function migrateLegacy() {
     if (localStorage.getItem(scopedKey(KEY))) return; // 이미 통합됨
     const out: Person[] = [];
     const self = JSON.parse(localStorage.getItem(scopedKey('nakchal_self_v1')) || '[]');
-    for (const s of self) if (s?.birth) out.push({ id: newId(), kind: 'self', name: s.name || '', date: s.birth, gender: s.gender, cal: s.cal || 'solar', leap: !!s.leap, time: s.time ?? null, timeMode: s.timeMode });
+    for (const s of self) if (s?.birth) out.push({ id: newId(), kind: 'self', name: s.name || '', date: s.birth, gender: s.gender, city: koreaCity(s.city), cal: s.cal || 'solar', leap: !!s.leap, time: s.time ?? null, timeMode: s.timeMode });
     const legal = JSON.parse(localStorage.getItem(scopedKey('nakchal_legal_v1')) || '[]');
     for (const l of legal) if (l?.legal) out.push({ id: newId(), kind: 'legal', name: l.company || '', date: l.legal, cal: 'solar' });
     const tg = JSON.parse(localStorage.getItem(scopedKey('nakchal_saved_targets_v1')) || '[]');
@@ -68,7 +70,11 @@ export function migrateLegacy() {
 // 공용 기기에서 저장했다가 지우는 경우가 있어 전체 삭제는 주소 없이 넘기는 값(sessionStorage)도 같이 지운다.
 export const EXPORT_KIND = 'nakchalsaju-people';
 export function clearPeople() {
-  try { localStorage.removeItem(scopedKey(KEY)); } catch {}
+  for (const key of [KEY, 'nakchal_self_v1', 'nakchal_legal_v1', 'nakchal_saved_targets_v1', 'nv:card:boss', 'nv:card:who']) {
+    try { localStorage.removeItem(scopedKey(key)); } catch {}
+  }
+  // 계정 구분 전 홈에 저장한 대표님 정보도 전체 삭제 시 함께 정리한다.
+  try { localStorage.removeItem('nv:card:boss'); localStorage.removeItem('nv:card:who'); } catch {}
   try { sessionStorage.removeItem(scopedKey('nakchal_birth_pass')); sessionStorage.removeItem(scopedKey('nakchal_business_transfer')); } catch {}
 }
 export function exportPeople(now: Date = new Date()): string {
@@ -89,7 +95,7 @@ export function importPeople(text: string): number {
     if (cur.some(x => x.kind === raw.kind && x.date === raw.date && x.name === name)) continue;
     const time = typeof raw.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.time) ? raw.time : null;
     cur.push({ id: newId(), kind: raw.kind as PersonKind, name, date: raw.date, gender: raw.gender === 'M' || raw.gender === 'F' ? raw.gender : undefined,
-      cal: raw.cal === 'lunar' ? 'lunar' : 'solar', leap: raw.leap === true, time, timeMode: time ? 'Y' : 'N' });
+      cal: raw.cal === 'lunar' ? 'lunar' : 'solar', leap: raw.leap === true, time, city: time ? koreaCity(raw.city) : undefined, timeMode: time ? 'Y' : 'N' });
     added++;
   }
   if (added) { try { localStorage.setItem(scopedKey(KEY), JSON.stringify(cur.slice(0, 60))); } catch { return -1; } }

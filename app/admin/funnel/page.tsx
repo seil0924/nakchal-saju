@@ -20,13 +20,13 @@ export default async function FunnelPage() {
         {!s.paidReady && s.ready && <p role="alert">결제 원장을 읽지 못해 완료 수를 표시하지 않습니다. 0건을 뜻하지 않습니다.</p>}
       </div>
       {s.ready && s.rows.map(row => <section key={row.source+row.cat}>
-        <div className="atop"><div><h2 style={{fontSize:18}}>{SOURCE[row.source]} · {row.cat==='daepyo'?'대표 사주':'투찰 택일'}</h2></div></div>
+        <div className="atop"><div><h2 style={{fontSize: 'var(--krds-pc-font-size-body-large)'}}>{SOURCE[row.source]} · {row.cat==='daepyo'?'대표 사주':'투찰 택일'}</h2></div></div>
         <div className="acard" style={{overflowX:'auto'}}><table><thead><tr>{STAGES.map(([id,label])=><th key={id}>{label}</th>)}</tr></thead>
           <tbody><tr>{STAGES.map(([id])=><td key={id}>{id==='paid'&&!s.paidReady?'확인 불가':row.counts[id]}</td>)}</tr></tbody></table></div>
         <div className="acard"><table><thead><tr><th>단계</th><th>다음 단계 관측</th><th>전환율</th><th>다음 단계 미관측</th></tr></thead><tbody>
           {row.transitions.map(t=><tr key={t.from}><td>{LABEL[t.from]} → {LABEL[t.to]}</td><td>{!s.paidReady&&(t.to==='paid'||t.from==='paid')?'확인 불가':`${t.advanced} / ${t.total}`}</td><td>{!s.paidReady&&(t.to==='paid'||t.from==='paid')?'—':t.total?`${(100*t.advanced/t.total).toFixed(1)}%`:'—'}</td><td>{!s.paidReady&&(t.to==='paid'||t.from==='paid')?'—':t.missing}</td></tr>)}
         </tbody></table></div>
-        <p style={{padding:'4px 16px',fontSize:13}}>구매 확인창 닫기 {row.counts.checkout_close} · 결제 취소 {row.counts.payment_cancel} · 확인 중 {row.counts.payment_pending} · 오류 {row.counts.payment_error}</p>
+        <p style={{padding:'4px 16px',fontSize: 'var(--krds-pc-font-size-body-xsmall)'}}>구매 확인창 닫기 {row.counts.checkout_close} · 결제 취소 {row.counts.payment_cancel} · 확인 중 {row.counts.payment_pending} · 오류 {row.counts.payment_error}</p>
       </section>)}
       <p style={{padding:16,lineHeight:1.8}}>‘다음 단계 미관측’에는 아직 진행 중인 경우, 다음 날 돌아오는 경우, 기록 전송이 막힌 경우도 포함됩니다. 이탈을 확정하지 않습니다. 취소·확인 중·오류는 발생 이력으로, 이후 결제가 완료된 여정에도 남습니다. 단계를 건너뛰면 뒤 단계의 관측 수가 앞 단계보다 많을 수 있습니다.</p>
     </div></>;

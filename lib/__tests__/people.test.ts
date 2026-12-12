@@ -117,3 +117,18 @@ describe('people — 전체 삭제·내보내기·가져오기', () => {
     expect(sessionStorage.getItem('nakchal_birth_pass::userP')).toBeNull();
   });
 });
+
+it('전체 삭제 후 홈 카드나 이전 입력으로 생년월일이 되살아나지 않는다', async () => {
+  const { clearPeople, migrateLegacy, peopleOf } = await import('../people');
+  const { sset, sget } = await import('../scope');
+  sset('nakchal_self_v1', JSON.stringify([{ birth: '1980-08-04' }]));
+  sset('nv:card:boss', JSON.stringify({ birth: '1984-10-15' }));
+  sset('nv:card:who', 'boss');
+  localStorage.setItem('nv:card:boss::other', 'other');
+  clearPeople();
+  migrateLegacy();
+  expect(peopleOf('self')).toHaveLength(0);
+  expect(sget('nv:card:boss')).toBeNull();
+  expect(sget('nv:card:who')).toBeNull();
+  expect(localStorage.getItem('nv:card:boss::other')).toBe('other');
+});

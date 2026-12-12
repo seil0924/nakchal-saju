@@ -46,9 +46,9 @@ export default async function AdminPayments({ searchParams }: { searchParams?: {
       <div className="abody">
         <form method="get" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 }}>
           <input name="q" defaultValue={q} maxLength={20} placeholder="구매자 성함 또는 휴대폰 번호" aria-label="구매자 성함 또는 휴대폰 번호로 찾기"
-            style={{ padding: '9px 12px', fontSize: 14, border: '1px solid #ddd3bd', borderRadius: 8, minWidth: 240, fontFamily: 'inherit' }} />
-          <button type="submit" style={{ padding: '9px 14px', fontSize: 13.5, fontWeight: 700, borderRadius: 8, border: '1px solid #26231c', background: '#26231c', color: '#fff', cursor: 'pointer', minHeight: 38 }}>찾기</button>
-          {q && <Link href="/admin/payments" style={{ fontSize: 13, color: '#8a806a' }}>전체로</Link>}
+            style={{ padding: '9px 12px', fontSize: 'var(--krds-pc-font-size-body-small)', border: '1px solid var(--krds-color-light-gray-10)', borderRadius: 8, minWidth: 240, fontFamily: 'inherit' }} />
+          <button type="submit" style={{ padding: '9px 14px', fontSize: 13.5, fontWeight: 'var(--krds-font-weight-bold)', borderRadius: 8, border: '1px solid var(--krds-color-light-gray-90)', background: 'var(--krds-color-light-gray-90)', color: '#fff', cursor: 'pointer', minHeight: 38 }}>찾기</button>
+          {q && <Link href="/admin/payments" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>전체로</Link>}
         </form>
         <div className="filters">
           {FILTERS.map(([k, label, st]) => (
@@ -66,8 +66,8 @@ export default async function AdminPayments({ searchParams }: { searchParams?: {
                 <td className="who">{p.name}{p.test && <span className="pill free" style={{ marginLeft: 6 }}>점검</span>}<em>{[p.phone, p.email].filter(Boolean).join(' · ')}</em></td>
                 <td>{p.item}</td>
                 <td className="amt">{won(p.amount)}</td>
-                <td><span className={'pill ' + (p.status === '완료' ? 'done' : 'refund')}>{p.status}</span>{p.why && <em style={{ display: 'block', fontSize: 11.5, color: '#b3382c', marginTop: 3, fontStyle: 'normal' }}>{p.why}</em>}</td>
-                <td style={{ color: '#a39c8e' }}>{p.at}{p.tno && <em style={{ display: 'block', fontSize: 11, fontStyle: 'normal' }}>KCP {p.tno}</em>}</td>
+                <td><span className={'pill ' + (p.status === '완료' ? 'done' : 'refund')}>{p.status}</span>{p.why && <em style={{ display: 'block', fontSize: 11.5, color: 'var(--krds-color-light-primary-60)', marginTop: 3, fontStyle: 'normal' }}>{p.why}</em>}</td>
+                <td style={{ color: 'var(--krds-color-light-gray-60)' }}>{p.at}{p.tno && <em style={{ display: 'block', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontStyle: 'normal' }}>KCP {p.tno}</em>}</td>
                 <td>{p.refundable && (
                   <form action={refund}><input type="hidden" name="pid" value={p.paymentId} />
                     <ConfirmSubmit small label="환불 처리" message={`#${p.id} ${p.name} ₩${won(p.amount)} 를 환불로 표시합니다. KCP 관리자에서 먼저 취소하셨나요? 이 리포트에 다른 결제가 없으면 다시 잠깁니다.`} />
@@ -77,7 +77,7 @@ export default async function AdminPayments({ searchParams }: { searchParams?: {
             {pays.length === 0 && <tr><td colSpan={7}><div className="empty">해당하는 결제가 없습니다.</div></td></tr>}
           </tbody></table>
         </div>
-        <p style={{ fontSize: 12.5, color: '#8a806a', lineHeight: 1.7, marginTop: 10 }}>
+        <p style={{ fontSize: 12.5, color: 'var(--krds-color-light-gray-60)', lineHeight: 1.7, marginTop: 10 }}>
           결제 수단은 저장하지 않아 표시하지 않습니다(KCP 관리자에서 확인). 구매자는 결제 때 받은 성함·번호가 먼저이고, 없으면 결제 기록 → 리포트 주인 → 패스 순으로 회원을 찾습니다.
           환불 처리는 돈을 돌려주지 않습니다. KCP 관리자에서 취소한 뒤 눌러 상태를 맞춰 주세요. 구매자 성함·번호는 {BUYER_KEEP_YEARS}년이 지나면 지웁니다.
           카테고리 없이 뽑은 리포트의 결제는 금액이 같은 상품끼리 구분되지 않아 ‘A / B 중’으로 보입니다.

@@ -1,3 +1,4 @@
+import Mascot from '@/app/_components/Mascot';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -94,6 +95,7 @@ export default function ColumnPost({ params }: { params: { slug: string } }) {
 
       <article className="colbody">
         <div className="colmeta">{fmtDate(p.date)} · {p.readingMin}분 읽기{p.updated && ` · 수정 ${fmtDate(p.updated)}`}</div>
+        <Mascot className="article-tiger" art="consult" width={135} decorative eager />
         <h1>{p.title}</h1>
         <div className="colby">글 · 낙찰사주 편집팀 · 만세력(萬歲曆) 천문 계산 기반</div>
         {p.tags.length > 0 && (

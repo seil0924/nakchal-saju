@@ -33,24 +33,15 @@ export const CARD_START = { href: '/#card', label: '내 대표 카드 무료로 
 // 처음 이용할 때 안내하는 두 서비스. 각 목적별 묶음의 첫 항목이다.
 export const FEATURED: NavItem[] = [
   { href: '/product/taekil', label: '오늘의 투찰 택일', sub: '내 생년월일로 오늘의 해석과 7일 흐름 확인', d: IC.pick },
-  { href: '/product/daepyo', label: '대표 사주', sub: '생년월일로 보는 대표의 성향·재물·사람 관계', d: IC.person },
+  { href: '/product/daepyo', label: '대표 사주', sub: '사업운·금전운·계약운·동업운 한 번에 보기', d: IC.person },
 ];
 
 export const GROUPS: NavGroup[] = [
-  // 2026-12-08 낙찰사주 2.0: 누구나 쓰는 무료 도구 묶음. 기획서 순서대로 여기에 하나씩 더한다(만세력 → 운세 → 궁합 …).
-  { key: 'free', title: '무료 만세력·운세', sub: '내 사주 여덟 글자와 오늘, 새해가 궁금할 때', items: [
-    { href: '/manse', label: '무료 만세력', sub: '사주 여덟 글자와 오행, 계산 근거까지', d: IC.cal },
-    { href: '/fortune/today', label: '오늘의 운세', sub: '내 일간과 일지로 보는 오늘·내일·이번 주', d: IC.sun },
-    { href: '/fortune/zodiac', label: '띠별 운세', sub: '열두 띠의 오늘을 매일', d: IC.compass },
-    { href: '/fortune/2027', label: '2027 신년운세', sub: '정미년 한 해와 열두 달의 주제', d: IC.year },
-    { href: '/calendar', label: '운세 달력', sub: '손 없는 날, 음력, 절기, 일진을 한 장에', d: IC.day },
-    { href: '/compatibility', label: '무료 궁합', sub: '두 사람의 일간과 일지로 보는 사이', d: IC.pair },
-  ] },
-  { key: 'boss', title: '나는 어떤 대표인가', sub: '거장과 견주고 내 대표 유형을 알고 싶을 때', items: [
-    { href: '/business', label: '대표님 사업운 한 장', sub: '사업 흐름·공동도급·계약 중 궁금한 질문으로 시작', d: IC.company },
-    { href: '/ceo', label: '닮은 CEO', sub: '국내외 거장 중 명식이 닮은 사람 찾기', d: IC.ceo },
-    { href: '/sajang', label: '대표가 될 사주일까', sub: '대표 신호 다섯 가지와 맞는 대표 유형', d: IC.boss },
+  { key: 'boss', title: '대표의 사업운', sub: '사업·금전·계약·동업 고민과 닮은 사업가 테스트', items: [
     FEATURED[1],
+    { href: '/business', label: '대표님 사업운 한 장', sub: '사업 흐름·공동도급·계약 중 궁금한 질문으로 시작', d: IC.company },
+    { href: '/ceo', label: '닮은 사업가 테스트', sub: '생년월일로 찾는 국내외 사업가 3인', d: IC.ceo },
+    { href: '/sajang', label: '대표가 될 사주일까', sub: '대표 신호 다섯 가지와 맞는 대표 유형', d: IC.boss },
   ] },
   { key: 'day', title: '오늘·날짜 보기', sub: '오늘의 흐름이나 개업·계약 날짜가 궁금할 때', items: [
     FEATURED[0],
@@ -66,6 +57,15 @@ export const GROUPS: NavGroup[] = [
   { key: 'relation', title: '관계·궁합 보기', sub: '발주처나 함께 일할 상대와의 관계가 궁금할 때', items: [
     { href: '/balju', label: '발주처 사주', sub: '발주처를 찾아 성향과 나와의 궁합 확인', d: IC.client },
     { href: '/product/gunghap', label: '협정·궁합 사주', sub: '협정·동업 상대와의 성향과 관계 살펴보기', d: IC.pair },
+  ] },
+  // 2026-12-08 낙찰사주 2.0: 누구나 쓰는 무료 도구 묶음. 기획서 순서대로 여기에 하나씩 더한다(만세력 → 운세 → 궁합 …).
+  { key: 'free', title: '무료 만세력·운세', sub: '내 사주 여덟 글자와 오늘, 새해가 궁금할 때', items: [
+    { href: '/manse', label: '무료 만세력', sub: '사주 여덟 글자와 오행, 계산 근거까지', d: IC.cal },
+    { href: '/fortune/today', label: '오늘의 운세', sub: '내 일간과 일지로 보는 오늘·내일·이번 주', d: IC.sun },
+    { href: '/fortune/zodiac', label: '띠별 운세', sub: '열두 띠의 오늘을 매일', d: IC.compass },
+    { href: '/fortune/2027', label: '2027 신년운세', sub: '정미년 한 해와 열두 달의 주제', d: IC.year },
+    { href: '/calendar', label: '운세 달력', sub: '손 없는 날, 음력, 절기, 일진을 한 장에', d: IC.day },
+    { href: '/compatibility', label: '무료 궁합', sub: '두 사람의 일간과 일지로 보는 사이', d: IC.pair },
   ] },
   { key: 'light', title: '자리·읽을거리', sub: '사주를 더 알아보고 싶을 때', items: [
     { href: '/jari', label: '사무실 자리', sub: '사무실 방위와 이전 날짜 살펴보기', d: IC.compass },

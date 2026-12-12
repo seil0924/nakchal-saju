@@ -17,6 +17,7 @@
   "dependencies": {
     "@supabase/supabase-js": "2.45.0",
     "gray-matter": "^4.0.3",
+    "krds-uiux": "1.1.0",
     "marked": "^14.1.4",
     "next": "^14.2.35",
     "react": "18.3.1",

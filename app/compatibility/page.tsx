@@ -41,31 +41,33 @@ export default function CompatibilityPage() {
     <div className="app il-app cp-app">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <SiteTop />
-      <header className="il-hero" data-glyph="合">
-        <p className="il-eye">가입 없이 무료 · 점수 없음</p>
-        <h1>무료 궁합</h1>
-        <p className="il-lead">두 사람의 생년월일로 일간과 일지를 견줍니다. 닮은 점, 다른 점, 함께 이야기해 볼 질문을 보여 드립니다.</p>
-      </header>
-      <section className="il-sec" aria-label="궁합 계산">
-        <CompatCalc />
-      </section>
-      <section className="il-sec ms-faq" aria-labelledby="cp-faq-h">
-        <h2 id="cp-faq-h" className="il-h">자주 묻는 질문</h2>
-        {FAQ.map(x => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
-      </section>
-      <AdSlot />
-      <section className="il-sec" aria-labelledby="cp-more-h">
-        <h2 id="cp-more-h" className="il-h">이어서 볼 것</h2>
-        <ul className="ms-more">
-          <li><Link href="/manse"><span>무료 만세력<small>사주 여덟 글자와 오행, 대운</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/fortune/today"><span>오늘의 운세<small>내 일간으로 보는 오늘, 내일, 이번 주</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/calendar"><span>운세 달력<small>손 없는 날, 음력, 절기, 일진</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/fortune/2027"><span>2027년 신년운세<small>정미년 한 해와 열두 달</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/product/gunghap"><span>협정·궁합 사주<small>사업 상대와의 역할과 시기</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/glossary"><span>명리 용어사전<small>일간, 일지, 합과 충 뜻</small></span><span aria-hidden="true">→</span></Link></li>
-        </ul>
-        <p className="il-disc">일간과 일지로 낸 명리 기반 참고 정보입니다. 명리는 전통 해석이며 관계의 결과를 맞히는 계산이 아닙니다.</p>
-      </section>
+      <main id="main-content" tabIndex={-1}>
+        <header className="il-hero" data-glyph="合">
+          <p className="il-eye">가입 없이 무료 · 점수 없음</p>
+          <h1>무료 궁합</h1>
+          <p className="il-lead">두 사람의 생년월일로 일간과 일지를 견줍니다. 닮은 점, 다른 점, 함께 이야기해 볼 질문을 보여 드립니다.</p>
+        </header>
+        <section className="il-sec" aria-label="궁합 계산">
+          <CompatCalc />
+        </section>
+        <section className="il-sec ms-faq" aria-labelledby="cp-faq-h">
+          <h2 id="cp-faq-h" className="il-h">자주 묻는 질문</h2>
+          {FAQ.map(x => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
+        </section>
+        <AdSlot />
+        <section className="il-sec" aria-labelledby="cp-more-h">
+          <h2 id="cp-more-h" className="il-h">이어서 볼 것</h2>
+          <ul className="ms-more">
+            <li><Link href="/manse"><span>무료 만세력<small>사주 여덟 글자와 오행, 대운</small></span><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/fortune/today"><span>오늘의 운세<small>내 일간으로 보는 오늘, 내일, 이번 주</small></span><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/calendar"><span>운세 달력<small>손 없는 날, 음력, 절기, 일진</small></span><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/fortune/2027"><span>2027년 신년운세<small>정미년 한 해와 열두 달</small></span><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/product/gunghap"><span>협정·궁합 사주<small>사업 상대와의 역할과 시기</small></span><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/glossary"><span>명리 용어사전<small>일간, 일지, 합과 충 뜻</small></span><span aria-hidden="true">→</span></Link></li>
+          </ul>
+          <p className="il-disc">일간과 일지로 낸 명리 기반 참고 정보입니다. 명리는 전통 해석이며 관계의 결과를 맞히는 계산이 아닙니다.</p>
+        </section>
+      </main>
     </div>
   );
 }

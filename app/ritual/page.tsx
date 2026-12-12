@@ -9,60 +9,50 @@ export default function Ritual() {
 
   // 부적을 PNG로 그려 저장 (배경화면용)
   async function saveAmulet() {
-    await document.fonts.ready;
+    const tiger = new Image();
+    tiger.src = '/tiger/luck.webp';
+    await Promise.allSettled([document.fonts.load('36px Jua'), tiger.decode()]);
     const w = 600, h = 800;
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const x = cv.getContext('2d'); if (!x) return;
-    x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
-    x.strokeStyle = '#17181c'; x.lineWidth = 8; x.strokeRect(24, 24, w - 48, h - 48);
-    x.fillStyle = '#1e2124'; x.textAlign = 'center';
-    x.font = '800 190px Pretendard, "Noto Sans KR", sans-serif'; x.fillText('吉', w / 2, h / 2 - 120);
-    x.font = '700 66px Pretendard, "Noto Sans KR", sans-serif';
-    '落札大吉'.split('').forEach((ch, i) => x.fillText(ch, w / 2, h / 2 + 110 + i * 78 - 120));
-    x.font = '600 24px sans-serif'; x.fillStyle = '#636d77';
-    x.fillText('낙찰사주', w / 2, h - 60);
+    x.fillStyle = '#ffdf76'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = '#b83516'; x.lineWidth = 5; x.strokeRect(24, 24, w - 48, h - 48);
+    x.fillStyle = '#b83516'; x.textAlign = 'center';
+    x.font = '700 76px serif'; x.fillText('落 札 大 吉', w / 2, 138);
+    if (tiger.naturalWidth) x.drawImage(tiger, 60, 192, 480, 320);
+    x.font = '46px Jua, sans-serif'; x.fillText('마음은 차분히, 복은 가득히', w / 2, 610, 500);
+    x.font = '38px Jua, sans-serif'; x.fillStyle = '#103f72';
+    x.fillText('낙찰사주', w / 2, 720);
     const a = document.createElement('a');
     a.href = cv.toDataURL('image/png'); a.download = '낙찰_부적_落札大吉.png'; a.click();
   }
 
   return (
-    <div className="app" style={{ background: '#f4f5f7', minHeight: '100vh' }}>
+    <div className="app" style={{ background: 'var(--krds-color-light-gray-5)', minHeight: '100vh' }}>
       <header className="u-top">
         <Link href="/" className="u-back" aria-label="홈으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></Link>
         <h1>기 모으기</h1>
       </header>
 
-      <div className="bujavid">
-        <video autoPlay muted loop playsInline poster="/ritual-poster.jpg"><source src="/ritual-buja.mp4" type="video/mp4" /></video>
-          <p className="bvtx" style={{ margin: 0 }}>투찰 직전, 붉은 기운을 담습니다</p>
-      </div>
-
-      <div style={{ padding: '0 16px 20px' }}>
-        <div className="sechd" style={{ marginTop: 15 }}><span className="t"><span className="b" />오늘의 부적</span><span className="m">투찰 임박</span></div>
-
-        <div className="amulet" ref={amuletRef}><div className="sy">吉</div><div className="tx">落札大吉</div></div>
-        <div className="ritsub">길게 눌러 저장하거나 아래 버튼으로 배경화면에 담으세요</div>
+      <div className="tiger-ritual">
+        <div className="ritual-paper" ref={amuletRef}>
+          <h2>落 札 大 吉</h2>
+          <img src="/tiger/luck.webp" width="300" height="200" alt="엽전을 든 복호랑이" />
+          <p>마음은 차분히, 복은 가득히</p>
+        </div>
+        <div className="ritsub">오늘의 부적을 배경화면으로 간직해 보세요.</div>
         <button className="sharebtn" style={{ marginTop: 12 }} onClick={saveAmulet}>부적 이미지 저장</button>
 
-        <div className="persona">
-          <p>"<b>마감 10분 전에 기운이 튼다.</b> 조급함을 버리고, 딱 그때 손을 쓰면 좋습니다. 서두른 자가 아니라 때를 아는 자가 가져갑니다."</p>
+        <div className="card">
+          <h2>투찰 전 마지막 확인</h2>
+          <p>공고의 마감 시각과 제출할 서류, 정해 둔 금액을 다시 확인해 보세요. 접속 지연에 대비해 여유 있게 마치고, 접수증까지 챙기면 안심할 수 있어요.</p>
         </div>
-
-        <div className="card" style={{ marginTop: 12 }}>
-          <div className="st"><span className="b" />투찰 택시(擇時)</div>
-          <div className="kv"><span className="k">권장 시간대</span><span className="v" style={{ color: '#0b6b57' }}>마감 40분 전 ~ 마감</span></div>
-          <div className="kv"><span className="k">피할 시간대</span><span className="v">개시 직후 성급한 투찰</span></div>
-          <div className="kv"><span className="k">오늘의 마음가짐</span><span className="v">하한선 사수 · 관망</span></div>
-        </div>
-
-        <div className="warn">⚠ 오늘 무리한 저가 투찰은 관재수(官災數)를 부릅니다. 미리 정한 하한선을 반드시 지키는 편이 낫습니다.</div>
-
-        <div className={'donebar' + (done ? ' done' : '')} onClick={() => setDone(true)}>
-          {done ? '✓ 기 모으기 완료: 오늘 뜻대로 되시길' : '기 모으기 완료'}
-        </div>
+        <button type="button" className={'donebar' + (done ? ' done' : '')} onClick={() => setDone(true)} disabled={done}>
+          {done ? '✓ 오늘도 좋은 소식이 함께하길 바라요' : '기 모으기 완료'}
+        </button>
 
         <div style={{ textAlign: 'center', marginTop: 8 }}>
-          <Link href="/reading" style={{ display: 'inline-block', padding: '8px 0', color: 'var(--navy)', fontSize: 13, fontWeight: 700, textDecoration: 'underline' }}>오늘의 투찰 택일 다시 보기 →</Link>
+          <Link href="/reading" style={{ display: 'inline-block', padding: '8px 0', color: 'var(--navy)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', textDecoration: 'underline' }}>오늘의 투찰 택일 다시 보기 →</Link>
         </div>
       </div>
     </div>

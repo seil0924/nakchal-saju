@@ -19,7 +19,7 @@ export default async function AdminDash() {
           <div className="kpi"><div className="k"><span className="dot" style={{ background: 'var(--gold)' }} />결제 완료</div><div className="v">{s.paid.toLocaleString('ko-KR')}<small> 건</small></div><div className="dl mut">누적 · 환불 {s.refunded}건{s.testPaid ? `, 점검 ${s.testPaid}건`: ''}은 뺌</div></div>
           <div className="kpi"><div className="k"><span className="dot" style={{ background: 'var(--red)' }} />이번 달 매출</div><div className="v">{won(s.mrr)}<small> 원</small></div><div className="dl mut">이번 달 1일부터 완료 결제 합계{s.testPaid ? ' · 점검 결제 뺌' : ''}</div></div>
           <div className="kpi"><div className="k"><span className="dot" style={{ background: '#7a5cae' }} />오늘 발급 리포트</div><div className="v">{s.todayReports.toLocaleString('ko-KR')}<small> 건</small></div><div className="dl mut">{s.testReports ? `점검용 ${s.testReports}건 제외` : '오늘 0시부터'}</div></div>
-          <div className="kpi"><div className="k"><span className="dot" style={{ background: '#b5852f' }} />오늘 결제</div><div className="v">{s.todayPay}<small> 건</small></div><div className="dl mut">{won(s.todayPayAmt)}원</div></div>
+          <div className="kpi"><div className="k"><span className="dot" style={{ background: 'var(--krds-color-light-secondary-60)' }} />오늘 결제</div><div className="v">{s.todayPay}<small> 건</small></div><div className="dl mut">{won(s.todayPayAmt)}원</div></div>
         </div>
         <div className="cols">
           <div className="acard">
@@ -27,7 +27,7 @@ export default async function AdminDash() {
             <table><tbody>
               <tr><th>주문</th><th>구매자</th><th>상품</th><th>금액</th><th>상태</th><th>일시</th></tr>
               {pays.map((p, i) => (
-                <tr key={i}><td>#{p.id}</td><td className="who">{p.name}<em>{p.email}</em></td><td>{p.item}</td><td className="amt">{won(p.amount)}</td><td><span className={'pill ' + (p.status === '완료' ? 'done' : 'refund')}>{p.status}</span></td><td style={{ color: '#a39c8e' }}>{p.at}</td></tr>
+                <tr key={i}><td>#{p.id}</td><td className="who">{p.name}<em>{p.email}</em></td><td>{p.item}</td><td className="amt">{won(p.amount)}</td><td><span className={'pill ' + (p.status === '완료' ? 'done' : 'refund')}>{p.status}</span></td><td style={{ color: 'var(--krds-color-light-gray-60)' }}>{p.at}</td></tr>
               ))}
               {pays.length === 0 && <tr><td colSpan={6}><div className="empty">결제 내역이 없습니다.</div></td></tr>}
             </tbody></table>
@@ -36,7 +36,7 @@ export default async function AdminDash() {
             <div className="h"><div className="t">최근 가입</div><a href="/admin/members">전체 보기 →</a></div>
             <table><tbody>
               {mems.map((m, i) => (
-                <tr key={i}><td><span className={'ci ' + m.provider}>{m.provider[0].toUpperCase()}</span></td><td className="who">{m.name}<em>{m.email}</em></td><td style={{ textAlign: 'right', color: '#a39c8e' }}>{m.joined}</td></tr>
+                <tr key={i}><td><span className={'ci ' + m.provider}>{m.provider[0].toUpperCase()}</span></td><td className="who">{m.name}<em>{m.email}</em></td><td style={{ textAlign: 'right', color: 'var(--krds-color-light-gray-60)' }}>{m.joined}</td></tr>
               ))}
               {mems.length === 0 && <tr><td colSpan={3}><div className="empty">회원이 없습니다.</div></td></tr>}
             </tbody></table>

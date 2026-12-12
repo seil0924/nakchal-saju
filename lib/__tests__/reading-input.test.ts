@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { birthDateError, birthMonthDays, relatedSolarDate, updateBirthParts, validBirthTime } from '../reading-input';
+import { birthDateError, birthMonthDays, readNumericBirth, relatedSolarDate, updateBirthParts, validBirthTime } from '../reading-input';
 
 describe('처음 입력하는 생년월일', () => {
+  it('맨 앞에 0이 없는 날짜를 붙여 넣어도 같은 날짜를 뜻한다', () => {
+    expect(readNumericBirth('２０２０.４.１.')).toEqual({ digits: '20200401', date: '2020-04-01' });
+    expect(readNumericBirth('19900315').date).toBe('1990-03-15');
+    expect(readNumericBirth('199003').date).toBe('');
+    expect(birthDateError(readNumericBirth('1990/02/29').date)).not.toBe('');
+  });
   it('관계 대상의 음력 날짜를 계산용 양력으로 환산한다', () => {
     expect(relatedSolarDate('2020-01-01', 'lunar')).toBe('2020-01-25');
     expect(relatedSolarDate('2020-04-01', 'lunar', true)).toBe('2020-05-23');

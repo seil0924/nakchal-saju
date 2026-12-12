@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   title,
   description: BRAND.description,
   alternates: { canonical: '/about' },
-  openGraph: { title, description: BRAND.description, url: `${BRAND.url}/about`, type: 'website', siteName: BRAND.name, locale: 'ko_KR', images: ['/og.png'] },
-  twitter: { card: 'summary_large_image', title, description: BRAND.description, images: ['/og.png'] },
+  openGraph: { title, description: BRAND.description, url: `${BRAND.url}/about`, type: 'website', siteName: BRAND.name, locale: 'ko_KR', images: ['/api/og'] },
+  twitter: { card: 'summary_large_image', title, description: BRAND.description, images: ['/api/og'] },
 };
 
 const ld = {

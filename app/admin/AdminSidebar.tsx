@@ -1,4 +1,5 @@
 'use client';
+import BrandMark from '@/app/_components/BrandMark';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -19,18 +20,18 @@ export default function AdminSidebar() {
   const path = usePathname() || '/admin';
   const on = (h: string) => (h === '/admin' ? path === '/admin' : path.startsWith(h));
   const item = (n: { href: string; label: string; d: string }) => (
-    <Link key={n.href} href={n.href} className={'anav' + (on(n.href) ? ' on' : '')}>
+    <Link key={n.href} href={n.href} aria-current={on(n.href) ? 'page' : undefined} className={'anav' + (on(n.href) ? ' on' : '')}>
       <svg viewBox="0 0 24 24"><path d={n.d} /></svg>{n.label}
     </Link>
   );
   return (
     <aside className="aside">
-      <Link href="/admin" className="abrand"><span className="s">士</span><span className="n">낙찰사주<em>ADMIN</em></span></Link>
+      <Link href="/admin" className="abrand"><BrandMark size={44} /><span className="n">낙찰사주<em>ADMIN</em></span></Link>
       <div className="agrp">기본 관리</div>
       {BASIC.map(item)}
       <div className="agrp">낙찰사주 관리</div>
       {OWN.map(item)}
-      <div className="afoot"><span className="av">士</span><span>운영자</span></div>
+      <div className="afoot"><BrandMark size={30} /><span>운영자</span></div>
     </aside>
   );
 }

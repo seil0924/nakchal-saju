@@ -1,3 +1,4 @@
+import './admin.css';
 import { redirect } from 'next/navigation';
 import { authEnabled, isAdmin } from '@/lib/supabase/server';
 import AdminSidebar from './AdminSidebar';

@@ -1,4 +1,5 @@
 'use client';
+import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -51,27 +52,23 @@ function BokchaeForm() {
   return (
     <div className="app bokpage">
       <SiteTop />
-      <video className="bokbg" autoPlay muted loop playsInline poster="/bokchae-bg-poster.jpg">
-        <source src="/bokchae-bg.mp4" type="video/mp4" />
-      </video>
-      <div className="bokscrim" />
       <div className="bokwrap">
         {done ? (
           <div className="bokdone">
-            <div className="bdseal">印</div>
+            <img src="/tiger/cloud.webp" width="176" height="117" className="bok-tiger" alt="" />
             <h1>복채, 잘 받았습니다</h1>
             <p>대표님의 마음을 인장으로 새겨 두었습니다.<br />비워 채운 그 자리에, 더 큰 복이 깃들기를 바랍니다.</p>
             <Link className="bokback" href="/">← 홈으로</Link>
           </div>
         ) : (
           <>
-            <div className="bokseal">福</div>
+            <img src="/tiger/luck.webp" width="176" height="117" className="bok-tiger" alt="" />
             <div className="bokkick">福 債</div>
             <h1>복채 청산</h1>
             <div className="bokrule" />
             <p className="boklead">
-              명리에서 복채는 이용료가 아니라, 받은 운(福)에 스스로 치르는 마음입니다.
-              이곳의 풀이가 대표님의 한 해에 닿았다면: 그 마음만큼 조용히 놓고 가세요.
+              복채는 풀이가 마음에 드셨을 때 자유롭게 보내는 감사의 마음이에요.
+              보내지 않아도 무료 풀이는 그대로 볼 수 있어요.
               정해진 값은 없습니다.
             </p>
             {returnState && <PaymentReturnNotice state={returnState} bokchae />}
@@ -88,7 +85,7 @@ function BokchaeForm() {
             )}
             {err && <div className="errbox" style={{ marginTop: 12 }}>{err}</div>}
             <button className="bokgo" disabled={busy || recovery || amt <= 0} onClick={() => pay(amt)}>
-              {recovery ? '추가 결제 전에 승인 내역을 확인해주세요' : busy ? '결제 결과 확인 중…' : amt > 0 ? `복채 ${won(amt)} 올립니다 · 印` : '금액을 골라주세요'}
+              {recovery ? '추가 결제 전에 승인 내역을 확인해주세요' : busy ? <TigerBusy>결제 결과 확인 중…</TigerBusy> : amt > 0 ? `복채 ${won(amt)} 올립니다 · 印` : '금액을 골라주세요'}
             </button>
             <div className="boknote">복채는 리포트 열람과 무관한 자율 결제입니다. 재미로 보는 명리 기반 서비스에 대한 감사·기원의 표시일 뿐, 특정한 효과를 보장하지 않습니다.</div>
             <Link className="bokback" href="/">← 홈으로</Link>

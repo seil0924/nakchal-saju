@@ -4,6 +4,15 @@ export type BirthParts = { y: number; m: number; d: number };
 export type Calendar = 'solar' | 'lunar';
 export const BID_CONDITIONS = ['저가경쟁 심함', '기술평가 중심', '재입찰', '첫 도전', '수의계약'] as const;
 
+/** 숫자 여덟 자리나 붙여 넣은 날짜를 화면 입력과 서버가 받는 형식으로 나눈다. */
+export function readNumericBirth(raw: string): { digits: string; date: string } {
+  const text = raw.normalize('NFKC').trim();
+  const parts = text.match(/^(\d{4})[-./\s]+(\d{1,2})[-./\s]+(\d{1,2})\.?$/);
+  const digits = parts ? parts[1] + parts[2].padStart(2, '0') + parts[3].padStart(2, '0') : text.replace(/\D/g, '').slice(0, 8);
+  const date = digits.length === 8 ? `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}` : '';
+  return { digits, date };
+}
+
 // 기관 설립일은 생년월일 범위(1900년 이후)와 다르다.
 export function solarMonthDays(y: number, m: number): number {
   if (!y || !m) return 31;

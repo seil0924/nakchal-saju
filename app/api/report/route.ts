@@ -9,7 +9,9 @@ import { adminBypass } from '@/lib/entitle';
 import { buyerKeyFromCookie } from '@/lib/buyer';
 import { requireUser } from '@/lib/supabase/server';
 import { parseCands, isPurpose } from '@/lib/bigyo-input';
-import { birthDateError, relatedDateError, validBirthTime } from '@/lib/reading-input';
+import { koreaCity } from '@/lib/korea-city';
+import { kstYmd } from '@/lib/kst';
+import { relatedSolarDate, birthDateError, relatedDateError, validBirthTime } from '@/lib/reading-input';
 
 export async function POST(req: Request) {
   const input = (await req.json()) as ReportInput;
@@ -20,6 +22,11 @@ export async function POST(req: Request) {
   if ((input.cal && !['solar', 'lunar'].includes(input.cal)) || birthDateError(input.birth, input.cal || 'solar', !!input.leap)) {
     return NextResponse.json({ error: 'birth_invalid' }, { status: 400 });
   }
+  if (relatedSolarDate(input.birth, input.cal, !!input.leap) > kstYmd() ||
+      (input.city && !koreaCity(input.city)) || (input.gender && !['M', 'F'].includes(input.gender))) {
+    return NextResponse.json({ error: 'birth_invalid' }, { status: 400 });
+  }
+  if (!input.time) delete input.city;
   if (input.time != null && !validBirthTime(input.time)) return NextResponse.json({ error: 'time_invalid' }, { status: 400 });
   for (const key of ['legal', 'client', 'partner', 'ally'] as const) {
     if (input[key] && relatedDateError(input[key])) return NextResponse.json({ error: 'related_date_invalid', field: key }, { status: 400 });

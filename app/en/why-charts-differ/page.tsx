@@ -65,8 +65,8 @@ export default function WhyPage() {
       </div>
 
       <div className="hero"><div className="kick">同 日 異 命 · ONE BIRTH, TWO CHARTS</div>
-        <h1 style={{ fontSize: 17, marginTop: 8, lineHeight: 1.35 }}>Why do BaZi calculators<br />disagree with each other?</h1>
-        <div style={{ color: '#c3cfe3', fontSize: 13, marginTop: 8, fontWeight: 500 }}>Five reasons — and a side-by-side you can run yourself</div>
+        <h1 style={{ fontSize: 'var(--krds-pc-font-size-body-medium)', marginTop: 8, lineHeight: 1.35 }}>Why do BaZi calculators<br />disagree with each other?</h1>
+        <div style={{ color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', marginTop: 8, fontWeight: 'var(--krds-font-weight-regular)' }}>Five reasons — and a side-by-side you can run yourself</div>
       </div>
 
       <ChartDiff />

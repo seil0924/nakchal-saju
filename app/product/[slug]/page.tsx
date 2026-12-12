@@ -1,3 +1,4 @@
+import { ReadingArt } from '@/app/_components/Mascot';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import './product.css';
@@ -42,10 +43,11 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
     provider: { '@id': 'https://nakchalsaju.com/#org' },
     offers: { '@type': 'Offer', name: productPurchaseName(p.key), price: productPrice(p.key), priceCurrency: 'KRW', url: `https://nakchalsaju.com/product/${p.slug}` },
   };
-  return <div className="app"><SiteTop /><main className="product-page">
+  return <div className="app"><SiteTop /><main className="product-page" id="main-content" tabIndex={-1}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <nav className="product-breadcrumb" aria-label="상품 안내"><Link href="/more">전체 메뉴</Link><span aria-hidden="true">/</span><Link href="/samples">상품별 예시·비교</Link><span aria-hidden="true">/</span><span aria-current="page">{name}</span></nav>
     <header className="product-heading">
+      <ReadingArt category={p.key} />
       <span className="product-kicker">이 상품에서 볼 수 있는 내용</span><h1>{name}</h1><p className="product-lead">{guide.purpose}</p>
       <div className="product-overview"><div><span>무료로 먼저</span><b>{guide.freeSummary}</b></div><div><span>선택 구매 · 부가세 포함</span><b>{productPurchaseName(p.key)} {won(productPrice(p.key))}</b><small>한 번 결제 · 자동 갱신 없음</small></div></div>
       <div className="product-actions"><Link className="product-primary" href={p.href}>{guide.startLabel} →</Link><Link className="product-secondary" href="#example">내용 예시 먼저 읽기 ↓</Link></div>

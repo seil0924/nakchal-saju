@@ -78,3 +78,28 @@ describe('store — 결제/주문 로직 (인메모리 백엔드)', () => {
     expect(await unlockLevel('rpt-idem')).toBe(2);
   });
 });
+
+describe('통합 무료 리포트의 개별 상품 결제', () => {
+  it.each(['daepyo','calendar','sajeong','balju'] as const)('%s 승인 후 처음 선택한 상품만 열리고 다른 장은 섞이지 않는다', async cat => {
+    const { getReport, saveReport } = await import('../store');
+    const { computeReport } = await import('../report');
+    const { CAT_INFO } = await import('../report-categories');
+    const {id} = await saveReport({ birth:'1986-10-08', client:'1969-02-15' });
+    const product = CAT_INFO[cat];
+    const order = await createOrder(id,product.price,2,null,product.name);
+    expect(await confirmOrder(order.paymentId,1)).toBeNull();
+    expect((await getReport(id))?.cat).toBeUndefined();
+    await confirmOrder(order.paymentId,product.price);
+    await confirmOrder(order.paymentId,product.price);
+    const input = (await getReport(id))!;
+    expect(input.cat).toBe(cat);
+    const result = computeReport(input,await unlockLevel(id));
+    expect(result.sections.length).toBeGreaterThan(0);
+    for (const section of result.sections) {
+      expect(product.mks).toContain(section.mk);
+      expect(section.html).toBeTruthy();
+    }
+    expect(result.sections.some(sec=>sec.mk==='決')).toBe(cat==='daepyo');
+    expect(result.rhythm!==undefined).toBe(cat==='daepyo');
+  });
+});

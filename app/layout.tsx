@@ -1,6 +1,10 @@
+import 'krds-uiux/resources/css/token/krds_tokens.css';
+import './krds-theme.css';
 import './globals.css';
 import './krds-normalize.css';
 import './ui.css';
+import './tiger.css';
+import './tiger-motion.css';
 import { ADSENSE_CLIENT, adsOn } from '@/lib/ads';
 import type { Metadata } from 'next';
 import DesktopSidebar from '@/app/_components/DesktopSidebar';
@@ -21,7 +25,7 @@ export const metadata: Metadata = {
     title: BRAND.title,
     description: BRAND.description,
     type: 'website', locale: 'ko_KR', siteName: '낙찰사주',
-    images: [{ url: '/api/og', width: 1200, height: 630, alt: '낙찰사주 · 會社 사주 전문' }],
+    images: [{ url: '/api/og', width: 1200, height: 630, alt: '낙찰사주 · 복호랑이와 함께 보는 대표와 회사의 사주' }],
   },
   twitter: { card: 'summary_large_image', title: BRAND.title, description: BRAND.description, images: ['/api/og'] },
   robots: { index: true, follow: true },
@@ -45,10 +49,10 @@ const LD = {
       name: '낙찰사주', alternateName: 'nakchal-saju', url: 'https://nakchalsaju.com',
       legalName: BIZ.company,
       sameAs: [BRAND.blog],
-      logo: 'https://nakchalsaju.com/brand/turtle-192.webp',
-      slogan: '입찰하는 대표를 위한 사주',
+      logo: 'https://nakchalsaju.com/brand/pwa-192.png',
+      slogan: '사업을 하는 사장님의 사주',
       description: BRAND.description,
-      knowsAbout: ['대표 사주', '사업가 사주', '닮은 CEO', '사주명리', '만세력', '공공입찰', '조달', '나라장터', '낙찰', '투찰 택일', '발주처 궁합', '법인 설립일 사주', '회사 대운', '십성', '오행', '일간', '관재수', '동업 궁합'],
+      knowsAbout: ['사업운', '금전운', '계약운', '동업운', '대표 사주', '사업가 사주', '닮은 CEO', '사주명리', '만세력', '공공입찰', '조달', '나라장터', '낙찰', '투찰 택일', '발주처 궁합', '법인 설립일 사주', '회사 대운', '십성', '오행', '일간', '관재수', '동업 궁합'],
       areaServed: { '@type': 'Country', name: '대한민국' },
     },
     {
@@ -81,14 +85,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WZR46LPT');` }} />
         {/* 애드센스: NEXT_PUBLIC_ADSENSE_CLIENT 가 있을 때만(lib/ads.ts) */}
         {adsOn() && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossOrigin="anonymous" />}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
-        {/* 본문: Pretendard(동적 서브셋) · 제목/한자: Noto Serif KR 명조 */}
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
       </head>
       <body>
+        <a className="site-skip-link" href="#main-content">본문 바로가기</a>
         {/* Google Tag Manager (noscript) */}
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WZR46LPT" height="0" width="0" style={{ display: 'none', visibility: 'hidden' }} /></noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(LD) }} />

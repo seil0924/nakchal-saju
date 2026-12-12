@@ -2,6 +2,7 @@
 // "대표님은 사업을 해도 되는 사주일까요?" — 거장 사주 페이지 끝의 입구(2026-10-21).
 // 거장 명식을 다 보여 준 뒤, 같은 자리에서 내 명식으로 넘어오게 한다.
 // 다른 화면으로 보내 다시 입력시키면 검색으로 온 사람은 떠난다. 여기서 견주고, 결과에서 무료 명식으로 잇는다.
+import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useState } from 'react';
 import DateSelect from '@/app/_components/DateSelect';
 import CeoRoleReading from './CeoRoleReading';
@@ -51,7 +52,7 @@ export default function BizCheck({ name, tycoon }: { name: string; tycoon: strin
       <p className="tw-sub">생년월일만 넣으면 버는 방식과 사업 그릇 점수, {name}{josa(name, '와')} 닮은 정도가 바로 나옵니다. 가입 없이 무료입니다.</p>
       <fieldset className="tw-form" aria-label="CEO와 내 사주 비교" disabled={busy}>
         <DateSelect value={birth} onChange={value => { setBirth(value); setRes(null); setErr(''); }} yearFrom={1930} yearTo={2012} />
-        <button type="button" className="tw-go" onClick={go} disabled={busy}>{busy ? '계산하는 중' : '내 사주로 보기'}</button>
+        <button type="button" className="tw-go" onClick={go} disabled={busy}>{busy ? <TigerBusy>계산하는 중</TigerBusy> : '내 사주로 보기'}</button>
       </fieldset>
       {err && <p className="tw-err" role="alert">{err}</p>}
 

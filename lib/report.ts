@@ -3,9 +3,10 @@ import 'server-only';
 import { BID_CHECK, CEO_ROLE_FOCUS, entryQuestion, type Focus } from './reading-focus';
 import { bidCheckReading } from './bid-check';
 import { cleanJourney, type Journey } from './funnel';
+import { ownerCycle, type OwnerCycle } from './owner-cycle';
 import { chartFromBirth, compute, todayPillar, sajuYearOf, sajeong, wonguk, seunOf, type Chart, type Pillar, type Seun } from './engine';
 import { buildTiered, reportHeroFor, taekilPaidPreview, type Section, type Hero } from './report-copy';
-import { ceoRoleChapter, representativePaidPreview } from './interpretation-copy';
+import { growthChapter, cardPaidPreview, ceoRoleChapter, representativePaidPreview } from './interpretation-copy';
 import type { PaidPreview } from './paid-preview';
 import { catMks } from './report-categories';
 import { taekSection, type JariInput } from './taek-report';
@@ -23,6 +24,8 @@ export type ReportInput = {
   time?: string | null;          // HH:MM (모르면 null → 삼주)
   cal?: 'solar' | 'lunar';
   leap?: boolean;
+  gender?: 'M' | 'F';
+  city?: string;
   client?: string | null;        // 발주처 설립일
   clientCore?: boolean;          // 핵심 발주처(큰 판) 여부 · true면 발주처 궁합 유료
   legal?: string | null;         // 법인 설립일
@@ -46,6 +49,7 @@ function dateChart(v?: string | null): Chart | null {
 }
 
 export type ReportResult = {
+  rhythm?: OwnerCycle;
   focus: Focus | null;
   journey: Journey | null;
   title: string;
@@ -64,9 +68,10 @@ export type ReportResult = {
 // year: 세운 기준 연도(대표·회사·궁합을 그 해 것으로) — 없으면 올해
 export function computeReport(input: ReportInput, unlockedFlag: boolean | number, year?: number, baljuPremium: boolean = false): ReportResult {
   const level = typeof unlockedFlag === 'number' ? unlockedFlag : (unlockedFlag ? 2 : 0);
-  const c = chartFromBirth(input.birth, input.time ?? null, input.cal ?? 'solar', input.leap ?? false);
+  const c = chartFromBirth(input.birth, input.time ?? null, input.cal ?? 'solar', input.leap ?? false, input.city);
   // 오늘은 한국 날짜로 잡는다. 서버(UTC)의 new Date() 로 잡으면 한국 새벽 0~9시에 전날 일진이 나온다.
-  const [ky, km, kd] = kstYmd().split('-').map(Number);
+  const now = kstYmd();
+  const [ky, km, kd] = now.split('-').map(Number);
   // 연도를 고르지 않았으면 입춘 기준 '사주의 올해' (1월 초~입춘 전은 아직 지난해다).
   const selYear = (year && year >= 1900 && year <= 2100) ? Math.floor(year) : sajuYearOf(ky, km, kd);
   const seunSelf: Seun = seunOf(c, selYear);
@@ -137,6 +142,18 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
       }
     }
   }
+  const rhythm = input.cat === 'daepyo' ? ownerCycle(input, c, now) : undefined;
+  const expansion = rhythm && growthChapter(rhythm);
+  if (expansion) {
+    for (const list of [sections, fullSecs]) {
+      const chapter = list.find(sec => sec.mk === '士');
+      if (!chapter) continue;
+      chapter.t = '확장과 채용 · 3년 동안 살필 조건';
+      chapter.teaser = expansion.preview.next.join(' · ');
+      if (chapter.html) chapter.html = expansion.html + chapter.html;
+    }
+  }
+  const growthFocus = focusId === 'card-growth' ? expansion?.preview : undefined;
   const items = fullSecs.reduce((n, sec) => n + (sec.html.match(/<p|<div class="cbrow|<div class="ssrow/g) || []).length, 0);
   const meta = { chapters: fullSecs.length, items };
 
@@ -145,7 +162,8 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
     ? { dir: s.dir, band: [s.bandLo, s.bandHi] as [string, string], pos: s.pos, precise: s.precise }
     : { dir: s.dir, band: [s.bandLo, s.bandHi] as [string, string], pos: s.pos };
 
-  let hero = reportHeroFor(input.cat, { c, s, nowYMD, cli, legal, partner, ally, seunSelf: seunSelf, selYear }); // 카테고리별 히어로
+  let hero = reportHeroFor(input.cat, { c, s, focusId, nowYMD, cli, legal, partner, ally, seunSelf: seunSelf, selYear }); // 카테고리별 히어로
+  if (growthFocus) hero = { ...hero, headline: growthFocus.question };
   // 후보 날짜 비교: 순위는 잠긴 칸이라 1순위 날짜를 히어로에 쓰지 않는다. 충 걸린 날 수만.
   if (bigyo) {
     const ch = rankCands(c, purpose, cands).filter(r => r.chung).length;
@@ -156,13 +174,13 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const title = `${input.name ? input.name + ' 대표님' : '대표님'}의 사주 리포트`;
   // 미리보기는 해당 상품이 실제로 잠긴 경우에만 제공한다. 구매 후에는 null로 지워진다.
   const locked = (mk:string) => sections.some(sec => sec.mk===mk && !sec.html && !sec.free);
-  const purchasePreview = input.cat==='daepyo' && locked(role?.preview.sectionMk ?? '決') ? (role?.preview ?? representativePaidPreview(c))
+  const purchasePreview = input.cat==='daepyo' && locked(growthFocus?.sectionMk ?? role?.preview.sectionMk ?? '決') ? (growthFocus ?? role?.preview ?? cardPaidPreview(c, focusId) ?? representativePaidPreview(c))
     : (!input.cat || input.cat==='sajeong') && locked('擇') ? (bid?.preview ?? taekilPaidPreview(c,ky,km,kd)) : null;
   const requested = entryQuestion(input.focusId, input.cat, !!input.ally && !input.partner);
   const fallback = input.focusId !== 'preview' ? null : input.cat === 'daepyo' ? representativePaidPreview(c) : input.cat === 'sajeong' ? taekilPaidPreview(c,ky,km,kd) : null;
   const saved = input.focus && sections.some(sec => sec.mk === input.focus!.mk) ? input.focus : null;
   const focusBase = saved ?? (requested ? { id: input.focusId!, question: requested.question, mk: requested.mk } : fallback ? { id: 'preview', question: fallback.question, mk: fallback.sectionMk } : null);
   const focus = focusBase ? { ...focusBase, ...(bid && { answer: bid.answer }), open: sections.some(sec => sec.mk === focusBase.mk && !!sec.html) } : null;
-  return { focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
+  return { rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
     selYear, seun: { hanja: seunSelf.hanja, rel: seunSelf.rel, tilt: seunSelf.tilt } };
 }

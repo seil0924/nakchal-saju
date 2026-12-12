@@ -63,3 +63,38 @@ describe('홈 대표 카드', () => {
     }
   });
 });
+
+describe('복호랑이 대표 카드', () => {
+  it('예시도 실제 계산을 거쳐 오행 여덟 글자와 세 주제를 제공한다', async () => {
+    const j = await (await post({ birth: '1980-08-04', time: '12:00' })).json();
+    expect(j.boss.name).toBe('만들어 파는 대표');
+    expect(j.insights.counts).toEqual([0, 1, 2, 4, 1]);
+    expect(j.insights.pillars).toHaveLength(4);
+    expect(j.insights.basis).toContain('여덟');
+    expect(j.partner.question).toContain('수정 요청');
+    expect(j.partner.tip).toContain('한 분');
+    expect(j.insights.topics.every((t: { body: string }) => t.body.length > 0)).toBe(true);
+    expect(JSON.stringify(j)).not.toMatch(/1980-08-04|12:00|undefined|NaN/);
+  });
+
+  it.each([null, '', undefined])('시간이 없으면 세 기둥 여섯 글자만 센다 (%s)', async time => {
+    const j = await (await post({ birth: '1980-08-04', time })).json();
+    expect(j.insights.pillars).toHaveLength(3);
+    expect(j.insights.counts.reduce((a: number, b: number) => a + b, 0)).toBe(6);
+    expect(j.insights.basis).toContain('여섯');
+  });
+
+  it('음력 윤달과 시각을 모두 반영한다', async () => {
+    const j = await (await post({ birth: '1984-10-15', time: '00:00', cal: 'lunar', leap: true })).json();
+    expect(j.insights.counts).toEqual(chartFromBirth('1984-10-15', '00:00', 'lunar', true).dist);
+  });
+
+  it.each(['24:00', '12:61', '9:1', 1200])('잘못된 시각 %s 은 거절한다', async time => {
+    expect((await post({ birth: '1980-08-04', time })).status).toBe(400);
+  });
+
+  it('미래 날짜와 존재하지 않는 윤달은 거절한다', async () => {
+    expect((await post({ birth: '2099-01-01' })).status).toBe(400);
+    expect((await post({ birth: '1984-01-01', cal: 'lunar', leap: true })).status).toBe(400);
+  });
+});

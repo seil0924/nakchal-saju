@@ -1,4 +1,5 @@
 'use client';
+import { TigerLoader } from '@/app/_components/TigerMotion';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { listVault, type VaultItem } from '@/lib/vault';
@@ -40,13 +41,13 @@ export default function Vault() {
     <div className="app home">
       <SiteTop />
       <div className="hero"><h1>리포트 보관함</h1>
-        <div style={{ color: '#c3cfe3', fontSize: 13, marginTop: 8, fontWeight: 500 }}>이 기기에서 열어본 리포트를 이어서 확인하세요</div>
+        <div style={{ color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', marginTop: 8, fontWeight: 'var(--krds-font-weight-regular)' }}>이 기기에서 열어본 리포트를 이어서 확인하세요</div>
       </div>
 
       <div className="purchase-notice vault-recovery"><h2>구매했는데 리포트가 안 보이나요?</h2><p>다른 기기에서 결제했거나 브라우저 기록을 지웠다면, 결제할 때 입력한 성함과 휴대폰 번호로 다시 찾을 수 있습니다.</p><div className="purchase-actions"><Link href="/find">구매한 리포트 찾기 →</Link></div></div>
       <div className="sechd"><span className="t"><span className="b" />내 리포트</span><span className="m">{items.length + Number(business)}건</span></div>
       {business && <div className="purchase-notice"><h2>대표님 사업운 한 장</h2><div className="purchase-actions"><Link href="/business#saved">저장한 무료 사업운 다시 보기 →</Link></div></div>}
-      {loading && items.length === 0 && <p role="status" className="balnote">보관한 리포트를 확인하고 있습니다…</p>}
+      {loading && items.length === 0 && <TigerLoader label="보관한 리포트를 확인하고 있어요" />}
       {!loading && !business && items.length === 0 && (
         <div className="emptybox">
           <Mascot art="opportunity" width={240} className="center pagepic" decorative />
@@ -66,7 +67,7 @@ export default function Vault() {
       {saved.map((s, i) => (
         <div key={i} className="li" style={{ cursor: 'default' }}>
           <div className="t"><b>{s.name}</b><span>{KIND_LABEL[s.kind] || s.kind} · {s.date}</span></div>
-          <div className="r" style={{ background: '#f4f5f7', color: '#8a6a2a' }}>저장됨</div>
+          <div className="r" style={{ background: 'var(--krds-color-light-gray-5)', color: '#8a6a2a' }}>저장됨</div>
         </div>
       ))}
       <SupportLinks />

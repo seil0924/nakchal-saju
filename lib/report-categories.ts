@@ -1,5 +1,6 @@
 // lib/report-categories.ts — 카테고리별 개별 상품(사주아이식)
 // 각 카테고리는 자기 섹션(mk)만 보여주고, 자기 가격으로 개별 결제된다.
+import { PRICE_OWNER, PRICE_FULL } from './constants';
 import { parseCands, BIGYO_MIN } from './bigyo-input';
 export type CatKey = 'daepyo' | 'sajeong' | 'balju' | 'gunghap' | 'daeun' | 'calendar' | 'calendar_year' | 'ijeon' | 'bigyo';
 
@@ -18,20 +19,21 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
   daepyo: {
     name: '대표 사주', hanja: '代', oh: 'mok',
     mks: ['核', '器', '鏡', '診', '軸', '符', '五', '決', '人', '財', '方', '士'],
-    price: 990, needs: [],
-    kicker: '代表 四柱', lead: '태어난 달·지장간을 함께 읽는 성향과 조건별 종합 해석.',
+    price: PRICE_OWNER, needs: [],
+    kicker: '代表 四柱', lead: '사업운·금전운·계약운·동업운을 한 번에 읽고, 다음 거래에서 확인할 조건을 짚어 봅니다.',
     gives: [
+      '금전운 · 최근 거래에서 놓치기 쉬운 비용과 정산 조건',
+      '사업운 · 내 강점에 맞는 업종 예시와 첫 시도',
+      '계약운 · 서명 전 확인할 조건과 거래처에 건넬 질문',
+      '동업운 · 역할과 책임을 나누는 대화 예시',
       '지장간까지 함께 본 오행 구성과 태어난 달의 관계',
-      '강점과 주의점이 함께 나타나는 조건과 적용 방법',
-      '협업에서 역할과 책임을 나누는 방법',
-      '성과 목표와 실제 준비 조건을 함께 살피는 풀이',
-      '기본 성향과 시기별 풀이를 일상에 적용하는 순서',
+      '개인 세운으로 본 3년간의 확장·채용 사례',
     ],
   },
   sajeong: {
     name: '투찰 택일 사주', hanja: '擇', oh: 'su',
     mks: ['率', '擇'],
-    price: 990, needs: [],
+    price: PRICE_FULL, needs: [],
     kicker: '投札 擇日', lead: '오늘 해석·오늘의 시진·7일 흐름은 무료. 결제하면 30일 전체 흐름과 길일별 시진을 봅니다.',
     gives: [
       '무료 7일에 나머지 23일을 더한 30일 전체 명리 흐름',
@@ -42,7 +44,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
   balju: {
     name: '발주처 사주', hanja: '宮', oh: 'mok',
     mks: ['處'],
-    price: 990, needs: ['client'],
+    price: PRICE_FULL, needs: ['client'],
     kicker: '發注處 宮合', lead: '그 발주처, 나와 맞는 판인가: 설립일 사주로 상성을 봅니다.',
     gives: [
       '그 발주처와의 삼계: 붙을 판인지 접을 판인지',
@@ -53,7 +55,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
   gunghap: {
     name: '협정·궁합 사주', hanja: '合', oh: 'hwa',
     mks: ['同點', '同', '協點', '協'],
-    price: 990, needs: ['partner', 'ally'],
+    price: PRICE_FULL, needs: ['partner', 'ally'],
     kicker: '同業 · 協定 宮合', lead: '손잡기 전에, 깨질 궁합인지부터: 대표×대표, 회사×회사.',
     gives: [
       '동업 궁합: 지분·역할·최종 결정권을 어떻게 나눠야 깨지지 않는지',
@@ -64,7 +66,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
   daeun: {
     name: '회사 대운', hanja: '運', oh: 'to',
     mks: ['今', '法', '運'],
-    price: 990, needs: ['legal'],
+    price: PRICE_FULL, needs: ['legal'],
     kicker: '會社 大運', lead: '회사가 대표님을 밀어주는가: 법인의 그릇과 년도별 큰 흐름.',
     gives: [
       '법인 설립일 사주로 본 회사의 그릇: 회사가 대표님을 받치는지 누르는지',
@@ -75,7 +77,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
   calendar: {
     name: '사업운 캘린더 · 이달', hanja: '曆', oh: 'hwa',
     mks: ['曆', '曆詳'],
-    price: 990, needs: [],
+    price: PRICE_FULL, needs: [],
     kicker: '事業運 月曆', lead: '오늘부터 앞으로 한 달: 계약·채용·투자·발표에 좋은 날과, 갈등·지출을 조심할 날을 달력에 짚어 드립니다.',
     gives: [
       '오늘부터 30일 중 계약에 최적인 핵심 3일',
@@ -86,7 +88,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
   ijeon: {
     name: '자리 사주', hanja: '宅', oh: 'to',
     mks: ['宅'],
-    price: 990, needs: [],
+    price: PRICE_FULL, needs: [],
     kicker: '事務室 移轉 方位', lead: '사무실을 옮기기 전에: 지금 자리의 문·책상 배치와, 옮길 곳의 방위·거리·이사 택일까지.',
     gives: [
       '지금 자리의 문·책상 배치에서 고칠 곳',
@@ -98,7 +100,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
   bigyo: {
     name: '후보 날짜 비교', hanja: '較', oh: 'su',
     mks: ['較', '較詳'],
-    price: 990, needs: ['cands'],
+    price: PRICE_FULL, needs: ['cands'],
     kicker: '候補日 比較', lead: '대표님이 고른 날 2~3개 중 어느 날이 대표님께 맞는지: 순위와 근거, 날마다 맞는 시간까지.',
     gives: [
       '고른 날짜들의 순위: 대표님 일간을 살리는 날인지, 일지와 충하는 날인지까지 따진 결과',
@@ -109,7 +111,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
   calendar_year: {
     name: '사업운 캘린더 · 연간', hanja: '曆', oh: 'hwa',
     mks: ['曆年要', '曆年'],
-    price: 990, needs: [],
+    price: PRICE_FULL, needs: [],
     kicker: '事業運 年曆', lead: '올 한 해 12개월: 밀어주는 달과 조여지는 달을 미리 갈라, 큰 계약·발표·정비의 때를 한눈에 잡아 드립니다.',
     gives: [
       '올 한 해 12개월: 밀어주는 달과 조여지는 달',
@@ -118,7 +120,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
   },
 };
 
-export const isCatKey = (s: any): s is CatKey => typeof s === 'string' && s in CAT_INFO;
+export const isCatKey = (s: any): s is CatKey => typeof s === 'string' && Object.prototype.hasOwnProperty.call(CAT_INFO, s);
 export const catPrice = (cat?: string) => (isCatKey(cat) ? CAT_INFO[cat].price : 0);
 export const catMks = (cat?: string) => (isCatKey(cat) ? CAT_INFO[cat].mks : null);
 

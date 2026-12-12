@@ -1,31 +1,32 @@
-// GET /api/og — 동적 OG 카드 (먹빛·금박). ?seal=&k=&t=&s= 로 개인화.
+// GET /api/og — 페이지별 제목과 도장을 담는 링크 미리보기
 import { ImageResponse } from 'next/og';
-// Cloudflare(OpenNext)는 edge 런타임 함수를 같은 워커에 못 싣는다. nodejs 로 둔다 (2026-12-09)
+import { shareArt, shortLine } from './art';
 export const runtime = 'nodejs';
-const FONT = 'https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/public/static/Pretendard-Bold.otf';
 
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
-  const seal = p.get('seal') || '落';
-  const kicker = p.get('k') || '運七技三 · 會社 사주 전문';
-  const title = (p.get('t') || '대표와 회사의 사주,\n오늘의 투찰 택일부터').replace(/<br\/?>/g, '\n');
-  const sub = p.get('s') || '만세력으로 짚는 회사 사주 · 30초 무료';
-  let fonts: any[] = [];
-  try { const d = await fetch(FONT).then(r => r.arrayBuffer()); fonts = [{ name: 'Pretendard', data: d, weight: 700 as const }]; } catch {}
+  const seal = shortLine(p.get('seal') || '福', 3);
+  const kicker = shortLine(p.get('k') || '대표와 회사의 사주', 26);
+  const title = (p.get('t') || '사장님,\n오늘 운 어때요?').replace(/<br\/?>/g, '\n');
+  const lines = title.split('\n').filter(Boolean).slice(0, 2).map(line => shortLine(line, 30));
+  const sub = shortLine(p.get('s') || '사업운 · 금전운 · 계약운 · 동업운 무료 풀이', 38);
+  const { fonts, tiger } = await shareArt();
+  const size = Math.min(90, Math.floor(675 / Math.max(1, ...lines.map(line => line.length))));
   return new ImageResponse(
-    (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', background: 'linear-gradient(135deg,#17181c,#33363d)', padding: '72px 84px', position: 'relative' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 22, marginBottom: 34 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 90, height: 90, borderRadius: 20, border: '3px solid rgba(255,255,255,0.85)', color: '#ffffff', fontSize: 52, background: '#0b6b57' }}>{seal}</div>
-          <div style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, letterSpacing: 4 }}>{kicker}</div>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', color: '#fff', fontSize: 62, lineHeight: 1.28, fontWeight: 700 }}>
-          {title.split('\n').map((line, i) => <div key={i} style={{ display: 'flex' }}>{line}</div>)}
-        </div>
-        <div style={{ color: '#cfe3db', fontSize: 30, marginTop: 30 }}>{sub}</div>
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 10, background: '#b3382c' }} />
+    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', background: '#ffdf76', color: '#301d10', padding: 62, fontFamily: 'Jua, Noto' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
+        <div style={{ color: '#103f72', fontSize: 54 }}>낙찰사주</div>
+        <div style={{ fontSize: 29 }}>{kicker}</div>
       </div>
-    ),
+      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', width: 680, height: 245, fontSize: Math.max(39, size), lineHeight: 1.18 }}>
+        {lines.map((line, i) => <div key={i} style={{ display: 'flex', wordBreak: 'break-all' }}>{line}</div>)}
+      </div>
+      <img alt="" src={tiger} width={380} height={380} style={{ position: 'absolute', top: 53, right: 62, borderRadius: 190 }} />
+      <div style={{ display: 'flex', alignItems: 'center', marginTop: 25, background: '#fff7e3', borderRadius: 30, padding: 18, gap: 22 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', background: '#bc3616', color: '#fff7e3', fontFamily: 'Noto, Jua', fontSize: 30, minWidth: 58, height: 58, padding: '0 10px', borderRadius: 16 }}>{seal}</div>
+        <div style={{ fontSize: sub.length > 30 ? 24 : 32 }}>{sub}</div>
+      </div>
+    </div>,
     { width: 1200, height: 630, fonts },
   );
 }

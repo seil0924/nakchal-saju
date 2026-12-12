@@ -1,6 +1,7 @@
 // lib/engine.ts — 낙찰사주 명리 엔진 (서버 전용 로직)
 // 만세력 공통 계산은 ./manse-core 로 분리(중복 제거). 이 파일은 십성·신살·사정률·세운 등
 // 명리 해석과 유료 정밀값 산출을 담당한다.
+import { birthPlace } from './korea-city';
 import { GAN, ZHI, EL, EL_HEX, SIP, pil, GAN_EL, ZHI_EL, jdn, lunarToSolar, corePillars, resolveBirth, relation, yearGanji } from './manse-core';
 import { josa } from './josa';
 export { GAN, ZHI, EL, EL_HEX, SIP, pil, lunarToSolar, relation, yearGanji };
@@ -26,8 +27,8 @@ export function sajuYearOf(y:number,m:number,d:number):number{
   const c=compute(y,m,d,null);
   return c.yGan===((y-4)%10+10)%10 ? y : y-1;
 }
-export function chartFromBirth(dateISO:string,timeHHMM:string|null,cal:'solar'|'lunar'='solar',isLeap=false):Chart{
-  const r=resolveBirth(dateISO,timeHHMM,cal,isLeap);
+export function chartFromBirth(dateISO:string,timeHHMM:string|null,cal:'solar'|'lunar'='solar',isLeap=false,city?:string):Chart{
+  const r=resolveBirth(dateISO,timeHHMM,cal,isLeap,birthPlace(city));
   return compute(r.y,r.m,r.d,r.hf,r.yaja,r.jd);
 }
 
