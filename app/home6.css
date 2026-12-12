@@ -194,8 +194,9 @@
 @media(max-width:899px) {
   .tiger-poster {
     --home-chrome: 300px;
-    max-width:clamp(156px,calc((100svh - var(--home-chrome) - env(safe-area-inset-bottom,0px)) * 382 / 740),382px);
+    max-width:clamp(var(--min-poster,156px),calc((100svh - var(--home-chrome) - var(--language-bar,0px) - env(safe-area-inset-bottom,0px)) * 382 / 740),382px);
   }
+  .lang-nudge ~ main { --language-bar:44px; }
   .tiger-start { position:relative; isolation:isolate; }
   .tiger-start::before,.tiger-start::after {
     content:''; position:absolute; z-index:-1; left:0; top:12%; width:30%; height:20%;
@@ -204,6 +205,7 @@
   .tiger-start::after { left:auto; right:0; top:30%; transform:scaleX(-1); }
 }
 @media(max-width:355px) {
+  .lang-nudge ~ main { --min-poster:136px; }
   .home6 .h6-top .h6-challenge .ft-coin { display:none; }
 }
 @media(min-width:550px) and (max-width:899px) {

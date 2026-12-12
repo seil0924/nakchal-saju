@@ -5,15 +5,18 @@ import { CEO_ROLE_FOCUS, ENTRY_QUESTIONS } from '@/lib/reading-focus';
 import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
 import { trackFunnel } from '@/lib/funnel-client';
+import type { Journey } from '@/lib/funnel';
 import { useEntryJourney } from './FunnelObserver';
 import { passBirth, type BirthPass } from '@/lib/birth-pass';
 
 export type CeoBirth = BirthPass;
 
-export default function CeoRoleReading({ input, intro, ceo, commonSign }: {
+export default function CeoRoleReading({ input, intro, ceo, commonSign, journey: shared }: {
+  journey?: Journey | null;
   input: CeoBirth; intro: CeoRoleIntro; ceo: string; commonSign?: string;
 }) {
-  const journey = useEntryJourney('ceo', [input.birth, input.cal, input.leap, input.time, input.city].join('|'));
+  const local = useEntryJourney('ceo', shared === undefined ? [input.birth, input.cal, input.leap, input.time, input.city].join('|') : null);
+  const journey = shared === undefined ? local : shared;
   const params = new URLSearchParams({
     cat: 'daepyo', from: 'ceo', q: CEO_ROLE_FOCUS, bp: '1',   // 생년월일·성함은 주소에 싣지 않는다(lib/birth-pass)
   });

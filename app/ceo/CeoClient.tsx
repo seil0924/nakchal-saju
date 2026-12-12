@@ -5,7 +5,7 @@ import Link from 'next/link';
 import SiteTop from '@/app/_components/SiteTop';
 import { TigerScene, TigerLoader, LuckyCoin } from '@/app/_components/TigerMotion';
 import CeoRoleReading, { type CeoBirth } from '@/app/_components/CeoRoleReading';
-import { readBirthPass } from '@/lib/birth-pass';
+import { passBirth, readBirthPass } from '@/lib/birth-pass';
 import type { CeoRoleIntro } from '@/lib/interpretation-copy';
 import type { TyPick, shortlist } from '@/lib/tycoon';
 import { birthDateError, readNumericBirth, relatedSolarDate } from '@/lib/reading-input';
@@ -13,6 +13,9 @@ import { kstYmd } from '@/lib/kst';
 import { EL_HEX } from '@/lib/preview';
 import { shareLink } from '@/lib/share-client';
 import { gaEvent } from '@/lib/ga';
+import { useEntryJourney } from '@/app/_components/FunnelObserver';
+import { trackFunnel } from '@/lib/funnel-client';
+import { topicFocus } from '@/lib/owner-topics';
 import { josa } from '@/lib/josa';
 import './twin.css';
 
@@ -26,12 +29,12 @@ type Pool = keyof Twin['picks'];
 const pools = { all: '전체', korea: '국내', global: '해외', challenge: '친구의 인물' };
 const LV = (level: TyPick['level']) => level === 'twin' ? '닮은 사주' : level === 'near' ? '가까운 사주' : '사주 비교';
 const questions = [
-  ['새 판을 짠다', '첫 고객에게 만들고 싶은 결과를 한 장으로 그려 보여 주세요.', '새 일을 맡기 전에 기존 주문의 납기는 누가 챙길까요?'],
-  ['사람을 설득한다', '첫 설명을 들은 사람이 어떤 말에 반응했는지 기록해 보세요.', '열기를 실제 주문으로 이어갈 다음 약속이 정해졌나요?'],
-  ['기존 고객을 챙긴다', '다시 주문한 이유를 물어보세요. 다음 상품의 첫 단서가 될 수 있어요.', '오래된 고객에게도 지금의 원가를 반영한 가격을 받고 있나요?'],
-  ['조건부터 살핀다', '협상 중 바꿀 수 있는 조건과 꼭 지킬 조건을 하나씩 정해 두세요.', '가격을 조정하는 대신 납기나 수량을 바꿀 여지도 있나요?'],
-  ['다른 길을 찾는다', '고객이 이미 써 본 방법을 물어보세요. 불편했던 지점이 내 제안의 출발점이에요.', '후보를 더 찾는 동안 첫 제안에 답할 시한을 놓치고 있지는 않나요?'],
-];
+  ['새 판을 짠다', '첫 고객에게 만들고 싶은 결과를 한 장으로 그려 보여 주세요.', '새 일을 맡기 전에 기존 주문의 납기는 누가 챙길까요?', 'partner', '내 역할과 위임할 일'],
+  ['사람을 설득한다', '첫 설명을 들은 사람이 어떤 말에 반응했는지 기록해 보세요.', '열기를 실제 주문으로 이어갈 다음 약속이 정해졌나요?', 'contract', '구두 약속을 계약으로 옮길 때'],
+  ['기존 고객을 챙긴다', '다시 주문한 이유를 물어보세요. 다음 상품의 첫 단서가 될 수 있어요.', '오래된 고객에게도 지금의 원가를 반영한 가격을 받고 있나요?', 'money', '견적에서 놓치기 쉬운 비용'],
+  ['조건부터 살핀다', '협상 중 바꿀 수 있는 조건과 꼭 지킬 조건을 하나씩 정해 두세요.', '가격을 조정하는 대신 납기나 수량을 바꿀 여지도 있나요?', 'contract', '협상할 때 확인할 조건'],
+  ['다른 길을 찾는다', '고객이 이미 써 본 방법을 물어보세요. 불편했던 지점이 내 제안의 출발점이에요.', '후보를 더 찾는 동안 첫 제안에 답할 시한을 놓치고 있지는 않나요?', 'business', '내게 맞는 첫 상품'],
+] as const;
 
 function Evidence({ item, data }: { item: TyPick; data: Twin }) {
   const same = item.rows.filter(r => r.same);
@@ -73,6 +76,8 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
   const selected = list?.[choice];
   const res = data && selected && { ...data, ...selected, tyEl: selected.el, tyPills: selected.pills };
   const total = Object.keys(names).length;
+  const journey = useEntryJourney('ceo', data ? [data.input.birth, data.input.cal, data.input.leap, data.input.time, data.input.city].join('|') : null);
+  const related = habit === null ? null : questions[habit];
 
   async function run(input: CeoBirth, target = challenge) {
     const invalid = birthDateError(input.birth, input.cal, input.leap);
@@ -260,9 +265,15 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
               <b>{habit===res.me ? `${res.type}의 기질과 통하네요` : `${res.type}에 다른 강점도 보이네요`}</b>
               <p>{questions[habit][1]}</p><p>{questions[habit][2]}</p>
               <small>이 선택은 사주 비교 순위에 영향을 주지 않아요.</small>
+              {related && <Link className="tw-related" href={'/reading?' + new URLSearchParams({
+                cat: 'daepyo', from: 'ceo', q: topicFocus(related[3]), bp: '1', ...(journey ? { j: journey.id } : {}),
+              }).toString()} onClick={() => {
+                passBirth(res.input); trackFunnel(journey, 'bridge_click');
+                gaEvent('owner_topic_start', { topic: related[3], place: 'ceo_quiz' });
+              }}><b>{related[4]}</b> 내 사주로 무료로 읽기 →</Link>}
             </div>}
           </section>
-          <CeoRoleReading input={res.input} intro={res.leadership.delegation} ceo={res.name}
+          <CeoRoleReading journey={journey} input={res.input} intro={res.leadership.delegation} ceo={res.name}
             commonSign={res.matched.find(s => s.endsWith(' 주도')) ?? res.matched[0]} />
           <button className="tw-retry" onClick={reset}>다른 생년월일로 다시 찾기</button>
         </>}

@@ -1,3 +1,4 @@
+import { ownerTopics, topicHref } from '@/lib/owner-topics';
 import Link from 'next/link';
 import SiteTop from '@/app/_components/SiteTop';
 import { TigerScene } from '@/app/_components/TigerMotion';
@@ -12,23 +13,17 @@ export const metadata = {
   alternates: { canonical: '/full' },
 };
 
-const questions = [
-  ['business', '사업운', '내 기술을 직접 팔까, 가르칠까?', '같은 결과물을 보고 고객이 무엇을 물어보는지에 따라 첫 상품과 시험할 방법을 살펴봐요.'],
-  ['money', '금전운', '큰 주문을 받고도 왜 통장이 비었을까?', '매출이 생긴 날과 실제로 돈이 들어온 날 사이에 내가 먼저 부담한 비용을 짚어요.'],
-  ['contract', '계약운', '“검수 후 지급”이면 언제 받을 수 있을까?', '무엇을 완료로 볼지, 누가 확인할지, 거래처에 어떻게 물어볼지 사례로 읽어요.'],
-  ['partner', '동업운', '비용과 결정권도 반씩 나누면 될까?', '직접 맡을 일과 함께 결정할 일을 나누고 동업자에게 건넬 말을 찾아봐요.'],
-];
 export default function FullIntro() {
   return <div className="app"><SiteTop />
-    <main className="support-page help-page">
+    <main className="support-page help-page" id="main-content" tabIndex={-1}>
       <span className="help-eyebrow">복호랑이의 대표 사주</span>
       <h1>사장님이 혼자 고민한<br/>네 가지 질문</h1>
       <TigerScene mood="read" />
       <p className="support-lead">내가 일을 따오는 힘이 때로는 비용이 되는 순간을 살펴봐요. 최근에 마친 거래 한 건을 떠올리고 가장 궁금한 주제를 골라 보세요.</p>
       <section className="support-card">
         <h2>어떤 이야기부터 읽을까요?</h2>
-        <ol className="guide-steps">{questions.map(([key,title,question,body]) =>
-          <li key={key}><h3>{title} · {question}</h3><p>{body}</p><Link href={'/reading?cat=daepyo&q=card-' + key}>이 질문으로 무료 풀이 시작 →</Link></li>)}</ol>
+        <ol className="guide-steps">{ownerTopics.map(([key,title,question,body]) =>
+          <li key={key}><h3>{title} · {question}</h3><p>{body}</p><Link href={topicHref(key)}>이 질문으로 무료 풀이 시작 →</Link></li>)}</ol>
         <p className="support-caption">위 질문은 예시예요. 일간과 태어난 달, 두드러지는 십성에 따라 내게 맞는 사례를 보여드려요.</p>
       </section>
       <section className="support-card">

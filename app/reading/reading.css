@@ -60,3 +60,14 @@ html body .reading-page .rd-birth-digits { width: 100%; box-sizing: border-box; 
 }
 @media print { .reading-page .rd-steps, .reading-page .rd-result-intro { display: none; } }
 html body .reading-page .rd-name { border: 1px solid var(--krds-color-light-gray-20); border-radius: var(--krds-radius-large1); min-height: 50px; padding: var(--krds-padding-5) var(--krds-padding-6); font-size: var(--krds-pc-font-size-body-medium); }
+
+.reading-page .rd-carry {
+  border-radius:var(--krds-radius-xlarge1); background:var(--tiger-paper);
+  padding:var(--krds-padding-5); margin-block:var(--krds-gap-5);
+  font-size:var(--krds-mobile-font-size-body-medium); line-height:1.6;
+}
+.rd-carry p { margin:var(--krds-gap-2) 0; }
+.reading-page .rd-carry button {
+  padding:var(--krds-padding-3) 0; border:0; color:var(--c-accent); background:none;
+  font:inherit; text-decoration:underline; text-underline-offset:4px; cursor:pointer;
+}
