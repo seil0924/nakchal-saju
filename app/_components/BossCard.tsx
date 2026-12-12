@@ -134,6 +134,13 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   const [active, setActive] = useState(false);   // 이번 방문에서 직접 뽑았는가(되살린 카드는 유입으로 세지 않는다)
   const out = useRef<HTMLDivElement>(null);
 
+  // 렌더링이 느려도 실제 결과가 붙은 뒤에 초점을 옮긴다. 자동 복원 시에는 스크롤을 유지한다.
+  useEffect(() => {
+    if (!res || !(active || sample)) return;
+    out.current?.focus({ preventScroll: true });
+    out.current?.scrollIntoView({ block: 'start' });
+  }, [res, active, sample]);
+
   async function run(input: Input, silent = false, w: Who = who, example = false) {
     setExampleError(''); setErr('');
     const bad = !silent && !pickDate && input.birth.length < 10
@@ -153,10 +160,6 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
       if (id !== request.current) return;
       entry.current?.close();
       setExpanded(false); setSample(example); setRes(j); setActive(!silent && !example);
-      if (!silent) requestAnimationFrame(() => {
-        out.current?.focus({ preventScroll: true });
-        out.current?.scrollIntoView({ block: 'start' });
-      });
       if (example) return;
       if (!silent) {
         gaEvent('card_generate', { place, who: w, boss_type: j.boss.name, twin_level: j.twin.level });

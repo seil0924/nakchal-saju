@@ -8,6 +8,8 @@ const origin = new URL(base);
 assert(['127.0.0.1', 'localhost'].includes(origin.hostname) && origin.protocol === 'http:', 'Local isolated server only');
 const withPayments = process.argv.includes('--with-mock-payments');
 const output = process.argv[3] || 'journey-100-result.json';
+// 같은 메모리 서버에서 연달아 검사해도 이전 실행의 구매 내역과 섞이지 않게 한다.
+const buyerRun = randomUUID().slice(0, 8);
 const routes = [
   {name:'홈 → 투찰 택일',pages:['/'],cat:'sajeong'},
   {name:'전체 메뉴 → 대표 사주',pages:['/more','/product/daepyo'],cat:'daepyo'},
@@ -94,7 +96,7 @@ async function scenario(route,mode,index) {
     const reopen=(await request('/api/report/get'+suffix)).data;
     check('무료 재열람 시 질문·잠금 유지',()=>{assert.equal(reopen.level,0);assert.deepEqual(reopen.focus,free.focus);});
     if(!withPayments||mode===0) {await page(`/report/${free.reportId}`);return;}
-    const buyer={buyerName:`가상구매자${index+1}`,buyerPhone:`0100000${String(index+1).padStart(4,'0')}`,agree:true};
+    const buyer={buyerName:`가상${buyerRun}-${index+1}`,buyerPhone:`0100000${String(index+1).padStart(4,'0')}`,agree:true};
     const prepare=()=>request('/api/payment/prepare',{reportId:free.reportId,sku:'full',amount:1,...buyer});
     if(mode===4) await request('/api/payment/prepare',{reportId:free.reportId,sku:'full',...buyer,agree:false},400);
     let order=(await prepare()).data;
