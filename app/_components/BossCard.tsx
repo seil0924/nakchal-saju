@@ -348,7 +348,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           </select>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" stroke="currentColor" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </div>
-          <button id={birthId + '-start'} className="tiger-go" type="button" onClick={openForm}>{choice ? subjects[topic].title + ' 무료로 보기' : '운세 보러 가기'} <span aria-hidden="true">→</span></button>
+          <button id={birthId + '-start'} className="tiger-go" type="button" onClick={openForm}>{choice ? subjects[topic].title + ' 무료로 보기' : '내 운세 무료로 보기'} <span aria-hidden="true">→</span></button>
           <button type="button" className="tiger-link" disabled={busy} onClick={() => void run({ birth: '1980-08-04', time: '12:00', gender: 'M', cal: 'solar', leap: false }, false, 'me', true)}>
             {busy ? <TigerBusy>예시를 불러오는 중</TigerBusy> : '생년월일 없이 예시 보기'}
           </button>
