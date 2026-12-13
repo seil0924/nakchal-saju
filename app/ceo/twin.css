@@ -92,3 +92,8 @@
   .twins .tw-entry form:has(.saved-birth) { padding:0; border:0; }
   .twins .tw-entry form .saved-birth { margin:0; }
 }
+
+.twins .tw-main .tw-primary { text-wrap:balance; }
+@media (max-width:359px) {
+  .twins .tw-main .tw-primary { font-size:var(--krds-mobile-font-size-body-large); padding-inline:var(--krds-padding-2); }
+}
