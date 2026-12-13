@@ -1,5 +1,6 @@
 'use client';
 import { TigerBusy, TigerScene, TigerLoader, ReadingMeter } from '@/app/_components/TigerMotion';
+import { usePurchaseNotice } from '@/app/_components/usePurchaseNotice';
 import OwnerShortcuts from '@/app/_components/OwnerShortcuts';
 import DecisionCalendar from '@/app/_components/DecisionCalendar';
 import type { DecisionMonths } from '@/lib/decision-months';
@@ -109,7 +110,6 @@ export default function ReportView({ params }: { params: { id: string } }) {
       const loaded = await load();
       if (!loaded || (loaded.level ?? 0) < (chosen === 'taekil' ? 1 : 2)) throw new PurchaseError(PURCHASE_PENDING, true);
       setModal(false);
-      requestAnimationFrame(() => document.getElementById('purchase-status')?.scrollIntoView({ block: 'center' }));
     } catch (e) { const recover = confirmed || (e instanceof PurchaseError && e.recover); setErr(e instanceof Error ? e.message : PURCHASE_PENDING); setRecovery(recover); if (recover) setPayNote({ kind: 'stuck', text: PURCHASE_PENDING }); }
     finally { setBusy(false); paying.current = false; }
   }
@@ -123,6 +123,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
     setExpanded(first >= 0 ? [first] : []);
     trackFunnel(res.journey, res.sections.some(s => !s.free && !!s.html) ? 'paid_open' : 'free_result', res.admin);
   }, [res, level]);
+  usePurchaseNotice(payNote?.kind==='ok' && !checking && !modal,'purchase-status');
   const toggleSec = (i: number) => setExpanded(ex => ex.includes(i) ? ex.filter(x => x !== i) : [...ex, i]);
 
   return (
@@ -132,7 +133,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
         <p className="no-print"><Link href="/vault" style={{ color: 'var(--navy)', textDecoration: 'underline' }}>← 보관함</Link></p></div>
       <div className="wrap">
         {err && !modal && <div className="errbox" role="alert">{err}</div>}
-        {(payNote || (checking && !res)) && <div id="purchase-status" className={'purchase-notice no-print ' + (payNote?.kind ?? '')} role="status">
+        {(payNote || (checking && !res)) && <div tabIndex={-1} id="purchase-status" className={'purchase-notice no-print ' + (payNote?.kind ?? '')} role="status">
           {checking ? <TigerBusy>확인 중</TigerBusy> : payNote?.kind === 'ok' && <TigerScene mood="celebrate" />}
           <h2>{checking ? '리포트 열람 상태를 확인하고 있습니다' : payNote?.kind === 'ok' ? '구매한 리포트 다시 보기' : payNote?.kind === 'stuck' ? PAYMENT_RETURN_COPY.pending.title : payNote?.kind === 'cancel' ? PAYMENT_RETURN_COPY.cancelled.title : PAYMENT_RETURN_COPY.failed.title}</h2>
           <p>{payNote?.text}</p>

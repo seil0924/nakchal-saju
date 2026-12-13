@@ -2,6 +2,7 @@
 import { TigerGlyph, TigerScene, TigerLoader, ReadingMeter, LuckyCoin } from '@/app/_components/TigerMotion';
 import BirthCity from '@/app/_components/BirthCity';
 import { koreaCity } from '@/lib/korea-city';
+import { usePurchaseNotice } from '@/app/_components/usePurchaseNotice';
 import OwnerShortcuts from '@/app/_components/OwnerShortcuts';
 import DecisionCalendar from '@/app/_components/DecisionCalendar';
 import type { DecisionMonths } from '@/lib/decision-months';
@@ -489,6 +490,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     setExpanded(first >= 0 ? [first] : []);
     trackFunnel(res.journey, res.sections.some(s => !s.free && !!s.html) ? 'paid_open' : 'free_result', res.admin);
   }, [res, level]);
+  usePurchaseNotice(purchased && !!res && !modal && level>0,'purchase-success');
   const toggleSec = (i: number) => setExpanded(ex => ex.includes(i) ? ex.filter(x => x !== i) : [...ex, i]);
   const readableSections = res?.sections.flatMap((section, i) =>
     section.html && (RANK[section.tier] ?? 2) <= level ? [{ index: i, title: section.t }] : [],
@@ -522,11 +524,6 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       if (!ok || !(full.level >= (chosen === 'taekil' ? 1 : 2))) throw new PurchaseError(PURCHASE_PENDING, true);
       setRes({ ...res, ...full }); setLevel(full.level); setModal(false); setPurchased(true);
       recordReport({ id: res.reportId, label: res.title, when: Date.now(), unlocked: true });
-      requestAnimationFrame(() => {
-        const notice=document.getElementById('purchase-success');
-        notice?.focus({preventScroll:true});
-        notice?.scrollIntoView({block:'start'});
-      });
     } catch (e) { setErr(e instanceof Error ? e.message : PURCHASE_PENDING); setRecovery(confirmed || (e instanceof PurchaseError && e.recover)); }
     finally { setBusy(false); paying.current = false; }
   }
