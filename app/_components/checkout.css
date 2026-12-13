@@ -1,10 +1,10 @@
-.checkout-overlay{position:fixed;inset:0;z-index:1000;background:#142138aa;display:flex;align-items:center;justify-content:center;padding:var(--krds-padding-7)}
-.checkout-panel{background:var(--krds-color-light-gray-0);color:var(--krds-color-light-graphic-70);border-radius:var(--krds-radius-xlarge1);width:100%;max-width:540px;max-height:calc(100dvh - 40px);overflow-y:auto;padding:var(--krds-padding-8);box-shadow:0 20px 80px #0004;line-height:var(--krds-line-height-base);overscroll-behavior:contain}
+.checkout-overlay{position:fixed;inset:0;z-index:1000;background:#142138aa;display:flex;align-items:center;justify-content:center;padding:var(--krds-padding-7);overscroll-behavior:contain}
+.checkout-panel{background:var(--krds-color-light-gray-0);color:var(--krds-color-light-graphic-70);width:100%;max-width:540px;max-height:calc(100dvh - 40px);overflow-y:auto;padding:var(--krds-padding-8);line-height:var(--krds-line-height-base);scroll-behavior:auto}
 .checkout-top{display:flex;align-items:center;justify-content:space-between;gap:var(--krds-number-6);color:var(--krds-color-light-gray-50);font-size:var(--krds-pc-font-size-body-xsmall)}.checkout-top button{border:0;background:var(--c-soft);border-radius:50%;width:34px;height:34px;flex-shrink:0;font-size:var(--krds-pc-font-size-heading-medium);cursor:pointer}
 .checkout-panel h2{font-size:var(--krds-pc-font-size-heading-medium);margin:var(--krds-gap-4) 0 var(--krds-gap-6);letter-spacing:-.6px}.checkout-panel h3{font-size:var(--krds-pc-font-size-body-medium);margin:var(--krds-gap-6) 0 var(--krds-number-4)}.checkout-order{background:var(--c-soft);border:1px solid var(--c-line);padding:var(--krds-padding-6);border-radius:var(--krds-radius-xlarge1)}.checkout-order>b{font-size:var(--krds-pc-font-size-body-large)}.checkout-order p{font-size:var(--krds-pc-font-size-body-xsmall);margin:var(--krds-number-4) 0}.checkout-order ul{padding-left:var(--krds-padding-7);margin:var(--krds-number-6) 0;font-size:var(--krds-pc-font-size-body-xsmall)}.checkout-total{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--c-line);padding-top:var(--krds-padding-5);margin-top:var(--krds-gap-4)}.checkout-total strong{font-size:var(--krds-pc-font-size-heading-medium);color:var(--c-accent)}.checkout-order small{display:block;color:var(--krds-color-light-graphic-50);font-size:var(--krds-pc-font-size-body-xsmall)}
 .checkout-panel fieldset{border:0;padding:0;margin:0;min-width:0}.checkout-help{font-size:var(--krds-pc-font-size-body-xsmall);color:var(--krds-color-light-gray-50);margin:var(--krds-gap-3) 0 var(--krds-gap-4)}.checkout-panel .buyer{margin:var(--krds-number-6) 0}.checkout-panel input{font-size:var(--krds-pc-font-size-body-medium)}.checkout-panel .consent{align-items:flex-start}.checkout-panel .consent input{margin-top:var(--krds-gap-2);flex-shrink:0}.checkout-panel .paygo{margin-top:var(--krds-gap-5);width:100%}.checkout-back{display:block;background:none;border:0;padding:var(--krds-padding-5);width:100%;color:var(--krds-color-light-gray-60);font:inherit;cursor:pointer}.checkout-find{display:block;text-align:center;font-size:var(--krds-pc-font-size-body-xsmall);color:var(--c-hover);padding:var(--krds-padding-3)}
 .purchase-notice{padding:var(--krds-padding-7);margin:var(--krds-gap-5) 0;border:1px solid var(--c-line);background:var(--c-soft);border-radius:var(--krds-radius-xlarge1);line-height:var(--krds-line-height-base);color:var(--krds-color-light-information-70)}.purchase-notice h2{font-size:var(--krds-pc-font-size-body-large);margin:0 0 var(--krds-number-4)}.purchase-notice p{font-size:var(--krds-pc-font-size-body-small);margin:var(--krds-gap-2) 0 var(--krds-gap-4)}.purchase-actions{display:flex;gap:var(--krds-number-6);flex-wrap:wrap}.purchase-actions a,.purchase-actions button{font:inherit;font-size:var(--krds-pc-font-size-body-small);border:1px solid var(--c-line);border-radius:var(--krds-radius-large1);background:var(--krds-color-light-gray-0);color:var(--c-hover);text-decoration:none;padding:var(--krds-padding-4) var(--krds-padding-6);cursor:pointer}.purchase-actions button:disabled{opacity:.6}.purchase-notice.stuck{background:var(--krds-color-light-point-5);border-color:var(--krds-color-light-point-20);color:var(--krds-color-light-secondary-60)}
-@media(max-width:600px){.checkout-overlay{padding:var(--krds-padding-3);align-items:flex-end}.checkout-panel{padding:var(--krds-padding-7) var(--krds-padding-6);border-radius:var(--krds-radius-xlarge1);max-height:calc(100dvh - 16px)}.checkout-panel h2{font-size:var(--krds-mobile-font-size-heading-medium)}.purchase-actions>*{flex:1;text-align:center}}
+@media(max-width:600px){.checkout-overlay{padding:var(--krds-padding-3);align-items:flex-end}.checkout-panel{padding:var(--krds-padding-7) var(--krds-padding-6);max-height:calc(100dvh - 16px)}.checkout-panel h2{font-size:var(--krds-mobile-font-size-heading-medium)}.purchase-actions>*{flex:1;text-align:center}}
 
 .vault-recovery{margin:var(--krds-gap-5) var(--krds-gap-5)}.checkout-panel :focus-visible{outline:3px solid var(--c-mid);outline-offset:3px}
 
@@ -27,7 +27,7 @@ html body .checkout-panel { background:white; color:var(--tiger-ink); }
 #purchase-success .checkout-back { padding:var(--krds-padding-3) 0; text-align:left; color:var(--krds-color-light-gray-70); background:none; border:0; text-decoration:underline; }
 
 /* 가격과 결제 횟수를 주문 첫 줄에서 확인한다. */
-html body .checkout-panel {font-size:var(--krds-mobile-font-size-body-large);overflow-wrap:anywhere;overscroll-behavior:contain}
+html body .checkout-panel {font-size:var(--krds-mobile-font-size-body-large);overflow-wrap:anywhere}
 .checkout-panel .easy-order-title {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--krds-gap-2)}
 .checkout-panel .easy-order-title :is(b,strong) {font-size:var(--krds-mobile-font-size-heading-large);line-height:1.4}
 .checkout-panel .easy-order-title strong {color:var(--c-accent)}
@@ -53,3 +53,16 @@ html body .checkout-panel :is(.paygo,.checkout-back,.buyer-row input) {min-heigh
 html body #purchase-status .purchase-actions button {color:white;background:var(--tiger-blue);border-color:var(--tiger-blue)}
 html body :is(#purchase-status,#purchase-success,.easy-vault) .purchase-actions :is(button,a) {min-height:var(--krds-size-height-8);font-size:var(--krds-mobile-font-size-body-large)}
 html body :is(#purchase-status,#purchase-success) p {font-size:var(--krds-mobile-font-size-body-large)}
+
+/* 주문 확인 중에는 배경과 입력창을 정지한다. 특히 WebKit에서 오류 안내로
+   포커스가 옮겨지는 순간 스크롤 영역이 다시 그려지는 것을 피한다. */
+@media screen {
+  body:has(.checkout-overlay) *,
+  body:has(.checkout-overlay) *::before,
+  body:has(.checkout-overlay) *::after {
+    animation:none !important;
+    transition:none !important;
+    scroll-behavior:auto !important;
+  }
+  body:has(.checkout-overlay) .tapfx {display:none}
+}

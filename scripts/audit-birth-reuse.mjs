@@ -111,8 +111,13 @@ async function exercise(width) {
     await page.click('.simple-paid summary');
     assert(await page.isVisible('.simple-paid details p'));
     assert.equal(await page.locator('.checkout-panel').count(), 0);
+    await page.emulateMedia({reducedMotion:'no-preference'});
     await page.click('.tiger-follow');
     await page.waitForSelector('.checkout-panel');
+    assert.equal(await page.locator('.checkout-panel').evaluate(el=>getComputedStyle(el).animationName),'none');
+    await page.click('button.paygo');
+    await page.waitForFunction(()=>document.activeElement?.id==='by-name');
+    assert(await page.isVisible('#checkout-error'));
     assert.match(await page.innerText('.checkout-panel'), /1982년/);
     assert.equal(await page.inputValue('#by-name'), '');
     assert.equal(await page.locator('#rd-name').count(), 0);
@@ -120,6 +125,7 @@ async function exercise(width) {
     await page.goBack();
     await page.waitForSelector('.checkout-panel',{state:'detached'});
     assert(await page.isVisible('.tiger-tabs'));
+    await page.emulateMedia({reducedMotion:'reduce'});
     await page.click('.tiger-follow');
     await page.click('.order-subject button');
     await page.waitForSelector('.bc-date-input');
