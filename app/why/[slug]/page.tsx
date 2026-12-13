@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PAINS, painBySlug, PAIN_CAT, ALONE } from '@/lib/pains';
 import { PAIN_OH, OHAENG } from '@/lib/categories';
+import { CAT_INFO, isCatKey } from '@/lib/report-categories';
+import { won } from '@/lib/constants';
 import SiteTop from '@/app/_components/SiteTop';
 
 export function generateStaticParams() {
@@ -20,6 +22,8 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
 export default function WhyPage({ params }: { params: { slug: string } }) {
   const p = painBySlug(params.slug);
   if (!p) notFound();
+  const category = PAIN_CAT[p.slug];
+  const product = isCatKey(category) ? CAT_INFO[category] : null;
   const acc = OHAENG[PAIN_OH[p.slug] ?? 'su'].acc;
 
   return (
@@ -58,14 +62,14 @@ export default function WhyPage({ params }: { params: { slug: string } }) {
       </div>
 
       {/* 이 리포트가 드리는 것 */}
-      <div className="lab"><i /><span>그래서, 이 리포트가 드리는 것</span></div>
+      <div className="lab"><i /><span>리포트 구성 · 유료 상세 포함</span></div>
       <div className="diff">
         {p.gives.map(([t, d], i) => <div key={i} className="drow"><b>{t}</b><span>{d}</span></div>)}
       </div>
 
-      {/* CTA · 가격 노출 없음 · 무료 진입 */}
+      {product && <p className="whyalt">상세 리포트는 선택 구매입니다. {product.name} 한 편 · {won(product.price)} 1회 결제</p>}
       <div style={{ padding: '16px 24px 0' }}>
-        <Link className="fullcta" href={`/reading${PAIN_CAT[p.slug] ? `?cat=${PAIN_CAT[p.slug]}` : ''}`}>{p.cta} <small>성함·생년월일만 · 30초 · 무료로 시작</small></Link>
+        <Link className="fullcta" href={`/reading${PAIN_CAT[p.slug] ? `?cat=${PAIN_CAT[p.slug]}` : ''}`}>{p.cta} <small>기본 결과 확인까지는 결제 없이 진행합니다</small></Link>
         <p className="whyalt">생년월일 없이 먼저 보려면 <Link href="/today">일간별 오늘의 투찰 운세</Link>나 <Link href="/saeobunse/2027">2027년 일간별 사업운</Link>을 보세요.</p>
         <p className="whypromise">낙찰을 약속하지 않습니다. 정하는 건 대표님입니다.</p>
       </div>

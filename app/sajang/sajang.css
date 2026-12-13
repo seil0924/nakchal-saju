@@ -19,7 +19,7 @@
 
 .sj-out { margin-top: var(--krds-gap-6); }
 .sj-q { font-size: var(--krds-pc-font-size-body-xsmall); font-weight: var(--krds-font-weight-bold); color: var(--sj-blue-d); }
-.sj-q.second { margin-top: var(--krds-number-11); padding-top: var(--krds-padding-8); border-top: 8px solid var(--sj-gray); margin-left: -20px; margin-right: -20px; padding-left: var(--krds-padding-7); padding-right: var(--krds-padding-7); }
+.sj-q.second { margin-top: var(--krds-number-11); padding-top: var(--krds-padding-8); border-top: 8px solid var(--sj-gray); }
 .sj-verdict, .sj-type { margin: var(--krds-gap-2) 0 var(--krds-number-4); font-size: var(--krds-mobile-font-size-heading-medium); line-height: var(--krds-line-height-base); font-weight: var(--krds-font-weight-bold); letter-spacing: var(--krds-letter-spacing-none); text-wrap: balance; }
 .sj-count { margin: 0 0 var(--krds-number-4); font-size: var(--krds-pc-font-size-body-small); }
 .sj-count b { color: var(--sj-blue-d); font-variant-numeric: tabular-nums; }

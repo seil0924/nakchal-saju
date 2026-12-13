@@ -1,7 +1,5 @@
 import type { PaidPreview } from '@/lib/paid-preview';
 import type { Focus } from '@/lib/reading-focus';
-import { CAT_INFO } from '@/lib/report-categories';
-import { won } from '@/lib/constants';
 import { LuckyCoin } from './TigerMotion';
 import './owner-answer.css';
 
@@ -17,7 +15,6 @@ export default function OwnerAnswer({ preview, focus }: { preview: PaidPreview; 
     <span><LuckyCoin /> 내 풀이 한 대목 · 무료</span>
     <h2 id="owner-answer-title">{focus?.question ?? preview.question}</h2>
     <p><b>{preview.excerptTitle}</b>{preview.excerpt}</p>
-    <a href="#paid-reading-preview">{preview.next[0]}<br/><strong>상세 구성 보기 ↓</strong></a>
-    <small>대표 사주 전체 {won(CAT_INFO.daepyo.price)} · 선택 구매</small>
+    <a href="#paid-reading-preview">유료 리포트에는 무엇이 더 있나요? ↓</a>
   </section>;
 }

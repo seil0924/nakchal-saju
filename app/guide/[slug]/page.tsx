@@ -53,7 +53,7 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
           </div>
         ))}
         <BossCard total={TYCOONS.length} place="guide" head={{ eye: '무료 · 30초', title: '오늘은 넣기 편한 날일까', sub: '생년월일만 넣으면 오늘이 넣기 편한 날인지, 지금 달의 흐름, 대표 유형과 닮은 거장이 카드 한 장으로 나옵니다.' }} />
-        <Link href={g.ctaHref} style={cta}>{g.ctaText}<span style={{ display: 'block', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', marginTop: 3 }}>성함·생년월일만 · 30초 무료로 시작</span></Link>
+        <Link href={g.ctaHref} style={cta}>{g.ctaText}<span style={{ display: 'block', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', marginTop: 3 }}>기본 풀이 무료 · 상세는 선택 구매</span></Link>
         {faqs.length > 0 && (<>
           <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', margin: '24px 0 10px' }}>자주 묻는 질문</div>
           {faqs.map((f, i) => (

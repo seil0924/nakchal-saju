@@ -1,13 +1,16 @@
 'use client';
+import { birthPlace } from '@/lib/korea-city';
+import BirthCity from '@/app/_components/BirthCity';
+import SavedBirth from '@/app/_components/SavedBirth';
 // 무료 만세력(2026-12-08, 기획서 5·6번). 이 화면에서만 계산한다.
 // 생년월일은 서버로 보내지 않고, 주소에도 싣지 않는다. 저장은 손님이 고를 때만 이 기기에 한다.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import DateSelect from '@/app/_components/DateSelect';
-import { EL_HEX, KOREA, type Birthplace } from '@/lib/manse-core';
+import { EL_HEX, type Birthplace } from '@/lib/manse-core';
 import { manseView, manseError, EL_KO, EL_HANJA, GROUP_KO, GROUP_HINT, type ManseView, type Cell } from '@/lib/manse-view';
 import { searchCities, cityKey, type City } from '@/lib/cities';
-import { peopleOf, savePerson, removePerson, migrateLegacy } from '@/lib/people';
+import { savePerson, removePerson } from '@/lib/people';
 import { gaEvent } from '@/lib/ga';
 import { currentBlock, spanText } from '@/lib/daeun';
 import { kstYmd } from '@/lib/kst';
@@ -17,9 +20,9 @@ import { josa } from '@/lib/josa';
 import type { Calendar } from '@/lib/reading-input';
 import './manse.css';
 
-type Form = { birth: string; cal: Calendar; leap: boolean; knowTime: boolean; time: string; abroad: boolean; gender: '' | 'M' | 'F' };
+type Form = { city?: string; birth: string; cal: Calendar; leap: boolean; knowTime: boolean; time: string; abroad: boolean; gender: '' | 'M' | 'F' };
 const EMPTY: Form = { birth: '', cal: 'solar', leap: false, knowTime: false, time: '', abroad: false, gender: '' };
-const THIS_YEAR = 2026;
+const THIS_YEAR = Number(kstYmd().slice(0, 4));
 
 function Glyph({ c, label }: { c: Cell | null; label: string }) {
   if (!c) return <div className="ms-cell ms-empty" aria-label={`${label} 없음`}><b>?</b><span>시각 모름</span></div>;
@@ -44,17 +47,7 @@ export default function ManseCalc() {
   const started = useRef(false);
   const hits = useMemo(() => searchCities(q), [q]);
 
-  // 이 기기에 저장해 둔 생년월일이 있으면 입력칸만 채워 둔다. 결과는 눌러야 나온다.
-  useEffect(() => {
-    try {
-      migrateLegacy();
-      const me = peopleOf('self')[0];
-      if (me?.date && /^\d{4}-\d{2}-\d{2}$/.test(me.date)) {
-        const hasTime = me.timeMode !== 'N' && !!me.time && /^\d{2}:\d{2}$/.test(me.time);
-        setF(s => ({ ...s, birth: me.date, cal: me.cal === 'lunar' ? 'lunar' : 'solar', leap: !!me.leap, knowTime: hasTime, time: hasTime ? me.time! : '', gender: me.gender === 'M' || me.gender === 'F' ? me.gender : '' }));
-      }
-    } catch { /* 저장소를 못 읽으면 빈 입력으로 시작 */ }
-  }, []);
+
 
   useEffect(() => {
     if (!res) return;
@@ -69,7 +62,7 @@ export default function ManseCalc() {
     touch();
     if (f.knowTime && !f.time) { setErr('태어난 시각을 골라 주세요. 모르면 모릅니다를 누르세요.'); return; }
     if (f.abroad && !place) { setErr('태어난 도시를 골라 주세요.'); return; }
-    const where: Birthplace = f.abroad && place ? { lng: place.lng, tz: place.tz } : KOREA;
+    const where: Birthplace = f.abroad && place ? { lng: place.lng, tz: place.tz } : birthPlace(f.knowTime ? f.city : undefined);
     const input = { birth: f.birth, time: f.knowTime ? f.time : null, cal: f.cal, leap: f.cal === 'lunar' && f.leap, place: where, gender: f.gender || null };
     const bad = manseError(input);
     if (bad) { setErr(bad); return; }
@@ -83,11 +76,11 @@ export default function ManseCalc() {
   function save() {
     if (!res) return;
     try {
-      const rec = savePerson({ kind: 'self', date: res.f.birth, cal: res.f.cal, leap: res.f.cal === 'lunar' && res.f.leap, time: res.f.knowTime ? res.f.time : null, timeMode: res.f.knowTime ? 'Y' : 'N', ...(res.f.gender ? { gender: res.f.gender } : {}) });
-      setSavedId(rec.id); window.dispatchEvent(new Event('nv:people'));
+      const rec = savePerson({ kind: 'self', date: res.f.birth, city: res.f.city, cal: res.f.cal, leap: res.f.cal === 'lunar' && res.f.leap, time: res.f.knowTime ? res.f.time : null, timeMode: res.f.knowTime ? 'Y' : 'N', ...(res.f.gender ? { gender: res.f.gender } : {}) });
+      setSavedId(rec.id);
     } catch { setErr('이 브라우저에서는 저장할 수 없습니다.'); }
   }
-  function unsave() { try { removePerson(savedId); } catch { /* 없음 */ } setSavedId(''); window.dispatchEvent(new Event('nv:people')); }
+  function unsave() { try { removePerson(savedId); } catch { /* 없음 */ } setSavedId(''); }
 
   const v = res?.v;
   const rf = res?.f;
@@ -97,6 +90,7 @@ export default function ManseCalc() {
   return (
     <div className="ms">
       <div className="ms-form">
+        <SavedBirth skip={!!f.birth || f.abroad} onUse={p => set({ birth: p.birth, cal: p.cal, leap: p.leap, knowTime: !!p.time, time: p.time || '', city: p.city, gender: p.gender || '' })} />
         <fieldset className="ms-f">
           <legend>달력</legend>
           <div className="ms-seg" role="group" aria-label="달력">
@@ -125,6 +119,7 @@ export default function ManseCalc() {
             <button type="button" className={!f.abroad ? 'on' : undefined} aria-pressed={!f.abroad} onClick={() => set({ abroad: false })}>한국</button>
             <button type="button" className={f.abroad ? 'on' : undefined} aria-pressed={f.abroad} onClick={() => set({ abroad: true })}>해외</button>
           </div>
+          {!f.abroad && f.knowTime && <BirthCity city={f.city} onChange={city => set({ city })} />}
           {f.abroad && (
             <div className="ms-place" onBlur={(event) => {
               if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
@@ -170,7 +165,7 @@ export default function ManseCalc() {
           <h2 className="ms-result-heading" ref={heading} tabIndex={-1}>만세력 결과</h2>
           <p className="ms-sum">
             {rf.cal === 'lunar' ? (rf.leap ? '음력 윤달 ' : '음력 ') : '양력 '}{dateText({ y: +rf.birth.slice(0, 4), m: +rf.birth.slice(5, 7), d: +rf.birth.slice(8, 10) })}
-            {rf.knowTime ? ` ${rf.time}` : ' · 시각 모름'} · {res.place ? cityKey(res.place) : '한국'}
+            {rf.knowTime ? ` ${rf.time}` : ' · 시각 모름'} · {res.place ? cityKey(res.place) : (rf.knowTime && rf.city) || '한국'}
           </p>
 
           <section className="ms-card ms-pillars" aria-labelledby="ms-h-pillars">
@@ -288,7 +283,7 @@ export default function ManseCalc() {
                 // 저장한 생년월일은 다른 화면이 한국 출생으로 계산한다. 해외 출생을 저장하면 그 화면들의 시주가 틀린다.
                 ? <p className="ms-cap ms-wide">해외 출생은 이 화면에서만 계산합니다. 다른 화면은 한국 출생 기준이라 저장하지 않습니다.</p>
                 : <button type="button" className="ms-btn" onClick={save}>이 기기에 내 생년월일 저장</button>}
-            <button type="button" className="ms-btn" onClick={() => { setRes(null); setSavedId(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>다른 생일로 보기</button>
+            <button type="button" className="ms-btn" onClick={() => { setRes(null); setSavedId(''); setF(EMPTY); setPlace(null); setQ(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>다른 생일로 보기</button>
           </div>
         </div>
       )}

@@ -18,3 +18,7 @@ html body .shell #rep .sec { margin-block:var(--krds-gap-4); }
 .agency-offers h3 { margin:0; color:var(--tiger-blue); font:var(--krds-mobile-font-size-heading-medium)/1.5 var(--tiger-type); }
 .agency-offers p { font-size:var(--krds-mobile-font-size-body-small); margin:var(--krds-gap-4) 0; line-height:1.6; word-break:keep-all; }
 .agency-offers .cta + .cta { margin-top:var(--krds-gap-5); }
+html body .sec div.hd { cursor:default; background:transparent; }
+html body .sec button.hd { width:100%; border:0; margin:0; background:transparent; color:inherit; font:inherit; text-align:left; scroll-margin-block-start:var(--krds-gap-6); }
+html body .sec.locked .teaser .ttx { display:block; overflow:visible; -webkit-line-clamp:unset; }
+html body .sec.locked .tlink { flex-wrap:wrap; text-align:left; line-height:1.5; word-break:keep-all; }

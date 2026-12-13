@@ -28,11 +28,13 @@
 /* 모바일 우선: 화면 꽉 채움 (프레임 없음) */
 body{background:var(--bg);font-family:var(--sans);color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"ss05"}
 .app{width:100%;max-width:100%;background:var(--bg);min-height:100vh;overflow:hidden}
-/* 태블릿(600~899): 기존 480 폰 프레임 유지 */
+/* 태블릿에서도 각 페이지의 본문과 하단 탐색 영역이 한 축에 놓이도록 한다. */
 @media (min-width:600px) and (max-width:899px){
-  body{background:var(--krds-color-light-gray-20);padding:var(--krds-number-11) var(--krds-padding-6) var(--krds-padding-10)}
-  .dmain{display:flex;justify-content:center}
-  .app{max-width:480px;min-height:auto;border-radius:var(--krds-radius-xlarge1);box-shadow:0 18px 44px rgba(30,28,20,.34);border:1px solid var(--krds-color-light-gray-30)}
+  .shell,body .btab{max-width:760px;margin-inline:auto}
+  .dmain .pagein>.app{margin-inline:auto;overflow:clip}
+}
+@media (min-width:900px){
+  .shell .dmain .pagein>.app{margin-inline:auto}
 }
 .hero{position:relative}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0}
@@ -858,11 +860,12 @@ button,.cta,.go,.tcta,.pay,.paygo,.lgbtn,.tunlock,.bokgo,.hcta,.pmrow,.perntog b
 .loginpromo .lpg{flex:none;color:var(--gold2,var(--krds-color-light-secondary-20));font-size:var(--krds-pc-font-size-body-medium);font-weight:var(--krds-font-weight-bold)}
 
 /* 스크롤 스티키 CTA */
-.stickycta{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;width:min(440px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:var(--krds-gap-4);color:var(--krds-color-light-secondary-5);border-radius:var(--krds-radius-xlarge1);padding:var(--krds-padding-5) var(--krds-padding-6);cursor:pointer;animation:ctain .35s cubic-bezier(.2,.7,.3,1)}
+.stickycta{position:fixed;left:0;right:0;margin-inline:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;width:min(440px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:var(--krds-gap-4);color:var(--krds-color-light-secondary-5);border-radius:var(--krds-radius-xlarge1);padding:var(--krds-padding-5) var(--krds-padding-6);cursor:pointer;animation:ctain .35s cubic-bezier(.2,.7,.3,1)}
 .stickycta .sl b{display:block;font-family:var(--serif);font-size:var(--krds-pc-font-size-body-small)}
 .stickycta .sl em{display:block;font-style:normal;font-size:var(--krds-pc-font-size-body-xsmall);color:var(--krds-color-light-graphic-30);font-weight:var(--krds-font-weight-regular);margin-top:var(--krds-gap-1)}
 .stickycta .sr{font-family:var(--serif);font-weight:var(--krds-font-weight-bold);font-size:var(--krds-pc-font-size-body-small);color:var(--krds-color-light-secondary-20);white-space:nowrap}
-@keyframes ctain{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes ctain{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+button.stickycta:active{transform:none;filter:brightness(.92)}
 
 /* 로딩 리추얼 오버레이 */
 .riteov{position:fixed;inset:0;z-index:80;background:rgba(14,16,21,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:var(--krds-padding-8);animation:fadein .22s}
@@ -902,10 +905,10 @@ button,.hcta,.cta,.gc,.bridge,.ceoband,.li,.stickycta{transition:transform .16s 
   .bridge:hover{background:var(--krds-color-light-gray-5)}
   .gc:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(24,27,33,.10)}
   .sec.locked .hd:hover{background:var(--krds-color-light-gray-5)}
-  .stickycta:hover{transform:translate(-50%,-2px);box-shadow:0 18px 40px rgba(0,0,0,.44)}
+  .stickycta:hover{box-shadow:0 18px 40px rgba(0,0,0,.44)}
   .mclose:hover{color:var(--red)}
 }
-.go:not(:disabled):active,.paygo:not(:disabled):active,.hcta:active,.cta:active,.tunlock:active,.chip2:active,.seg-b:active,.bridge:active,.gc:active,.ceoband:active,.stickycta:active,.sharebtn:active{transform:scale(.985)}
+.go:not(:disabled):active,.paygo:not(:disabled):active,.hcta:active,.cta:active,.tunlock:active,.chip2:active,.seg-b:active,.bridge:active,.gc:active,.ceoband:active,.sharebtn:active{transform:scale(.985)}
 
 /* 프라이머리 CTA 금빛 신(sheen) 스윕 */
 .cta,.hcta{position:relative;overflow:hidden}
@@ -1361,7 +1364,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,label.consent:fo
   transition:transform .16s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease,filter .2s ease
 }
 /* 클릭 순간 살짝 눌리는 촉감(과하지 않게) */
-.cta:active,.go:active,.paygo:active,.pickbtn:active,.tunlock:active,.stickycta:active,.pay:active{transform:translateY(1px) scale(.997)}
+.cta:active,.go:active,.paygo:active,.pickbtn:active,.tunlock:active,.pay:active{transform:translateY(1px) scale(.997)}
 /* 데스크톱 호버 상승감(터치 기기엔 미적용) */
 @media(hover:hover){
   .card:hover,.catbuy:hover{box-shadow:var(--elev-2)}
@@ -1607,7 +1610,8 @@ p,.sec .bd p,.teaser .ttx,.catbuy-lead,.gbridge,.sub,.lead,.btip .btv,.trm span,
 .topbar .ic,.home .topbar .ic{min-height:36px;min-width:36px}
 .foot a{display:inline-block;padding:var(--krds-padding-3) var(--krds-padding-2)}
 .mast a{display:inline-flex;align-items:center;min-height:36px}
-nav[aria-label] a{display:inline-flex;align-items:center;min-height:36px}
+/* 카드·메뉴별로 지정한 grid 및 block 배치가 우선한다. */
+:where(nav[aria-label]) a{display:inline-flex;align-items:center;min-height:36px}
 dt>a{display:inline-flex;align-items:center;min-height:36px}
 .bokback{padding:var(--krds-padding-4) 0}
 .rshd .rsall{display:inline-flex;align-items:center;min-height:36px}
@@ -1623,6 +1627,12 @@ dt>a{display:inline-flex;align-items:center;min-height:36px}
 .btab svg{width:24px;height:var(--krds-size-height-4);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btab svg .dot{fill:currentColor;stroke:none}
 .btab a.on{color:var(--c-accent);font-weight:var(--krds-font-weight-bold)}
+/* 키보드 이동과 앵커 이동 시 하단 고정 메뉴 뒤에 포커스가 숨지 않도록 한다. */
+@media (max-width:899px){
+  html:has(.btab){scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
+html:has(.rd-bar,.stickycta){scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body:has(.stickycta) .shell{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 body:has(.btab) .shell{padding-bottom:calc(59px + env(safe-area-inset-bottom))}
 @media (min-width:900px){.btab{display:none}body:has(.btab) .shell{padding-bottom:0}}
 

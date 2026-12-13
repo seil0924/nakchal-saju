@@ -34,6 +34,7 @@
   .brandmark { border-radius:50%; }
   html body .shell .dsidebar { background:var(--tiger-paper) !important; border-color:var(--tiger-rule) !important; }
   html body .dsidebar .dcta { font:var(--krds-pc-font-size-body-large)/1.4 var(--tiger-type); border-radius:var(--krds-radius-xlarge1); }
+  html body .dsidebar .dcta-start { font-size:var(--krds-pc-font-size-body-medium); text-align:center; text-wrap:balance; }
   html body .dsidebar .dnavi.on { background:var(--tiger-gold) !important; color:var(--tiger-ink) !important; }
   html body .dsidebar .dnavi.on svg { stroke:var(--tiger-ink) !important; }
   html body .btab { background:var(--tiger-paper); border-color:var(--tiger-rule); }

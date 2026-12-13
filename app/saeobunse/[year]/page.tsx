@@ -156,8 +156,8 @@ export default function YearPage({ params }: { params: { year: string } }) {
 
         <div style={{ background: 'var(--krds-color-light-gray-5)', border: '1px solid var(--krds-color-light-gray-10)', borderRadius: 12, padding: '18px 17px', margin: '6px 0 4px' }}>
           <div style={{ fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-medium)', color: 'var(--krds-color-light-gray-90)', marginBottom: 6 }}>년주는 큰 흐름일 뿐입니다</div>
-          <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.75, color: 'var(--krds-color-light-gray-60)', margin: '0 0 12px' }}>같은 해에 태어나도 월·일·시에 따라 사주는 전혀 달라집니다. 대표님의 <b style={{ color: 'var(--krds-color-light-gray-90)' }}>정확한 생년월일</b>로 오늘의 투찰 택일·발주처 궁합·회사 사주까지 만세력으로 짚어보세요.</p>
-          <Link href="/reading" style={{ display: 'block', textAlign: 'center', background: 'var(--krds-color-light-primary-60)', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '13px', fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', textDecoration: 'none' }}>내 사주로 30초 무료 확인 →</Link>
+          <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.75, color: 'var(--krds-color-light-gray-60)', margin: '0 0 12px' }}>같은 해에 태어나도 월·일·시에 따라 사주는 전혀 달라집니다. 대표님의 <b style={{ color: 'var(--krds-color-light-gray-90)' }}>정확한 생년월일</b>로 오늘의 해석과 7일 흐름을 먼저 확인하세요. 30일 전체는 선택 구매입니다.</p>
+          <Link href="/reading?cat=sajeong" style={{ display: 'block', textAlign: 'center', background: 'var(--krds-color-light-primary-60)', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '13px', fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', textDecoration: 'none' }}>내 7일 흐름 무료로 보기 →</Link>
         </div>
 
         <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.65, margin: '14px 0 22px' }}>※ 년주(태어난 해의 간지)와 올해 간지의 오행 관계로 산출한 참고·오락용 정보입니다. 중요한 사업 판단은 대표님의 종합적 검토와 함께하세요.</p>

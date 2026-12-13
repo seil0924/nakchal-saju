@@ -21,7 +21,7 @@ export default function OwnerTopics() {
       <p>{body}</p>
     </div>
     <div className="product-actions"><Link className="product-primary" href={topicHref(key)} onClick={() => gaEvent('owner_topic_start', { topic: key, place: 'product' })}>
-      내 {title} 한 대목 무료로 읽기 →
+      내 {title} 한 대목 미리보기 →
     </Link></div>
     <p className="product-caption">위 질문은 예시입니다. 내 사주로 풀어본 뒤, 원하면 네 가지 상세 풀이를 한 번에 {won(CAT_INFO.daepyo.price)}에 열 수 있어요.</p>
   </section>;

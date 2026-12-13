@@ -1,4 +1,5 @@
 'use client';
+import SavedBirth from '@/app/_components/SavedBirth';
 // 운세 달력(2026-12-08, 기획서 14번). 달을 넘겨 가며 음력·일진·절기·공휴일·손 없는 날을 본다.
 // 이 기기에 저장한 생년월일이 있으면 고른 날이 내 일간에게 어떤 날인지도 같이 보여 준다. 계산은 전부 브라우저에서 한다.
 import { useEffect, useMemo, useState } from 'react';
@@ -7,8 +8,6 @@ import { calMonth, inRange, shiftMonth, lunarText, type CalDay } from '@/lib/cal
 import { dayRead, branchTie, dayPillar } from '@/lib/fortune';
 import { chartFromInput } from '@/lib/preview';
 import { ILGAN } from '@/lib/ilgan';
-import { peopleOf, migrateLegacy } from '@/lib/people';
-import { birthDateError } from '@/lib/reading-input';
 import { kstYmd } from '@/lib/kst';
 import { gaEvent } from '@/lib/ga';
 import { josa } from '@/lib/josa';
@@ -24,15 +23,6 @@ export default function CalendarView({ today: serverToday }: { today: string }) 
   useEffect(() => {
     const t = kstYmd(); setToday(t);
     if (t !== serverToday) { setYm({ y: +t.slice(0, 4), m: +t.slice(5, 7) }); setPick(t); }
-    try {
-      migrateLegacy();
-      const p = peopleOf('self')[0];
-      const cal = p?.cal === 'lunar' ? 'lunar' : 'solar';
-      if (p?.date && !birthDateError(p.date, cal, !!p.leap)) {
-        const c = chartFromInput(p.date, p.timeMode !== 'N' && p.time ? p.time : null, cal, !!p.leap);
-        if (c) setMe({ gan: c.dGan, zhi: c.dZhi });
-      }
-    } catch { /* 저장소를 못 읽으면 달력만 보여 준다 */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -86,9 +76,15 @@ export default function CalendarView({ today: serverToday }: { today: string }) 
             {sel.holiday && <><dt>공휴일</dt><dd>{sel.holiday}</dd></>}
             <dt>손 없는 날</dt><dd>{sel.son ? '손 없는 날입니다' : '해당하지 않습니다'}</dd>
           </dl>
+          {!me && <SavedBirth action="내 일간으로 보기" alternative="건너뛰기" onUse={p => {
+            const c = chartFromInput(p.birth, p.time || null, p.cal, p.leap, p.city);
+            if (c) setMe({ gan: c.dGan, zhi: c.dZhi });
+          }}>
+            <p className="cal-cap"><Link href="/manse">무료 만세력</Link>에서 내 생일을 저장하면 날짜별로 내 일간의 흐름도 볼 수 있어요.</p>
+          </SavedBirth>}
           {mine && me
             ? <div className="cal-mine"><p className="cal-k">내 일간 {ILGAN[me.gan].ko}{ILGAN[me.gan].el} 기준 · {mine.star}의 날</p><p className="cal-big">{mine.head}</p><p>{mine.line}</p>{tie && <p className="cal-note">{tie.line}</p>}</div>
-            : <p className="cal-cap"><Link href="/manse">무료 만세력</Link>에서 생년월일을 이 기기에 저장하면 고른 날이 내 일간에게 어떤 날인지 같이 보여 드립니다.</p>}
+            : null}
         </div>
       )}
 

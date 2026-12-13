@@ -33,7 +33,7 @@ export default function CeoRoleReading({ input, intro, ceo, commonSign, journey:
       </details>}
       <p className="prp-scope">{intro.basis}</p>
     </div>
-    <p className="prp-reason">대표 사주에서는 내 풀이 한 대목을 무료로 먼저 읽습니다. 일을 넘길 때 건넬 말과 내가 다시 나설 때는 {won(CAT_INFO.daepyo.price)} 상세 풀이에서 이어집니다.</p>
-    <Link className="prp-open ceo-next-link" href={'/reading?' + params.toString()} onClick={() => { passBirth(input); trackFunnel(journey, 'bridge_click'); }}>내가 맡을 일 · 무료 풀이 이어 보기</Link>
+    <p className="prp-reason">역할 풀이는 여기까지예요. 일을 맡길 때 건넬 말과 다시 나설 시점은 유료 대표 사주에 담았어요. 1회 {won(CAT_INFO.daepyo.price)}입니다.</p>
+    <Link className="prp-open ceo-next-link" href={'/reading?' + params.toString()} onClick={() => { passBirth(input); trackFunnel(journey, 'bridge_click'); }}>대표 사주 구성과 예시 보기 →</Link>
   </section>;
 }

@@ -4,6 +4,7 @@ import OwnerRhythm from '@/app/_components/OwnerRhythm';
 import type { OwnerCycle } from '@/lib/owner-cycle';
 import { ReadingArt } from '@/app/_components/Mascot';
 import { readingOrder, RANK } from '@/lib/reading-order';
+import ReadingSectionTitle from '@/app/_components/ReadingSectionTitle';
 import ChapterHeading from '@/app/_components/ChapterHeading';
 import OwnerAnswer, { firstAnswer } from '@/app/_components/OwnerAnswer';
 import ReadingFocus from '@/app/_components/ReadingFocus';
@@ -169,10 +170,10 @@ export default function ReportView({ params }: { params: { id: string } }) {
               return (
                 <div className="rtoc">
                   <ReadingMeter open={opened} total={total} />
-                  <span>제목을 누르면 펼쳐집니다</span>
+                  <span>열린 장의 제목을 누르면 펼쳐집니다</span>
                 </div>
               ); })()}
-            {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">{answer ? '상세 풀이에 포함된 내용 보기 ↓' : '내 유료 풀이 일부 미리보기 ↓'}</a>}
+            {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">{answer ? '유료 리포트 구성 보기 ↓' : '상세 리포트 예시 보기 ↓'}</a>}
             <div className="print-only pfoot" style={{ display: 'none' }}>낙찰사주 · 사주·투찰 택일 리포트 · 명리 기반 참고 정보</div>
             {readingOrder(res.sections, level).map(({ sec, i, access, first, count }) => {
               const rank = RANK[sec.tier] ?? 2;
@@ -191,13 +192,11 @@ export default function ReportView({ params }: { params: { id: string } }) {
                   setErr(''); if (!catInfo) setPending(res.purchasePreview!.cat); openModal();
                 }} />}
                 <div id={'report-section-' + i} className={'sec' + (open && expanded.includes(i) ? ' open' : '') + (locked ? ' locked' : '')} style={{ animationDelay: Math.min(i * 55, 440) + 'ms' }}>
-                  <div className="hd" role="button" tabIndex={0} aria-expanded={locked ? undefined : expanded.includes(i)}
-                    onClick={locked ? openThis : () => toggleSec(i)}
-                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (locked) openThis(); else toggleSec(i); } }}><div className="ti">{sec.t}</div>
-                    {sec.mk === '率' ? <span className="lb free">{level >= 1 ? '30일 열림' : '7일 무료'}</span> : access === 'free' ? <span className="lb free">무료</span> : open ? <span className="lb free">열림</span> : <span className="lb lk">유료</span>}<div className="cv">▾</div></div>
-                  <div className="bd">{sec.html && res.focus?.mk === sec.mk && <p className="focus-chapter-question">처음 궁금했던 질문 · {res.focus.question}</p>}{sec.html ? <div dangerouslySetInnerHTML={{ __html: sec.html }} />
-                    : (<div className="teaser"><div className="ttx" dangerouslySetInnerHTML={{ __html: sec.teaser || '대표님 명식으로 계산해 둔 장입니다. 열면 바로 보입니다.' }} />
-                      {catInfo ? <button type="button" className="tlink" onClick={openThis}>{pName}에 포함 · 구매 내용 확인</button> : <button className="tunlock" onClick={openThis}>{`${pName} 열기 · ${won(pPrice)}`} →</button>}</div>)}</div>
+                  <ReadingSectionTitle title={sec.t} index={i} access={access} expanded={expanded.includes(i)}
+                    days={sec.mk === '率' ? (level >= 1 ? 30 : 7) : undefined} onToggle={() => toggleSec(i)} />
+                  <div className="bd" id={`report-content-${i}`}>{sec.html && res.focus?.mk === sec.mk && <p className="focus-chapter-question">처음 궁금했던 질문 · {res.focus.question}</p>}{sec.html ? <div dangerouslySetInnerHTML={{ __html: sec.html }} />
+                    : !locked ? null : (<div className="teaser"><div className="ttx" dangerouslySetInnerHTML={{ __html: sec.teaser || '상세 리포트를 구매하면 이 장의 전체 내용이 열립니다.' }} />
+                      {catInfo ? <button type="button" className="tlink" onClick={openThis}>{pName} 전체 구매 확인 · {won(pPrice)}</button> : <button className="tunlock" onClick={openThis}>{`${pName} 구매 확인 · ${won(pPrice)}`} →</button>}</div>)}</div>
                 </div>
                 </Fragment>
               );
@@ -212,8 +211,8 @@ export default function ReportView({ params }: { params: { id: string } }) {
                     {catInfo.gives.map((g: string) => <li key={g}>{g}</li>)}
                   </ul>
                 )}
-                                <button type="button" className="cta" onClick={(e) => openModal(e)}>{catInfo.name} 열기<small>{catInfo.lead} · {won(catInfo.price)}</small></button>
-                <div className="ctaassure">카드로 30초 · 결제하면 바로 열립니다</div>
+                                <button type="button" className="cta" onClick={(e) => openModal(e)}>{catInfo.name} 구매 내용 확인<small>{catInfo.lead} · {won(catInfo.price)}</small></button>
+                <div className="ctaassure">1회 결제 · 결제 완료 후 전체 내용이 열립니다</div>
                 <div className="ctapromise">낙찰을 약속하지 않습니다. 정하는 건 대표님입니다.</div>
               </>
             )}
@@ -221,7 +220,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
             {/* 나도 보기 / CEO 브리지: 공유받은 비소유자에게만 노출(본인 유료 리포트엔 숨김) */}
             {!res.mine && (<>
             <Link className="cta cta2 no-print" href="/reading" style={{ marginTop: 14 }}>
-              나도 무료로 보기<small>성함·생년월일만 30초 · 대표와 회사 사주로 오늘의 투찰 택일</small>
+              내 기본 풀이 보기<small>오늘의 흐름과 7일 투찰 택일은 무료입니다</small>
             </Link>
             <Link className="bridge no-print" href="/ceo" style={{ marginTop: 10 }}>
               <div className="bt"><b>나도 30초 만에: 나와 닮은 세계적 CEO 찾기</b><span>잡스·록펠러·샤넬… 거장 111인 중 내 사주와 닮은 대표 · 무료</span></div>
@@ -248,7 +247,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
 
       {res && offerPurchase && catInfo && sticky && !modal && (
         <button type="button" className="stickycta no-print" onClick={(e) => openModal(e)}>
-          <span className="sl"><b>{bidCheck ? '내 입찰 점검 풀이 열기' : `${catInfo.name} 열기`}</b><em>{bidCheck ? '30일 전체 흐름 · 길일별 시진' : catInfo === CAT_INFO.daepyo ? '사업·금전·계약·동업 · 1회 결제' : '상세 풀이 · 1회 결제'}</em></span>
+          <span className="sl"><b>{bidCheck ? '입찰 점검 구매 확인' : `${catInfo.name} 구매 확인`}</b><em>{bidCheck ? '30일 전체 흐름 · 길일별 시진' : catInfo === CAT_INFO.daepyo ? '사업·금전·계약·동업 · 1회 결제' : '상세 풀이 · 1회 결제'}</em></span>
           <span className="sr">{won(catInfo.price)} →</span>
         </button>
       )}

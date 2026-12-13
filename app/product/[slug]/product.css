@@ -29,3 +29,7 @@
 .topic-example p { margin:var(--krds-gap-3) 0 0; }
 .owner-topics .product-primary { width:100%; }
 @media(max-width:365px) { .topic-choices { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.product-page .sample-choice-name { flex-wrap:wrap; text-wrap:balance; }
+.product-page .sample-choices a { min-width:0; overflow-wrap:anywhere; }
+.product-page .product-text-link { display:inline-flex; align-items:center; min-height:var(--krds-size-height-7); }

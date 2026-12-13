@@ -1,10 +1,11 @@
 'use client';
+import SavedBirth, { useSolarBirth } from '@/app/_components/SavedBirth';
+import { rememberBirth } from '@/lib/recent-birth';
 // 십성 구조 판정. 검색해서 들어온 사람이 원하는 건 설명이 아니라 '내 경우가 어떤가'다.
 // 그래서 생년월일 한 줄만 받고 바로 답을 낸다 — 가입도, 결제도 앞에 두지 않는다.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { chartFromInput } from '@/lib/preview';
-import { migrateLegacy, peopleOf } from '@/lib/people';
 import { passBirth } from '@/lib/birth-pass';
 import { verdictFor, PATTERN_LABEL, type Pattern } from '@/lib/sipsung';
 import { type Slot } from '@/lib/siksin';
@@ -23,53 +24,29 @@ function Chips({ title, list, i }: { title: string; list: Slot[]; i: number }) {
 }
 
 export default function SipsungCheck({ pattern = 'siksin' }: { pattern?: Pattern }) {
-  const [date, setDate] = useState('');
+  const { date, selected, choose, change } = useSolarBirth();
   const [time, setTime] = useState('');
   const [noTime, setNoTime] = useState(true);
-  const [name, setName] = useState('');
-  const [saved, setSaved] = useState<{ date: string; name: string; time: string | null } | null>(null);
-  const [ran, setRan] = useState(false);
-
-  // 저장된 대표가 있으면 다시 묻지 않는다.
-  useEffect(() => {
-    try {
-      migrateLegacy();
-      const p = peopleOf('self')[0];
-      if (p?.date) setSaved({ date: p.date, name: (p.name || '').trim(), time: p.time ?? null });
-    } catch { /* 저장소가 없어도 그냥 진행한다 */ }
-  }, []);
-
+  const effectiveTime = noTime ? null : (time || null);
   const chart = useMemo(() => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-    return chartFromInput(date, noTime ? null : (time || null), 'solar', false);
-  }, [date, noTime, time]);
+    return chartFromInput(date, effectiveTime, 'solar', false, selected?.city);
+  }, [date, effectiveTime, selected?.city]);
 
+  const transfer = { ...(selected || { birth: date, cal: 'solar' as const, leap: false }), time: effectiveTime || undefined };
   const r = useMemo(() => (chart ? verdictFor(pattern, chart) : null), [chart, pattern]);
   const label = PATTERN_LABEL[pattern];
-
-  function useSaved() {
-    if (!saved) return;
-    setDate(saved.date);
-    setName(saved.name);
-    if (saved.time) { setTime(saved.time); setNoTime(false); } else setNoTime(true);
-    setRan(true);
-  }
 
   return (
     <section className="sk-wrap">
       <h2 className="sk-h">내 사주가 {label}에 해당하나</h2>
       <p className="sk-lead">생년월일만 넣으면 바로 봅니다. 가입도 결제도 필요 없습니다.</p>
 
-      {saved && !ran && (
-        <button type="button" className="sk-saved" onClick={useSaved}>
-          저장해 두신 <b>{saved.name || '대표님'} · {saved.date}</b>으로 보기
-        </button>
-      )}
-
-      <div className="sk-form">
-        <label className="sk-fl"><span>생년월일 (양력)</span>
+      <SavedBirth solarOnly skip={!!date} onUse={p => { choose(p); setTime(p.time || ''); setNoTime(!p.time); }} />
+      <div className="sk-form" onBlur={() => { if (r && !selected) rememberBirth(transfer, true); }}>
+        <label className="sk-fl"><span>생년월일 (양력) · 이 브라우저에 저장</span>
           <input type="date" value={date} min="1900-01-01" max="2100-12-31"
-            onChange={e => { setDate(e.target.value); setRan(true); }} />
+            onChange={e => { change(e.target.value); }} />
         </label>
         <label className="sk-fl"><span>태어난 시각</span>
           <div className="sk-trow">
@@ -80,7 +57,7 @@ export default function SipsungCheck({ pattern = 'siksin' }: { pattern?: Pattern
         </label>
       </div>
 
-      {ran && !chart && date && <div className="sk-err">날짜를 다시 확인해 주세요.</div>}
+      {!chart && date && <div className="sk-err">날짜를 다시 확인해 주세요.</div>}
 
       {r && (
         <div className={'sk-out ' + r.tone}>
@@ -110,9 +87,9 @@ export default function SipsungCheck({ pattern = 'siksin' }: { pattern?: Pattern
             <em>태어난 달·앉은 자리·나머지 글자 셋을 봅니다. 둘 이상이면 버틴다고 봅니다. 격국을 제대로 잡는 계산은 아닙니다.</em>
           </div>
 
-          <Link className="sk-cta" href={date ? '/reading?cat=daepyo&bp=1' : '/reading?cat=daepyo'} onClick={() => { if (date) passBirth({ birth: date, cal: 'solar', leap: false, name }); }}>
-            이 구조로 어떻게 풀지 자세히 보기
-            <small>대표 사주 · 그릇과 재물·사람까지 · 무료로 시작</small>
+          <Link className="sk-cta" href={date ? '/reading?cat=daepyo&bp=1' : '/reading?cat=daepyo'} onClick={() => { if (date) passBirth(transfer); }}>
+            대표 사주 한 대목 미리보기
+            <small>상세 리포트는 선택 구매</small>
           </Link>
         </div>
       )}

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import SiteTop from '@/app/_components/SiteTop';
 import { TigerScene, TigerLoader, LuckyCoin } from '@/app/_components/TigerMotion';
 import CeoRoleReading, { type CeoBirth } from '@/app/_components/CeoRoleReading';
+import SavedBirth, { RememberChoice } from '@/app/_components/SavedBirth';
+import { rememberBirth } from '@/lib/recent-birth';
 import { passBirth, readBirthPass } from '@/lib/birth-pass';
 import type { CeoRoleIntro } from '@/lib/interpretation-copy';
 import type { TyPick, shortlist } from '@/lib/tycoon';
@@ -60,6 +62,8 @@ function Evidence({ item, data }: { item: TyPick; data: Twin }) {
 }
 
 export default function CeoTwin({ names }: { names: Record<string,string> }) {
+  const [remember, setRemember] = useState(true);
+  const [manual, setManual] = useState(false);
   const [digits, setDigits] = useState('');
   const [lunar, setLunar] = useState(false);
   const [leap, setLeap] = useState(false);
@@ -94,6 +98,7 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
       const response = await r.json();
       setChoice(0); setHabit(null); setPool(response.picks.challenge ? 'challenge' : 'all');
       setData({ ...response, input });
+      rememberBirth(input, true);
       gaEvent('founder_result', { entry: response.picks.challenge ? 'challenge' : 'test' });
     } catch { setErr('비교 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); }
     finally { setBusy(false); }
@@ -107,6 +112,8 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
     const input = readBirthPass(location.search);
     if (input) {
       setDigits(readNumericBirth(input.birth).digits); setLunar(input.cal === 'lunar'); setLeap(input.leap);
+      setRemember(!input.skipSave);
+      window.history.replaceState(window.history.state, '', location.pathname);
       void run(input);
     }
   }, []);
@@ -202,7 +209,7 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
   }
 
   function reset() {
-    setData(null); setDigits(''); setLunar(false); setLeap(false); setChallenge(''); setErr('');
+    setManual(true); setData(null); setDigits(''); setLunar(false); setLeap(false); setChallenge(''); setErr('');
     window.history.replaceState(null,'',location.pathname);
     window.scrollTo(0,0);
   }
@@ -217,14 +224,19 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
             <TigerScene mood="match" />
             <p>정주영, 샤넬, 스티브 잡스…<br/>국내외 {total}명 중 나와 닮은 <b>세 명</b>을 찾아봐요.</p>
           </header>
-          <form onSubmit={e => { e.preventDefault(); void run({ birth: readNumericBirth(digits).date, cal: lunar ? 'lunar' : 'solar', leap: lunar && leap }); }}>
+          <form onSubmit={e => { e.preventDefault(); void run({ skipSave: remember ? undefined : true, birth: readNumericBirth(digits).date, cal: lunar ? 'lunar' : 'solar', leap: lunar && leap }); }}>
+            <SavedBirth skip={manual || !!digits} action="이 정보로 비교"
+              onUse={p => { setDigits(readNumericBirth(p.birth).digits); setLunar(p.cal === 'lunar'); setLeap(p.leap); void run(p); }}
+              onNew={() => { setManual(true); requestAnimationFrame(() => document.getElementById('twin-birth')?.focus()); }}>
             <label htmlFor="twin-birth">생년월일</label>
             <div className="tw-toggle">{['양력','음력'].map((x,i) => <button type="button" key={x} aria-pressed={lunar === !!i} onClick={() => {setLunar(!!i); setLeap(false); setErr('');}}>{x}</button>)}</div>
             {lunar && <div className="tw-toggle">{['평달','윤달'].map((x,i) => <button type="button" key={x} aria-pressed={leap === !!i} onClick={() => {setLeap(!!i);setErr('');}}>{x}</button>)}</div>}
             <input id="twin-birth" inputMode="numeric" autoComplete="off" placeholder="예) 19880521" value={digits} onChange={e => { setDigits(readNumericBirth(e.target.value).digits); setErr(''); }} />
             {err && <p className="tw-error" role="alert">{err}</p>}
+            <RememberChoice checked={remember} change={setRemember} />
             <button className="tw-primary" type="submit">{challenge ? '친구와 같은 인물로 비교하기' : '닮은 사업가 3명 무료로 보기'} →</button>
-            <small>가입 없이 무료 · 태어난 시간은 몰라도 돼요</small>
+            <small>가입과 결제 없이 무료로 비교해요</small>
+            </SavedBirth>
           </form>
         </div> : <>
           <header className="tw-heading"><span className="tw-tag">{res.myPills} 일주 · {res.type}</span>
@@ -270,7 +282,7 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
               }).toString()} onClick={() => {
                 passBirth(res.input); trackFunnel(journey, 'bridge_click');
                 gaEvent('owner_topic_start', { topic: related[3], place: 'ceo_quiz' });
-              }}><b>{related[4]}</b> 내 사주로 무료로 읽기 →</Link>}
+              }}><b>{related[4]}</b> 대표 사주 한 대목 미리보기 →</Link>}
             </div>}
           </section>
           <CeoRoleReading journey={journey} input={res.input} intro={res.leadership.delegation} ceo={res.name}

@@ -1,4 +1,6 @@
 'use client';
+import SavedBirth, { RememberChoice } from '@/app/_components/SavedBirth';
+import { rememberBirth } from '@/lib/recent-birth';
 // 두 사람 궁합(2026-12-08, 기획서 15번). 이 화면에서만 계산한다. 두 사람의 생년월일을 서버로 보내지 않고 주소에도 싣지 않는다.
 // 점수를 내지 않는다. 닮은 점, 다른 점, 함께 이야기할 질문을 적는다.
 import { useEffect, useRef, useState } from 'react';
@@ -6,7 +8,6 @@ import Link from 'next/link';
 import DateSelect from '@/app/_components/DateSelect';
 import { EL_HEX, GAN_EL } from '@/lib/manse-core';
 import { compat, compatError, KINDS, EL_KO, type Kind, type Birth, type Compat, type Side } from '@/lib/compat';
-import { peopleOf, migrateLegacy } from '@/lib/people';
 import { gaEvent } from '@/lib/ga';
 import '@/app/manse/manse.css';
 import './compat.css';
@@ -22,7 +23,7 @@ function Who({ title, v, onChange }: { title: string; v: Birth; onChange: (b: Bi
         <button type="button" className={v.cal === 'lunar' && !v.leap ? 'on' : undefined} aria-pressed={v.cal === 'lunar' && !v.leap} onClick={() => onChange({ ...v, cal: 'lunar', leap: false })}>음력</button>
         <button type="button" className={v.cal === 'lunar' && v.leap ? 'on' : undefined} aria-pressed={v.cal === 'lunar' && v.leap} onClick={() => onChange({ ...v, cal: 'lunar', leap: true })}>음력 윤달</button>
       </div>
-      <DateSelect value={v.birth} onChange={b => onChange({ ...v, birth: b })} cal={v.cal} leap={v.leap} yearFrom={1920} yearTo={2026} />
+      <DateSelect value={v.birth} onChange={b => onChange({ ...v, birth: b })} cal={v.cal} leap={v.leap} yearFrom={1920} />
     </fieldset>
   );
 }
@@ -37,6 +38,7 @@ function Person({ label, s }: { label: string; s: Side }) {
 }
 
 export default function CompatCalc() {
+  const [remember, setRemember] = useState(true);
   const [kind, setKind] = useState<Kind>('love');
   const [a, setA] = useState<Birth>(EMPTY);
   const [b, setB] = useState<Birth>(EMPTY);
@@ -46,10 +48,7 @@ export default function CompatCalc() {
   const heading = useRef<HTMLHeadingElement>(null);
   const otherBirth = useRef<HTMLDivElement>(null);
 
-  // 이 기기에 저장한 내 생년월일이 있으면 내 칸만 채워 둔다. 상대 칸은 채우지 않는다.
-  useEffect(() => {
-    try { migrateLegacy(); const p = peopleOf('self')[0]; if (p?.date) setA({ birth: p.date, cal: p.cal === 'lunar' ? 'lunar' : 'solar', leap: !!p.leap }); } catch { /* 빈 칸으로 시작 */ }
-  }, []);
+
 
   useEffect(() => {
     if (!res) return;
@@ -70,6 +69,7 @@ export default function CompatCalc() {
     if (bad) { setErr(bad); return; }
     const c = compat(A, B, kind);
     if (!c) { setErr('계산하지 못했습니다. 날짜를 다시 골라 주세요.'); return; }
+    if (remember) rememberBirth(A, true);
     setErr(''); setRes({ c, kind });
     gaEvent('service_complete', { service: 'compatibility', kind });   // 생년월일은 보내지 않는다
   }
@@ -85,7 +85,10 @@ export default function CompatCalc() {
             {KINDS.map(k => <button type="button" key={k.key} className={kind === k.key ? 'on' : undefined} aria-pressed={kind === k.key} onClick={() => setKind(k.key)}>{k.label}</button>)}
           </div>
         </fieldset>
+        <SavedBirth skip={!!a.birth} onUse={({ birth, cal, leap }) => { setErr(''); setA({ birth, cal, leap }); }} />
         <Who title="내 생년월일" v={a} onChange={v => { setErr(''); setA(v); }} />
+        <RememberChoice checked={remember} change={setRemember} />
+        <p className="ms-cap">상대 생일은 저장하지 않아요.</p>
         <div ref={otherBirth}>
           <Who key={resetCount} title="상대 생년월일" v={b} onChange={v => { setErr(''); setB(v); }} />
         </div>

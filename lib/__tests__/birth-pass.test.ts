@@ -26,6 +26,14 @@ describe('생년월일을 주소 없이 넘긴다', () => {
     passBirth({ birth: '1984-10-15', cal: 'lunar', leap: true, time: '25:00', gender: 'X' });
     expect(readBirthPass('?bp=1')).toEqual({ birth: '1984-10-15', cal: 'lunar', leap: true });
   });
+  it('전달이 실패해도 직전 정보가 다른 사람에게 연결되지 않는다', () => {
+    passBirth({ birth: '1988-05-21', cal: 'solar', leap: false });
+    expect(passBirth({ birth: '1988-02-31', cal: 'solar', leap: false })).toBe(false);
+    expect(readBirthPass('?bp=1')).toBeNull();
+  });
+  it('예전 자리 사주 링크에서도 개인 주소는 지우고 방위만 남긴다', () => {
+    expect(withoutBirthParams('/reading', '?cat=ijeon&pa=house&pb=office&dr=2')).toBe('/reading?cat=ijeon&dr=2');
+  });
   it('양력에 붙은 윤달 표시는 버린다', () => {
     passBirth({ birth: '1971-07-16', cal: 'solar', leap: true });
     expect(readBirthPass('?bp=1')?.leap).toBe(false);
@@ -49,6 +57,7 @@ describe('주소에 생년월일을 싣는 코드가 없다', () => {
     for (const f of files) {
       if (/birth-pass\.ts$/.test(f)) continue;
       fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+        if (f.endsWith('JariMap.tsx') && /\.set\(['"](b|n|pa|pb)['"]/.test(line)) bad.push(path.relative(root, f) + ':' + (i + 1));
         if (!/reading\?|URLSearchParams\(\{/.test(line)) return;
         if (/[?&]b=|'&b='|\bb: *[a-zA-Z_.]*(birth|date)\b|'&n='|\bn: *(self|input|f)\./.test(line)) bad.push(path.relative(root, f) + ':' + (i + 1));
       });

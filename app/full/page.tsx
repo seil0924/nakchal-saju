@@ -23,7 +23,7 @@ export default function FullIntro() {
       <section className="support-card">
         <h2>어떤 이야기부터 읽을까요?</h2>
         <ol className="guide-steps">{ownerTopics.map(([key,title,question,body]) =>
-          <li key={key}><h3>{title} · {question}</h3><p>{body}</p><Link href={topicHref(key)}>이 질문으로 무료 풀이 시작 →</Link></li>)}</ol>
+          <li key={key}><h3>{title} · {question}</h3><p>{body}</p><Link href={topicHref(key)}>이 질문의 한 대목 미리보기 →</Link></li>)}</ol>
         <p className="support-caption">위 질문은 예시예요. 일간과 태어난 달, 두드러지는 십성에 따라 내게 맞는 사례를 보여드려요.</p>
       </section>
       <section className="support-card">
@@ -33,7 +33,7 @@ export default function FullIntro() {
           <article><span className="guide-label">{won(CAT_INFO.daepyo.price)} · 1회 결제</span><h3>대표 한 분의 상세 풀이</h3><ul>{CAT_INFO.daepyo.gives.map(g => <li key={g}>{g}</li>)}</ul></article>
         </div>
         <p>네 주제가 모두 포함된 금액이에요. 구매한 리포트는 <Link href="/vault">보관함</Link>이나 <Link href="/find">구매 기록</Link>에서 다시 보세요.</p>
-        <Link className="guide-start" href="/reading?cat=daepyo">내 대표 사주 무료로 시작 →</Link>
+        <Link className="guide-start" href="/reading?cat=daepyo">대표 사주 기본 성향 보기 →</Link>
         <Link href="/samples?product=daepyo#sample-report">구매 전 예시 보기 →</Link>
       </section>
       <section className="support-card">

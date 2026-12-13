@@ -8,15 +8,15 @@ import { koreaCity } from './korea-city';
 import { scopedKey } from './scope';
 import { birthDateError, validBirthTime, type Calendar } from './reading-input';
 
-export type BirthPass = { birth: string; cal: Calendar; leap: boolean; name?: string; time?: string; city?: string; gender?: string };
+export type BirthPass = { birth: string; cal: Calendar; leap: boolean; name?: string; time?: string; city?: string; gender?: string; other?: true; skipSave?: true };
 
 export const PASS_PARAM = 'bp';
 // 옛 링크·즐겨찾기로 들어오면 아직 주소에 실려 있을 수 있는 칸. 읽은 뒤 주소에서 지운다.
-export const LEGACY_PARAMS = ['b', 'n', 'time', 'gender', 'cal', 'leap'] as const;
+export const LEGACY_PARAMS = ['b', 'n', 'time', 'gender', 'cal', 'leap', 'pa', 'pb'] as const;
 
 const key = () => scopedKey('nakchal_birth_pass');
 
-function clean(v: unknown): BirthPass | null {
+export function cleanBirth(v: unknown): BirthPass | null {
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
   const cal: Calendar = o.cal === 'lunar' ? 'lunar' : 'solar';
@@ -24,12 +24,14 @@ function clean(v: unknown): BirthPass | null {
   if (typeof o.birth !== 'string' || birthDateError(o.birth, cal, leap)) return null;
   const name = typeof o.name === 'string' ? o.name.trim().slice(0, 12) : '';
   const gender = o.gender === 'M' || o.gender === 'F' ? o.gender : '';
-  return { birth: o.birth, cal, leap, ...(name ? { name } : {}), ...(validBirthTime(o.time) ? { time: o.time as string, ...(koreaCity(o.city) && { city: koreaCity(o.city) }) } : {}), ...(gender ? { gender } : {}) };
+  return { ...(o.skipSave === true ? { skipSave: true as const } : {}), ...(o.other === true ? { other: true as const } : {}), birth: o.birth, cal, leap, ...(name ? { name } : {}), ...(validBirthTime(o.time) ? { time: o.time as string, ...(koreaCity(o.city) && { city: koreaCity(o.city) }) } : {}), ...(gender ? { gender } : {}) };
 }
 
 // 넘길 값을 이 탭에 적어 둔다. 링크를 누르는 순간(onClick)에 부른다. 저장이 막힌 브라우저에서는 false.
 export function passBirth(input: BirthPass): boolean {
-  const v = clean(input);
+  // 새 값이 잘못되었거나 저장 공간이 모자라도 지난 생일이 전달되지 않게 한다.
+  try { sessionStorage.removeItem(key()); } catch { return false; }
+  const v = cleanBirth(input);
   if (!v) return false;
   try { sessionStorage.setItem(key(), JSON.stringify(v)); return true; } catch { return false; }
 }
@@ -37,13 +39,17 @@ export function passBirth(input: BirthPass): boolean {
 // 입력 화면이 읽는다. 주소에 표시(bp=1)가 있을 때만 값을 돌려준다.
 export function readBirthPass(search: string): BirthPass | null {
   if (new URLSearchParams(search).get(PASS_PARAM) !== '1') return null;
-  try { return clean(JSON.parse(sessionStorage.getItem(key()) || 'null')); } catch { return null; }
+  try {
+    const raw = sessionStorage.getItem(key());
+    sessionStorage.removeItem(key());
+    return cleanBirth(JSON.parse(raw || 'null'));
+  } catch { return null; }
 }
 
 // 옛 링크에 실려 온 값을 주소에서 걷어 낸 새 주소(경로+쿼리). 걷을 것이 없으면 null.
 export function withoutBirthParams(pathname: string, search: string): string | null {
   const p = new URLSearchParams(search);
-  if (!p.has('b') && !p.has('n')) return null;
+  if (!p.has('b') && !p.has('n') && !p.has('pa') && !p.has('pb')) return null;
   for (const k of LEGACY_PARAMS) p.delete(k);
   const qs = p.toString();
   return pathname + (qs ? '?' + qs : '');

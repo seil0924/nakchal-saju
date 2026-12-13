@@ -31,7 +31,7 @@ const memReports: Map<string, MemReport> = g.__reports ?? (g.__reports = new Map
 const memOrders: Map<string, Order> = g.__orders ?? (g.__orders = new Map());
 const memUnlockLvl: Map<string, number> = g.__unlockLvl ?? (g.__unlockLvl = new Map()); // reportId → 0/1/2
 const memPasses: Set<string> = g.__passes ?? (g.__passes = new Set());   // 사용자 권한(패스) 키 집합
-const memCharts: Map<string, SavedChart[]> = g.__charts ?? (g.__charts = new Map()); // userId('demo') → charts
+const memCharts: Map<string, SavedChart[]> = g.__charts ?? (g.__charts = new Map()); // userId → charts
 if (g.__seq === undefined) g.__seq = 1000;
 const uid = (u?: string | null) => u || 'demo';
 // 전역 유니크 id — 서버리스에서 g.__seq++ 카운터는 인스턴스별로 충돌하므로 UUID 사용
@@ -74,6 +74,7 @@ export async function listReports(userId?: string): Promise<{ id: string; label?
 
 // 저장된 사주/대상
 export async function saveChart(userId: string | null, ch: Omit<SavedChart, 'id'>): Promise<void> {
+  if (!userId) return;
   const c = sb();
   if (c) { const { error } = await c.from('saved_charts').insert({ user_id: userId, kind: ch.kind, name: ch.name, birth_date: ch.birth_date, birth_time: ch.birth_time, calendar: ch.calendar, is_leap: ch.is_leap }); if (error) throw error; return; }
   const list = memCharts.get(uid(userId)) ?? [];
@@ -81,6 +82,7 @@ export async function saveChart(userId: string | null, ch: Omit<SavedChart, 'id'
   memCharts.set(uid(userId), [rec, ...list.filter(x => !(x.kind === ch.kind && x.name === ch.name && x.birth_date === ch.birth_date))].slice(0, 24));
 }
 export async function listCharts(userId?: string): Promise<SavedChart[]> {
+  if (!userId) return [];
   const c = sb();
   if (c) { const { data } = await c.from('saved_charts').select('*').eq('user_id', userId ?? '').order('created_at', { ascending: false }).limit(24); return (data as SavedChart[]) ?? []; }
   return memCharts.get(uid(userId)) ?? [];

@@ -1,0 +1,33 @@
+div.saved-birth {
+  display:block; width:100%; min-width:0; box-sizing:border-box; grid-column:1/-1;
+  background:var(--tiger-paper); color:var(--tiger-blue); text-align:left;
+  border:1px solid var(--krds-color-light-secondary-30); border-radius:var(--krds-radius-large2);
+  margin-block:var(--krds-gap-4); padding:var(--krds-padding-5); word-break:keep-all;
+  font:var(--krds-mobile-font-size-body-medium)/1.55 var(--krds-font-family-base),sans-serif;
+}
+.saved-birth .saved-birth-top { display:flex; gap:var(--krds-gap-2); justify-content:space-between; flex-wrap:wrap; align-items:center; }
+.saved-birth .saved-birth-top strong { color:var(--tiger-blue); font:var(--krds-mobile-font-size-heading-medium)/1.35 var(--tiger-type); }
+.saved-birth .saved-birth-top a { font-size:var(--krds-mobile-font-size-body-small); color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.saved-birth .saved-birth-date { color:var(--krds-color-light-gray-90); font-weight:700; margin-top:var(--krds-gap-3); }
+.saved-birth .saved-birth-note { color:var(--krds-color-light-gray-70); font-size:var(--krds-mobile-font-size-body-small); }
+.saved-birth .saved-birth-actions { display:flex; flex-wrap:wrap; gap:var(--krds-gap-2); margin-top:var(--krds-gap-4); }
+.saved-birth .saved-birth-actions button {
+  flex:1 0 auto; width:auto; padding:var(--krds-padding-2) var(--krds-padding-4); min-height:var(--krds-size-height-7);
+  margin:0; border:1px solid var(--tiger-blue); border-radius:var(--krds-radius-large1);
+  background:white; color:var(--tiger-blue); cursor:pointer; font:inherit; font-weight:700;
+}
+.saved-birth .saved-birth-actions button:first-child { flex-grow:2; background:var(--tiger-blue); color:white; }
+.saved-birth .saved-birth-edit {
+  display:block; margin:var(--krds-gap-2) auto 0; color:var(--tiger-blue); cursor:pointer;
+  min-height:var(--krds-size-height-6); border:0; background:transparent;
+  text-decoration:underline; text-underline-offset:4px; font:inherit; font-size:var(--krds-mobile-font-size-body-small);
+}
+html body label.remember-choice {
+  display:flex; align-items:center; justify-content:flex-start; gap:var(--krds-gap-3);
+  margin:0; padding:var(--krds-padding-2) 0; min-height:var(--krds-size-height-6);
+  color:var(--krds-color-light-gray-80); cursor:pointer; font:var(--krds-mobile-font-size-body-small)/1.5 var(--krds-font-family-base),sans-serif;
+}
+html body label.remember-choice input[type=checkbox] {
+  display:block; appearance:auto; width:20px; min-width:20px; height:20px; min-height:20px; margin:0; padding:0;
+  accent-color:var(--tiger-blue); cursor:pointer;
+}

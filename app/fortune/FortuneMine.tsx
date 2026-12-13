@@ -1,7 +1,9 @@
 'use client';
+import SavedBirth from '@/app/_components/SavedBirth';
+import { rememberBirth } from '@/lib/recent-birth';
 // 내 생년월일로 보는 운세(2026-12-08, 기획서 11·12·13번). 공개 운세는 일간만 보고, 여기서는 내 일지와의 관계까지 본다.
 // 이 화면에서만 계산한다. 생년월일을 서버로 보내지 않고 주소에도 싣지 않는다.
-// 이 기기에 저장해 둔 생년월일이 있으면 그것으로 바로 보여 주고, 없으면 그 자리에서 받는다(이 방문 동안만 쓴다).
+// 이 기기에 저장해 둔 생년월일이 있으면 확인 후 사용하고, 없으면 그 자리에서 받는다(이 방문 동안만 쓴다).
 import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -11,14 +13,15 @@ import { ILGAN } from '@/lib/ilgan';
 import { ZHI_KO } from '@/lib/siksin';
 import { dayRead, daysFrom, addDays, dayPillar, branchTie, monthRead, yearRead, AREA_KO } from '@/lib/fortune';
 import { birthDateError, type Calendar } from '@/lib/reading-input';
-import { peopleOf, migrateLegacy } from '@/lib/people';
 import { kstYmd } from '@/lib/kst';
 import { gaEvent } from '@/lib/ga';
 
-type Me = { birth: string; cal: Calendar; leap: boolean; time: string | null; saved: boolean };
+type Me = { city?: string; birth: string; cal: Calendar; leap: boolean; time: string | null; saved: boolean };
 type Props = { mode: 'day'; today: string } | { mode: 'year'; year: number; today: string };
 
 export default function FortuneMine(props: Props) {
+  const [save, setSave] = useState(false);
+  const [manual, setManual] = useState(false);
   const [me, setMe] = useState<Me | null>(null);
   const [f, setF] = useState<{ birth: string; cal: Calendar; leap: boolean }>({ birth: '', cal: 'solar', leap: false });
   const [err, setErr] = useState('');
@@ -30,24 +33,17 @@ export default function FortuneMine(props: Props) {
   useEffect(() => {
     // 서버가 구운 날짜는 최대 5분 늦을 수 있다. 붙은 뒤 한국 날짜로 맞춘다.
     setToday(kstYmd());
-    try {
-      migrateLegacy();
-      const p = peopleOf('self')[0];
-      if (p?.date && !birthDateError(p.date, p.cal === 'lunar' ? 'lunar' : 'solar', !!p.leap)) {
-        const hasTime = p.timeMode !== 'N' && !!p.time && /^\d{2}:\d{2}$/.test(p.time);
-        setMe({ birth: p.date, cal: p.cal === 'lunar' ? 'lunar' : 'solar', leap: !!p.leap, time: hasTime ? p.time! : null, saved: true });
-      }
-    } catch { /* 저장소를 못 읽으면 입력을 받는다 */ }
     setReady(true);
   }, []);
 
   // 시각이 있으면 진태양시로 일주가 전날이 될 수 있어 같이 넣는다(만세력과 같은 일주가 나오게).
-  const chart = useMemo(() => (me ? chartFromInput(me.birth, me.time, me.cal, me.leap) : null), [me]);
+  const chart = useMemo(() => (me ? chartFromInput(me.birth, me.time, me.cal, me.leap, me.city) : null), [me]);
 
   function run() {
     if (!started.current) { started.current = true; gaEvent('service_start', { service }); }
     const bad = birthDateError(f.birth, f.cal, f.cal === 'lunar' && f.leap);
     if (bad) { setErr(bad); return; }
+    if (save) rememberBirth(f, true);
     setErr(''); setMe({ birth: f.birth, cal: f.cal, leap: f.cal === 'lunar' && f.leap, time: null, saved: false });
     gaEvent('service_complete', { service, calendar: f.cal, saved_profile: false });
   }
@@ -60,14 +56,17 @@ export default function FortuneMine(props: Props) {
       <div className="ft-mine">
         <h2 className="ft-h">내 생년월일로 보기</h2>
         <p className="ft-sub">일간과 일지를 찾아 {props.mode === 'day' ? '오늘, 내일, 이번 주, 이번 달' : `${props.year}년 한 해와 열두 달`}을 보여 드립니다.</p>
+        <SavedBirth skip={manual || !!f.birth} action="이 정보로 보기" onUse={p => setMe({ ...p, time: p.time || null, saved: true })}>
         <div className="ft-seg" role="group" aria-label="달력">
           <button type="button" className={f.cal === 'solar' ? 'on' : undefined} aria-pressed={f.cal === 'solar'} onClick={() => setF(s => ({ ...s, cal: 'solar', leap: false }))}>양력</button>
           <button type="button" className={f.cal === 'lunar' && !f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && !f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: false }))}>음력</button>
           <button type="button" className={f.cal === 'lunar' && f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: true }))}>음력 윤달</button>
         </div>
-        <DateSelect value={f.birth} onChange={b => { setErr(''); setF(s => ({ ...s, birth: b })); }} cal={f.cal} leap={f.leap} yearFrom={1920} yearTo={2026} />
+        <DateSelect value={f.birth} onChange={b => { setErr(''); setF(s => ({ ...s, birth: b })); }} cal={f.cal} leap={f.leap} yearFrom={1920} yearTo={Number(today.slice(0, 4))} />
+        <label className="ft-cap"><input type="checkbox" checked={save} onChange={e => setSave(e.target.checked)} /> 다음에도 쓸 수 있게 내 생일 저장</label>
         <button type="button" className="ft-go" onClick={run}>내 운세 보기</button>
         {err && <p className="ft-err" role="alert">{err}</p>}
+        </SavedBirth>
         <p className="ft-cap">가입 없이 무료입니다. 이 화면에서만 계산하고 생년월일을 서버로 보내지 않습니다.</p>
       </div>
     );
@@ -77,7 +76,7 @@ export default function FortuneMine(props: Props) {
   const who = (
     <p className="ft-who">
       <span>내 일간 <b>{il.ko}{il.el}</b> · 일지 <b>{ZHI_KO[chart.dZhi]}</b>{me.saved ? ' · 이 기기에 저장한 생년월일' : ''}</span>
-      <button type="button" onClick={() => { setMe(null); setF({ birth: '', cal: 'solar', leap: false }); }}>다른 생일로 보기</button>
+      <button type="button" onClick={() => { setSave(false); setManual(true); setMe(null); setF({ birth: '', cal: 'solar', leap: false }); }}>다른 생일로 보기</button>
     </p>
   );
 

@@ -1,4 +1,6 @@
 'use client';
+import SavedBirth, { useSolarBirth } from '@/app/_components/SavedBirth';
+import { rememberBirth } from '@/lib/recent-birth';
 // 생년월일 한 줄 → 대표가 될 바탕(신호 다섯) + 어떤 대표가 맞는지(다섯 갈래). 가입·결제 없이 브라우저에서 바로 낸다.
 import { useEntryJourney } from '@/app/_components/FunnelObserver';
 import { trackFunnel } from '@/lib/funnel-client';
@@ -16,24 +18,26 @@ const DAY_SLUG = ['갑목', '을목', '병화', '정화', '무토', '기토', '�
 
 
 export default function SajangCheck() {
-  const [date, setDate] = useState('');
+  const { date, selected, choose, change } = useSolarBirth();
   const [time, setTime] = useState('');
   const [noTime, setNoTime] = useState(true);
 
   const effectiveTime = !noTime && validBirthTime(time) ? time : null;
   const chart = useMemo(() => {
     if (birthDateError(date)) return null;
-    return chartFromInput(date, effectiveTime, 'solar', false);
-  }, [date, effectiveTime]);
+    return chartFromInput(date, effectiveTime, 'solar', false, selected?.city);
+  }, [date, effectiveTime, selected?.city]);
+  const transfer = { ...(selected || { birth: date, cal: 'solar' as const, leap: false }), time: effectiveTime || undefined };
   const r = useMemo(() => (chart ? judgeSajang(chart) : null), [chart]);
   const journey = useEntryJourney('sajang', r ? date + '|' + effectiveTime : null);
   const readingHref = '/reading?' + new URLSearchParams({ cat: 'daepyo', from: 'sajang', q: r?.type.group ?? '', ...(journey ? { j: journey.id } : {}), bp: '1' }).toString();   // 생년월일·시각은 주소에 싣지 않는다(lib/birth-pass)
 
   return (
     <section className="sj-wrap">
-      <div className="sj-form">
-        <label className="sj-fl" htmlFor="sj-date"><span>생년월일 (양력)</span>
-          <input id="sj-date" type="date" value={date} min="1900-01-01" max="2100-12-31" onChange={e => setDate(e.target.value)} />
+      <SavedBirth solarOnly skip={!!date} onUse={p => { choose(p); setTime(p.time || ''); setNoTime(!p.time); }} />
+      <div className="sj-form" onBlur={() => { if (r && !selected) rememberBirth(transfer, true); }}>
+        <label className="sj-fl" htmlFor="sj-date"><span>생년월일 (양력) · 이 브라우저에 저장</span>
+          <input id="sj-date" type="date" value={date} min="1900-01-01" max="2100-12-31" onChange={e => change(e.target.value)} />
         </label>
         <div className="sj-fl"><span>태어난 시각</span>
           <div className="sj-trow">
@@ -83,11 +87,11 @@ export default function SajangCheck() {
                 <li>서로 다른 성향을 이해하고 적용하는 방법</li>
               </ul>
             </div>
-            <Link className="sj-cta" href={readingHref} onClick={() => { passBirth({ birth: date, cal: 'solar', leap: false, ...(effectiveTime ? { time: effectiveTime } : {}) }); trackFunnel(journey, 'bridge_click'); }}>
-              내 강점과 주의점 자세히 보기 →
-              <small>무료 결과와 유료 풀이 일부부터 확인</small>
+            <Link className="sj-cta" href={readingHref} onClick={() => { passBirth(transfer); trackFunnel(journey, 'bridge_click'); }}>
+              내 강점과 주의점 미리보기 →
+              <small>기본 성향과 한 대목까지 결제 없이 확인</small>
             </Link>
-            <p className="sj-followup-note">기본 성향과 미리보기는 무료입니다. 전체 풀이와 구체적인 적용 방법은 {won(CAT_INFO.daepyo.price)} · 선택 시 1회 결제합니다.</p>
+            <p className="sj-followup-note">선택 구매 · 대표 사주 상세 리포트 {won(CAT_INFO.daepyo.price)} · 1회 결제</p>
             <p className="sj-followup-note">생년월일{effectiveTime ? '과 태어난 시간' : ''}이 이어집니다. 다음 화면에서 성함을 입력하고 정보를 확인해주세요.</p>
           </section>
           <div className="sj-next">

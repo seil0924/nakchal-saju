@@ -1,4 +1,6 @@
 'use client';
+import { passBirth, type BirthPass } from '@/lib/birth-pass';
+import SavedBirth from '@/app/_components/SavedBirth';
 // 자리 사주(宅) — ① 지금 앉은 자리를 보고 ② 옮길 자리를 견준다.
 // 지도 타일 대신 나침반을 그린다. 좌표는 방위와 거리를 내는 데만 쓰고 저장하지 않는다
 // (브이월드 이용조건상 응답을 저장할 수 없다).
@@ -6,8 +8,6 @@ import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { chartFromInput } from '@/lib/preview';
-import { migrateLegacy, peopleOf } from '@/lib/people';
-import { sget } from '@/lib/scope';
 import { DIR8, judgeMove, yearCaution, moveDays, type MoveVerdict } from '@/lib/taek-map';
 import { guaOf, houseHarmony, biboFor, weakElOf, deskAdvice, type Harmony } from '@/lib/taek-house';
 import { OH_HANJA, OH_NAME, OH_TEXT } from '@/lib/balju-map';
@@ -26,28 +26,7 @@ function wedge(i: number, rIn: number, rOut: number) {
 }
 
 type Pt = { lat: number; lng: number; matched: string };
-type Me = { el: number; name: string; date: string };
-
-function readMe(): Me | null {
-  try {
-    migrateLegacy();
-    const self = peopleOf('self')[0];
-    if (self?.date) {
-      const c = chartFromInput(self.date, self.time ?? null, self.cal ?? 'solar', !!self.leap);
-      if (c) return { el: weakElOf(c), name: (self.name || '대표님').trim(), date: self.date };
-    }
-    const raw = sget('nakchal_self_v1');
-    if (!raw) return null;
-    const list = JSON.parse(raw);
-    if (!Array.isArray(list) || !list.length) return null;
-    const p = list[0];
-    const date = p?.date || p?.birth;          // 구버전은 birth 로 저장돼 있다
-    if (!date) return null;
-    const c = chartFromInput(date, p.time ?? null, p.cal ?? 'solar', !!(p.leap ?? p.isLeap));
-    if (!c) return null;
-    return { el: weakElOf(c), name: (p.name || '대표님').trim(), date };
-  } catch { return null; }
-}
+type Me = { el: number; name: string; input: BirthPass };
 
 async function geocode(address: string): Promise<Pt | null> {
   try {
@@ -60,7 +39,7 @@ async function geocode(address: string): Promise<Pt | null> {
 export default function JariMap() {
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
-  useEffect(() => { setMe(readMe()); setReady(true); }, []);
+  useEffect(() => { setReady(true); }, []);
 
   // ① 지금 자리
   const [door, setDoor] = useState<number | null>(null);
@@ -104,10 +83,8 @@ export default function JariMap() {
     if (verdict) { q.set('dg', String(verdict.deg)); q.set('km', String(verdict.km)); }
     if (door !== null) q.set('dr', String(door));
     if (desk !== null) q.set('dk', String(desk));
-    if (addrA.trim()) q.set('pa', addrA.trim().slice(0, 40));
-    if (addrB.trim()) q.set('pb', addrB.trim().slice(0, 40));
-    if (me?.date) q.set('b', me.date);
-    if (me?.name) q.set('n', me.name);
+    // 주소 원문과 생년월일은 공유 링크나 방문 기록에 싣지 않는다.
+    if (me) q.set('bp', '1');
     return '/reading?' + q.toString();
   })();
 
@@ -115,6 +92,10 @@ export default function JariMap() {
 
   return (
     <div className="jr-wrap">
+      <SavedBirth skip={!!me} alternative="건너뛰기" onUse={p => {
+        const c = chartFromInput(p.birth, p.time || null, p.cal, p.leap, p.city);
+        if (c) setMe({ el: weakElOf(c), name: p.name || '대표님', input: p });
+      }} />
       {/* ── 나침반 ── */}
       <div className="jr-card">
         <svg viewBox={`0 0 ${VB} ${VB}`} role="img" aria-label="사무실 방위 나침반">
@@ -205,7 +186,7 @@ export default function JariMap() {
         ) : (
           <Link className="jr-cta" href="/reading?cat=daepyo">
             생년월일 넣고 모자란 기운 채우기
-            <small>30초 · 무료 · 자리와 물건까지 맞춰 드립니다</small>
+            <small>기본 성향 무료 · 상세는 선택 구매</small>
           </Link>
         )}
       </section>
@@ -263,8 +244,8 @@ export default function JariMap() {
 
       {/* 옮길 주소가 없어도 지금 자리(문·책상) 진단만으로 리포트가 된다. 예전엔 주소 둘을 다 넣어야 버튼이 보여, 이사 계획 없는 손님은 살 수 없었다(2026-10-23). */}
       {(verdict || (door !== null && desk !== null)) ? (
-        <Link className="jr-cta pay" href={payHref}>
-          자리 사주 정식 리포트 열기
+        <Link className="jr-cta pay" href={payHref} onClick={() => { if (me) passBirth(me.input); }}>
+          유료 자리 사주 구성 보기
           <small>{verdict ? '지금 자리 진단 · 옮길 자리 판단' : '지금 자리 진단'} · 석 달 치 택일과 시진 · {won(CAT_INFO.ijeon.price)}</small>
         </Link>
       ) : (
