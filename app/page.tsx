@@ -1,3 +1,4 @@
+import ServiceShelf from '@/app/_components/ServiceShelf';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import './home6.css';
@@ -14,7 +15,7 @@ import { TYPES } from '@/lib/sajang';
 import { LuckyCoin } from '@/app/_components/TigerMotion';
 import BrandMark from '@/app/_components/BrandMark';
 import { CARD_START, FREE_START, GROUPS } from '@/lib/nav';
-import { won, PRICE_OWNER, PRICE_FULL, PRICE_BALJU_PASS } from '@/lib/constants';
+import { won, PRICE_OWNER } from '@/lib/constants';
 import { BRAND } from '@/lib/brand';
 import DayPlate from '@/app/_components/DayPlate';
 import { kstYmd } from '@/lib/kst';
@@ -61,7 +62,11 @@ export default function Home() {
         <h1 className="tiger-title" id="h6-title">사장님, 오늘 운 어때요? 사업운·금전운·계약운·동업운 무료 풀이</h1>
         <BossCard total={total} />
       </section>
+      <nav className="home-index" aria-label="서비스별 바로가기">
+        <a href="#h6-when">무료 풀이</a><a href="#h6-faces">사업가 비교</a><a href="#paid-services">유료 서비스</a>
+      </nav>
       <section className="h6-sec h6-gray h6-owner" aria-labelledby="h6-when">
+        <span className="home-tag">무료 미리보기</span>
         <div className="h6-section-head"><h2 id="h6-when" className="h6-h">요즘 어떤 결정이 어려우세요?</h2><Link href="/samples?product=daepyo#sample-report">리포트 예시 →</Link></div>
         <ol className="h6-types h6-whens">
           {decisions.map(([label,q,desc,url]) => <li key={label}><Link href={url}><small>{label} →</small><b>{q}</b><p>{desc}</p></Link></li>)}
@@ -69,6 +74,7 @@ export default function Home() {
         <p className="h6-note">기본 풀이와 한 대목은 무료예요. 대표 사주 한 건에 네 가지 주제의 상세 풀이가 모두 들어 있어요. <b>{won(PRICE_OWNER)} · 1회 결제</b></p>
       </section>
       <section className="h6-day" aria-label="오늘 일진과 무료 도구">
+        <div><span className="home-tag">무료 도구</span><h2 className="h6-h">오늘의 흐름과 만세력</h2></div>
         <DayPlate ymd={kstYmd()} />
         <nav className="h6-tools" aria-label="무료 도구">
           {tools.map(n => <Link key={n.href} href={n.href}><b aria-hidden="true">{TOOL_GLYPH[n.href]}</b><span>{n.label}</span></Link>)}
@@ -80,21 +86,8 @@ export default function Home() {
         <Link href="/about">서비스 소개</Link>
       </nav>
 
-      <section className="h6-sec" aria-labelledby="h6-purpose">
-        <div className="h6-section-head"><h2 id="h6-purpose" className="h6-h">더 깊이 보는 사업 사주</h2><Link href="/more">전체 메뉴 →</Link></div>
-        <div className="h6-purposes">
-          {GROUPS.filter(g => g.key !== 'light' && g.key !== 'boss' && g.key !== 'free').map(g => (
-            <section key={g.key} className="h6-purpose" aria-labelledby={'h6-' + g.key}>
-              <span className="h6-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={g.items[0].d} /></svg></span>
-              <h3 id={'h6-' + g.key}>{g.title}</h3><p>{g.sub}</p>
-              <ul>{g.items.slice(0, 2).map(n => <li key={n.href}><Link href={n.href}>{n.label}<span aria-hidden="true">→</span></Link></li>)}</ul>
-              <Link className="h6-group-more" href={'/more#' + g.key}>이 분야 전체 보기 →</Link>
-            </section>
-          ))}
-        </div>
-        <p className="h6-note">개별 풀이 {won(PRICE_FULL)} · 대표 사주 {won(PRICE_OWNER)} · 발주처 전체 패스 {won(PRICE_BALJU_PASS)} · <Link href="/pricing">요금과 무료 범위 보기 →</Link></p>
-      </section>
       <section className="h6-sec h6-gray" aria-labelledby="h6-types">
+        <span className="home-tag">무료 성향 테스트</span>
         <h2 id="h6-types" className="h6-h">다섯 가지 대표 유형</h2>
         <ol className="h6-types">
           {TYPE_ORDER.map(k => <li key={k}><b>{TYPES[k].name}</b><p>{TYPES[k].one}</p></li>)}
@@ -102,6 +95,7 @@ export default function Home() {
         <Link className="h6-cta" href={CARD_START.href}>나는 어느 쪽인지 보기<span aria-hidden="true">→</span></Link>
       </section>
       <section className="h6-sec" aria-labelledby="h6-faces">
+        <span className="home-tag">무료 사업가 비교</span>
         <div className="h6-section-head"><h2 id="h6-faces" className="h6-h">나와 사주가 닮은 사업가는?</h2><Link href="/ceo">{total}인 전체 보기 →</Link></div>
         <ul className="h6-faces">
           {faces.map(({ t, f }) => (
@@ -114,6 +108,20 @@ export default function Home() {
           ))}
         </ul>
         <p className="h6-note">공개된 출생일로 세운 명식입니다. 태어난 시간은 알려지지 않아 넣지 않았습니다.</p>
+      </section>
+      <ServiceShelf />
+      <section className="h6-sec" aria-labelledby="h6-purpose">
+        <div className="h6-section-head"><h2 id="h6-purpose" className="h6-h">분야별 서비스 찾기</h2><Link href="/more">전체 메뉴 →</Link></div>
+        <div className="h6-purposes">
+          {GROUPS.filter(g => g.key !== 'light' && g.key !== 'boss' && g.key !== 'free').map(g => (
+            <section key={g.key} className="h6-purpose" aria-labelledby={'h6-' + g.key}>
+              <span className="h6-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={g.items[0].d} /></svg></span>
+              <h3 id={'h6-' + g.key}>{g.title}</h3><p>{g.sub}</p>
+              <ul>{g.items.slice(0, 2).map(n => <li key={n.href}><Link href={n.href}>{n.label}<span aria-hidden="true">→</span></Link></li>)}</ul>
+              <Link className="h6-group-more" href={'/more#' + g.key}>이 분야 전체 보기 →</Link>
+            </section>
+          ))}
+        </div>
       </section>
       <ReviewStrip />
       <section className="h6-sec h6-faq" aria-labelledby="h6-faq">

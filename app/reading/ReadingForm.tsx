@@ -5,6 +5,8 @@ import { koreaCity } from '@/lib/korea-city';
 import OwnerRhythm from '@/app/_components/OwnerRhythm';
 import type { OwnerCycle } from '@/lib/owner-cycle';
 import { ReadingArt } from '@/app/_components/Mascot';
+import { readingOrder, RANK } from '@/lib/reading-order';
+import ChapterHeading from '@/app/_components/ChapterHeading';
 import OwnerAnswer, { firstAnswer } from '@/app/_components/OwnerAnswer';
 import ReadingFocus from '@/app/_components/ReadingFocus';
 import { BID_CHECK, CEO_ROLE_FOCUS, entryQuestion, firstReadingSection, type Focus } from '@/lib/reading-focus';
@@ -50,7 +52,6 @@ import { setTok, tokParam } from '@/lib/rtok';
 import { reportShareText, shareLink } from '@/lib/share-client';
 
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
-const RANK: Record<string, number> = { free: 0, taekil: 1, full: 2 };
 type Gauge = { dir: string; band: [string, string]; pos: number; precise?: string };
 type Hero = { score: number; big?: string; unit?: string; label: string; headline: string; sub: string; up: boolean };
 type Result = { rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
@@ -458,7 +459,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     return out;
   }, [res, level]);
   const anyLocked = !!res && res.sections.some(s => (RANK[s.tier] ?? 2) > level && !s.html);
-  const lockedCount = res ? res.sections.filter((s2: any) => (RANK[s2.tier] ?? 2) > level).length : 0;
+  const lockedCount = res ? res.sections.filter(s2 => (RANK[s2.tier] ?? 2) > level).length : 0;
   useEffect(() => {
     if (!res) return;
     const first = firstReadingSection(res.sections, res.focus);
@@ -921,7 +922,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             </nav>}
             {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">{answer ? '상세 풀이에 포함된 내용 보기 ↓' : '내 유료 풀이 일부 미리보기 ↓'}</a>}
             <div id="acc">
-              {(() => { const firstLockedIdx = res.sections.findIndex((s2: any) => (RANK[s2.tier] ?? 2) > level && !s2.html); return res.sections.map((sec, i) => {
+              {readingOrder(res.sections, level).map(({ sec, i, access, first, count }) => {
                 const rank = RANK[sec.tier] ?? 2;
                 const open = rank <= level && !!sec.html;
                 const locked = rank > level;
@@ -931,10 +932,11 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                 const openThis = () => { setErr(''); if (catInfo) setModal(true); else if (prod) openProduct(prod.key); };
                 return (
                   <React.Fragment key={i}>
-                    {res.purchasePreview && i === firstLockedIdx && <PaidReadingPreview excerptShown={!!answer} journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy} onOpen={() => {
+                {first && <ChapterHeading access={access} count={count} product={catInfo} />}
+                    {res.purchasePreview && first && access === 'locked' && <PaidReadingPreview excerptShown={!!answer} journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy} onOpen={() => {
                       setErr(''); if (catInfo) setModal(true); else openProduct(res.purchasePreview!.cat, 'preview');
                     }} />}
-                    {!res.purchasePreview && catInfo && level < 2 && i === firstLockedIdx && (
+                    {!res.purchasePreview && catInfo && level < 2 && first && access === 'locked' && (
                       <>
                         <div className="readyline"><b>{catInfo.name}</b>에 포함된 상세 풀이</div>
                         {catInfo.gives?.length > 0 && <ul className="gives lockgives">{catInfo.gives.map((g: string) => <li key={g}>{g}</li>)}</ul>}
@@ -948,7 +950,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                       aria-controls={open ? `report-content-${i}` : undefined} disabled={!locked && !open}
                       onClick={locked ? openThis : () => toggleSec(i)}>
                       <span className="ti">{sec.t}</span>
-                      {sec.mk === '率' ? <span className="lb free">{level >= 1 ? '30일 열림' : '7일 무료'}</span> : locked ? <span className="lb lk">유료</span> : open ? <span className="lb free">{sec.free ? '무료' : '열림'}</span> : <span className="lb">준비 중</span>}
+                      {sec.mk === '率' ? <span className="lb free">{level >= 1 ? '30일 열림' : '7일 무료'}</span> : locked ? <span className="lb lk">유료</span> : open ? <span className="lb free">{access === 'free' ? '무료' : '열림'}</span> : <span className="lb">준비 중</span>}
                       {open && <span className="cv" aria-hidden="true">▾</span>}
                     </button>
                     <div className="bd" id={`report-content-${i}`}>
@@ -958,7 +960,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                           <div className="teaser">
                             <div className="ttx" dangerouslySetInnerHTML={{ __html: sec.teaser || '대표님 명식으로 계산해 둔 장입니다. 열면 바로 보입니다.' }} />
                             {catInfo
-                              ? <button type="button" className="tlink" onClick={openThis}>{pName}에 포함 · 열기</button>
+                              ? <button type="button" className="tlink" onClick={openThis}>{pName}에 포함 · 구매 내용 확인</button>
                               : <button className="tunlock" onClick={openThis}>{`${pName} 열기 · ${won(pPrice)}`} →</button>}
                           </div>
                         )}
@@ -966,7 +968,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                   </div>
                   </React.Fragment>
                 );
-              }); })()}
+              })}
             </div>
             {level < 2 && anyLocked && (catInfo ? null : lockedProducts.length > 0 ? (
               <div className="prodmenu">
@@ -979,7 +981,9 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                 ))}
               </div>
             ) : null)}
-            {anyPass && (<>
+            {anyPass && (<section className="agency-offers no-print" aria-labelledby="agency-offers-title">
+              <h3 id="agency-offers-title">발주처 상세 풀이 · 선택 구매</h3>
+              {cat === 'balju' && catInfo && level < 2 && <p>한 곳만 볼지, 여러 발주처를 비교할지 선택하세요. 두 상품을 모두 살 필요는 없어요.</p>}
               {/* 이 발주처 하나만: 로그인 없이 990원(발주처 사주). 핵심 발주처 전체는 아래 패스. */}
               {cat === 'balju' && catInfo && level < 2 && (
                 <button type="button" className="cta rd-purchase-action" onClick={() => { setErr(''); setPassMode(false); setSku('full'); setModal(true); }}>
@@ -992,7 +996,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                 <small>한 번 결제로 핵심 발주처 {CORE_CLIENT_COUNT}곳 상세 · {won(PRICE_BALJU_PASS)}</small>
               </button>
               <div className="ctaassure">구매자 성함과 휴대폰 번호로 다른 기기에서도 패스를 찾을 수 있어요.</div>
-            </>)}
+            </section>)}
             {level >= 1 && ui.gauge && (
               <div className="unlocked-note">✓ 결제 확인됨 · 오늘부터 30일 투찰 길일과 유리한 시진이 전부 열렸습니다</div>
             )}

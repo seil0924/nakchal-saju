@@ -3,6 +3,8 @@ import { TigerBusy, TigerScene, TigerLoader, ReadingMeter } from '@/app/_compone
 import OwnerRhythm from '@/app/_components/OwnerRhythm';
 import type { OwnerCycle } from '@/lib/owner-cycle';
 import { ReadingArt } from '@/app/_components/Mascot';
+import { readingOrder, RANK } from '@/lib/reading-order';
+import ChapterHeading from '@/app/_components/ChapterHeading';
 import OwnerAnswer, { firstAnswer } from '@/app/_components/OwnerAnswer';
 import ReadingFocus from '@/app/_components/ReadingFocus';
 import { BID_CHECK, firstReadingSection, type Focus } from '@/lib/reading-focus';
@@ -30,9 +32,8 @@ import { supportHref } from '@/lib/support';
 import { startPurchase, requestJSON, PurchaseError, PURCHASE_PENDING } from '@/lib/purchase-client';
 import { paymentReturnState, PAYMENT_RETURN_COPY } from '@/lib/payment-status';
 
-type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string };
+type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
 type Result = { rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
-const RANK: Record<string, number> = { free: 0, taekil: 1, full: 2 };
 
 export default function ReportView({ params }: { params: { id: string } }) {
   useEffect(() => { preloadKcp(); }, []);
@@ -173,7 +174,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
               ); })()}
             {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">{answer ? '상세 풀이에 포함된 내용 보기 ↓' : '내 유료 풀이 일부 미리보기 ↓'}</a>}
             <div className="print-only pfoot" style={{ display: 'none' }}>낙찰사주 · 사주·투찰 택일 리포트 · 명리 기반 참고 정보</div>
-            {res.sections.map((sec, i) => {
+            {readingOrder(res.sections, level).map(({ sec, i, access, first, count }) => {
               const rank = RANK[sec.tier] ?? 2;
               const open = rank <= level && !!sec.html;
               const locked = rank > level;
@@ -185,17 +186,18 @@ export default function ReportView({ params }: { params: { id: string } }) {
               const openThis = (e?: any) => { setErr(''); if (!catInfo && prod) setPending(prod.key); openModal(e); };
               return (
                 <Fragment key={i}>
-                {res.purchasePreview && i === res.sections.findIndex(s => !s.html && !s.free) && <PaidReadingPreview excerptShown={!!answer} journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy || checking} onOpen={() => {
+                {first && <ChapterHeading access={access} count={count} product={catInfo} />}
+                {res.purchasePreview && first && access === 'locked' && <PaidReadingPreview excerptShown={!!answer} journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy || checking} onOpen={() => {
                   setErr(''); if (!catInfo) setPending(res.purchasePreview!.cat); openModal();
                 }} />}
                 <div id={'report-section-' + i} className={'sec' + (open && expanded.includes(i) ? ' open' : '') + (locked ? ' locked' : '')} style={{ animationDelay: Math.min(i * 55, 440) + 'ms' }}>
                   <div className="hd" role="button" tabIndex={0} aria-expanded={locked ? undefined : expanded.includes(i)}
                     onClick={locked ? openThis : () => toggleSec(i)}
                     onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (locked) openThis(); else toggleSec(i); } }}><div className="ti">{sec.t}</div>
-                    {sec.mk === '率' ? <span className="lb free">{level >= 1 ? '30일 열림' : '7일 무료'}</span> : sec.free ? <span className="lb free">무료</span> : open ? <span className="lb free">열림</span> : <span className="lb lk" aria-label="잠김" />}<div className="cv">▾</div></div>
+                    {sec.mk === '率' ? <span className="lb free">{level >= 1 ? '30일 열림' : '7일 무료'}</span> : access === 'free' ? <span className="lb free">무료</span> : open ? <span className="lb free">열림</span> : <span className="lb lk">유료</span>}<div className="cv">▾</div></div>
                   <div className="bd">{sec.html && res.focus?.mk === sec.mk && <p className="focus-chapter-question">처음 궁금했던 질문 · {res.focus.question}</p>}{sec.html ? <div dangerouslySetInnerHTML={{ __html: sec.html }} />
                     : (<div className="teaser"><div className="ttx" dangerouslySetInnerHTML={{ __html: sec.teaser || '대표님 명식으로 계산해 둔 장입니다. 열면 바로 보입니다.' }} />
-                      {catInfo ? <button type="button" className="tlink" onClick={openThis}>{pName}에 포함 · 열기</button> : <button className="tunlock" onClick={openThis}>{`${pName} 열기 · ${won(pPrice)}`} →</button>}</div>)}</div>
+                      {catInfo ? <button type="button" className="tlink" onClick={openThis}>{pName}에 포함 · 구매 내용 확인</button> : <button className="tunlock" onClick={openThis}>{`${pName} 열기 · ${won(pPrice)}`} →</button>}</div>)}</div>
                 </div>
                 </Fragment>
               );
