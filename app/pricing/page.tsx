@@ -1,3 +1,4 @@
+import ServiceShelf from '@/app/_components/ServiceShelf';
 import Link from 'next/link';
 import { CAT_INFO } from '@/lib/report-categories';
 import { PRODUCT_PAGES } from '@/lib/product-pages';
@@ -18,9 +19,11 @@ export const metadata = {
 };
 
 const GROUPS = [
-  { key: 'people', title: '내 사업과 동업을 고민할 때', sub: '업종, 수익, 계약 조건과 역할 분담', names: ['대표 사주', '협정·궁합 사주'] },
-  { key: 'company', title: '계약과 확장 시기를 볼 때', sub: '이번 달 일정부터 회사의 10년 흐름까지', names: ['사업운 캘린더 · 이달', '사업운 캘린더 · 연간', '회사 대운', '자리 사주'] },
-  { key: 'date', title: '입찰과 발주처를 살필 때', sub: '투찰 시기와 발주처 한 곳 또는 전체 비교', names: ['투찰 택일 사주', '후보 날짜 비교', '발주처 사주', '발주처 프리미엄 패스'] },
+  { key: 'owner', title: '대표 사주', sub: '대표 한 명의 네 가지 운과 확장 풀이', names: ['대표 사주'] },
+  { key: 'people', title: '개별 풀이 · 동업과 협정', sub: '상대방 정보까지 넣는 궁합', names: ['협정·궁합 사주'] },
+  { key: 'company', title: '개별 풀이 · 회사와 일정', sub: '캘린더, 회사 대운, 자리 사주', names: ['사업운 캘린더 · 이달', '사업운 캘린더 · 연간', '회사 대운', '자리 사주'] },
+  { key: 'date', title: '개별 풀이 · 입찰과 발주처', sub: '투찰 택일, 후보 날짜, 발주처 한 곳', names: ['투찰 택일 사주', '후보 날짜 비교', '발주처 사주'] },
+  { key: 'pass', title: '발주처 전용 패스', sub: '핵심 발주처 전체 상세 풀이', names: ['발주처 프리미엄 패스'] },
 ];
 
 const PRODUCTS = [
@@ -45,6 +48,7 @@ export default function Pricing() {
     <Link className="guide-start" href={CARD_START.href}>{CARD_START.label} →</Link>
     <nav className="help-jumps" aria-label="이용안내 바로가기"><a href="#steps">이용 순서</a><a href="#free-paid">무료·유료 차이</a><a href="#prices">상품별 요금</a><a href="#reopen">구매 후 다시 보기</a><a href="#help">문의·환불</a></nav>
 
+    <ServiceShelf />
     <section className="support-card" id="steps" aria-labelledby="steps-title">
       <h2 id="steps-title">처음이라면 이 순서대로</h2>
       <p className="support-caption">‘내 대표 카드 무료로 뽑기’를 기준으로 안내합니다.</p>
@@ -75,6 +79,7 @@ export default function Pricing() {
       <nav className="guide-groups" aria-label="상황별 상품">{GROUPS.map(g => <a key={g.key} href={`#prices-${g.key}`}><b>{g.title}</b><span>{g.sub}</span></a>)}</nav>
       {GROUPS.map(g => (
         <div key={g.key} id={`prices-${g.key}`} className="guide-group">
+          {g.key === 'people' && <div id="single-products" className="single-products">아래 개별 풀이는 선택한 상품 한 건당 {won(CAT_INFO.gunghap.price)}입니다.</div>}
           <h3>{g.title}</h3>
           <dl className="guide-price-list">{PRODUCTS.filter(p => g.names.includes(p.name)).map(p => {
             const sample = PRODUCT_PAGES.find(item => `/product/${item.slug}` === p.href || item.href === p.href);

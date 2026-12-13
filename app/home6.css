@@ -271,3 +271,25 @@
   .h6-challenge .ft-coin { animation:ft-flip 2.2s 2 ease-in-out; }
   .h6-challenge:hover .ft-coin { animation:ft-flip .65s 1 ease-in-out; }
 }
+
+/* 같은 성격의 내용을 한 섹션으로 묶고 각 시작점을 표시한다. */
+.home6 .home-index { display:flex; gap:var(--krds-gap-2); justify-content:center; padding:var(--krds-padding-5) var(--krds-padding-3); background:var(--tiger-paper); }
+html body .shell .home6 .home-index a,.home6 .home-tag {
+  display:inline-flex; align-items:center; justify-content:center;
+  font:var(--krds-mobile-font-size-body-small)/1.4 var(--tiger-type);
+  background:var(--krds-color-light-secondary-10); color:var(--tiger-blue);
+  padding:var(--krds-padding-2) var(--krds-padding-4); border-radius:var(--krds-radius-xlarge1);
+}
+.home6 .home-index a { min-height:var(--krds-size-height-7); border:1px solid var(--tiger-rule); }
+html body .shell .home6 .home-index a:last-child { background:var(--tiger-blue); color:var(--tiger-paper); border-color:var(--tiger-blue); }
+.home6 .home-tag { margin-bottom:var(--krds-gap-4); }
+.home6 main > :is(.h6-sec,.h6-day) {
+  margin-block:var(--krds-gap-5); border:1px solid var(--tiger-rule); border-radius:var(--krds-radius-xlarge1);
+  background:var(--krds-color-light-gray-0);
+}
+.home6 main > .h6-sec.h6-gray { background:var(--tiger-paper); }
+.home6 main > .h6-sec .h6-h { scroll-margin-top:var(--krds-number-16); }
+.home6 main > .h6-day .h6-h { margin:0; }
+@media(max-width:899px) {
+  .home6 main > :is(.h6-sec,.h6-day,.service-shelf) { margin-inline:var(--krds-gap-3); padding:var(--krds-padding-5); }
+}

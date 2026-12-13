@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import ServiceShelf from '@/app/_components/ServiceShelf';
 import SiteTop from '@/app/_components/SiteTop';
 import { CARD_START, GROUPS, MINE, type NavItem } from '@/lib/nav';
 import './menu.css';
@@ -28,11 +29,11 @@ export default function MoreClient({ initial }: { initial: { loggedIn: boolean; 
         <header className="menu-heading"><h1>전체 메뉴</h1><p>궁금한 내용에 맞춰 골라보세요. 처음이라면 생년월일로 대표 카드부터 뽑아 보세요.</p></header>
         <Link className="menu-start" href={CARD_START.href}>{CARD_START.label}<span aria-hidden="true">→</span></Link>
         <nav className="menu-jumps" aria-label="분야 바로가기">
+          <a href="#paid-services">유료 서비스</a>
           {GROUPS.map(g => <a key={g.key} href={'#' + g.key}>{g.title}</a>)}
           <a href="#reports">내 리포트</a><a href="#help">이용안내·문의</a>
         </nav>
         <nav className="menu-jumps" aria-label="이용안내와 고객센터 바로가기"><Link href="/pricing">처음 이용안내·요금 →</Link><Link href="/faq">자주 묻는 질문 →</Link><Link href="/contact">문의하기 →</Link><Link href="/refund">환불 안내·요청 방법 →</Link></nav>
-        <p className="menu-note">서비스마다 무료 열람 범위가 다르며, 상세 풀이의 요금은 각 서비스에서 안내합니다.</p>
         <div className="menu-groups">
           {GROUPS.map(g => (
             <section id={g.key} key={g.key} className="menu-group" aria-labelledby={'menu-' + g.key}>
@@ -59,6 +60,7 @@ export default function MoreClient({ initial }: { initial: { loggedIn: boolean; 
             </ul>
           </section>
         </div>
+        <ServiceShelf />
         <footer className="menu-footer"><Link href="/terms">이용약관</Link><Link href="/privacy">개인정보처리방침</Link><Link href="/refund">청약철회·환불</Link><p>명리 기반 참고 정보입니다. 투찰금액 산정 근거가 아닙니다.</p></footer>
       </div>
     </div>
