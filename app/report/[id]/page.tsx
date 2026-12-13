@@ -1,5 +1,8 @@
 'use client';
 import { TigerBusy, TigerScene, TigerLoader, ReadingMeter } from '@/app/_components/TigerMotion';
+import OwnerShortcuts from '@/app/_components/OwnerShortcuts';
+import DecisionCalendar from '@/app/_components/DecisionCalendar';
+import type { DecisionMonths } from '@/lib/decision-months';
 import QuotePractice from '@/app/_components/QuotePractice';
 import type { QuoteExample } from '@/lib/quote-example';
 import OwnerRhythm from '@/app/_components/OwnerRhythm';
@@ -36,7 +39,7 @@ import { startPurchase, requestJSON, PurchaseError, PURCHASE_PENDING } from '@/l
 import { paymentReturnState, PAYMENT_RETURN_COPY } from '@/lib/payment-status';
 
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
-type Result = { quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
+type Result = { months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
 
 export default function ReportView({ params }: { params: { id: string } }) {
   useEffect(() => { preloadKcp(); }, []);
@@ -127,10 +130,10 @@ export default function ReportView({ params }: { params: { id: string } }) {
     <div className="app">
       <SiteTop />
       <div className="hero"><h1>{catInfo ? catInfo.name : '사주 리포트'}</h1>
-        <p><Link href="/vault" style={{ color: 'var(--navy)', textDecoration: 'underline' }}>← 보관함</Link></p></div>
+        <p className="no-print"><Link href="/vault" style={{ color: 'var(--navy)', textDecoration: 'underline' }}>← 보관함</Link></p></div>
       <div className="wrap">
         {err && !modal && <div className="errbox" role="alert">{err}</div>}
-        {(payNote || (checking && !res)) && <div id="purchase-status" className={'purchase-notice ' + (payNote?.kind ?? '')} role="status">
+        {(payNote || (checking && !res)) && <div id="purchase-status" className={'purchase-notice no-print ' + (payNote?.kind ?? '')} role="status">
           {checking ? <TigerBusy>확인 중</TigerBusy> : payNote?.kind === 'ok' && <TigerScene mood="celebrate" />}
           <h2>{checking ? '리포트 열람 상태를 확인하고 있습니다' : payNote?.kind === 'ok' ? '구매한 리포트 다시 보기' : payNote?.kind === 'stuck' ? PAYMENT_RETURN_COPY.pending.title : payNote?.kind === 'cancel' ? PAYMENT_RETURN_COPY.cancelled.title : PAYMENT_RETURN_COPY.failed.title}</h2>
           <p>{payNote?.text}</p>
@@ -145,6 +148,8 @@ export default function ReportView({ params }: { params: { id: string } }) {
         {res && answer && <OwnerAnswer preview={answer} focus={res.focus} />}
         {res && (
           <div className="rcols" id="rep">
+            {res.months && <OwnerShortcuts sections={res.sections} setExpanded={setExpanded} />}
+            {res.months && <DecisionCalendar key={res.reportId} months={res.months} focus={res.focus?.id} />}
             <div className="rleft">
             {res.hero && (
               <div className="rhero">
@@ -176,7 +181,6 @@ export default function ReportView({ params }: { params: { id: string } }) {
                 </div>
               ); })()}
             {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">{answer ? '유료 리포트 구성 보기 ↓' : '상세 리포트 예시 보기 ↓'}</a>}
-            <div className="print-only pfoot" style={{ display: 'none' }}>낙찰사주 · 사주·투찰 택일 리포트 · 명리 기반 참고 정보</div>
             {readingOrder(res.sections, level).map(({ sec, i, access, first, last, count }) => {
               const rank = RANK[sec.tier] ?? 2;
               const open = rank <= level && !!sec.html;
@@ -243,6 +247,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z" /></svg>
               PDF로 내보내기 · 저장
             </button>
+            <div className="print-only pfoot" style={{ display: 'none' }}>낙찰사주 · {catInfo?.name ?? '사주 리포트'} · 명리 기반 참고 정보</div>
             {offerPurchase && <div className="no-print" style={{ textAlign: 'center', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginTop: 6 }}>상품을 열면 잠긴 섹션까지 담아 PDF로 저장됩니다</div>}
             </div>
           </div>

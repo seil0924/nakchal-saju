@@ -3,6 +3,7 @@ import 'server-only';
 import { BID_CHECK, CEO_ROLE_FOCUS, entryQuestion, type Focus } from './reading-focus';
 import { bidCheckReading } from './bid-check';
 import { cleanJourney, type Journey } from './funnel';
+import { decisionMonths, type DecisionMonths } from './decision-months';
 import { quoteExample, type QuoteExample } from './quote-example';
 import { ownerCycle, type OwnerCycle } from './owner-cycle';
 import { chartFromBirth, compute, todayPillar, sajuYearOf, sajeong, wonguk, seunOf, type Chart, type Pillar, type Seun } from './engine';
@@ -52,6 +53,7 @@ function dateChart(v?: string | null): Chart | null {
 export type ReportResult = {
   rhythm?: OwnerCycle;
   quote?: QuoteExample;
+  months?: DecisionMonths;
   focus: Focus | null;
   journey: Journey | null;
   title: string;
@@ -185,6 +187,6 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const focus = focusBase ? { ...focusBase, ...(bid && { answer: bid.answer }), open: sections.some(sec => sec.mk === focusBase.mk && !!sec.html) } : null;
   const quote = input.cat === 'daepyo' && level >= 2 && sections.some(sec => sec.mk === '財' && sec.html)
     ? quoteExample(c) : undefined;
-  return { ...(quote && { quote }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
+  return { ...(quote && { quote, months:decisionMonths(c,now) }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
     selYear, seun: { hanja: seunSelf.hanja, rel: seunSelf.rel, tilt: seunSelf.tilt } };
 }

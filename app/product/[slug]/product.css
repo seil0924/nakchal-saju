@@ -33,3 +33,13 @@
 .product-page .sample-choice-name { flex-wrap:wrap; text-wrap:balance; }
 .product-page .sample-choices a { min-width:0; overflow-wrap:anywhere; }
 .product-page .product-text-link { display:inline-flex; align-items:center; min-height:var(--krds-size-height-7); }
+
+.topic-demo { margin-bottom:var(--krds-gap-5); border-block:1px solid var(--tiger-rule); }
+.topic-demo summary { cursor:pointer; padding:var(--krds-padding-5) 0; color:var(--tiger-blue); font:var(--krds-mobile-font-size-body-large)/1.5 var(--tiger-type); }
+.topic-demo[open] { padding-bottom:var(--krds-padding-5); }
+.topic-demo > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--krds-gap-3); margin:var(--krds-gap-4) 0; }
+.topic-demo article { padding:var(--krds-padding-5); background:var(--tiger-paper); border:1px solid var(--tiger-rule); border-radius:var(--krds-radius-large1); }
+.topic-demo article span { color:var(--tiger-blue); font-weight:700; }
+.topic-demo article h3 { margin:var(--krds-gap-2) 0; font:var(--krds-mobile-font-size-heading-small)/1.4 var(--tiger-type); }
+.topic-demo p { margin:0; }
+@media(max-width:560px) { .topic-demo > div { grid-template-columns:1fr; } }

@@ -28,7 +28,7 @@ const GROUPS = [
 
 const PRODUCTS = [
   { name: '투찰 택일 사주', price: CAT_INFO.sajeong.price, href: '/product/taekil', desc: '무료 7일에 나머지 23일을 더한 30일 전체 명리 흐름, 길일 날짜와 길일별 시진(시간대).' },
-  { name: '대표 사주', price: CAT_INFO.daepyo.price, href: '/product/daepyo', desc: '사업운·금전운·계약운·동업운을 한 리포트로. 업종과 첫 상품, 견적·정산·검수 조건, 동업자와 나눌 대화까지 봅니다.' },
+  { name: '대표 사주', price: CAT_INFO.daepyo.price, href: '/product/daepyo', desc: '사업운·금전운·계약운·동업운과 3년 확장 풀이. 열두 달 사업 수첩과 견적 계산표를 포함합니다.' },
   { name: '발주처 사주', price: CAT_INFO.balju.price, href: '/reading?cat=balju', desc: '선택한 발주처 한 곳과의 관계, 거래 시나리오와 연도별 풀이. 패스 보유자는 포함 여부를 먼저 확인하세요.' },
   { name: '발주처 프리미엄 패스', price: PRICE_BALJU_PASS, href: '/balju', desc: '발주처 기본 점수·기관 특성은 무료. 패스를 구매하면 모든 발주처의 상세 풀이(삼계·시나리오·주의신호·연도별 흐름)를 열람할 수 있습니다.' },
   { name: '협정·궁합 사주', price: CAT_INFO.gunghap.price, href: '/product/gunghap', desc: '동업·협정 상대와의 성향, 지분·역할·결정권을 나눌 때 참고할 풀이.' },

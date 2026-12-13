@@ -84,6 +84,7 @@ async function scenario(route,mode,index) {
     let free=(await request('/api/report',input)).data;
     check('테스트 메모리 저장소 격리',()=>assert(/^r[0-9a-f-]+$/.test(free.reportId),'Not a memory report; refusing payment test'));
     check('무료 결과 생성·유료 잠금',()=>{assert.equal(free.level,0);assert(free.sections.length>0);if(route.cat!=='balju')assert(free.sections.some(s=>!s.html),'No paid section to buy');});
+    check('무료 결과에 유료 사업 수첩 미포함',()=>assert.equal(free.months,undefined));
     check('유입 질문·여정 보존',()=>{assert.deepEqual(free.journey,j);if(input.focusId)assert.equal(free.focus.id,input.focusId);});
     if(mode===1) {
       const firstId=free.reportId; input.birth='1988-02-29';input.cal='solar';
@@ -115,6 +116,14 @@ async function scenario(route,mode,index) {
     // Repeat confirmation must not create a second purchase or lose the first one.
     await request('/api/payment/mock-confirm',{paymentId:order.paymentId});
     const paid=(await request('/api/report/paid'+suffix)).data;
+    check('대표 사주 구매자에게만 열두 달과 네 가지 주제 제공',()=>{
+      if(route.cat!=='daepyo') return assert.equal(paid.months,undefined);
+      assert.equal(paid.months.length,12);
+      assert.equal(new Set(paid.months.map(m=>m.term)).size,12);
+      for(const month of paid.months) {
+        for(const topic of ['business','money','contract','partner']) assert(month.actions[topic]?.trim());
+      }
+    });
     check('결제 완료 후 본문 확장', () => {
       assert.equal(paid.level, 2);
       if (route.cat === 'balju') {
@@ -145,6 +154,13 @@ async function scenario(route,mode,index) {
       check('다른 기기에서 정확히 구매 건 1개 복구',()=>{assert.equal(found.reports.length,1);assert.equal(found.reports[0].id,free.reportId);assert.equal(found.reports[0].token,free.token);});
     }
     const restored=(await request('/api/report/get'+suffix)).data;
+    if(route.cat==='daepyo') check('재열람 시 사업 수첩 유지',()=>{
+      assert.equal(restored.months.length,12);
+      // 절기 경계를 지나는 검사에서도 두 응답에 공통으로 있는 달의 풀이를 대조한다.
+      const common=restored.months.filter(m=>paid.months.some(p=>p.from===m.from));
+      assert(common.length>=11);
+      for(const month of common) assert.deepEqual(month,paid.months.find(p=>p.from===month.from));
+    });
     check('재열람 시 구매 권한·질문 유지',()=>{assert.equal(restored.level,2);assert.deepEqual(restored.focus,paid.focus);});
     await page(`/report/${free.reportId}`);
   } catch(e) {result.status='fail';result.error=e.message;}

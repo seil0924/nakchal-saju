@@ -20,7 +20,7 @@ export default function QuotePractice({ example }: { example:QuoteExample }) {
     return !/^\d+$/.test(value) || value.length > (unit === '원' ? 11 : 4) || (key === 'hours' && !Number(value));
   });
   const result = invalid ? null : compareQuote({ fee:Number(input.fee), cost:Number(input.cost), hours:Number(input.hours), extra:Number(input.extra) });
-  return <section className="quote-practice" aria-labelledby={id}>
+  return <section id="quote-practice" tabIndex={-1} className="quote-practice" aria-labelledby={id}>
     <span>금전운 적용 예시 · {example.group}</span>
     <h3 id={id}>추가 작업까지 하면 시간당 얼마가 남을까요?</h3>
     <p><b>가상 거래 · {example.job}</b><br/>{example.notes}</p>

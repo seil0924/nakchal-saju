@@ -5,7 +5,7 @@ import './service-shelf.css';
 
 const options = [
   { name: '대표 사주', unit: '대표 한 명 · 리포트 한 건', price: PRICE_OWNER, mood: 'read',
-    text: '사업운·금전운·계약운·동업운과 3년 확장 풀이를 함께 읽어요.',
+    text: '사업운·금전운·계약운·동업운에 열두 달 비교와 견적 계산표까지 담았어요.',
     note: '상대방과의 궁합은 별도 상품이에요.', href: '/product/daepyo#owner-topics', action: '네 가지 주제 살펴보기' },
   { name: '개별 풀이', unit: '선택한 상품 한 건', price: PRICE_FULL, mood: 'match',
     text: '동업 궁합, 회사 대운, 투찰 택일, 사업운 캘린더 중 필요한 상품을 골라요.',

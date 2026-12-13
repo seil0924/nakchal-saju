@@ -29,7 +29,7 @@ export default function PaidReadingPreview({ preview, onOpen, busy = false, jour
       <blockquote>{preview.excerpt}</blockquote>
     </div>}
     <h3 className="prp-next-title">구매하면 추가로 읽는 내용</h3>
-    <ul>{preview.next.map(item => <li key={item}>{item}</li>)}</ul>
+    <ul>{preview.cat==='daepyo' && <li>열두 달 사업 수첩 · 내 일정으로 찾고 두 달을 비교하는 풀이</li>}{preview.next.map(item => <li key={item}>{item}</li>)}</ul>
     <button type="button" className="prp-open" aria-label={`구매 내용 확인 · ${won(product.price)} · ${action}`} onClick={onOpen} disabled={busy}>
       {busy && <TigerGlyph />}
       구매 내용 확인 · {won(product.price)}

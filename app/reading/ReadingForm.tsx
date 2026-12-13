@@ -2,6 +2,9 @@
 import { TigerGlyph, TigerScene, TigerLoader, ReadingMeter, LuckyCoin } from '@/app/_components/TigerMotion';
 import BirthCity from '@/app/_components/BirthCity';
 import { koreaCity } from '@/lib/korea-city';
+import OwnerShortcuts from '@/app/_components/OwnerShortcuts';
+import DecisionCalendar from '@/app/_components/DecisionCalendar';
+import type { DecisionMonths } from '@/lib/decision-months';
 import QuotePractice from '@/app/_components/QuotePractice';
 import type { QuoteExample } from '@/lib/quote-example';
 import OwnerRhythm from '@/app/_components/OwnerRhythm';
@@ -60,7 +63,7 @@ import { reportShareText, shareLink } from '@/lib/share-client';
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
 type Gauge = { dir: string; band: [string, string]; pos: number; precise?: string };
 type Hero = { score: number; big?: string; unit?: string; label: string; headline: string; sub: string; up: boolean };
-type Result = { quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
+type Result = { months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
 
 const BID_TYPES = ['관급 공사', '민간 공사', '용역', '물품·구매', '아직 미정'];
 const currentYear = Number(kstYmd().slice(0, 4));
@@ -608,7 +611,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         <ol className="rd-steps" aria-label="무료 풀이 진행 순서">
           {['정보 입력', '내용 확인', '무료 결과'].map((label, i) => <li key={label} aria-current={(res ? 2 : confirm || prog ? 1 : 0) === i ? 'step' : undefined}>{(res ? 2 : confirm || prog ? 1 : 0) === i ? <TigerGlyph /> : (res ? 2 : confirm || prog ? 1 : 0) > i ? <LuckyCoin /> : <span>{i + 1}</span>}{label}</li>)}
         </ol>
-        {purchased && res && <div className="purchase-notice" id="purchase-success" role="status"><TigerScene mood="celebrate" /><h2>구매한 풀이가 열렸습니다</h2><p>{catInfo?.name ?? '구매한 리포트'} · 다음에도 보관함에서 다시 열 수 있습니다. 다른 기기에서는 결제할 때 입력한 성함과 번호로 찾아주세요.</p><div className="purchase-actions"><Link href={`/report/${res.reportId}?t=${encodeURIComponent(tokParam(res.reportId))}`}>구매한 리포트 보기</Link><Link href="/vault">보관함으로</Link><Link href="/find">다른 기기에서 찾기</Link></div></div>}
+        {purchased && res && <div className="purchase-notice no-print" id="purchase-success" role="status"><TigerScene mood="celebrate" /><h2>구매한 풀이가 열렸습니다</h2><p>{catInfo?.name ?? '구매한 리포트'} · 다음에도 보관함에서 다시 열 수 있습니다. 다른 기기에서는 결제할 때 입력한 성함과 번호로 찾아주세요.</p><div className="purchase-actions"><Link href={`/report/${res.reportId}?t=${encodeURIComponent(tokParam(res.reportId))}`}>구매한 리포트 보기</Link><Link href="/vault">보관함으로</Link><Link href="/find">다른 기기에서 찾기</Link></div></div>}
         {err && !modal && <div id="rd-request-error" className="errbox" role="alert" tabIndex={-1}>{err}</div>}
         {!res && !confirm && !prog && (<>
         {/* 0. 컨셉 훅: 카테고리별 몰입 배너 */}
@@ -893,15 +896,18 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <p>{f.name} · {displayBirth(f.birth, f.cal, f.leap)}</p>
           {answer && <OwnerAnswer preview={answer} focus={res.focus} />}
           {!answer && firstReadable && <p className="rd-result-first">먼저 읽을 풀이 <strong>{firstReadable.title}</strong></p>}
+          {level > 0 && <p className="rd-help">새로 입력하면 별도 리포트가 만들어집니다. 구매한 풀이는 보관함에서 다시 열 수 있어요.</p>}
           <div className="rd-result-actions no-print">
             {firstReadable && <button type="button" className="rd-result-primary" onClick={() => goToSection(firstReadable.index)}>{answer ? '무료 본문 읽기' : '첫 풀이 읽기'}</button>}
-            <button type="button" onClick={editInput}>입력 내용 수정</button>
+            <button type="button" onClick={editInput}>{level > 0 ? '새 풀이 시작' : '입력 내용 수정'}</button>
             <Link href="/vault">내 리포트 보관함</Link>
           </div>
           <p className="rd-help">{savedResult ? '이 기기의 보관함에 저장했습니다.' : '결과 링크를 복사해 두면 다시 열어볼 수 있습니다.'}</p>
         </section>}
         {res && (
           <div id="rep" className="rcols" style={{ marginTop: 6 }}>
+            {res.months && <OwnerShortcuts sections={res.sections} setExpanded={setExpanded} />}
+            {res.months && <DecisionCalendar key={res.reportId} months={res.months} focus={res.focus?.id} />}
             <div className="rleft">
             {/* 결론(오늘 넣어도 되나)을 맨 앞으로, 명리 원국은 그 아래로 */}
             {res.hero && (
@@ -1030,7 +1036,9 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             </button>)}
             <SupportLinks reportId={res.reportId} />
             <TrustStrip />
-            <div className="disc">만세력·십성·오행 상성으로 산출한 명리 기반 참고 정보입니다.<br />실제 투찰금액 산정의 근거로 사용할 수 없습니다.</div>
+            <div className="disc">{cat === 'daepyo'
+              ? '대표 사주는 명리 기반 참고 풀이입니다. 실제 사업 판단에는 계약 조건과 자금 사정을 함께 확인하세요.'
+              : <>만세력·십성·오행 상성으로 산출한 명리 기반 참고 정보입니다.<br />실제 투찰금액 산정의 근거로 사용할 수 없습니다.</>}</div>
             </div>
           </div>
         )}

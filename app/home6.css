@@ -193,7 +193,8 @@
 }
 @media(max-width:899px) {
   .tiger-poster {
-    --home-chrome: 300px;
+    --home-chrome: max(300px, calc(140px + 16rem));
+    --min-poster:clamp(100px,calc(276px - 12rem),156px);
     max-width:clamp(var(--min-poster,156px),calc((100svh - var(--home-chrome) - var(--language-bar,0px) - env(safe-area-inset-bottom,0px)) * 382 / 740),382px);
   }
   .lang-nudge ~ main { --language-bar:44px; }
@@ -303,7 +304,7 @@ html body .shell .home6 .home-index a:last-child { background:var(--tiger-blue);
 @media (max-width:549px) and (max-height:610px) {
   .home6 .bc .tiger-start .tiger-poster {
     --min-poster:100px;
-    --home-chrome:268px;
+    --home-chrome:max(268px,calc(108px + 16rem));
   }
   .home6 .tiger-controls { gap:var(--krds-gap-2); }
   .home6 .tiger-pick select,.home6 .bc .tiger-controls .tiger-go { min-height:var(--krds-size-height-7); }
@@ -313,4 +314,29 @@ html body .shell .home6 .home-index a:last-child { background:var(--tiger-blue);
 @media(max-width:430px), (min-width:900px) and (max-width:1100px) {
   .h6-faces a { flex-direction:column; justify-content:flex-start; text-align:center; gap:var(--krds-gap-2); padding:var(--krds-padding-4) var(--krds-padding-3); }
   .h6-faces span { width:100%; }
+}
+
+/* 화면 너비가 같아도 글자 확대에 따라 실제 표시할 수 있는 글자 수는 다르다. */
+.home6 .h6-top { container:home-header / inline-size; }
+.home6 .tiger-pick { container:home-choice / inline-size; }
+@media(max-width:549px) { .home6 .tiger-controls { container:home-start / inline-size; } }
+@container home-header (max-width:32rem) {
+  .home6 .h6-top .h6-challenge .ft-coin { display:none; }
+  .home6 .h6-top .h6-challenge { margin-right:0; text-align:center; text-wrap:balance; font-size:var(--krds-mobile-font-size-body-small); }
+  html body .shell .home6 .h6-top .h6-brand { font-size:var(--krds-mobile-font-size-heading-medium) !important; gap:var(--krds-gap-1); }
+}
+@container home-header (max-width:22rem) {
+  .home6 .h6-top .h6-brand .brandmark { display:none; }
+}
+@container home-choice (max-width:29rem) {
+  .home6 .tiger-pick select { font-size:var(--krds-mobile-font-size-body-medium); }
+}
+@container home-choice (max-width:24rem) {
+  .home6 .tiger-pick select { font-size:var(--krds-mobile-font-size-body-small); padding-inline:var(--krds-padding-3) var(--krds-padding-8); }
+}
+@container home-choice (max-width:19rem) {
+  .home6 .tiger-pick select { font-size:var(--krds-mobile-font-size-body-xsmall); }
+}
+@container home-start (max-width:25rem) {
+  .home6 .bc .tiger-controls .tiger-go { font-size:var(--krds-mobile-font-size-heading-small); padding-inline:var(--krds-padding-2); gap:var(--krds-gap-2); }
 }

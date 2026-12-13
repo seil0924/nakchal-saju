@@ -136,6 +136,8 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   const [res, setRes] = useState<Card | null>(null);
   const [choice, setChoice] = useState('');
   const topic = Number(choice);
+  const [firstTopic, setFirstTopic] = useState<number | null>(null);
+  const offer = subjects[firstTopic ?? topic];
   const [sample, setSample] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const entry = useRef<HTMLDialogElement>(null);
@@ -178,7 +180,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
       if (id !== request.current) return;
       entry.current?.close();
       setEditing(null);
-      setExpanded(false); setSample(example); setResultId(id); setRes(j);
+      setFirstTopic(null); setExpanded(false); setSample(example); setResultId(id); setRes(j);
       if (example) return;
       gaEvent('card_generate', { place, who, boss_type: j.boss.name, twin_level: j.twin.level });
       if (!remember) return;
@@ -215,12 +217,12 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   const journey = useEntryJourney('home', res && !sample ? [submitted.birth, submitted.cal, submitted.leap, submitted.time, submitted.gender, submitted.city].join('|') : null);
   // 생년월일은 주소에 싣지 않는다. 누르는 순간 이 탭에만 적어 두고 표시(bp=1)만 붙인다(lib/birth-pass).
   const reportLink = (q: string) => res ? '/reading?' + new URLSearchParams({ cat: 'daepyo', bp: '1', from: 'home', q, ...(journey ? { j: journey.id } : {}) }).toString() : '';
-  const bridge = reportLink(subjects[topic].focus);
+  const bridge = reportLink(offer.focus);
   const carry = () => passBirth({ ...f, skipSave: remember ? undefined : true, other: who === 'boss' ? true : undefined });
   const onContinue = () => {
     carry();
     trackFunnel(journey, 'bridge_click');
-    gaEvent('card_bridge', { place, who, topic: subjects[topic].focus });
+    gaEvent('card_bridge', { place, who, topic: offer.focus });
   };
   const enc = encodeURIComponent;
   const boss = who === 'boss';
@@ -386,7 +388,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           </div>
           <div className="tiger-pick">
           <select value={choice} aria-label="궁금한 운세 선택" onChange={e => setChoice(e.target.value)}>
-            <option value="">사업운 · 금전운 · 계약운 · 동업운</option>
+            <option value="">사업운·금전운·계약운·동업운</option>
             {subjects.map((x,i) => <option key={x.focus} value={i}>{x.title}</option>)}
           </select>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" stroke="currentColor" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -417,7 +419,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
             <div className="tiger-story">
               <div className="tiger-panel">
                 <div className="tiger-tabs" role="group" aria-label="궁금한 주제">
-                  {subjects.map((t,i) => <button type="button" key={t.focus} aria-pressed={topic === i} onClick={() => {setChoice(String(i)); setExpanded(false);}}>{t.title}</button>)}
+                  {subjects.map((t,i) => <button type="button" key={t.focus} aria-pressed={topic === i} onClick={() => {setFirstTopic(null); setChoice(String(i)); setExpanded(false);}}>{t.title}</button>)}
                 </div>
                 <div className="tiger-flower">✿　{sample ? '예시' : '무료 기본 풀이'}</div>
                 <div aria-live="polite"><h3 key={topic}>{current.question}</h3><p>{current.body}</p></div>
@@ -519,8 +521,13 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           <div className="tiger-offers">
             <section id={birthId + '-offer'} className="tiger-next" aria-label="대표 사주 유료 리포트">
               <div><span>선택 구매 · 유료 리포트</span><strong>{CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원 · 1회</strong></div>
-              <b><LuckyCoin />{subjects[topic].next}</b>
-              <p>사업운·금전운·계약운·동업운 네 주제의 적용 사례를 모두 담았어요.</p>
+              <label className="offer-topic">먼저 읽을 주제
+                <select value={firstTopic ?? topic} onChange={e => setFirstTopic(Number(e.target.value))}>
+                  {subjects.map((item,i) => <option key={item.focus} value={i}>{item.title}</option>)}
+                </select>
+              </label>
+              <b aria-live="polite"><LuckyCoin />{offer.next}</b>
+              <p>어떤 주제로 시작해도 네 가지 운세와 열두 달 사업 수첩, 견적 계산표가 모두 포함돼요.</p>
               <Link className="tiger-follow" href={bridge} onClick={onContinue}>내 리포트 구성과 예시 보기 →</Link>
               <small>예시 확인만으로 결제되지 않아요.</small>
             </section>

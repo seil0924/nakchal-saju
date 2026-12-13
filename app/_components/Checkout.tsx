@@ -62,7 +62,8 @@ export default function Checkout(p: Props) {
         {owner ? <details>
           <summary>포함된 상세 사례 보기</summary>
           {includes}
-          <p>다른 사람과의 궁합, 회사 사주, 날짜별 캘린더는 별도 상품입니다.</p>
+          <p>열두 달 사업 수첩과 견적 계산표도 포함됩니다. 사업 수첩은 조회일이 속한 절기월부터 열두 달을 비교합니다.</p>
+          <p>상대와의 궁합, 회사 사주, 일별·연간 캘린더는 별도 상품입니다.</p>
         </details> : includes}
         <div className="checkout-total"><span>이번 결제 금액 · 부가세 포함</span><strong>{won(p.price)}</strong></div>
         <small>한 번 결제 · 자동 갱신 없음</small>

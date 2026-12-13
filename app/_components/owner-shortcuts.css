@@ -1,0 +1,13 @@
+.owner-shortcuts {
+  grid-column:1/-1; margin-top:var(--krds-gap-5); padding:var(--krds-padding-5);
+  border-radius:var(--krds-radius-xlarge1); background:var(--tiger-blue); container-type:inline-size;
+}
+.app .owner-shortcuts h2 { margin:0 0 var(--krds-gap-4); color:white; font:var(--krds-mobile-font-size-heading-medium)/1.4 var(--tiger-type); }
+.owner-shortcuts > div { display:grid; gap:var(--krds-gap-2); grid-template-columns:repeat(3,minmax(0,1fr)); }
+.app .owner-shortcuts > .owner-tool-links { margin-top:var(--krds-gap-3); grid-template-columns:repeat(2,minmax(0,1fr)); }
+.app .owner-shortcuts :is(button,a) { display:flex; justify-content:center; align-items:center; text-align:center; cursor:pointer; min-height:var(--krds-size-height-7); padding:var(--krds-padding-2) var(--krds-padding-1); background:var(--tiger-paper); color:var(--tiger-ink); font:var(--krds-mobile-font-size-body-medium)/1.5 var(--tiger-type); word-break:keep-all; border:none; border-radius:var(--krds-radius-medium2); text-decoration:none; }
+.app .owner-shortcuts .owner-tool-links :is(a,button) { background:var(--tiger-gold); color:var(--tiger-blue); }
+.app .owner-shortcuts :is(button,a):focus-visible { outline:3px solid white; outline-offset:1px; }
+@container (max-width:279px) { .app .owner-shortcuts :is(button,a) { font-size:var(--krds-mobile-font-size-body-small); } }
+@container (min-width:570px) { .owner-shortcuts > div { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+.app #quote-practice { scroll-margin-top:var(--krds-gap-5); }
