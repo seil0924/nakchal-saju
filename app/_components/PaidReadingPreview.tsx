@@ -1,40 +1,52 @@
 'use client';
-import { TigerGlyph } from '@/app/_components/TigerMotion';
 import FunnelObserver from './FunnelObserver';
 import type { Journey } from '@/lib/funnel';
 import { useId } from 'react';
 import type { PaidPreview } from '@/lib/paid-preview';
-import { CAT_INFO } from '@/lib/report-categories';
+import { CAT_INFO, type CatKey } from '@/lib/report-categories';
+import { purchaseGuide } from '@/lib/purchase-guide';
 import { won } from '@/lib/constants';
+import './purchase-guide.css';
 
-export default function PaidReadingPreview({ preview, onOpen, busy = false, journey, admin, excerptShown = false }: {
-  journey?: Journey | null; admin?: boolean; excerptShown?: boolean;
-  preview: PaidPreview; onOpen: () => void; busy?: boolean;
+export default function PaidReadingPreview({ preview, question, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
+  journey?: Journey | null; admin?: boolean; excerptShown?: boolean; hasFree?: boolean;
+  question?:string; preview?: PaidPreview | null; cat?: CatKey; chapters?:string[]; onOpen:()=>void; busy?:boolean;
 }) {
-  const id = useId();
-  const product = CAT_INFO[preview.cat];
-  const action = preview.action ?? (preview.cat === 'sajeong' ? '30일 날짜와 시간대 전체 보기'
-    : preview.sectionMk === '人' ? '내가 맡을 일과 넘길 일 보기' : '내 적용 방법과 전체 풀이 보기');
-  return <FunnelObserver journey={journey} event="preview_view" admin={admin}><section id="paid-reading-preview" className="paid-reading-preview no-print" aria-labelledby={id}>
-    <p className="prp-eyebrow">선택 구매 · {product.name}</p>
-    <h2 id={id}>{preview.question}</h2>
-    <p className="prp-reason">{preview.reason}</p>
-    {excerptShown ? <details className="prp-excerpt">
-      <summary>앞에서 읽은 예시 다시 보기</summary>
-      <h3>{preview.excerptTitle}</h3>
-      <blockquote>{preview.excerpt}</blockquote>
-    </details> : <div className="prp-excerpt">
-      <span className="prp-label">결제 전 미리보기</span>
-      <h3>{preview.excerptTitle}</h3>
-      <blockquote>{preview.excerpt}</blockquote>
-    </div>}
-    <h3 className="prp-next-title">구매하면 추가로 읽는 내용</h3>
-    <ul>{preview.cat==='daepyo' && <li>열두 달 사업 수첩 · 내 일정으로 찾고 두 달을 비교하는 풀이</li>}{preview.next.map(item => <li key={item}>{item}</li>)}</ul>
-    <button type="button" className="prp-open" aria-label={`구매 내용 확인 · ${won(product.price)} · ${action}`} onClick={onOpen} disabled={busy}>
-      {busy && <TigerGlyph />}
-      구매 내용 확인 · {won(product.price)}
-    </button>
-    <p className="prp-scope">{preview.cat === 'daepyo' ? '사업운·금전운·계약운·동업운 모두 포함 · 1회 결제' : product.name + ' 한 리포트 · 1회 결제'}<br />구매 내용을 확인한 뒤 결제합니다.</p>
-    {preview.cat==='sajeong' && <p className="prp-scope">명리 기준 참고 시간대입니다. 실제 제출은 공고 마감 시각과 참가 조건을 우선합니다.</p>}
-  </section></FunnelObserver>;
+  const id=useId();
+  const key=cat ?? preview?.cat;
+  if(!key) return null;
+  const product=CAT_INFO[key], guide=purchaseGuide[key], price=won(product.price);
+  return <FunnelObserver journey={journey} event="preview_view" admin={admin}>
+    <section id="paid-reading-preview" className="unlock-guide no-print" aria-labelledby={id}>
+      {hasFree && <div className="free-stop"><b>여기까지 무료</b><span>지금까지 읽은 내용은 그대로 남아요.</span></div>}
+      <div className="unlock-box">
+        <div className="unlock-heading chapter-locked">
+          <div><small>유료 리포트 · 선택 구매</small><h2 id={id}>{product.name}</h2></div>
+          <div><strong>{price}</strong><small>1회 결제</small></div>
+        </div>
+        <h3>{question || preview?.question || guide.question}</h3>
+        {preview && key==='daepyo' && <ul className="unlock-points">{preview.next.slice(0,2).map(x=><li key={x}>{x}</li>)}</ul>}
+        <p>{guide.benefit}</p>
+        {preview && !excerptShown && <blockquote><b>무료로 한 대목 읽기</b>{preview.excerpt}</blockquote>}
+        <details>
+          <summary>{preview && excerptShown ? '내 풀이 예시와 추가 내용 보기' : '구매 전에 예시 보기'}</summary>
+          {preview && excerptShown && <blockquote><b>{preview.excerptTitle}</b>{preview.excerpt}</blockquote>}
+          <p><b>활용 예시</b> {guide.sample}</p>
+          {preview && <p>{preview.reason}</p>}
+        </details>
+        {!!chapters.length && <details>
+          <summary>포함된 상세 풀이 {chapters.length}장 보기</summary>
+          <ol>{chapters.map((t,i)=><li key={i}>{t}</li>)}</ol>
+        </details>}
+        {guide.limit && <p className="unlock-limit">{guide.limit}</p>}
+        <div className="unlock-how">
+          <b>어떻게 열리나요?</b>
+          <p>카드 결제가 끝나면 이 리포트에 상세 풀이가 열려요. 나중에는 <a href="/vault">내 리포트</a>에서 다시 읽으세요.</p>
+        </div>
+        <button type="button" className="prp-open rd-purchase-action" onClick={onOpen} disabled={busy}>{price} 구매 내용 확인하기 →</button>
+        <small className="unlock-note">다음 화면에서 확인 후 결제해요. 자동 갱신은 없어요.</small>
+        <a className="unlock-return" href="/find">이미 구매했어요 · 리포트 찾기</a>
+      </div>
+    </section>
+  </FunnelObserver>;
 }

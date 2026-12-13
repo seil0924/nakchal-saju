@@ -3,6 +3,7 @@ import { TigerBusy, TigerScene, TigerLoader, ReadingMeter } from '@/app/_compone
 import OwnerShortcuts from '@/app/_components/OwnerShortcuts';
 import DecisionCalendar from '@/app/_components/DecisionCalendar';
 import type { DecisionMonths } from '@/lib/decision-months';
+import CashRunway from '@/app/_components/CashRunway';
 import QuotePractice from '@/app/_components/QuotePractice';
 import type { QuoteExample } from '@/lib/quote-example';
 import OwnerRhythm from '@/app/_components/OwnerRhythm';
@@ -13,10 +14,9 @@ import ReadingSectionTitle from '@/app/_components/ReadingSectionTitle';
 import ChapterHeading from '@/app/_components/ChapterHeading';
 import OwnerAnswer, { firstAnswer } from '@/app/_components/OwnerAnswer';
 import ReadingFocus from '@/app/_components/ReadingFocus';
-import { BID_CHECK, firstReadingSection, type Focus } from '@/lib/reading-focus';
+import { BID_CHECK, firstReadingSection, purchasedSection, type Focus } from '@/lib/reading-focus';
 import type { Journey } from '@/lib/funnel';
 import { trackFunnel } from '@/lib/funnel-client';
-import { useReadingOffer } from '@/app/_components/useReadingOffer';
 import PaidReadingPreview from '@/app/_components/PaidReadingPreview';
 import type { PaidPreview } from '@/lib/paid-preview';
 import TaekilAccess from '@/app/_components/TaekilAccess';
@@ -65,7 +65,6 @@ export default function ReportView({ params }: { params: { id: string } }) {
   const answer = firstAnswer(res?.purchasePreview, res?.focus);
   const offerPurchase = level < (res?.cat === 'sajeong' ? 1 : 2);
 
-  const sticky = useReadingOffer(res?.reportId, level);
 
   async function load() {
     setChecking(true); setErr('');
@@ -120,7 +119,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
   const [expanded, setExpanded] = useState<number[]>([]);
   useEffect(() => {
     if (!res) return;
-    const first = firstReadingSection(res.sections, res.focus);
+    const first = (level>0 ? purchasedSection : firstReadingSection)(res.sections,res.focus);
     setExpanded(first >= 0 ? [first] : []);
     trackFunnel(res.journey, res.sections.some(s => !s.free && !!s.html) ? 'paid_open' : 'free_result', res.admin);
   }, [res, level]);
@@ -140,7 +139,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
           <div className="purchase-actions">
             {payNote?.kind !== 'ok' && <Link href="/find">구매 기록 확인하기</Link>}
             {payNote?.kind !== 'ok' && <button type="button" disabled={checking} onClick={() => load()}>결제 상태 다시 확인</button>}
-            {payNote?.kind === 'ok' && <button type="button" onClick={() => { const index = res ? firstReadingSection(res.sections, res.focus) : -1; if (index >= 0) setExpanded([index]); document.getElementById(index >= 0 ? 'report-section-' + index : 'rep')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }}>구매한 내용 읽기</button>}
+            {payNote?.kind === 'ok' && <button type="button" onClick={() => { const index = res ? purchasedSection(res.sections, res.focus) : -1; if (index >= 0) setExpanded([index]); document.getElementById(index >= 0 ? 'report-section-' + index : 'rep')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }}>구매한 내용 읽기</button>}
             <Link href="/vault">보관함</Link>{payNote?.kind !== 'ok' && <Link href={supportHref('pay', id)}>결제 문의하기</Link>}
           </div>
         </div>}
@@ -148,7 +147,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
         {res && answer && <OwnerAnswer preview={answer} focus={res.focus} />}
         {res && (
           <div className="rcols" id="rep">
-            {res.months && <OwnerShortcuts sections={res.sections} setExpanded={setExpanded} />}
+            {(res.months || res.sections.some(s=>!!s.html && (s.mk==="伴役" || s.mk==="年一"))) && <OwnerShortcuts sections={res.sections} setExpanded={setExpanded} />}
             {res.months && <DecisionCalendar key={res.reportId} months={res.months} focus={res.focus?.id} />}
             <div className="rleft">
             {res.hero && (
@@ -180,11 +179,20 @@ export default function ReportView({ params }: { params: { id: string } }) {
                   <span>열린 장의 제목을 누르면 펼쳐집니다</span>
                 </div>
               ); })()}
-            {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">{answer ? '유료 리포트 구성 보기 ↓' : '상세 리포트 예시 보기 ↓'}</a>}
+            {!answer && (res.purchasePreview || (catInfo && readingOrder(res.sections,level).some(x=>x.access==='locked'))) && <a className="prp-jump no-print" href="#paid-reading-preview">유료 풀이에 추가되는 내용과 가격 ↓</a>}
             {readingOrder(res.sections, level).map(({ sec, i, access, first, last, count }) => {
               const rank = RANK[sec.tier] ?? 2;
               const open = rank <= level && !!sec.html;
               const locked = rank > level;
+                // 고른 상품은 하나의 구매 안내로 묶는다. 목차만 보내고 본문은 결제 확인 후 읽는다.
+                if (locked && isCatKey(res.cat)) {
+                  if (!first) return null;
+                  const list=readingOrder(res.sections,level);
+                  return <PaidReadingPreview key={i} cat={res.cat} excerptShown={!!answer}
+                    question={res.focus?.open ? undefined : res.focus?.question} hasFree={list.some(x=>x.access==='free')} chapters={list.filter(x=>x.access==='locked').map(x=>x.sec.t)}
+                    journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy || checking}
+                    onOpen={()=>{ setErr(''); setModal(true); }} />;
+                }
               const prod = productOfMk(sec.mk);
               const pPrice = catInfo ? catInfo.price : (prod?.price ?? 0);
               const pName = catInfo ? catInfo.name : (prod?.name ?? '개별 상품');
@@ -202,6 +210,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
                     days={sec.mk === '率' ? (level >= 1 ? 30 : 7) : undefined} onToggle={() => toggleSec(i)} />
                   <div className="bd" id={`report-content-${i}`}>{sec.html && res.focus?.mk === sec.mk && <p className="focus-chapter-question">처음 궁금했던 질문 · {res.focus.question}</p>}{sec.html ? <>
                         <div dangerouslySetInnerHTML={{ __html: sec.html }} />
+                        {sec.mk==='策' && open && <CashRunway key={res.reportId}/>}
                         {sec.mk === '財' && res.quote && <QuotePractice key={res.reportId} example={res.quote} />}
                       </>
                     : !locked ? null : (<div className="teaser"><div className="ttx" dangerouslySetInnerHTML={{ __html: sec.teaser || '상세 리포트를 구매하면 이 장의 전체 내용이 열립니다.' }} />
@@ -210,21 +219,8 @@ export default function ReportView({ params }: { params: { id: string } }) {
                 </Fragment>
               );
             })}
-            {offerPurchase && catInfo && !res.purchasePreview && (
-              <>
-                {/* 분량이 아니라 내용을 말한다. "5장·수십항목"은 아무도 안 궁금하다 —
-                    궁금한 건 "돈 내면 내가 뭘 알게 되냐"다. */}
-                <div className="readyline"><b>{catInfo.name}</b>에 포함된 상세 풀이</div>
-                {catInfo.gives?.length > 0 && (
-                  <ul className="gives lockgives">
-                    {catInfo.gives.map((g: string) => <li key={g}>{g}</li>)}
-                  </ul>
-                )}
-                <button type="button" className="cta chapter-total" onClick={(e) => openModal(e)}>{catInfo.name} 구매 내용 확인<small>{catInfo.lead} · {won(catInfo.price)}</small></button>
-                <div className="ctaassure">1회 결제 · 결제 완료 후 전체 내용이 열립니다</div>
-                <div className="ctapromise">낙찰을 약속하지 않습니다. 정하는 건 대표님입니다.</div>
-              </>
-            )}
+            {res.cat==='balju' && offerPurchase && res.sections.some(s=>s.passLock) &&
+              <PaidReadingPreview cat="balju" busy={busy || checking} onOpen={()=>openModal()} />}
             {level >= 1 && res.sections?.some((s: any) => s.mk === "率") && <div className="unlocked-note">✓ 결제 확인됨 · 오늘부터 30일 투찰 길일과 유리한 시진이 전부 열렸습니다</div>}
             {/* 나도 보기 / CEO 브리지: 공유받은 비소유자에게만 노출(본인 유료 리포트엔 숨김) */}
             {!res.mine && (<>
@@ -239,7 +235,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
             {/* 본인 리포트에서만 후기를 청한다: 공유받은 사람은 아직 써 본 게 아니다 */}
             {res.mine && (
               <p className="no-print" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.7, textAlign: 'center', margin: '16px 0 0' }}>
-                도움이 되셨다면 한 줄 남겨 주세요: <Link href="/review" style={{ color: 'var(--navy)', fontWeight: 'var(--krds-font-weight-bold)' }}>후기 남기기</Link>
+                사용해 본 의견을 들려주세요. <Link href="/review#review-write" style={{ color: 'var(--navy)', fontWeight: 'var(--krds-font-weight-bold)' }}>후기 남기기</Link>
               </p>
             )}
             <SupportLinks reportId={id} />
@@ -255,16 +251,9 @@ export default function ReportView({ params }: { params: { id: string } }) {
         {!res && !err && <TigerLoader label="저장한 리포트를 불러오고 있어요" />}
       </div>
 
-      {res && offerPurchase && catInfo && sticky && !modal && (
-        <button type="button" className="stickycta no-print" onClick={(e) => openModal(e)}>
-          <span className="sl"><b>{bidCheck ? '입찰 점검 구매 확인' : `${catInfo.name} 구매 확인`}</b><em>{bidCheck ? '30일 전체 흐름 · 길일별 시진' : catInfo === CAT_INFO.daepyo ? '사업·금전·계약·동업 · 1회 결제' : '상세 풀이 · 1회 결제'}</em></span>
-          <span className="sr">{won(catInfo.price)} →</span>
-        </button>
-      )}
-
       {modal && <Checkout journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} name={(catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.name ?? '선택한 풀이'}
         price={(catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.price ?? 0} subject={res?.title}
-        details={((bidCheck || answer) && res?.purchasePreview ? res.purchasePreview.next : (catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.gives?.slice(0, 3)) ?? ['선택한 상품의 유료 풀이가 열립니다']}
+        details={((bidCheck || answer) && res?.purchasePreview ? res.purchasePreview.next : (catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.gives) ?? ['선택한 상품의 유료 풀이가 열립니다']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent} busy={busy || checking}
         error={err} recovery={recovery} onPay={() => pay(sku)} onClose={() => setModal(false)} onCheck={() => load()} />}
 

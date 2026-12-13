@@ -23,10 +23,13 @@ import { CAT_INFO } from '@/lib/report-categories';
 import { passBirth } from '@/lib/birth-pass';
 import BidPlanner from '@/app/_components/BidPlanner';
 import type { WinDay } from '@/lib/bid-window';
+import BusinessWeek from './BusinessWeek';
+import type { Brief } from '@/lib/weekly-brief';
 import './boss-card.css';
 
 type Tone = 'go' | 'mid' | 'hold';
 type Card = {
+  brief:Brief; portrait:{title:string;story:string;bridge:string;month:string;basis:string};
   rhythm: OwnerCycle;
   contract: { question: string; body: string; tip: string };
   partner: { question: string; body: string; tip: string };
@@ -78,13 +81,13 @@ async function drawCard(c: Card, total: number, who: Who): Promise<Blob | null> 
   // 저장 시점에 폰트나 그림을 못 읽어도 기본 글꼴로 내용을 남긴다.
   await Promise.allSettled([document.fonts?.load('80px Jua'), document.fonts?.load('700 36px ' + sans), tiger.decode()]);
   const L = 72, inner = W - L * 2;
-  const ink = '#301d10', red = '#b83516', blue = '#103f72';
+  const ink = '#182333', red = '#b83516', blue = '#103f72';
   const text = (str: string, left: number, y: number, size: number, color: string, width = inner, title = false) => {
     x.font = title ? `${size}px ${display}` : `700 ${size}px ${sans}`;
     x.fillStyle = color;
     x.fillText(str, left, y, width);
   };
-  x.fillStyle = '#ffdf76'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#f1f6fb'; x.fillRect(0, 0, W, H);
   text('낙찰사주', L, 105, 56, blue, 320, true);
   text(who === 'boss' ? '우리 대표님의 유형' : '나의 대표 유형', L, 218, 40, red);
   text(c.boss.name, L, 320, 88, ink, 600, true);
@@ -94,7 +97,7 @@ async function drawCard(c: Card, total: number, who: Who): Promise<Blob | null> 
     x.drawImage(tiger, 665, 75, 380, 250); x.restore();
   }
   text(`${c.pills} 일주 · ${c.ilgan.name} 일간 · ${c.ilgan.image}`, L, 397, 34, ink);
-  x.fillStyle = '#fff7e3'; roundRect(x, 40, 444, W - 80, 750, 52); x.fill();
+  x.fillStyle = '#ffffff'; roundRect(x, 40, 444, W - 80, 750, 52); x.fill();
   text(c.boss.one, L + 14, 538, 38, ink, inner - 28);
   text(`거장 ${total}인 중 ${LEVEL[c.twin.level]}`, L + 14, 627, 30, red);
   text(c.twin.name, L + 14, 707, 65, ink, inner - 28, true);
@@ -379,7 +382,10 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
         {(!res || editing) && form}
       </dialog>}
       {!res && (embed ? form : <div className="tiger-start">
-        <img className="tiger-poster" src="/tiger/welcome.webp" alt="복호랑이와 까치" width="382" height="740" />
+        <div className="tiger-greeting">
+          <p>사장님, <br/>오늘 운 어때요?</p>
+          <img className="tiger-poster" src="/tiger/smile.webp" alt="복호랑이와 까치" width="1536" height="1024" fetchPriority="high" />
+        </div>
         <div className="tiger-controls">
           <div className="tiger-intro">
             <span>✿　복호랑이의 사업 사주</span>
@@ -430,6 +436,12 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                   <Pillars values={res.insights.pillars} />
                   <p className="pillar-note">{sample ? '예시 · ' : ''}{res.ilgan.name} 일간 · {res.ilgan.image}</p>
                   <p>{res.insights.basis}</p>
+                  {res.portrait && <>
+                    <h4>✿　{res.portrait.title}</h4>
+                    <p>{res.portrait.story} {res.portrait.bridge}</p>
+                    <p className="pillar-note">{res.portrait.basis}</p>
+                    <p><b>최근 거래를 떠올려 보세요.</b> {res.portrait.month}</p>
+                  </>}
                 </div>
               </div>
               <div className="tiger-actions">
@@ -448,7 +460,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 <div>
                   <a href={`#${birthId}-cycles`}>대운·세운</a>
                   <a href={`#${birthId}-match`}>닮은 사업가</a>
-                  <a href={`#${birthId}-flow`}>입찰 일정</a>
+                  <a href={`#${birthId}-flow`}>주간 운세</a>
                 </div>
                 <a href={`#${birthId}-offer`}>유료 리포트 안내 · {CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원 ↓</a>
               </nav>}
@@ -493,6 +505,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
             )}
             </div>
             <div className="bc-flow" id={`${birthId}-flow`}>
+            {res.brief && <BusinessWeek key={resultId+"-"+topic} days={res.brief} initial={topic} />}
             <p className="bc-k">{boss ? '우리 대표님의 지금 흐름' : '지금 내 흐름'}</p>
             <Link className="bc-row" href={`/today/${enc(res.ilgan.slug)}`}>
               <span><em>오늘 {res.today.label} · 일진 {res.today.ganji}</em><strong className={'t-' + res.today.tone}>{TODAY[res.today.tone]}</strong><small>{res.today.line}{res.week ? ' ' + weekLine(res.week) : ''}</small></span>
@@ -527,9 +540,9 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 </select>
               </label>
               <b aria-live="polite"><LuckyCoin />{offer.next}</b>
-              <p>어떤 주제로 시작해도 네 가지 운세와 열두 달 사업 수첩, 견적 계산표가 모두 포함돼요.</p>
-              <Link className="tiger-follow" href={bridge} onClick={onContinue}>내 리포트 구성과 예시 보기 →</Link>
-              <small>예시 확인만으로 결제되지 않아요.</small>
+              <p>네 가지 운세의 실제 적용 사례 6장과 열두 달 사업 수첩, 견적 계산표를 한 번에 열어요.</p>
+              <Link className="tiger-follow" href={bridge} onClick={onContinue}>대표 사주 구성·예시 확인하기 →</Link>
+              <small>예시를 볼 때는 결제되지 않아요. 카드 승인 후 상세 풀이가 내 리포트에 추가돼요.</small>
             </section>
             <Link className="tiger-ceo" href={reportLink('card-growth')} onClick={() => {
               carry();

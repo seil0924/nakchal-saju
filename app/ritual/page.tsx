@@ -15,7 +15,7 @@ export default function Ritual() {
     const w = 600, h = 800;
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const x = cv.getContext('2d'); if (!x) return;
-    x.fillStyle = '#ffdf76'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#f1f6fb'; x.fillRect(0, 0, w, h);
     x.strokeStyle = '#b83516'; x.lineWidth = 5; x.strokeRect(24, 24, w - 48, h - 48);
     x.fillStyle = '#b83516'; x.textAlign = 'center';
     x.font = '700 76px serif'; x.fillText('落 札 大 吉', w / 2, 138);

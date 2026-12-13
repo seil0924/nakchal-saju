@@ -20,6 +20,7 @@ export const metadata = {
 
 const GROUPS = [
   { key: 'owner', title: '대표 사주', sub: '대표 한 명의 네 가지 운과 확장 풀이', names: ['대표 사주'] },
+  { key:'deep',title:'심층 풀이 · 두 사람과 연간 계획',sub:'기존 상품과 겹치는 내용은 구매 전에 확인하세요',names:[CAT_INFO.duo.name,CAT_INFO.annual.name,CAT_INFO.strategy.name] },
   { key: 'people', title: '개별 풀이 · 동업과 협정', sub: '상대방 정보까지 넣는 궁합', names: ['협정·궁합 사주'] },
   { key: 'company', title: '개별 풀이 · 회사와 일정', sub: '캘린더, 회사 대운, 자리 사주', names: ['사업운 캘린더 · 이달', '사업운 캘린더 · 연간', '회사 대운', '자리 사주'] },
   { key: 'date', title: '개별 풀이 · 입찰과 발주처', sub: '투찰 택일, 후보 날짜, 발주처 한 곳', names: ['투찰 택일 사주', '후보 날짜 비교', '발주처 사주'] },
@@ -27,6 +28,9 @@ const GROUPS = [
 ];
 
 const PRODUCTS = [
+  { name:CAT_INFO.duo.name, price:CAT_INFO.duo.price, href:'/product/duo',desc:'동업자 한 명과 이익 배분, 역할 교대, 3년 흐름을 비교합니다. 회사 협정 제외.'},
+  { name:CAT_INFO.annual.name,price:CAT_INFO.annual.price,href:'/product/annual',desc:'대표 사주의 월별 질문에 분기별 운영 계획과 중단 기준을 추가합니다. 월별 질문은 중복됩니다.'},
+  { name:CAT_INFO.strategy.name,price:CAT_INFO.strategy.price,href:'/product/strategy',desc:'대표 사주, 동업자 심층 궁합, 연간 사업운 분석에 90일 실행안과 자금 계산표를 더합니다. 동업자 필수 · 기존 구매 차감 없음.'},
   { name: '투찰 택일 사주', price: CAT_INFO.sajeong.price, href: '/product/taekil', desc: '무료 7일에 나머지 23일을 더한 30일 전체 명리 흐름, 길일 날짜와 길일별 시진(시간대).' },
   { name: '대표 사주', price: CAT_INFO.daepyo.price, href: '/product/daepyo', desc: '사업운·금전운·계약운·동업운과 3년 확장 풀이. 열두 달 사업 수첩과 견적 계산표를 포함합니다.' },
   { name: '발주처 사주', price: CAT_INFO.balju.price, href: '/reading?cat=balju', desc: '선택한 발주처 한 곳과의 관계, 거래 시나리오와 연도별 풀이. 패스 보유자는 포함 여부를 먼저 확인하세요.' },

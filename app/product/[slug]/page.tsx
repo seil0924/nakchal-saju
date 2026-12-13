@@ -1,3 +1,4 @@
+import { purchaseGuide } from '@/lib/purchase-guide';
 import { ReadingArt } from '@/app/_components/Mascot';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -50,7 +51,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
     <header className="product-heading">
       <ReadingArt category={p.key} />
       <span className="product-kicker">이 상품에서 볼 수 있는 내용</span><h1>{name}</h1><p className="product-lead">{guide.purpose}</p>
-      <div className="product-overview"><div><span>무료로 먼저</span><b>{guide.freeSummary}</b></div><div><span>선택 구매 · 부가세 포함</span><b>{productPurchaseName(p.key)} {won(productPrice(p.key))}</b><small>한 번 결제 · 자동 갱신 없음</small></div></div>
+      <div className="product-overview"><div><span>무료 · 0원</span><b>{guide.freeSummary.replace(/ 무료$/,'')}</b></div><div><span>유료 · {won(productPrice(p.key))} 한 번 결제</span><b>{p.key==='balju' ? '발주처 프리미엄 패스로 핵심 발주처 전체 열람' : purchaseGuide[p.key].benefit}</b><small>{p.key==='balju' ? '결제 후 발주처 목록에서 확인' : '카드 승인 후 같은 리포트에 추가 · 내 리포트에서 다시 보기'}</small></div></div>
       <div className="product-actions"><Link className="product-primary" href={p.href}>{guide.startLabel} →</Link><Link className="product-secondary" href="#example">내용 예시 먼저 읽기 ↓</Link></div>
       <p className="product-caption">무료 내용을 보는 것만으로 결제되지 않습니다. 구매할 때 상품·대상·금액을 확인합니다.</p>
     </header>
@@ -61,6 +62,10 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
     <section className="product-section" id="scope" aria-labelledby="scope-title"><h2 id="scope-title">무료와 유료, 여기서 나뉩니다</h2><div className="product-scope-grid"><article className="product-scope free"><span className="sample-label">결제 없이 확인</span><h3>무료로 보는 내용</h3><ul>{p.free.map(x => <li key={x}>{x}</li>)}</ul></article><article className="product-scope paid"><span className="sample-label">원할 때 구매</span><h3>구매하면 추가되는 내용</h3><ul>{p.paid.map(x => <li key={x}>{x}</li>)}</ul></article></div><p className="product-caption">{guide.scope}</p></section>
     <section className="product-section" id="purchase" aria-labelledby="purchase-title"><h2 id="purchase-title">구매 전에 확인해주세요</h2><div className="product-price"><div><b>{productPurchaseName(p.key)}</b><span>1회 결제 · 부가세 포함</span></div><strong>{won(productPrice(p.key))}</strong></div><ol className="product-list"><li>무료 결과를 읽고 추가로 열리는 내용을 확인합니다.</li><li>결제 화면에서 상품·대상과 구매자 정보를 확인합니다.</li><li>결제가 확인되면 구매한 내용을 읽고, 다음에는 보관함이나 구매 기록으로 다시 엽니다.</li></ol><div className="product-help-links"><Link href="/vault">내 리포트 보관함</Link><Link href="/find">구매한 리포트·패스 찾기</Link><Link href="/refund">환불 기준·요청 방법</Link></div><p className="product-caption">결제 후 열리지 않으면 위의 구매 기록을 먼저 확인해 주세요. 다시 결제하실 필요는 없어요.</p><Link className="product-text-link" href="/contact?topic=pay#write">결제 문제 문의하기 →</Link></section>
     <section className="product-section" aria-labelledby="questions-title"><h2 id="questions-title">이 상품에서 많이 묻는 질문</h2>{p.faq.map(([q, a]) => <details className="product-faq" key={q}><summary>{q}</summary><p>{a}</p></details>)}<Link className="product-text-link" href="/faq">입력·결제·환불 자주 묻는 질문 더 보기 →</Link></section>
+    <section className="product-section"><h2>풀이의 근거가 궁금하다면</h2>
+      <p>명리 계산 방식과 실제 이용자가 공개에 동의한 후기를 살펴보세요. 구매 확인 표시는 리포트 구매 이력을 확인한 경우에만 붙습니다.</p>
+      <div className="product-actions"><Link className="product-secondary" href="/method">계산 방법 보기</Link><Link className="product-secondary" href="/review">이용 후기 보기</Link></div>
+    </section>
     <section className="product-section product-ending"><h2>내 정보로 확인해볼까요?</h2><p>{guide.freeSummary}. 상세 풀이는 무료 내용을 읽은 뒤 선택하세요.</p><div className="product-actions"><Link className="product-primary" href={p.href}>{guide.startLabel} →</Link><Link className="product-secondary" href="/samples">다른 상품과 비교하기 →</Link></div></section>
     <p className="product-caption product-disclaimer">명리 기반 참고·오락용 정보입니다. 사정률·낙찰 확률이나 사업 성과를 예측·보장하지 않으며, 실제 입찰·계약·투자 판단의 근거를 대신하지 않습니다.</p>
   </main></div>;

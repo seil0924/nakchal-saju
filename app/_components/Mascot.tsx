@@ -37,7 +37,9 @@ export default function Mascot({ art, width = 360, className = '', decorative = 
 
 // 같은 상품은 소개, 정보 입력, 결제 후 리포트까지 같은 장면으로 표시한다.
 export function ReadingArt({ category, className = '' }: { category?: string | null; className?: string }) {
-  const art: MascotArt = category === 'gunghap' ? 'team'
+  const art: MascotArt = category === 'gunghap' || category === 'duo' ? 'team'
+    : category === 'annual' ? 'timing'
+    : category === 'strategy' ? 'consult'
     : category === 'balju' ? 'client'
     : category === 'daeun' ? 'growth'
     : category === 'sajeong' || category === 'bigyo' ? 'think'

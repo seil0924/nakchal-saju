@@ -2,7 +2,10 @@
 // 각 카테고리는 자기 섹션(mk)만 보여주고, 자기 가격으로 개별 결제된다.
 import { PRICE_OWNER, PRICE_FULL } from './constants';
 import { parseCands, BIGYO_MIN } from './bigyo-input';
-export type CatKey = 'daepyo' | 'sajeong' | 'balju' | 'gunghap' | 'daeun' | 'calendar' | 'calendar_year' | 'ijeon' | 'bigyo';
+export const deepKeys = ['duo','annual','strategy'] as const;
+export type DeepKey=typeof deepKeys[number];
+export function isDeep(key:unknown):key is DeepKey {return deepKeys.some(k=>key===k);}
+export type CatKey = DeepKey | 'daepyo' | 'sajeong' | 'balju' | 'gunghap' | 'daeun' | 'calendar' | 'calendar_year' | 'ijeon' | 'bigyo';
 
 export type CatInfo = {
   name: string; hanja: string; oh: 'mok' | 'hwa' | 'to' | 'geum' | 'su';
@@ -119,6 +122,24 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
       '큰 계약·발표·정비의 때를 한 해 단위로 잡는 법',
     ],
   },
+  duo: {
+    name:'동업자 심층 궁합',hanja:'伴',oh:'mok',price:5900,needs:['partner'],
+    mks:['伴序','伴役','伴財','伴決','伴時'],
+    kicker:'同業',lead:'두 사람의 생년월일로 역할과 돈, 결정권을 어떻게 나눌지 살펴봐요.',
+    gives:['두 명식의 십성 비교와 역할 교대 실험','비용·보수·적자 분담 계산 예시','계약 변경과 결별 전 합의 문안','두 사람의 세운을 대조한 3년 점검표'],
+  },
+  annual: {
+    name:'연간 사업운 분석',hanja:'年',oh:'su',price:9900,needs:[],
+    mks:['年序','年一','年二','年三','年四','年策'],
+    kicker:'一年',lead:'조회한 절기월부터 열두 달, 네 가지 운세를 한 번에 읽고 분기별로 계획을 점검해요.',
+    gives:['열두 절기월별 사업·금전·계약·동업 질문 48개','세 달 단위의 실험과 중단 기준 네 가지','세운과 월운의 연결 및 지지 관계','연간 현금흐름·재계약 점검표'],
+  },
+  strategy: {
+    name:'종합 사업가 사주',hanja:'策',oh:'to',price:19900,needs:['partner'],
+    mks:['核','器','鏡','診','軸','符','五','決','人','財','方','士','伴序','伴役','伴財','伴決','伴時','年序','年一','年二','年三','年四','年策','策'],
+    kicker:'事業',lead:'대표 한 명과 동업자 한 명을 기준으로 세 풀이를 합쳐 90일 실행 계획까지 세워요.',
+    gives:['대표 사주 상세 여섯 장과 견적 계산표','동업자 심층 궁합과 연간 사업운 분석 포함','두 사람의 역할을 나눈 30·60·90일 실행안','90일 자금 계산표와 입금 지연 비교','기존 구매 금액 차감 없음 · 별도 단건 상품'],
+  },
 };
 
 export const isCatKey = (s: any): s is CatKey => typeof s === 'string' && Object.prototype.hasOwnProperty.call(CAT_INFO, s);
@@ -163,6 +184,9 @@ const CAT_UI_DEFAULT: CatUI = {
 };
 
 export const CAT_UI: Record<string, CatUI> = {
+  duo: {calToggle:false,situation:false,selfImmediate:true,legal:'hidden',baljuCard:false,relation:['partner'],yearBar:false,gauge:false,requires:'partnerOrAlly'},
+  strategy: {calToggle:false,situation:false,selfImmediate:true,legal:'hidden',baljuCard:false,relation:['partner'],yearBar:false,gauge:false,requires:'partnerOrAlly'},
+  annual: {calToggle:false,situation:false,selfImmediate:true,legal:'hidden',baljuCard:false,relation:[],yearBar:false,gauge:false,requires:null},
   '':             { calToggle: false, situation: true,  selfImmediate: false, legal: 'show',     baljuCard: false, relation: [],                             yearBar: true,  gauge: true,  requires: null },
   daepyo:         { calToggle: false, situation: false, selfImmediate: true,  legal: 'hidden',   baljuCard: false, relation: [],                             yearBar: false, gauge: false, requires: null },
   sajeong:        { calToggle: false, situation: true,  selfImmediate: false, legal: 'hidden',   baljuCard: false, relation: [],                             yearBar: false, gauge: true,  requires: null },
@@ -191,7 +215,8 @@ export function sellableCats(input: {
 }): (CatInfo & { key: CatKey })[] {
   const has = { legal: !!input?.legal, client: !!input?.client, partner: !!input?.partner, ally: !!input?.ally, cands: parseCands(input?.cands).length >= BIGYO_MIN };
   return (Object.keys(CAT_INFO) as CatKey[])
-    .filter(k => CAT_INFO[k].needs.every(n => has[n]))
+    // 전용 사전 풀이와 동업자 입력이 필요한 상품은 기존 통합 리포트에서 결제하지 않는다.
+    .filter(k => !isDeep(k) && CAT_INFO[k].needs.every(n => has[n]))
     .map(k => ({ ...CAT_INFO[k], key: k }));
 }
 

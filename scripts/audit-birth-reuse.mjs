@@ -98,7 +98,12 @@ async function exercise(width) {
     await page.waitForSelector('#owner-answer');
     assert.doesNotMatch(await page.innerText('#owner-answer'), /[0-9]원/);
     assert.equal(await page.locator('.checkout-panel').count(), 0);
-    await page.locator('.sec.locked .hd').first().click();
+    const offer=page.locator('#paid-reading-preview');
+    assert.match(await offer.innerText(),/여기까지 무료/);
+    assert.equal(await offer.locator('.prp-open').count(),1);
+    await offer.locator('summary').last().click();
+    assert.equal(await offer.locator('ol li').count(),6);
+    await offer.locator('summary').last().click();
     assert.equal(await page.locator('.checkout-panel').count(), 0);
     await page.click('#owner-answer a');
     await page.click('#paid-reading-preview .prp-open');
@@ -112,28 +117,19 @@ async function exercise(width) {
     await page.waitForSelector('.checkout-panel');
     assert.equal(await page.locator('.checkout-panel input:checked').count(), 0);
     await page.click('.checkout-back');
-    const sticky = page.locator('.stickycta');
-    const total = page.locator('.chapter-total');
-    assert.equal(await page.locator('.sec.locked .tlink').count(), 1);
-    assert.match(await total.innerText(), /6장 구매 확인 · 3,900원/);
-    await total.evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}));
-    await sticky.waitFor({ state: 'hidden' });
-    await total.click();
-    await page.waitForSelector('.checkout-panel');
-    await page.keyboard.press('Escape');
-    await page.waitForSelector('.checkout-panel', { state: 'hidden' });
-    // 고정 안내는 미리보기를 지나서 목차 끝의 합계가 보이기 전까지만 나온다.
-    await page.setViewportSize({ width, height: 480 });
-    await page.locator('.prp-open').evaluate(el => window.scrollBy(0, el.getBoundingClientRect().bottom + 15));
-    await sticky.waitFor({ state: 'visible' });
+    const action=offer.locator('.prp-open');
+    assert.match(await action.innerText(), /3,900원 구매 내용 확인/);
+    assert.equal(await page.locator('.stickycta').count(),0);
+    await page.setViewportSize({ width, height:480 });
+    await action.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
     for (const edge of ['left', 'center', 'right']) {
-      const before = await sticky.boundingBox();
+      const before = await action.boundingBox();
       assert(before.x >= 0 && before.x + before.width <= width);
       const offset = edge === 'left' ? 8 : edge === 'right' ? before.width - 8 : before.width / 2;
       await page.mouse.move(before.x + offset, before.y + before.height / 2);
       await page.mouse.down();
       await page.waitForTimeout(250);
-      const held = await sticky.boundingBox();
+      const held = await action.boundingBox();
       await page.mouse.up();
       assert(Math.abs(held.x - before.x) < 1, '눌렀을 때 구매 버튼 위치가 바뀜');
       await page.waitForSelector('.checkout-panel');
@@ -141,7 +137,7 @@ async function exercise(width) {
       await page.waitForSelector('.checkout-panel', { state: 'hidden' });
     }
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await sticky.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.stickycta').count(),0);
     await page.setViewportSize({ width, height: 800 });
     await visit('/ceo');
     assert.match(await suggestion(), /1988년/);

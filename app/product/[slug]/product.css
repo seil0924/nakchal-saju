@@ -43,3 +43,8 @@
 .topic-demo article h3 { margin:var(--krds-gap-2) 0; font:var(--krds-mobile-font-size-heading-small)/1.4 var(--tiger-type); }
 .topic-demo p { margin:0; }
 @media(max-width:560px) { .topic-demo > div { grid-template-columns:1fr; } }
+.product-heading .product-overview > div:first-child { background:white; border:1px solid var(--tiger-rule); }
+.product-heading .product-overview > div:last-child { background:var(--krds-color-light-secondary-10); border:1px solid var(--krds-color-light-secondary-20); }
+.product-heading .product-overview > div span { display:block; font:700 var(--krds-mobile-font-size-body-medium)/1.6 var(--sans); color:var(--tiger-blue); }
+.product-heading .product-overview > div b { color:var(--tiger-ink); line-height:1.55; }
+.product-heading .product-overview small { color:var(--krds-color-light-gray-70); line-height:1.6; }

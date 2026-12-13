@@ -156,7 +156,7 @@ export default async function AdminReviews() {
                     {r.biz && <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{r.biz}</span>}
                     <span style={{ color: 'var(--krds-color-light-secondary-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)' }}>{stars(r.rating)}</span>
                     <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{(r.created_at || '').slice(0, 16).replace('T', ' ')}</span>
-                    {r.source && <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', background: 'var(--krds-color-light-gray-5)', border: '1px solid var(--krds-color-light-gray-10)', borderRadius: 'var(--krds-radius-max)', padding: '2px 8px' }}>{r.source}로 받음</span>}
+                    {r.source && <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', background: 'var(--krds-color-light-gray-5)', border: '1px solid var(--krds-color-light-gray-10)', borderRadius: 'var(--krds-radius-max)', padding: '2px 8px' }}>{r.source === 'site_buyer_v1' ? '리포트 구매 확인' : r.source + '로 받음'}</span>}
                   </div>
                   <p style={{ fontSize: 13.5, lineHeight: 1.75, color: 'var(--krds-color-light-gray-80)', margin: '6px 0 9px', whiteSpace: 'pre-wrap' }}>{r.body}</p>
                   <div style={{ display: 'flex', gap: 8 }}>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sellableCats, canSellCat, CAT_INFO } from '../report-categories';
+import { sellableCats, canSellCat, CAT_INFO, isDeep, deepKeys } from '../report-categories';
 
 // 카테고리 없이 들어온 리포트를 결제 시점에 팔 때, "무엇을 팔아도 되는가"를 정하는 곳.
 // 값이 없는 상품을 팔면 돈은 받고 빈 화면을 주게 된다.
@@ -26,8 +26,9 @@ describe('sellableCats — 값이 있는 것만 판다', () => {
     expect(sellableCats(발주처있음).map(c => c.key)).toContain('balju');
   });
 
-  it('다 있으면 전 상품이 나온다', () => {
-    expect(sellableCats(다있음)).toHaveLength(Object.keys(CAT_INFO).length);
+  it('전용 입력을 쓰는 심층 상품은 기존 통합 리포트에서 결제할 수 없다', () => {
+    expect(sellableCats(다있음)).toHaveLength(Object.keys(CAT_INFO).filter(k=>!isDeep(k)).length);
+    for(const k of deepKeys)expect(canSellCat(k,다있음)).toBe(false);
   });
 });
 

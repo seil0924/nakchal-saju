@@ -33,3 +33,12 @@ export function firstReadingSection(sections: { mk: string; html: string }[], fo
   const target = focus ? sections.findIndex(s => s.mk === focus.mk && !!s.html) : -1;
   return target >= 0 ? target : sections.findIndex(s => !!s.html);
 }
+
+// 결제 완료 후에는 일반 소개 대신 질문과 연결된 구매 본문으로 바로 이동한다.
+export function purchasedSection(sections:{mk:string; html:string; free?:boolean; passLock?:boolean}[],focus?:Focus|null) {
+  const paid=(s:typeof sections[number])=>!!s.html && (s.free===false || (s.mk==='處' && s.passLock===false));
+  const requested=sections.findIndex(s=>s.mk===focus?.mk && paid(s));
+  if(requested>=0) return requested;
+  const included=sections.findIndex(paid);
+  return included>=0?included:firstReadingSection(sections,focus);
+}

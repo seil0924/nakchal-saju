@@ -23,6 +23,9 @@ import { topicFocus } from '@/lib/owner-topics';
 import { josa } from '@/lib/josa';
 import FounderSearch from './FounderSearch';
 import type { FounderDirectory } from '@/lib/founder-search';
+import FounderLens from './FounderLens';
+import { trioCard } from './trio-card';
+import { founderLens } from '@/lib/founder-lens';
 import './twin.css';
 
 type Twin = {
@@ -125,7 +128,7 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
     if (data) { result.current?.focus({ preventScroll: true }); result.current?.scrollIntoView({ block: 'start' }); }
   }, [data]);
 
-  const shareText = res ? `[낙찰사주] 내 사주는 ${res.name}${josa(res.name,'와')} 여섯 항목 중 ${res.count}개가 겹쳤어요. 당신은 몇 개나 닮았을까요?` : '';
+  const shareText = res ? `[낙찰사주] 나는 ${founderLens(res).role}! 내 사주는 ${res.name}${josa(res.name,'와')} 여섯 항목 중 ${res.count}개가 겹쳤어요. 당신은 몇 개나 닮았을까요?` : '';
   async function drawCard(): Promise<Blob | null> {
     if (!res) return null;
     const W = 1080, H = 1350, cv = document.createElement('canvas');
@@ -135,7 +138,7 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
     tiger.src = '/tiger/team.webp';
     await Promise.allSettled([document.fonts.load('80px Jua'), document.fonts.load('700 32px "Pretendard GOV"'), tiger.decode()]);
     const serif = 'Jua, serif', sans = '"Pretendard GOV", sans-serif';
-    x.fillStyle = '#ffdf76'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#f1f6fb'; x.fillRect(0, 0, W, H);
     if (tiger.naturalWidth) {
       x.save();
       roundRect(x, 665, 200, 345, 230, 48); x.clip();
@@ -145,20 +148,20 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
     // 상단 브랜드/키커
     x.fillStyle = '#b83516'; x.font = `38px ${serif}`;
     x.fillText('낙찰사주', cx, 130);
-    x.fillStyle = '#553c2b'; x.font = `600 26px ${sans}`; x.textAlign = 'right';
+    x.fillStyle = '#384250'; x.font = `600 26px ${sans}`; x.textAlign = 'right';
     x.fillText('대표와 회사의 사주', W - cx, 130); x.textAlign = 'left';
-    x.strokeStyle = '#a5862f'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, 165); x.lineTo(cx + 70, 165); x.stroke();
+    x.strokeStyle = '#7891aa'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, 165); x.lineTo(cx + 70, 165); x.stroke();
     // 타이틀
     x.fillStyle = '#103f72'; x.font = `700 44px ${sans}`;
     x.fillText('내 사주와 닮은 사업가', cx, 250);
     // 유형(대형)
     x.fillStyle = '#b83516'; x.font = `112px ${serif}`;
     x.fillText(res.type, cx, 400, 550);
-    x.fillStyle = '#301d10'; x.font = `500 34px ${sans}`;
+    x.fillStyle = '#182333'; x.font = `500 34px ${sans}`;
     x.fillText(`${res.typeDesc} 대표`, cx, 485, 910);
     // 닮은 CEO 카드
     const cardY = 540, cardH = 300;
-    x.fillStyle = '#fff7e3'; roundRect(x, cx, cardY, W - cx * 2, cardH, 26); x.fill();
+    x.fillStyle = '#ffffff'; roundRect(x, cx, cardY, W - cx * 2, cardH, 26); x.fill();
     const face = 200, fx = cx + 40, fy = cardY + 50;
     x.fillStyle = EL_HEX[res.tyEl] || '#8a8270'; roundRect(x, fx, fy, face, face, 24); x.fill();
     x.fillStyle = '#fff'; x.font = `900 92px ${serif}`; x.textAlign = 'center';
@@ -167,9 +170,9 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
     const tx = fx + face + 44;
     x.fillStyle = '#b83516'; x.font = `38px ${serif}`;
     x.fillText(LV(res.level), tx, cardY + 70);
-    x.fillStyle = '#301d10'; x.font = `800 62px ${serif}`;
+    x.fillStyle = '#182333'; x.font = `800 62px ${serif}`;
     x.fillText(res.tycoon.name, tx, cardY + 150, 587);
-    x.fillStyle = '#553c2b'; x.font = `600 30px ${sans}`;
+    x.fillStyle = '#384250'; x.font = `600 30px ${sans}`;
     x.fillText(res.tycoon.en, tx, cardY + 200, 587);
     x.fillStyle = '#773720'; x.font = `38px ${serif}`;
     x.fillText(res.tycoon.co, tx, cardY + 246, 587);
@@ -177,15 +180,15 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
     let chy = cardY + cardH + 80, chx = cx;
     x.font = `700 32px ${sans}`;
     if (res.count) {
-      x.fillStyle = '#553c2b'; x.fillText(`겹치는 명식 부호 ${res.count}가지`, cx, chy); chy += 60;
+      x.fillStyle = '#384250'; x.fillText(`겹치는 명식 부호 ${res.count}가지`, cx, chy); chy += 60;
     }
     for (const m of res.matched.slice(0, 4)) {
       const w = Math.min(W - cx * 2, x.measureText(m).width + 56);
       if (chx + w > W - cx) { chx = cx; chy += 78; }
       if (chy > H - 235) break;
-      x.fillStyle = '#fff7e3'; roundRect(x, chx, chy - 42, w, 60, 30); x.fill();
-      x.strokeStyle = '#a5862f'; x.lineWidth = 2; roundRect(x, chx, chy - 42, w, 60, 30); x.stroke();
-      x.fillStyle = '#301d10'; x.fillText(m, chx + 28, chy, w - 56);
+      x.fillStyle = '#ffffff'; roundRect(x, chx, chy - 42, w, 60, 30); x.fill();
+      x.strokeStyle = '#7891aa'; x.lineWidth = 2; roundRect(x, chx, chy - 42, w, 60, 30); x.stroke();
+      x.fillStyle = '#182333'; x.fillText(m, chx + 28, chy, w - 56);
       chx += w + 18;
       if (chx > W - cx - 200) { chx = cx; chy += 78; }
     }
@@ -204,6 +207,30 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
     await shareLink({ title: '낙찰사주 · 나와 닮은 CEO', text: shareText, url }, copyOnly);
   }
 
+  const [trioMsg,setTrioMsg] = useState('');
+  async function saveTrio(native:boolean) {
+    if(!list || list.length!==3) return;
+    setTrioMsg('');
+    try {
+      const blob=await trioCard(list,pools[pool]);
+      if(!blob) throw new Error();
+      const file=new File([blob],'nakchal-top3.png',{type:'image/png'});
+      const packet={files:[file]};
+      if(native && navigator.canShare?.(packet)){
+        await navigator.share(packet);
+        gaEvent('founder_trio_share',{pool});
+        return;
+      }
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      setTrioMsg(native?'파일 공유를 지원하지 않아 저장을 요청했어요. 사진이나 다운로드에서 선택해 주세요.':'다운로드에서 카드를 확인해 주세요.');
+      gaEvent('founder_trio_save',{pool});
+    } catch(e) {
+      if(!(e instanceof Error && e.name==='AbortError'))setTrioMsg('카드를 만들지 못했어요. 위의 링크 복사를 이용해 주세요.');
+    }
+  }
+  useEffect(()=>{setTrioMsg('');},[data,pool]);
   async function saveImage() {
     const blob = await drawCard(); if (!blob) return;
     gaEvent('founder_card_save');
@@ -237,7 +264,7 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
             {challenge ? <>
               <p>여섯 항목 중 몇 개가 같을까요?<br/>닮은 사업가 세 명도 함께 찾아드려요.</p>
               <button type="button" className="tw-clear" onClick={() => pickTarget('')}>지정한 인물 해제</button>
-            </> : <p>정주영, 샤넬, 스티브 잡스…<br/>국내외 {total}명 중 나와 닮은 <b>세 명</b>을 찾아봐요.</p>}
+            </> : <p>정주영, 샤넬, 스티브 잡스…<br/>국내외 {total}명 중 나와 닮은 <b>세 명</b>을 찾아봐요.<br/>내 사업가 유형과 비교 카드까지 무료예요.</p>}
           </header>
           <form onSubmit={e => { e.preventDefault(); void run({ skipSave: remember ? undefined : true, birth: readNumericBirth(digits).date, cal: lunar ? 'lunar' : 'solar', leap: lunar && leap }); }}>
             <SavedBirth skip={manual || !!digits} action="이 정보로 비교"
@@ -264,7 +291,7 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
           </div>
           <div className="tw-picks" role="group" aria-label="인물 선택">
             {list.map((item,i) => <button key={item.slug} aria-pressed={choice===i} onClick={() => setChoice(i)}>
-              <span>{item.tycoon.co.split(' · ')[0]}</span><b>{item.name}</b>
+              <span>{item.tycoon.co.split(' · ')[0]}</span><b>{item.name}</b><span>공통 {item.count}/6</span>
             </button>)}
           </div>
           <article key={res.slug} className="tw-reveal" aria-live="polite">
@@ -284,6 +311,14 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
             <button onClick={saveImage}>카드 저장</button>
           </div>
           <small>공유할 때 내 생년월일은 포함되지 않아요.</small>
+          {list.length===3 && <div className="fl-share">
+            <b>{pool==='all'?'나와 닮은':pools[pool]} 사업가 세 명을 한 장에</b>
+            <span>카카오톡이나 인스타그램에 올릴 4:5 카드예요. 내 이름과 생일은 들어가지 않아요.</span>
+            <div><button type="button" onClick={()=>saveTrio(false)}>세 명 카드 저장</button>
+            <button type="button" onClick={()=>saveTrio(true)}>이미지 공유</button></div>
+            <span role="status">{trioMsg}</span>
+          </div>}
+          <FounderLens pick={res} items={list} choose={setChoice}/>
           <Evidence key={res.slug + '-proof'} item={res} data={res}/>
           {err && <p className="tw-error" role="alert">{err} 기존 비교 결과는 그대로예요.</p>}
           <FounderSearch directory={directory} choose={slug => void run(res.input, slug)} result />

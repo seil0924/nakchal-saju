@@ -11,3 +11,4 @@
 @container (max-width:279px) { .app .owner-shortcuts :is(button,a) { font-size:var(--krds-mobile-font-size-body-small); } }
 @container (min-width:570px) { .owner-shortcuts > div { grid-template-columns:repeat(6,minmax(0,1fr)); } }
 .app #quote-practice { scroll-margin-top:var(--krds-gap-5); }
+.report-trust { margin-block:var(--krds-gap-5);text-align:center;color:var(--tiger-blue);text-decoration:underline; }

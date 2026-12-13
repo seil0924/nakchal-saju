@@ -8,11 +8,11 @@
 
 export const BIZ = [
   '건설·토목', '전기공사', '정보통신공사', '소방시설', '기계설비',
-  '조경', '시설관리·용역', '물품·구매', '기타',
+  '조경', '시설관리·용역', '물품·구매', 'IT·콘텐츠', '교육·컨설팅', '제조·가공', '유통·소매', '음식·숙박', '전문 서비스', '기타',
 ] as const;
 
 export type ReviewInput = { nickname: string; biz: string; rating: number; body: string };
-export type Review = ReviewInput & { id: number; created_at: string };
+export type Review = ReviewInput & { id: number; created_at: string; verifiedBuyer?:boolean };
 
 export const NICK_MAX = 20;
 export const BODY_MIN = 15;
