@@ -47,6 +47,19 @@ async function exercise(width) {
   const suggestion = () => page.innerText('.saved-birth:visible');
   try {
     await visit('/');
+    if (width === 390) {
+      // 인앱 브라우저의 주소창과 기기 탐색 막대가 차지하는 높이를 제외한 화면.
+      for (const [w, h] of [[405, 528], [320, 480], [360, 640]]) {
+        await page.setViewportSize({ width: w, height: h });
+        const bottom = await page.locator('.btab').boundingBox();
+        const example = await page.locator('.tiger-controls .tiger-link').boundingBox();
+        assert(example.y + example.height <= bottom.y, '하단 메뉴가 시작 영역을 가림');
+        assert(await page.locator('.tiger-poster').evaluate(img =>
+          Math.abs(img.clientHeight - img.clientWidth * img.naturalHeight / img.naturalWidth) <= 2
+        ), '호랑이 비율이 원본과 다름');
+      }
+      await page.setViewportSize({ width, height: 800 });
+    }
     await page.click('.tiger-controls .tiger-link');
     await page.waitForSelector('.tiger-tabs');
     await visit('/');

@@ -298,3 +298,14 @@ html body .shell .home6 .home-index a:last-child { background:var(--tiger-blue);
 @media(max-width:899px) {
   .home6 main > :is(.h6-sec,.h6-day,.service-shelf) { margin-inline:var(--krds-gap-3); padding:var(--krds-padding-5); }
 }
+
+/* 주소창과 시스템 바를 제외한 높이가 짧은 인앱 브라우저 */
+@media (max-width:549px) and (max-height:610px) {
+  .home6 .bc .tiger-start .tiger-poster {
+    --min-poster:100px;
+    --home-chrome:268px;
+  }
+  .home6 .tiger-controls { gap:var(--krds-gap-2); }
+  .home6 .tiger-pick select,.home6 .bc .tiger-controls .tiger-go { min-height:var(--krds-size-height-7); }
+  .home6 .bc .tiger-controls .tiger-link { min-height:var(--krds-size-height-6); }
+}
