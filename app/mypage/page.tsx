@@ -40,7 +40,7 @@ export default async function MyPage() {
         <div className="setrow">
           <Link href="/reading?cat=daepyo">대표 사주 정보<span className="r">입력·수정 ›</span></Link>
           <Link href="/hoesa">회사(법인) 정보<span className="r">설립일·상호 ›</span></Link>
-          <Link href="/vault">보관함 · 내 리포트<span className="r">›</span></Link>
+          <Link href="/vault">보관함 · 내 사주 보관함<span className="r">›</span></Link>
         </div>
 
         {admin && (

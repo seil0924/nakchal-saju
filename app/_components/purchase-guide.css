@@ -35,3 +35,4 @@ html body .app .unlock-guide h3 { margin:var(--krds-gap-5) 0 var(--krds-gap-2); 
 .app .rd-range p { padding-left:var(--krds-padding-4); margin:0 0 var(--krds-gap-2); }
 html body .unlock-box .prp-open:active,html body .checkout-panel button:active,html body #purchase-success button:active { transform:none; filter:brightness(.93); }
 .app .unlock-box .prp-open:disabled { opacity:.65; cursor:wait; }
+.unlock-guide .simple-return {display:block;width:100%;min-height:var(--krds-size-height-8);font-size:var(--krds-mobile-font-size-body-medium);border:0;background:none;color:var(--tiger-blue);text-decoration:underline;cursor:pointer}

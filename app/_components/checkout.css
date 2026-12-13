@@ -25,3 +25,31 @@ html body .checkout-panel { background:white; color:var(--tiger-ink); }
 #purchase-success .purchase-actions button { background:var(--tiger-blue); color:white; border-color:var(--tiger-blue); }
 #purchase-success p a { color:var(--tiger-blue);text-decoration:underline; }
 #purchase-success .checkout-back { padding:var(--krds-padding-3) 0; text-align:left; color:var(--krds-color-light-gray-70); background:none; border:0; text-decoration:underline; }
+
+/* 가격과 결제 횟수를 주문 첫 줄에서 확인한다. */
+html body .checkout-panel {font-size:var(--krds-mobile-font-size-body-large);overflow-wrap:anywhere;overscroll-behavior:contain}
+.checkout-panel .easy-order-title {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--krds-gap-2)}
+.checkout-panel .easy-order-title :is(b,strong) {font-size:var(--krds-mobile-font-size-heading-large);line-height:1.4}
+.checkout-panel .easy-order-title strong {color:var(--c-accent)}
+.checkout-panel .checkout-order .easy-order-once {color:var(--c-accent);font-weight:700}
+.checkout-panel .order-subject button {background:none;cursor:pointer;color:var(--tiger-blue);text-decoration:underline;font:inherit;border:none;min-height:var(--krds-size-height-6)}
+html body .checkout-panel :is(.checkout-order p,.checkout-help,.buyer-why,.checkout-find,.checkout-back,.checkout-top span,.consent,.checkout-access,summary,.buyer-row label) {font-size:var(--krds-mobile-font-size-body-medium);line-height:1.55;color:var(--tiger-ink)}
+html body .checkout-panel :is(summary,.checkout-find,.checkout-back,.legal-link) {color:var(--tiger-blue);text-underline-offset:3px}
+html body .checkout-panel :is(.paygo,.checkout-back,.buyer-row input) {min-height:var(--krds-size-height-8);font-size:var(--krds-mobile-font-size-body-large)}
+.checkout-panel .buyer label {word-break:keep-all}
+.checkout-panel .buyer input:not([type=checkbox]) {min-width:0}
+.checkout-panel .consent input[type=checkbox] {flex:none;width:var(--krds-size-height-3);height:var(--krds-size-height-3)}
+.checkout-panel .checkout-top button {flex:none;min-height:var(--krds-size-height-7);min-width:var(--krds-size-height-7)}
+.checkout-panel .checkout-order summary {min-height:var(--krds-size-height-7)}
+.checkout-panel .checkout-top {gap:var(--krds-gap-2)}
+@media(max-width:420px) {
+ .checkout-panel .buyer-row {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--krds-gap-2)}
+ .checkout-panel .buyer-row label {width:auto}
+}
+.easy-vault .li,.easy-vault .li .t {min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.easy-vault .li .t b,.easy-vault .purchase-notice p {font-size:var(--krds-mobile-font-size-body-large);line-height:1.6}
+.easy-vault .li .t span,.easy-vault .li .r {font-size:var(--krds-mobile-font-size-body-medium)}
+.easy-vault .li .r {flex:none}
+html body #purchase-status .purchase-actions button {color:white;background:var(--tiger-blue);border-color:var(--tiger-blue)}
+html body :is(#purchase-status,#purchase-success,.easy-vault) .purchase-actions :is(button,a) {min-height:var(--krds-size-height-8);font-size:var(--krds-mobile-font-size-body-large)}
+html body :is(#purchase-status,#purchase-success) p {font-size:var(--krds-mobile-font-size-body-large)}

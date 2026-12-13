@@ -1,3 +1,4 @@
+import { cardPaidPreview } from '@/lib/interpretation-copy';
 // POST /api/card — 홈 '대표 카드'(2026-11-30).
 // 생년월일 하나로 네 가지를 한 번에 낸다: 닮은 거장, 대표 유형, 오늘의 흐름, 2027년 흐름.
 // 예전 홈은 투찰 택일 입력으로 바로 보냈고 이용이 적었다. 실제로 읽히는 건 닮은 CEO와 일간 이야기였다.
@@ -56,6 +57,8 @@ export async function POST(req: Request) {
     const portrait=ownerStory(c,rhythm);
     return NextResponse.json({
       rhythm,brief:weekBrief(week),
+      // 같은 주제의 무료 발췌만 보낸다. 유료 본문은 결제 승인 후에 제공한다.
+      examples: Object.fromEntries(['card-business','card-money','card-contract','card-partner'].map(id=>[id,cardPaidPreview(c,id)])),
       portrait:{title:portrait.title,story:portrait.story,bridge:portrait.bridge,month:portrait.month,basis:portrait.basis},
       ilgan: { slug: il.slug, name: il.ko + il.el, hanja: il.hanja, image: il.image },
       pills: pil(c.dGan, c.dZhi), el: c.dayMasterEl,

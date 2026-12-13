@@ -7,7 +7,7 @@ import { TigerScene, TigerLoader, LuckyCoin } from '@/app/_components/TigerMotio
 import CeoRoleReading, { type CeoBirth } from '@/app/_components/CeoRoleReading';
 import SavedBirth, { RememberChoice } from '@/app/_components/SavedBirth';
 import { rememberBirth } from '@/lib/recent-birth';
-import { passBirth, readBirthPass } from '@/lib/birth-pass';
+import { readBirthPass } from '@/lib/birth-pass';
 import type { CeoRoleIntro } from '@/lib/interpretation-copy';
 import type { TyPick, shortlist } from '@/lib/tycoon';
 import { birthDateError, readNumericBirth, relatedSolarDate } from '@/lib/reading-input';
@@ -18,8 +18,10 @@ import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
 import { gaEvent } from '@/lib/ga';
 import { useEntryJourney } from '@/app/_components/FunnelObserver';
-import { trackFunnel } from '@/lib/funnel-client';
-import { topicFocus } from '@/lib/owner-topics';
+import HomePurchase from '@/app/_components/HomePurchase';
+import type { PaidPreview } from '@/lib/paid-preview';
+import '@/app/_components/easy-reading.css';
+import { topicFocus, ownerTopics } from '@/lib/owner-topics';
 import { josa } from '@/lib/josa';
 import FounderSearch from './FounderSearch';
 import type { FounderDirectory } from '@/lib/founder-search';
@@ -31,7 +33,7 @@ import './twin.css';
 type Twin = {
   input: CeoBirth; type: string; typeDesc: string; way: string;
   myPills: string; myDist: number[]; me: number;
-  leadership: { delegation: CeoRoleIntro };
+  leadership: { delegation: CeoRoleIntro; examples: Record<string,PaidPreview> };
   picks: ReturnType<typeof shortlist>;
 };
 type Pool = keyof Twin['picks'];
@@ -71,6 +73,7 @@ function Evidence({ item, data }: { item: TyPick; data: Twin }) {
 export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
   const [remember, setRemember] = useState(true);
   const [manual, setManual] = useState(false);
+  const [ready,setReady] = useState(false);
   const [digits, setDigits] = useState('');
   const [lunar, setLunar] = useState(false);
   const [leap, setLeap] = useState(false);
@@ -89,6 +92,8 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
   const total = Object.keys(directory).length;
   const journey = useEntryJourney('ceo', data ? [data.input.birth, data.input.cal, data.input.leap, data.input.time, data.input.city].join('|') : null);
   const related = habit === null ? null : questions[habit];
+  const purchaseFocus = related && related[3]!=='partner' ? topicFocus(related[3]) : 'ceo-role';
+  const purchaseTopic = purchaseFocus==='ceo-role' ? '역할 분담' : ownerTopics.find(t=>t[0]===related?.[3])![1];
 
   async function run(input: CeoBirth, target = challenge) {
     const invalid = birthDateError(input.birth, input.cal, input.leap);
@@ -114,6 +119,7 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    setReady(true);
     const key = new URLSearchParams(location.search).get('challenge');
     if (key && Object.prototype.hasOwnProperty.call(directory, key)) { setChallenge(key); return; }
     const input = readBirthPass(location.search);
@@ -271,12 +277,12 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
               onUse={p => { setDigits(readNumericBirth(p.birth).digits); setLunar(p.cal === 'lunar'); setLeap(p.leap); void run(p); }}
               onNew={() => { setManual(true); requestAnimationFrame(() => document.getElementById('twin-birth')?.focus()); }}>
             <label htmlFor="twin-birth">생년월일</label>
-            <div className="tw-toggle">{['양력','음력'].map((x,i) => <button type="button" key={x} aria-pressed={lunar === !!i} onClick={() => {setLunar(!!i); setLeap(false); setErr('');}}>{x}</button>)}</div>
+            <div className="tw-toggle">{['양력','음력'].map((x,i) => <button type="button" key={x} disabled={!ready} aria-pressed={lunar === !!i} onClick={() => {setLunar(!!i); setLeap(false); setErr('');}}>{x}</button>)}</div>
             {lunar && <div className="tw-toggle">{['평달','윤달'].map((x,i) => <button type="button" key={x} aria-pressed={leap === !!i} onClick={() => {setLeap(!!i);setErr('');}}>{x}</button>)}</div>}
-            <input id="twin-birth" inputMode="numeric" autoComplete="off" placeholder="예) 19880521" value={digits} onChange={e => { setDigits(readNumericBirth(e.target.value).digits); setErr(''); }} />
+            <input id="twin-birth" disabled={!ready} inputMode="numeric" autoComplete="off" placeholder="예시 19750315" value={digits} onChange={e => { setDigits(readNumericBirth(e.target.value).digits); setErr(''); }} />
             {err && <p className="tw-error" role="alert">{err}</p>}
             <RememberChoice checked={remember} change={setRemember} />
-            <button className="tw-primary" type="submit">{challenge ? '선택한 사업가와 무료 비교' : '닮은 사업가 3명 무료로 보기'} →</button>
+            <button className="tw-primary" type="submit" disabled={!ready}>{challenge ? '선택한 사업가와 무료 비교' : '닮은 사업가 3명 무료로 보기'} →</button>
             <small>가입과 결제 없이 무료로 비교해요</small>
             </SavedBirth>
           </form>
@@ -306,7 +312,7 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
           </article>
           {pool === 'challenge' && <button className="tw-primary" onClick={() => setPool('all')}>내 사주와 가장 닮은 세 명 보기 →</button>}
           <div className="tw-actions">
-            <button onClick={() => share()}>친구에게 도전</button>
+            <button onClick={() => share()}>친구에게 공유</button>
             <button onClick={() => share(true)}>링크 복사</button>
             <button onClick={saveImage}>카드 저장</button>
           </div>
@@ -330,16 +336,18 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
               <b>{habit===res.me ? `${res.type}의 기질과 통하네요` : `${res.type}에 다른 강점도 보이네요`}</b>
               <p>{questions[habit][1]}</p><p>{questions[habit][2]}</p>
               <small>이 선택은 사주 비교 순위에 영향을 주지 않아요.</small>
-              {related && <Link className="tw-related" href={'/reading?' + new URLSearchParams({
-                cat: 'daepyo', from: 'ceo', q: topicFocus(related[3]), bp: '1', ...(journey ? { j: journey.id } : {}),
-              }).toString()} onClick={() => {
-                passBirth(res.input); trackFunnel(journey, 'bridge_click');
+              {related && <a className="tw-related" href="#ceo-offer" onClick={() => {
                 gaEvent('owner_topic_start', { topic: related[3], place: 'ceo_quiz' });
-              }}><b>{related[4]}</b> 대표 사주 한 대목 미리보기 →<small>상세 리포트는 선택 구매 · 1회 {won(CAT_INFO.daepyo.price)}</small></Link>}
+              }}><b>{related[4]}</b> 일부 무료로 미리 보기 →<small>대표 사주 · 선택 구매 · 1회 {won(CAT_INFO.daepyo.price)}</small></a>}
             </div>}
           </section>
-          <CeoRoleReading journey={journey} input={res.input} intro={res.leadership.delegation} ceo={res.name}
+          <CeoRoleReading intro={res.leadership.delegation} ceo={res.name}
             commonSign={res.matched.find(s => s.endsWith(' 주도')) ?? res.matched[0]} />
+          <HomePurchase id="ceo-offer" journey={journey} boss={!!res.input.other}
+            topic={purchaseTopic} focusId={purchaseFocus} preview={res.leadership.examples[purchaseFocus]}
+            input={{birth:res.input.birth,time:res.input.time,city:res.input.city,cal:res.input.cal,leap:res.input.leap,
+              gender:res.input.gender==='M'||res.input.gender==='F'?res.input.gender:undefined}}
+            onReturn={()=>{result.current?.focus({preventScroll:true});result.current?.scrollIntoView({block:'start'});}} />
           <button className="tw-retry" onClick={reset}>다른 생년월일로 다시 찾기</button>
         </>}
     </main>

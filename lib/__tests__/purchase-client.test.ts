@@ -55,3 +55,17 @@ describe('결제 취소·확인 지연·재결제 방지 안내', () => {
     await vi.advanceTimersByTimeAsync(20000); await response;
   });
 });
+
+describe('주문 확인 금액과 결제창 금액 일치',()=>{
+  it.each([3900, 0, -1, NaN])('표시 가격 %s원이 990원과 다르면 결제창을 열지 않는다', async displayed=>{
+    vi.mocked(fetch).mockResolvedValue(prep());
+    await expect(startPurchase({},null,displayed)).rejects.toMatchObject({recover:false,message:expect.stringContaining('금액이 달라')});
+    expect(openKcpPay).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it('일치하면 확인한 금액을 그대로 전달한다',async()=>{
+    vi.mocked(fetch).mockResolvedValue(prep());vi.mocked(openKcpPay).mockResolvedValue(null);
+    expect(await startPurchase({},null,990)).toBe('cancelled');
+    expect(openKcpPay).toHaveBeenCalledWith(expect.objectContaining({amount:990}));
+  });
+});

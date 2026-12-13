@@ -28,7 +28,7 @@ export type NavGroup = { key: string; title: string; sub: string; items: NavItem
 export const FREE_START = { href: '/reading?cat=sajeong', label: '오늘의 흐름 무료로 보기' };
 // 첫걸음은 홈의 대표 카드다(2026-11-30). 투찰 택일 입력으로 바로 보내던 때는 이용이 적었고,
 // 실제로 읽히는 건 닮은 CEO와 일간 이야기였다. FREE_START 는 이용안내(택일 흐름 설명)에서만 쓴다.
-export const CARD_START = { href: '/#card', label: '내 대표 카드 무료로 뽑기' };
+export const CARD_START = { href: '/#card', label: '내 사주 무료로 보기' };
 
 // 처음 이용할 때 안내하는 두 서비스. 각 목적별 묶음의 첫 항목이다.
 export const FEATURED: NavItem[] = [
@@ -73,10 +73,10 @@ export const GROUPS: NavGroup[] = [
   ] },
 ];
 
-// 왼쪽 메뉴 맨 아래 묶음. 홈 목록에는 나오지 않는다(상품이 아니라 내 리포트·도움말 자리).
+// 왼쪽 메뉴 맨 아래 묶음. 홈 목록에는 나오지 않는다(상품이 아니라 내 사주 보관함·도움말 자리).
 export const MINE: NavItem[] = [
-  { href: '/vault', label: '내 리포트 보관함', sub: '이 기기에 저장한 리포트', d: IC.vault },
-  { href: '/find', label: '구매한 리포트 찾기', sub: '다른 기기에서 산 리포트', d: IC.find },
+  { href: '/vault', label: '내 사주 보관함', sub: '이 기기에 저장한 리포트', d: IC.vault },
+  { href: '/find', label: '결제한 사주 다시 찾기', sub: '다른 기기에서 산 리포트', d: IC.find },
   { href: '/pricing', label: '이용안내·요금', sub: '무료 시작부터 구매 후 다시 보기까지', d: IC.column },
   { href: '/faq', label: '자주 묻는 질문', sub: '입력·결제·다시 보기 도움말', d: IC.find },
   { href: '/contact', label: '문의하기', sub: '결제·환불·풀이·오류 도움받기', d: IC.mail },

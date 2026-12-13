@@ -38,31 +38,31 @@ export default function Vault() {
 
 
   return (
-    <div className="app home">
+    <div className="app home easy-vault">
       <SiteTop />
-      <div className="hero"><h1>리포트 보관함</h1>
-        <div style={{ color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', marginTop: 8, fontWeight: 'var(--krds-font-weight-regular)' }}>이 기기에서 열어본 리포트를 이어서 확인하세요</div>
+      <div className="hero"><h1>내 사주 보관함</h1>
+        <div style={{ color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', marginTop: 8, fontWeight: 'var(--krds-font-weight-regular)' }}>이 기기에서 열어본 풀이를 다시 읽어보세요.</div>
       </div>
 
-      <div className="purchase-notice vault-recovery"><h2>구매했는데 리포트가 안 보이나요?</h2><p>다른 기기에서 결제했거나 브라우저 기록을 지웠다면, 결제할 때 입력한 성함과 휴대폰 번호로 다시 찾을 수 있습니다.</p><div className="purchase-actions"><Link href="/find">구매한 리포트 찾기 →</Link></div></div>
-      <div className="sechd"><span className="t"><span className="b" />내 리포트</span><span className="m">{items.length + Number(business)}건</span></div>
-      {business && <div className="purchase-notice"><h2>대표님 사업운 한 장</h2><div className="purchase-actions"><Link href="/business#saved">저장한 무료 사업운 다시 보기 →</Link></div></div>}
-      {loading && items.length === 0 && <TigerLoader label="보관한 리포트를 확인하고 있어요" />}
-      {!loading && !business && items.length === 0 && (
-        <div className="emptybox">
-          <Mascot art="opportunity" width={240} className="center pagepic" decorative />
-          <div className="ebtit">이 기기에 보관된 리포트가 없습니다</div>
-          <div className="ebtx">이미 결제하셨다면 위의 구매 기록 찾기를 이용해주세요.<br />처음이라면 무료 풀이부터 시작할 수 있습니다.</div>
-          <Link className="ebcta" href="/reading">새로운 무료 풀이 시작하기 <span>→</span></Link>
-        </div>
-      )}
-      {items.map(it => (
+      <div className="sechd"><span className="t"><span className="b" />보관된 풀이</span><span className="m">{items.length + Number(business)}건</span></div>
+      {[...items].sort((a,b)=>Number(!!b.unlocked)-Number(!!a.unlocked)).map(it => (
         <Link key={it.id} className="li" href={`/report/${it.id}`}>
-          <div className="t"><b>{it.label}</b><span>{it.unlocked ? '구매한 풀이 · 다시 열기' : '무료 결과 · 구매 여부는 열어서 확인'}</span></div>
+          <div className="t"><b>{it.label}</b><span>{it.unlocked ? '결제 완료 · 추가 결제 없음' : '기본 풀이 · 열람 상태 확인'}</span></div>
           <div className="r">다시 보기 ›</div>
         </Link>
       ))}
 
+      <div className="purchase-notice vault-recovery"><h2>결제한 사주가 안 보이나요?</h2><p>다른 기기에서 결제했거나 브라우저 기록을 지웠다면, 결제할 때 입력한 성함과 휴대폰 번호로 다시 찾을 수 있습니다.</p><div className="purchase-actions"><Link href="/find">결제한 사주 다시 찾기 →</Link></div></div>
+      {business && <div className="purchase-notice"><h2>대표님 사업운 한 장</h2><div className="purchase-actions"><Link href="/business#saved">저장한 무료 사업운 다시 보기 →</Link></div></div>}
+      {loading && items.length === 0 && <TigerLoader label="보관한 풀이를 확인하고 있어요" />}
+      {!loading && !business && items.length === 0 && (
+        <div className="emptybox">
+          <Mascot art="opportunity" width={240} className="center pagepic" decorative />
+          <div className="ebtit">이 기기에 보관된 풀이가 없습니다</div>
+          <div className="ebtx">이미 결제하셨다면 위의 결제한 사주 다시 찾기를 이용해주세요.<br />처음이라면 무료 풀이부터 시작할 수 있습니다.</div>
+          <Link className="ebcta" href="/#card">새로운 무료 풀이 시작하기 <span>→</span></Link>
+        </div>
+      )}
       {saved.length > 0 && <div className="sechd" style={{ marginTop: 16 }}><span className="t"><span className="b" />저장된 사주·대상</span></div>}
       {saved.map((s, i) => (
         <div key={i} className="li" style={{ cursor: 'default' }}>
@@ -71,7 +71,7 @@ export default function Vault() {
         </div>
       ))}
       <SupportLinks />
-      <div className="balnote">결제 내역은 있는데 리포트가 열리지 않으면 <Link href="/contact">문의하기</Link>를 이용해주세요.</div>
+      <div className="balnote">결제 내역은 있는데 풀이가 열리지 않으면 <Link href="/contact">문의하기</Link>를 이용해주세요.</div>
 
     </div>
   );

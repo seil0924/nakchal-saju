@@ -515,7 +515,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     paying.current = true; setErr(''); setBusy(true);
     let confirmed = false;
     try {
-      const outcome = await startPurchase({ reportId: res.reportId, sku: chosen, ...buyerBody() }, res.journey);
+      const outcome = await startPurchase({ reportId: res.reportId, sku: chosen, ...buyerBody() }, res.journey, passMode ? PRICE_BALJU_PASS : unlockPrice);
       if (outcome === 'redirect') return;
       if (outcome === 'cancelled') { setErr('결제창을 닫았습니다. 무료 결과는 그대로 볼 수 있습니다.'); return; }
       confirmed = true;
@@ -625,7 +625,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           {firstReadable && <p>먼저 읽을 풀이 <strong>{firstReadable.title}</strong></p>}
           <div className="purchase-actions">
             <button type="button" onClick={()=>goToSection(preferredSection)}>구매한 상세 풀이 읽기</button>
-            <Link href="/vault">내 리포트</Link>
+            <Link href="/vault">내 사주 보관함</Link>
           </div>
           <p>다른 기기에서는 <Link href="/find">구매 기록 찾기</Link>에 결제할 때 쓴 이름과 번호를 입력하세요.</p>
           <button type="button" className="checkout-back" onClick={editInput}>다른 정보로 새 풀이 시작</button>
@@ -633,11 +633,11 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {err && !modal && <div id="rd-request-error" className="errbox" role="alert" tabIndex={-1}>{err}</div>}
         {!res && !confirm && !prog && (<>
         {/* 0. 컨셉 훅: 카테고리별 몰입 배너 */}
-        {entrySource && !entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entrySource === 'ceo' ? '내가 대표가 된다면, 나의 강점과 일하는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '대표 카드' : entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 기본 성향과 풀이 한 대목까지 결제 없이 읽을 수 있습니다.</span></div>}
+        {entrySource && !entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entrySource === 'ceo' ? '내가 대표가 된다면, 나의 강점과 일하는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '기본 사주' : entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 기본 성향과 풀이 한 대목까지 결제 없이 읽을 수 있습니다.</span></div>}
         {entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entryPrompt}</b><span>{startsBidCheck
           ? '생년월일로 이번 입찰에서 먼저 살필 한 가지와 오늘부터 7일 흐름을 무료로 봅니다. 태어난 시간을 몰라도 괜찮습니다.'
           : showSavedBirth ? '생년월일을 가져왔어요. 리포트에 쓸 성함을 확인해 주세요. 기본 풀이는 결제 없이 읽을 수 있어요.'
-          : `${entrySource === 'home' ? '대표 카드' : entrySource === 'ceo' ? '닮은 사업가' : focusId?.startsWith('card-') ? '대표 사주' : focusId === CEO_ROLE_FOCUS ? '닮은 CEO' : '대표님 사업운 한 장'}에서 이어 온 질문입니다. 입력 후 기본 풀이를 먼저 읽어보세요.`}</span></div>}
+          : `${entrySource === 'home' ? '기본 사주' : entrySource === 'ceo' ? '닮은 사업가' : focusId?.startsWith('card-') ? '대표 사주' : focusId === CEO_ROLE_FOCUS ? '닮은 CEO' : '대표님 사업운 한 장'}에서 이어 온 질문입니다. 입력 후 기본 풀이를 먼저 읽어보세요.`}</span></div>}
         {!entrySource && !entryPrompt && cat && HOOK[cat] && (
           <div className="rd-hook"><ReadingArt category={cat} />
             <b>{HOOK[cat].t}</b>
@@ -901,7 +901,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           </dl>
           {!otherPerson && <>
             <RememberChoice checked={remember} change={setRemember} />
-            <p className="rd-help">생일 저장 여부와 관계없이 결과는 리포트 보관함에 남아요. <a href="/manse#saved" target="_blank" rel="noopener noreferrer">저장 정보 관리 (새 창)</a></p>
+            <p className="rd-help">생일 저장 여부와 관계없이 결과는 내 사주 보관함에 남아요. <a href="/manse#saved" target="_blank" rel="noopener noreferrer">저장 정보 관리 (새 창)</a></p>
           </>}
           <p className="rd-review-note">{cat === 'sajeong' ? '오늘의 해석과 7일 흐름을 무료로 확인합니다.' : '기본 풀이를 무료로 확인합니다.'}<br />이 단계에서는 결제하지 않습니다.</p>
           <div className="rd-review-actions">
@@ -923,7 +923,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <div className="rd-result-actions no-print">
             {firstReadable && <button type="button" className="rd-result-primary" onClick={() => goToSection(firstReadable.index)}>{level>0 ? '구매한 풀이 읽기' : answer ? '무료 본문 읽기' : '첫 풀이 읽기'}</button>}
             <button type="button" onClick={editInput}>{level > 0 ? '새 풀이 시작' : '입력 내용 수정'}</button>
-            <Link href="/vault">내 리포트 보관함</Link>
+            <Link href="/vault">내 사주 보관함</Link>
           </div>
           <p className="rd-help">{savedResult ? '이 기기의 보관함에 저장했습니다.' : '결과 링크를 복사해 두면 다시 열어볼 수 있습니다.'}</p>
         </section>}

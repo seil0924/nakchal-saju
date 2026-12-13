@@ -1,5 +1,5 @@
 'use client';
-// 휴대폰 하단 탭: 홈·대표 카드·내 리포트·전체 메뉴의 네 칸.
+// 휴대폰 하단 탭: 홈·대표 카드·내 사주 보관함·전체 메뉴의 네 칸.
 // 전에는 홈(nav5)·발주처·자리·보관함·더보기·마이페이지가 저마다 탭을 따로 그렸고,
 // 나머지 화면엔 아예 없었다. 점신·사주나루·천명처럼 어디서든 엄지 자리에 돌아갈 곳이 보이게 한다.
 //
@@ -14,8 +14,8 @@ const HIDE = ['/admin', '/login', '/auth', '/en', '/zh', '/reading', '/report', 
 type Item = { href: string; label: string; match: (p: string) => boolean; d?: string; dots?: boolean };
 const ITEMS: Item[] = [
   { href: '/', label: '홈', match: p => p === '/', d: 'M4 10.5 12 4l8 6.5V20H4z' },
-  { href: CARD_START.href, label: '대표 카드', match: p => p.startsWith('/ceo') || p === '/sajang', d: IC.boss },
-  { href: '/vault', label: '내 리포트', match: p => p.startsWith('/vault') || p.startsWith('/mypage') || p === '/find', d: IC.vault },
+  { href: CARD_START.href, label: '내 사주 보기', match: () => false, d: IC.boss },
+  { href: '/vault', label: '내 사주 보관함', match: p => p.startsWith('/vault') || p.startsWith('/mypage') || p === '/find', d: IC.vault },
   { href: '/more', label: '전체 메뉴', match: p => p === '/more', dots: true },
 ];
 
@@ -27,7 +27,11 @@ export default function BottomTab() {
       {ITEMS.map(it => {
         const on = it.match(path);
         return (
-          <Link key={it.href} href={it.href} className={on ? 'on' : undefined} aria-current={on ? 'page' : undefined}>
+          <Link key={it.href} href={it.href} onClick={event=>{
+            if(it.href!==CARD_START.href || path!=='/' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const start=document.querySelector<HTMLButtonElement>('#card .tiger-controls .tiger-go');
+            if(start){event.preventDefault();start.click();}
+          }} className={on ? 'on' : undefined} aria-current={on ? 'page' : undefined}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {it.dots
                 ? <><circle className="dot" cx="5.5" cy="12" r="1.9" /><circle className="dot" cx="12" cy="12" r="1.9" /><circle className="dot" cx="18.5" cy="12" r="1.9" /></>

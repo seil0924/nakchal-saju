@@ -8,13 +8,17 @@ import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useState } from 'react';
 import DateSelect from '@/app/_components/DateSelect';
 import CeoRoleReading from './CeoRoleReading';
+import HomePurchase from './HomePurchase';
+import { useEntryJourney } from './FunnelObserver';
+import type { PaidPreview } from '@/lib/paid-preview';
+import './easy-reading.css';
 import type { CeoRoleIntro } from '@/lib/interpretation-copy';
 import { josa } from '@/lib/josa';
 import './person.css';
 
 type Row = { key: string; label: string; me: string; them: string; same: boolean };
 type Res = {
-  birth: string; delegation: CeoRoleIntro;
+  birth: string; delegation: CeoRoleIntro; example: PaidPreview;
   myPills: string; type: string; year: number;
   verdict: { key: string; title: string; body: string; jae: number; power: number; sik: number; gwan: number; str?: { ryeong: boolean; ji: boolean; se: boolean } };
   total: number; top: { label: string; score: number }[]; hidden: number;
@@ -48,6 +52,7 @@ export default function BizCheck({ name, tycoon }: { name: string; tycoon: strin
   }
 
   const v = res?.verdict;
+  const journey=useEntryJourney('ceo',res?.birth ?? null);
   return (
     <section className="tw" aria-labelledby="bz-h">
       <p className="tw-kick">{name}의 명식을 보셨다면, 이제 대표님 차례입니다</p>
@@ -94,7 +99,10 @@ export default function BizCheck({ name, tycoon }: { name: string; tycoon: strin
           )}
 
           <p className="tw-note">대표님 일주는 <b>{res.myPills}</b>, 대표 유형은 <b>{res.type}</b>입니다.</p>
-          <CeoRoleReading input={selected || { birth: res.birth, cal: 'solar', leap: false }} intro={res.delegation} ceo={name} />
+          <CeoRoleReading intro={res.delegation} ceo={name} />
+          <HomePurchase key={res.birth} id="bz-offer" journey={journey} boss={false} topic="역할 분담"
+            focusId="ceo-role" preview={res.example} input={{birth:res.birth,cal:'solar',leap:false}}
+            onReturn={()=>document.getElementById('bz-res')?.scrollIntoView({block:'start'})}/>
         </div>
       )}
     </section>

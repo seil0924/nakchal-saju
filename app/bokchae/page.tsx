@@ -34,7 +34,7 @@ function BokchaeForm() {
     paying.current = true;
     setBusy(true); setErr('');
     try {
-      const outcome = await startPurchase({ bokchae: true, amount });
+      const outcome = await startPurchase({ bokchae: true, amount }, null, amount);
       if (outcome === 'redirect') return;
       if (outcome === 'cancelled') { setErr('복채 결제창을 닫았습니다. 승인 알림을 받았다면 다시 결제하지 말고 결제 문의를 이용해주세요.'); return; }
       setDone(true);

@@ -193,3 +193,22 @@ html body .pktx,html body .pktx :is(b,em) { white-space:normal; overflow-wrap:an
 html body .sec .hd .ti { white-space:normal; min-width:0; overflow-wrap:anywhere; }
 html body button.stickycta { text-align:left; }
 html body .sec button.hd { white-space:normal; }
+
+/* Navigation labels remain readable at large text settings. */
+@media screen {
+ html body .btab a {font-size:var(--krds-mobile-font-size-body-small);color:var(--tiger-ink);min-width:0;text-align:center;word-break:keep-all}
+ html body .btab a.on {color:var(--c-accent)}
+ html body .btab a span {line-height:1.35;overflow-wrap:anywhere}
+ html body :is(.rd-body,.sec.open .bd,.owner-rhythm,.tw-main,.unlock-guide) p {font-size:var(--krds-mobile-font-size-body-large);line-height:1.65}
+ html body :is(.saved-birth-actions button,.sec button.hd,.unlock-guide .prp-open,.tw-main .tw-primary,.ct-go) {min-height:var(--krds-size-height-8)}
+ html body :is(.unlock-guide .unlock-return,.unlock-guide .unlock-note,.unlock-guide summary,.unlock-guide .free-stop span,.unlock-guide .unlock-limit,.saved-birth-note) {font-size:var(--krds-mobile-font-size-body-medium)}
+}
+
+@media screen {
+ html body .btab a span {font-size:clamp(1.25rem,3.8vw,var(--krds-mobile-font-size-body-small));letter-spacing:-.035em}
+ html body .btab a:nth-child(3) {flex:1.35}
+ html body .btab a:nth-child(2) {flex:1.15}
+ html body .btab a:first-child {flex:.72}
+ html body .fd-form :is(label,input,.ct-note,.checkout-help),html body .fd-res :is(p,li) {font-size:var(--krds-mobile-font-size-body-medium);line-height:1.6}
+ html body .fd-form input {min-height:var(--krds-size-height-8)}
+}

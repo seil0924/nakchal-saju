@@ -60,6 +60,9 @@ async function exercise(width) {
       }
       await page.setViewportSize({ width, height: 800 });
     }
+    assert.equal(await page.locator('.easy-topics button').count(),4);
+    await page.click('.easy-topics button:nth-child(2)');
+    assert.equal(await page.locator('.easy-topics [aria-pressed=true]').count(),1);
     await page.click('.tiger-controls .tiger-link');
     await page.waitForSelector('.tiger-tabs');
     await visit('/');
@@ -71,8 +74,13 @@ async function exercise(width) {
       await page.click('.tiger-tabs button:nth-child(' + i + ')');
       await page.click('.tiger-actions .tiger-go');
       assert.doesNotMatch(await page.innerText('.tiger-panel'), /[0-9]원|결제|구매/);
-      assert.match(await page.innerText('.tiger-next'), /3,900원/);
-      assert.doesNotMatch(await page.innerText('.tiger-next'), /무료/);
+      assert.match(await page.innerText('.tiger-jump > a:last-child'), /유료 대표 사주 안내 · 3,900원/);
+      assert.match(await page.innerText('.tiger-next header'), /선택 구매[\s\S]*3,900원 한 번만/);
+      // 일부 발췌만 무료다. 가격, 상품명, 주문 버튼에는 무료라고 쓰지 않는다.
+      const sample = await page.innerText('.tiger-next summary');
+      assert.match(sample, /일부 무료로 미리 보기$/);
+      assert.doesNotMatch((await page.innerText('.tiger-next')).replace(sample, ''), /무료/);
+      assert.match(await page.innerText('.tiger-next .tiger-follow'), /3,900원 결제 전 확인하기/);
       assert.equal(await page.locator('.checkout-panel').count(), 0);
       await page.locator('.tiger-next').evaluate(el => el.scrollIntoView({ block: 'center' }));
       const portrait = await page.locator('.tiger-identity').boundingBox();
@@ -90,8 +98,28 @@ async function exercise(width) {
     assert.equal(await page.inputValue('.bc-date-input'), '');
     await fill(boss);
     await page.click('.tiger-actions .tiger-go');
+    await page.click('.simple-paid summary');
+    assert(await page.isVisible('.simple-paid details p'));
+    assert.equal(await page.locator('.checkout-panel').count(), 0);
     await page.click('.tiger-follow');
-    assert.match(await page.innerText('.rd-carry'), /1982년/);
+    await page.waitForSelector('.checkout-panel');
+    assert.match(await page.innerText('.checkout-panel'), /1982년/);
+    assert.equal(await page.inputValue('#by-name'), '');
+    assert.equal(await page.locator('#rd-name').count(), 0);
+    assert(!posts.includes('/api/report'), '미리보기만으로 리포트 생성');
+    await page.goBack();
+    await page.waitForSelector('.checkout-panel',{state:'detached'});
+    assert(await page.isVisible('.tiger-tabs'));
+    await page.click('.tiger-follow');
+    await page.click('.order-subject button');
+    await page.waitForSelector('.bc-date-input');
+    assert.equal(await page.inputValue('.bc-date-input'), boss.replaceAll('-', ''));
+    await page.click('.tiger-form-title button');
+    assert(await page.isVisible('.tiger-tabs'));
+    // 상품 페이지에서 직접 시작하는 사용자 경로도 유지한다.
+    await visit('/reading?cat=daepyo&q=card-money');
+    await use();
+    assert.match(await page.innerText('.rd-carry'), /1988년/);
     await page.fill('#rd-name', '대리입력');
     await page.press('#rd-name', 'Enter');
     await page.getByText('무료 결과 확인하기 →', { exact: true }).click();
@@ -109,7 +137,7 @@ async function exercise(width) {
     await page.click('#paid-reading-preview .prp-open');
     await page.waitForSelector('.checkout-panel');
     assert.match(await page.innerText('.checkout-panel'), /3,900원/);
-    assert.equal(await page.inputValue('#by-name'), '');
+    assert.equal(await page.inputValue('#by-name'), '대리입력');
     for (const check of await page.locator('.checkout-panel input[type=checkbox]').all()) await check.check();
     await page.keyboard.press('Escape');
     await page.waitForSelector('.checkout-panel', { state: 'hidden' });
@@ -118,7 +146,7 @@ async function exercise(width) {
     assert.equal(await page.locator('.checkout-panel input:checked').count(), 0);
     await page.click('.checkout-back');
     const action=offer.locator('.prp-open');
-    assert.match(await action.innerText(), /3,900원 구매 내용 확인/);
+    assert.match(await action.innerText(), /3,900원 결제 전 확인/);
     assert.equal(await page.locator('.stickycta').count(),0);
     await page.setViewportSize({ width, height:480 });
     await action.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
@@ -144,6 +172,11 @@ async function exercise(width) {
     assert(!posts.includes('/api/twin'));
     await use();
     await page.waitForSelector('.tw-reveal');
+    await page.click('#ceo-offer .tiger-follow');
+    await page.waitForSelector('.checkout-panel');
+    assert.match(await page.innerText('.checkout-panel'), /1988년/);
+    await page.click('.checkout-back');
+    assert(await page.isVisible('.tw-reveal'));
     await visit('/reading?cat=daepyo');
     assert.match(await suggestion(), /1988년/);
     await use();
