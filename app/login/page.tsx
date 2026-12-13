@@ -56,8 +56,10 @@ export default function Login() {
   return (
     <div className="app login-app">
       <div className="loginwrap">
-        <img src="/tiger/cloud.webp" className="tiger-login" width="198" height="132" alt="" />
-        <h1 className="logintitle">낙찰사주</h1>
+        <a href="/#home" aria-label="낙찰사주 홈" style={{ display: 'block', textDecoration: 'none' }}>
+          <img src="/tiger/cloud.webp" className="tiger-login" width="198" height="132" alt="" />
+          <h1 className="logintitle">낙찰사주</h1>
+        </a>
 
         <div className="loginbtns">
           <button className="lgbtn kakao" onClick={() => oauth('kakao')} disabled={!!busy}>

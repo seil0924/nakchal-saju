@@ -60,7 +60,7 @@ export default function WhyPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
       <div className="topbar">
-        <Link className="logo" href="/en/bazi" style={{ textDecoration: 'none', color: 'inherit' }}><span className="s" aria-hidden="true" />BaZi</Link>
+        <a className="logo" href="/#home" style={{ textDecoration: 'none', color: 'inherit' }}><span className="s" aria-hidden="true" />BaZi</a>
         <Link className="bz-lang" href="/en/bazi">Calculator</Link>
       </div>
 

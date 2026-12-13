@@ -47,10 +47,10 @@ export default function Home() {
 
   const faces = FACES.map(n => TYCOONS.find(t => t.name === n)).filter((t): t is NonNullable<typeof t> => !!t).map(t => ({ t, f: tycoonFacts(t) }));
   return (
-    <div className="app home6">
+    <div className="app home6" id="home">
       <LangNudge />
       <header className="h6-top">
-        <Link href="/" className="h6-brand" aria-label="낙찰사주 홈"><BrandMark size={40} /><span>낙찰사주</span></Link>
+        <a href="/#home" className="h6-brand" aria-label="낙찰사주 홈"><BrandMark size={40} /><span>낙찰사주</span></a>
         <Link href="/ceo" className="h6-challenge"><LuckyCoin />닮은 사업가 찾기</Link>
         <Link href="/more" className="h6-menu" aria-label="전체 메뉴">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -127,7 +127,7 @@ export default function Home() {
         <div className="h6-help"><Link href="/pricing#steps">처음 이용하는 방법 →</Link><Link href="/faq">자주 묻는 질문 더 보기 →</Link><Link href="/contact">문의하기 →</Link></div>
       </section>
       <section className="h6-sec h6-close" aria-labelledby="h6-ready">
-        <BrandMark size={60} /><h2 id="h6-ready" className="h6-h">나의 대표 유형이 궁금하다면</h2>
+        <a href="/#home" aria-label="낙찰사주 홈"><BrandMark size={60} /></a><h2 id="h6-ready" className="h6-h">나의 대표 유형이 궁금하다면</h2>
         <p>생년월일만 있으면 무료로 볼 수 있어요.</p>
         <Link className="h6-cta" href={CARD_START.href}>{CARD_START.label}<span aria-hidden="true">→</span></Link>
       </section>

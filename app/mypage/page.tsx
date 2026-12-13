@@ -28,7 +28,7 @@ export default async function MyPage() {
       <SiteTop />
       <div style={{ padding: '0 16px 24px' }}>
         <div className="profcard" style={{ marginTop: 14 }}>
-          <BrandMark size={64} />
+          <a href="/#home" aria-label="낙찰사주 홈"><BrandMark size={64} /></a>
           <div>
             <h1 className="pn">{name}{provider && <span className={'provbadge ' + provider}>{provKo[provider] ?? provider}</span>}</h1>
             <div className="ps">{email || '회사 정보 미입력'}</div>

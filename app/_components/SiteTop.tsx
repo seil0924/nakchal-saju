@@ -7,10 +7,10 @@ import BrandMark from './BrandMark';
 export default function SiteTop() {
   return (
     <header className="site-top">
-      <Link href="/" className="st-brand" aria-label="낙찰사주 홈">
+      <a href="/#home" className="st-brand" aria-label="낙찰사주 홈">
         <BrandMark size={40} />
         <span>낙찰사주</span>
-      </Link>
+      </a>
       <Link href="/more" className="st-menu" aria-label="전체 메뉴">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </Link>
