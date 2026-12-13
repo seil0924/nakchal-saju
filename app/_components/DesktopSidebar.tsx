@@ -85,7 +85,7 @@ export default function DesktopSidebar() {
           </details>
         ))}
         <div className="dgrp">
-          <div className="dgt">내 리포트·도움말</div>
+          <div className="dgt">내 사주 보관함·도움말</div>
           {MINE.map(n => <Link key={n.href} href={n.href} className={'dnavi' + (active(n.href) ? ' on' : '')} aria-current={active(n.href) ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.d} /></svg>{n.label}</Link>)}
         </div>
       </nav>

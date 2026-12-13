@@ -6,7 +6,7 @@ import { chartFromBirth, pil } from '@/lib/engine';
 import { bizCheck } from '@/lib/biz-check';
 import { compareTycoon } from '@/lib/tycoon';
 import { interpretChart } from '@/lib/saju-interpretation';
-import { ceoRoleIntro } from '@/lib/interpretation-copy';
+import { ceoRoleIntro, ceoRoleChapter } from '@/lib/interpretation-copy';
 
 export async function POST(req: Request) {
   try {
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     }
     const c = chartFromBirth(birth, null, 'solar', false);
     const vs = typeof tycoon === 'string' && tycoon.length <= 40 ? compareTycoon(c, tycoon) : null;
-    return NextResponse.json({ myPills: pil(c.dGan, c.dZhi), ...bizCheck(c), vs, delegation: ceoRoleIntro(interpretChart(c)) });
+    return NextResponse.json({ myPills: pil(c.dGan, c.dZhi), ...bizCheck(c), vs, delegation: ceoRoleIntro(interpretChart(c)), example: ceoRoleChapter(c).preview });
   } catch {
     return NextResponse.json({ error: 'compute_failed' }, { status: 400 });
   }

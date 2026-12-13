@@ -1,14 +1,18 @@
 // lib/report.ts — 명식 입력 → 섹션 리포트 (서버 전용)
 import 'server-only';
+import { ownerStory, storyCards } from './owner-story';
 import { BID_CHECK, CEO_ROLE_FOCUS, entryQuestion, type Focus } from './reading-focus';
 import { bidCheckReading } from './bid-check';
 import { cleanJourney, type Journey } from './funnel';
+import { decisionMonths, type DecisionMonths } from './decision-months';
+import { quoteExample, type QuoteExample } from './quote-example';
 import { ownerCycle, type OwnerCycle } from './owner-cycle';
 import { chartFromBirth, compute, todayPillar, sajuYearOf, sajeong, wonguk, seunOf, type Chart, type Pillar, type Seun } from './engine';
 import { buildTiered, reportHeroFor, taekilPaidPreview, type Section, type Hero } from './report-copy';
 import { growthChapter, cardPaidPreview, ceoRoleChapter, representativePaidPreview } from './interpretation-copy';
 import type { PaidPreview } from './paid-preview';
-import { catMks } from './report-categories';
+import { businessPlan } from './business-plans';
+import { isDeep, catMks } from './report-categories';
 import { taekSection, type JariInput } from './taek-report';
 import { weakElOf } from './taek-house';
 import { kstYmd, dateFromYmd } from './kst';
@@ -50,6 +54,8 @@ function dateChart(v?: string | null): Chart | null {
 
 export type ReportResult = {
   rhythm?: OwnerCycle;
+  quote?: QuoteExample;
+  months?: DecisionMonths;
   focus: Focus | null;
   journey: Journey | null;
   title: string;
@@ -142,7 +148,19 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
       }
     }
   }
-  const rhythm = input.cat === 'daepyo' ? ownerCycle(input, c, now) : undefined;
+  const personal=input.cat==='daepyo' || input.cat==='strategy';
+  const rhythm = personal ? ownerCycle(input, c, now) : undefined;
+  const plan=isDeep(input.cat)?businessPlan(input.cat,c,rhythm??ownerCycle(input,c,now),input.partner,now):null;
+  if(plan){
+    fullSecs.push(...plan.chapters);
+    sections.push(...plan.chapters.map(ch=>({...ch,html:ch.free||level>=2?ch.html:''})));
+  }
+  if (rhythm) {
+    const paragraphs=storyCards(ownerStory(c,rhythm));
+    for(const list of [sections, fullSecs]) for(const chapter of list){
+      if(chapter.html && paragraphs[chapter.mk]) chapter.html+=paragraphs[chapter.mk];
+    }
+  }
   const expansion = rhythm && growthChapter(rhythm);
   if (expansion) {
     for (const list of [sections, fullSecs]) {
@@ -171,6 +189,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
       headline: '고르신 날 가운데 <b>대표님께 맞는 날</b>을 가립니다',
       sub: ch ? '대표님 일지와 충하는 날 ' + ch + '개' : '대표님 일지와 충하는 날 없음', up: ch === 0 };
   }
+  if(plan) hero=plan.hero;
   const title = `${input.name ? input.name + ' 대표님' : '대표님'}의 사주 리포트`;
   // 미리보기는 해당 상품이 실제로 잠긴 경우에만 제공한다. 구매 후에는 null로 지워진다.
   const locked = (mk:string) => sections.some(sec => sec.mk===mk && !sec.html && !sec.free);
@@ -181,6 +200,8 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const saved = input.focus && sections.some(sec => sec.mk === input.focus!.mk) ? input.focus : null;
   const focusBase = saved ?? (requested ? { id: input.focusId!, question: requested.question, mk: requested.mk } : fallback ? { id: 'preview', question: fallback.question, mk: fallback.sectionMk } : null);
   const focus = focusBase ? { ...focusBase, ...(bid && { answer: bid.answer }), open: sections.some(sec => sec.mk === focusBase.mk && !!sec.html) } : null;
-  return { rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
+  const quote = personal && level >= 2 && sections.some(sec => sec.mk === '財' && sec.html)
+    ? quoteExample(c) : undefined;
+  return { ...(quote && { quote, months:decisionMonths(c,now) }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
     selYear, seun: { hanja: seunSelf.hanja, rel: seunSelf.rel, tilt: seunSelf.tilt } };
 }

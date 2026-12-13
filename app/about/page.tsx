@@ -33,7 +33,7 @@ export default function About() {
         <p className="h6-eye">공식 서비스 소개</p>
         <h1 className="h6-h">낙찰사주는 어떤 서비스인가요?</h1>
         <p className="h6-lead">{BRAND.description}</p>
-        <Link className="h6-cta" href={CARD_START.href}>무료 대표 카드로 시작하기 →</Link>
+        <Link className="h6-cta" href={CARD_START.href}>내 사주 무료로 보기 →</Link>
       </header>
       <section className="h6-sec" aria-labelledby="about-services">
         <h2 id="about-services" className="h6-h">여기서 확인할 수 있는 내용</h2>
@@ -45,8 +45,8 @@ export default function About() {
       </section>
       <section className="h6-sec" aria-labelledby="about-use">
         <h2 id="about-use" className="h6-h">무료로 시작하고, 필요한 풀이만 선택합니다</h2>
-        <p>대표 카드는 회원가입 없이 무료로 확인할 수 있습니다. 서비스별 무료 범위가 다르며, 상세 리포트는 내용·예시·가격을 확인한 뒤 구매를 선택합니다.</p>
-        <div className="h6-help"><Link href="/pricing">이용 순서·요금 →</Link><Link href="/samples">리포트 예시 →</Link><Link href="/find">구매한 리포트 찾기 →</Link></div>
+        <p>기본 풀이는 회원가입 없이 무료로 확인할 수 있습니다. 서비스별 무료 범위가 다르며, 상세 리포트는 내용·예시·가격을 확인한 뒤 구매를 선택합니다.</p>
+        <div className="h6-help"><Link href="/pricing">이용 순서·요금 →</Link><Link href="/samples">리포트 예시 →</Link><Link href="/find">결제한 사주 다시 찾기 →</Link></div>
       </section>
       <section className="h6-sec" aria-labelledby="about-method">
         <h2 id="about-method" className="h6-h">계산과 해석의 기준</h2>

@@ -3,10 +3,10 @@ import { adminEnabled, supabaseAdmin } from './supabase/admin';
 import { fetchAll } from './sb-page';
 import { aggregateFunnel, cleanJourney, FUNNEL_KIND, type FunnelRow, type Journey } from './funnel';
 
-export async function getFunnelStats() {
+export async function getFunnelStats(days:7|28=7) {
   if (!adminEnabled()) return { ready: false, paidReady: false, rows: aggregateFunnel([], []), first: null as string | null };
   const sb = supabaseAdmin();
-  const since = new Date(Date.now() - 7 * 86400000).toISOString();
+  const since = new Date(Date.now() - days * 86400000).toISOString();
   let events: FunnelRow[];
   try {
     events = await fetchAll<FunnelRow>((a,b) => sb.from('page_views').select('slug,created_at').eq('kind', FUNNEL_KIND)
@@ -25,5 +25,5 @@ export async function getFunnelStats() {
       for (const record of data ?? []) { const j = cleanJourney(record.journey); if (j) paid.push(j); }
     }
   } catch { paidReady = false; }
-  return { ready: true, paidReady, rows: aggregateFunnel(events, paid), first: events[0]?.created_at ?? null };
+  return { ready: true, paidReady, rows: aggregateFunnel(events, paid), first: events.reduce<string|null>((first,r)=>!first || r.created_at < first ? r.created_at : first,null) };
 }

@@ -20,7 +20,7 @@ export async function requestJSON(url: string, body?: unknown) {
 }
 
 // Never suggest another charge after authorization might have occurred.
-export async function startPurchase(body: unknown, journey?: Journey | null): Promise<'confirmed' | 'cancelled' | 'redirect'> {
+export async function startPurchase(body: unknown, journey?: Journey | null, displayedPrice?: number): Promise<'confirmed' | 'cancelled' | 'redirect'> {
   trackFunnel(journey, 'payment_start');
   let mayHaveCharged = false;
   try {
@@ -28,6 +28,10 @@ export async function startPurchase(body: unknown, journey?: Journey | null): Pr
     if (!ok || !prep.paymentId) throw new PurchaseError(prep.error === 'already_paid'
       ? '이미 구매한 항목입니다. 결제 상태 확인 또는 구매 기록 찾기로 열어주세요.'
       : prep.message || '결제를 준비하지 못했습니다. 입력 내용을 확인하고 다시 시도해주세요.', prep.error === 'already_paid');
+    // A tab can stay open across a price change. Never ask the buyer to approve an unseen total.
+    if (displayedPrice !== undefined && (prep.amount !== displayedPrice || !Number.isSafeInteger(displayedPrice) || displayedPrice <= 0)) {
+      throw new PurchaseError('화면에 표시된 가격과 주문 금액이 달라 결제를 중단했습니다. 새로고침 후 금액을 확인해 주세요.');
+    }
     if (KCP_CLIENT_ENABLED) {
       mayHaveCharged = true;
       gaPurchaseStart(prep.paymentId, prep.amount, prep.orderName ?? '낙찰사주 리포트');

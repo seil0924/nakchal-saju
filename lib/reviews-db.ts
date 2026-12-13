@@ -13,17 +13,21 @@ export type ReviewRow = Review & { approved: boolean; source?: string | null };
 /** 관리자가 받은 경로: 옮겨 적은 후기는 어디서 받았는지가 남아야 한다. */
 export const SOURCES = ['전화', '카카오톡', '문자', '이메일', '방문·대면', '기타'] as const;
 
+const VERIFIED='site_buyer_v1';
 const NO_KEY = 'Supabase 서비스 키가 이 환경에 없습니다 (SUPABASE_SERVICE_ROLE_KEY).';
 
 /** 공개용: 승인된 것만. ready=false 면 why 에 이유가 담긴다. */
 export async function listPublicReviews(limit = 50): Promise<{ ready: boolean; rows: Review[]; why: string }> {
   if (!adminEnabled()) return { ready: false, rows: [], why: NO_KEY };
   try {
-    const { data, error } = await supabaseAdmin()
-      .from('reviews').select('id,nickname,biz,rating,body,created_at')
-      .eq('approved', true).order('created_at', { ascending: false }).limit(limit);
-    if (error) return { ready: false, rows: [], why: error.message };
-    return { ready: true, rows: (data ?? []) as Review[], why: '' };
+    const query=(fields:string)=>supabaseAdmin().from('reviews').select(fields)
+      .eq('approved',true).order('created_at',{ascending:false}).limit(limit);
+    const cols='id,nickname,biz,rating,body,created_at';
+    let response=await query(cols+',source');
+    if(response.error)response=await query(cols);
+    if(response.error)return {ready:false,rows:[],why:response.error.message};
+    const rows=(response.data??[]) as unknown as ReviewRow[];
+    return {ready:true,rows:rows.map(({source,...row})=>({...row,verifiedBuyer:source===VERIFIED})),why:''};
   } catch (e: any) { return { ready: false, rows: [], why: String(e?.message || e) }; }
 }
 
@@ -49,12 +53,14 @@ export async function listAllReviews(limit = 200): Promise<{ ready: boolean; row
 }
 
 /** 후기 접수. 기본은 숨김(approved=false): 관리자가 올려야 보인다. */
-export async function insertReview(v: ReviewInput): Promise<{ ok: boolean; why: string }> {
+export async function insertReview(v: ReviewInput, verified=false): Promise<{ ok: boolean; why: string }> {
   if (!adminEnabled()) return { ok: false, why: NO_KEY };
   try {
-    const { error } = await supabaseAdmin().from('reviews').insert({
-      nickname: v.nickname, biz: v.biz || null, rating: v.rating, body: v.body, approved: false,
-    });
+    const row={nickname:v.nickname,biz:v.biz||null,rating:v.rating,body:v.body,approved:false};
+    const db=supabaseAdmin();
+    let {error}=await db.from('reviews').insert(verified?{...row,source:VERIFIED}:row);
+    if(verified && error && ['42703','PGRST204'].includes(error.code))
+      ({error}=await db.from('reviews').insert(row));
     if (error) console.error('[review] insert 실패:', error.message);
     return { ok: !error, why: error?.message || '' };
   } catch (e: any) {
@@ -74,7 +80,7 @@ export async function insertAdminReview(
   try {
     const row: Record<string, unknown> = {
       nickname: v.nickname, biz: v.biz || null, rating: v.rating, body: v.body,
-      approved: true, source: source || '기타',
+      approved: true, source: SOURCES.find(s=>s===source) ?? '기타',
     };
     // 받은 날짜를 주면 그날로 박는다 — 오늘로 찍히면 언제 받은 후기인지 사라진다.
     if (receivedAt && /^\d{4}-\d{2}-\d{2}$/.test(receivedAt)) row.created_at = `${receivedAt}T09:00:00+09:00`;

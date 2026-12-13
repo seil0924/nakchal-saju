@@ -44,6 +44,8 @@ export async function POST(req: Request) {
   }
   // 카테고리 개별 결제
   if (isCatKey(input.cat)) {
+    if ((input.cat==='duo'||input.cat==='strategy') && !input.partner)
+      return NextResponse.json({error:'related_date_invalid'}, {status:400});
     const c = CAT_INFO[input.cat];
     const order = await createOrder(reportId, c.price, 2, uid, c.name, buyer);   // 단일 언락(레벨2)
     return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: `낙찰사주 ${c.name}`, sku: 'full' });

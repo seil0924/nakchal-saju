@@ -1,26 +1,12 @@
-'use client';
-import Link from 'next/link';
 import type { CeoRoleIntro } from '@/lib/interpretation-copy';
 import { CEO_ROLE_FOCUS, ENTRY_QUESTIONS } from '@/lib/reading-focus';
-import { CAT_INFO } from '@/lib/report-categories';
-import { won } from '@/lib/constants';
-import { trackFunnel } from '@/lib/funnel-client';
-import type { Journey } from '@/lib/funnel';
-import { useEntryJourney } from './FunnelObserver';
-import { passBirth, type BirthPass } from '@/lib/birth-pass';
+import type { BirthPass } from '@/lib/birth-pass';
 
 export type CeoBirth = BirthPass;
 
-export default function CeoRoleReading({ input, intro, ceo, commonSign, journey: shared }: {
-  journey?: Journey | null;
-  input: CeoBirth; intro: CeoRoleIntro; ceo: string; commonSign?: string;
+export default function CeoRoleReading({ intro, ceo, commonSign }: {
+  intro: CeoRoleIntro; ceo: string; commonSign?: string;
 }) {
-  const local = useEntryJourney('ceo', shared === undefined ? [input.birth, input.cal, input.leap, input.time, input.city].join('|') : null);
-  const journey = shared === undefined ? local : shared;
-  const params = new URLSearchParams({
-    cat: 'daepyo', from: 'ceo', q: CEO_ROLE_FOCUS, bp: '1',   // 생년월일·성함은 주소에 싣지 않는다(lib/birth-pass)
-  });
-  if (journey) params.set('j', journey.id);
   const [first, ...others] = intro.scenes;
   return <section id="ceo-leadership" className="paid-reading-preview" aria-labelledby="ceo-leadership-title">
     <h2 id="ceo-leadership-title">{ENTRY_QUESTIONS[CEO_ROLE_FOCUS].question}</h2>
@@ -33,7 +19,5 @@ export default function CeoRoleReading({ input, intro, ceo, commonSign, journey:
       </details>}
       <p className="prp-scope">{intro.basis}</p>
     </div>
-    <p className="prp-reason">역할 풀이는 여기까지예요. 일을 맡길 때 건넬 말과 다시 나설 시점은 유료 대표 사주에 담았어요. 1회 {won(CAT_INFO.daepyo.price)}입니다.</p>
-    <Link className="prp-open ceo-next-link" href={'/reading?' + params.toString()} onClick={() => { passBirth(input); trackFunnel(journey, 'bridge_click'); }}>대표 사주 구성과 예시 보기 →</Link>
   </section>;
 }

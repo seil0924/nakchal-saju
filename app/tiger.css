@@ -9,16 +9,16 @@
   --tiger-paper: var(--krds-color-light-secondary-5);
   --tiger-blue: #103f72;
   --tiger-ink: var(--krds-light-color-text-basic);
-  --tiger-rule: #dba34c;
+  --tiger-rule: var(--krds-color-light-gray-20);
   --tiger-type: Jua, var(--krds-font-family-base), sans-serif;
-  --tiger-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
+  --tiger-grain: none;
 }
 
 /* KRDS 본문과 입력 크기는 그대로 두고 브랜드 제목과 그림에만 주아체를 쓴다. */
 @media screen {
   html body { background: var(--tiger-paper); }
   html body .shell :is(.h6-top,.site-top,.u-top) {
-    background-color: var(--tiger-gold) !important;
+    background-color: white !important;
     background-image: var(--tiger-grain) !important;
     background-size: 128px;
     border: 0;
@@ -61,7 +61,7 @@
     font-weight:400;
   }
   html body :is(.app,.dsidebar,.checkout-panel) :focus-visible { outline:3px solid var(--tiger-blue); outline-offset:2px; }
-  html body .checkout-panel { border-top:var(--krds-number-4) solid var(--tiger-gold); }
+  html body .checkout-panel { border-top:var(--krds-number-4) solid var(--tiger-blue); }
   html body .app .rhero { border:1px solid var(--tiger-rule) !important; }
   html body .app .rhero .hl { font-size:var(--krds-mobile-font-size-heading-medium) !important; }
   html body .app .wonguk { background:var(--tiger-paper) !important; border-color:var(--tiger-rule) !important; }
@@ -193,3 +193,31 @@ html body .pktx,html body .pktx :is(b,em) { white-space:normal; overflow-wrap:an
 html body .sec .hd .ti { white-space:normal; min-width:0; overflow-wrap:anywhere; }
 html body button.stickycta { text-align:left; }
 html body .sec button.hd { white-space:normal; }
+
+/* Navigation labels remain readable at large text settings. */
+@media screen {
+ html body .btab a {font-size:var(--krds-mobile-font-size-body-small);color:var(--tiger-ink);min-width:0;text-align:center;word-break:keep-all}
+ html body .btab a.on {color:var(--c-accent)}
+ html body .btab a span {line-height:1.35;overflow-wrap:anywhere}
+ html body :is(.rd-body,.sec.open .bd,.owner-rhythm,.tw-main,.unlock-guide) p {font-size:var(--krds-mobile-font-size-body-large);line-height:1.65}
+ html body :is(.saved-birth-actions button,.sec button.hd,.unlock-guide .prp-open,.tw-main .tw-primary,.ct-go) {min-height:var(--krds-size-height-8)}
+ html body :is(.unlock-guide .unlock-return,.unlock-guide .unlock-note,.unlock-guide summary,.unlock-guide .free-stop span,.unlock-guide .unlock-limit,.saved-birth-note) {font-size:var(--krds-mobile-font-size-body-medium)}
+}
+
+@media screen {
+ html body .btab {container:bottom-tabs / inline-size}
+ html body .btab a > span {font-size:clamp(1.25rem,3.8vw,var(--krds-mobile-font-size-body-small));letter-spacing:-.035em}
+ html body .btab a:nth-child(3) {flex:1.35}
+ html body .btab a:nth-child(2) {flex:1.15}
+ html body .btab a:first-child {flex:.72}
+ html body .fd-form :is(label,input,.ct-note,.checkout-help),html body .fd-res :is(p,li) {font-size:var(--krds-mobile-font-size-body-medium);line-height:1.6}
+ html body .fd-form input {min-height:var(--krds-size-height-8)}
+}
+
+/* 글자를 확대해도 이웃한 메뉴 이름이 붙어 보이지 않게 한다. */
+@container bottom-tabs (max-width: 24rem) {
+ html body .btab .tab-prefix {display:none}
+}
+@media screen and (max-width:899px) {
+ body:has(.btab) .shell {padding-bottom:calc(max(59px,4.8rem) + env(safe-area-inset-bottom,0px))}
+}

@@ -1,3 +1,4 @@
+import { firstOffers } from '../owner-reading';
 import { expect, it } from 'vitest';
 import { computeReport } from '../report';
 import { chartFromBirth } from '../engine';
@@ -89,6 +90,8 @@ it('네 가지 카드에서 선택한 주제만 한 문단 발췌하고 후속 �
         expect(JSON.stringify(free)).not.toContain(contracts[r.group].ask);
         expect(premium.sections.find(s => s.mk === '決')?.html).toContain(contracts[r.group].ask);
         expect(JSON.stringify(free)).not.toContain(r.trial);
+        expect(JSON.stringify(free)).not.toContain(firstOffers[r.group].pitch);
+        expect(premium.sections.find(s=>s.mk==='方')?.html).toContain(firstOffers[r.group].pitch);
         expect(JSON.stringify(free)).not.toContain(r.check);
         expect(JSON.stringify(free)).not.toContain(r.example);
       }

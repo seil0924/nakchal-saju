@@ -7,7 +7,8 @@ import { TycoonIndexBlock } from './TycoonIndex';
 export default function CeoPage() {
   return (
     <>
-      <CeoClient names={Object.fromEntries(TYCOONS.map(t => [tycoonSlug(t.name), t.name]))} />
+      <CeoClient directory={Object.fromEntries([...TYCOONS].sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(t =>
+        [tycoonSlug(t.name), { name:t.name, en:t.en, company:t.co.split(' · ')[0] }]))} />
       <TycoonIndexBlock />
     </>
   );

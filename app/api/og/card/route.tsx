@@ -12,10 +12,10 @@ export async function GET(req: Request) {
   const accent = p.get('up') === '1' ? '#103f72' : '#b83516';
   const { fonts, tiger } = await shareArt();
   return new ImageResponse(
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#ffdf76', color: '#301d10', padding: 60, fontFamily: 'Jua, Noto' }}>
+    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#f1f6fb', color: '#182333', padding: 60, fontFamily: 'Jua, Noto' }}>
       <div style={{ color: '#103f72', fontSize: 60, marginBottom: 24 }}>낙찰사주</div>
       <img alt="" src={tiger} width={285} height={285} style={{ borderRadius: 150 }} />
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#fff7e3', borderRadius: 56, padding: '32px 48px', marginTop: 30, width: '100%', height: 460, textAlign: 'center' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#ffffff', borderRadius: 56, padding: '32px 48px', marginTop: 30, width: '100%', height: 460, textAlign: 'center' }}>
         <div style={{ fontSize: type.length > 17 ? 38 : 50 }}>{type}</div>
         {score && <div style={{ display: 'flex', alignItems: 'baseline', color: accent, fontSize: score.length > 5 ? 80 : 124, marginTop: 24 }}>
           {score}<span style={{ fontSize: 44, marginLeft: 6 }}>{unit}</span>

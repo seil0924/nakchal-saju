@@ -1,0 +1,22 @@
+.bc .biz-week { background:var(--tiger-paper); padding:var(--krds-padding-4);border:1px solid var(--tiger-rule);border-radius:var(--krds-radius-xlarge1); margin-block:var(--krds-gap-5);color:var(--tiger-ink);text-align:left; container-type:inline-size; }
+.biz-week header { display:flex; align-items:center; justify-content:space-between; }
+.bc .biz-week h3 { font:var(--krds-mobile-font-size-heading-medium)/1.4 var(--tiger-type); color:var(--tiger-blue); margin:0; }
+.biz-week img {object-fit:contain;max-width:34%;}
+.biz-week > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--krds-gap-1); margin:var(--krds-gap-3) 0; }
+.biz-week > .bw-days {grid-template-columns:repeat(7,minmax(0,1fr));}
+.bc .biz-week button { font:var(--krds-mobile-font-size-body-small)/1.45 var(--tiger-type);border-radius:var(--krds-radius-medium3);background:white;color:var(--tiger-ink); border:1px solid var(--tiger-rule); padding:var(--krds-padding-1) 0;min-height:var(--krds-size-height-7);cursor:pointer;min-width:0; }
+.biz-week button span {display:block;font-family:var(--sans);font-size:var(--krds-mobile-font-size-body-xsmall);}
+.bc .biz-week button[aria-pressed=true] { background:var(--tiger-blue);color:white;border-color:var(--tiger-blue); }
+.bc .biz-week .bw-days button[aria-pressed=true] { background:var(--c-fill);border-color:var(--c-fill); }
+.biz-week article { background:var(--krds-color-light-secondary-10);border-radius:var(--krds-radius-large1);padding:var(--krds-padding-4); }
+.bc .biz-week article p {margin:var(--krds-gap-2) 0; font-size:var(--krds-mobile-font-size-body-medium);line-height:1.6;}
+.biz-week details {font-size:var(--krds-mobile-font-size-body-small);line-height:1.6;}
+.biz-week summary { padding:var(--krds-padding-4) 0 var(--krds-padding-2);color:var(--tiger-blue);cursor:pointer;font-weight:700; }
+@container(max-width:24rem) {
+ .biz-week > div {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .biz-week > .bw-days {grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .biz-week img {animation:bw-greet .52s ease-out;transform-origin:50% 90%;}
+ @keyframes bw-greet {0%{transform:rotate(-6deg) translateY(5px)}55%{transform:rotate(3deg) translateY(-3px)}100%{transform:none}}
+}

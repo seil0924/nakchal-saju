@@ -22,3 +22,9 @@ html body .sec div.hd { cursor:default; background:transparent; }
 html body .sec button.hd { width:100%; border:0; margin:0; background:transparent; color:inherit; font:inherit; text-align:left; scroll-margin-block-start:var(--krds-gap-6); }
 html body .sec.locked .teaser .ttx { display:block; overflow:visible; -webkit-line-clamp:unset; }
 html body .sec.locked .tlink { flex-wrap:wrap; text-align:left; line-height:1.5; word-break:keep-all; }
+html body .shell #rep .sec.locked .chapter-total {
+  width:100%; margin-top:var(--krds-gap-5); padding:var(--krds-padding-4); min-height:var(--krds-size-height-7);
+  border-radius:var(--krds-radius-large1); color:white; background:var(--c-accent);
+  font:var(--krds-mobile-font-size-heading-small)/1.45 var(--tiger-type); justify-content:center; text-align:center; text-wrap:balance;
+}
+html body .shell #rep .sec.locked .chapter-total::before { content:none; }

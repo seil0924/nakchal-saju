@@ -54,3 +54,7 @@
 .rvguide li { font-size: var(--krds-pc-font-size-body-xsmall); line-height: var(--krds-line-height-base); color: var(--krds-color-light-gray-60); }
 .rvguide li b { color: var(--krds-color-light-gray-80); }
 .rvguide .gn { font-size: var(--krds-pc-font-size-body-xsmall); line-height: var(--krds-line-height-base); color: var(--krds-color-light-gray-60); margin: var(--krds-gap-4) 0 0; padding-top: var(--krds-padding-5); border-top: 1px solid var(--krds-color-light-gray-10); }
+.rvform label.rv-proof { display:flex; gap:var(--krds-gap-2); align-items:center; line-height:1.55; min-height:var(--krds-size-height-7);cursor:pointer; }
+.rvform .rv-proof input[type=checkbox] { width:22px; height:22px; flex:none; padding:0; appearance:auto; accent-color:var(--tiger-blue); }
+.rv-proof-note {font-size:var(--krds-mobile-font-size-body-small);color:var(--tiger-ink);line-height:1.6;margin-block:var(--krds-gap-3);}
+.rv-proof-note a {text-decoration:underline;color:var(--tiger-blue);}

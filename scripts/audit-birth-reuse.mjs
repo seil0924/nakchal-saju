@@ -47,6 +47,32 @@ async function exercise(width) {
   const suggestion = () => page.innerText('.saved-birth:visible');
   try {
     await visit('/');
+    if (width === 390) {
+      // 인앱 브라우저의 주소창과 기기 탐색 막대가 차지하는 높이를 제외한 화면.
+      for (const [w, h] of [[405, 528], [320, 480], [360, 640]]) {
+        await page.setViewportSize({ width: w, height: h });
+        const bottom = await page.locator('.btab').boundingBox();
+        const example = await page.locator('.tiger-controls .tiger-link').boundingBox();
+        assert(example.y + example.height <= bottom.y, '하단 메뉴가 시작 영역을 가림');
+        assert(await page.locator('.tiger-poster').evaluate(img =>
+          Math.abs(img.clientHeight - img.clientWidth * img.naturalHeight / img.naturalWidth) <= 2
+        ), '호랑이 비율이 원본과 다름');
+      }
+      // 작은 화면에서 글자 크기를 키워도 네 메뉴를 구별하고 누를 수 있어야 한다.
+      await page.setViewportSize({width:320, height:568});
+      const enlarged = await page.addStyleTag({content:'html {font-size:15px !important}'});
+      const tabs = page.locator('.btab a');
+      assert.deepEqual(await tabs.allInnerTexts(), ['홈','사주 보기','보관함','전체 메뉴']);
+      assert.equal(await tabs.nth(2).getAttribute('aria-label'), '내 사주 보관함');
+      const positions = await page.locator('.btab a > span').evaluateAll(nodes =>
+        nodes.map(node => { const {left,right}=node.getBoundingClientRect(); return {left,right}; }));
+      assert(positions.every((pos,i)=>i===0 || pos.left-positions[i-1].right>=5), '확대된 하단 메뉴가 붙음');
+      await enlarged.evaluate(el => el.remove());
+      await page.setViewportSize({ width, height: 800 });
+    }
+    assert.equal(await page.locator('.easy-topics button').count(),4);
+    await page.click('.easy-topics button:nth-child(2)');
+    assert.equal(await page.locator('.easy-topics [aria-pressed=true]').count(),1);
     await page.click('.tiger-controls .tiger-link');
     await page.waitForSelector('.tiger-tabs');
     await visit('/');
@@ -58,8 +84,13 @@ async function exercise(width) {
       await page.click('.tiger-tabs button:nth-child(' + i + ')');
       await page.click('.tiger-actions .tiger-go');
       assert.doesNotMatch(await page.innerText('.tiger-panel'), /[0-9]원|결제|구매/);
-      assert.match(await page.innerText('.tiger-next'), /3,900원/);
-      assert.doesNotMatch(await page.innerText('.tiger-next'), /무료/);
+      assert.match(await page.innerText('.tiger-jump > a:last-child'), /유료 대표 사주 안내 · 3,900원/);
+      assert.match(await page.innerText('.tiger-next header'), /선택 구매[\s\S]*3,900원 한 번만/);
+      // 일부 발췌만 무료다. 가격, 상품명, 주문 버튼에는 무료라고 쓰지 않는다.
+      const sample = await page.innerText('.tiger-next summary');
+      assert.match(sample, /일부 무료로 미리 보기$/);
+      assert.doesNotMatch((await page.innerText('.tiger-next')).replace(sample, ''), /무료/);
+      assert.match(await page.innerText('.tiger-next .tiger-follow'), /3,900원 결제 전 확인하기/);
       assert.equal(await page.locator('.checkout-panel').count(), 0);
       await page.locator('.tiger-next').evaluate(el => el.scrollIntoView({ block: 'center' }));
       const portrait = await page.locator('.tiger-identity').boundingBox();
@@ -77,21 +108,46 @@ async function exercise(width) {
     assert.equal(await page.inputValue('.bc-date-input'), '');
     await fill(boss);
     await page.click('.tiger-actions .tiger-go');
+    await page.click('.simple-paid summary');
+    assert(await page.isVisible('.simple-paid details p'));
+    assert.equal(await page.locator('.checkout-panel').count(), 0);
     await page.click('.tiger-follow');
-    assert.match(await page.innerText('.rd-carry'), /1982년/);
+    await page.waitForSelector('.checkout-panel');
+    assert.match(await page.innerText('.checkout-panel'), /1982년/);
+    assert.equal(await page.inputValue('#by-name'), '');
+    assert.equal(await page.locator('#rd-name').count(), 0);
+    assert(!posts.includes('/api/report'), '미리보기만으로 리포트 생성');
+    await page.goBack();
+    await page.waitForSelector('.checkout-panel',{state:'detached'});
+    assert(await page.isVisible('.tiger-tabs'));
+    await page.click('.tiger-follow');
+    await page.click('.order-subject button');
+    await page.waitForSelector('.bc-date-input');
+    assert.equal(await page.inputValue('.bc-date-input'), boss.replaceAll('-', ''));
+    await page.click('.tiger-form-title button');
+    assert(await page.isVisible('.tiger-tabs'));
+    // 상품 페이지에서 직접 시작하는 사용자 경로도 유지한다.
+    await visit('/reading?cat=daepyo&q=card-money');
+    await use();
+    assert.match(await page.innerText('.rd-carry'), /1988년/);
     await page.fill('#rd-name', '대리입력');
     await page.press('#rd-name', 'Enter');
     await page.getByText('무료 결과 확인하기 →', { exact: true }).click();
     await page.waitForSelector('#owner-answer');
     assert.doesNotMatch(await page.innerText('#owner-answer'), /[0-9]원/);
     assert.equal(await page.locator('.checkout-panel').count(), 0);
-    await page.locator('.sec.locked .hd').first().click();
+    const offer=page.locator('#paid-reading-preview');
+    assert.match(await offer.innerText(),/여기까지 무료/);
+    assert.equal(await offer.locator('.prp-open').count(),1);
+    await offer.locator('summary').last().click();
+    assert.equal(await offer.locator('ol li').count(),6);
+    await offer.locator('summary').last().click();
     assert.equal(await page.locator('.checkout-panel').count(), 0);
     await page.click('#owner-answer a');
     await page.click('#paid-reading-preview .prp-open');
     await page.waitForSelector('.checkout-panel');
     assert.match(await page.innerText('.checkout-panel'), /3,900원/);
-    assert.equal(await page.inputValue('#by-name'), '');
+    assert.equal(await page.inputValue('#by-name'), '대리입력');
     for (const check of await page.locator('.checkout-panel input[type=checkbox]').all()) await check.check();
     await page.keyboard.press('Escape');
     await page.waitForSelector('.checkout-panel', { state: 'hidden' });
@@ -99,28 +155,38 @@ async function exercise(width) {
     await page.waitForSelector('.checkout-panel');
     assert.equal(await page.locator('.checkout-panel input:checked').count(), 0);
     await page.click('.checkout-back');
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const sticky = page.locator('.stickycta');
-    await sticky.waitFor({ state: 'visible' });
+    const action=offer.locator('.prp-open');
+    assert.match(await action.innerText(), /3,900원 결제 전 확인/);
+    assert.equal(await page.locator('.stickycta').count(),0);
+    await page.setViewportSize({ width, height:480 });
+    await action.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
     for (const edge of ['left', 'center', 'right']) {
-      const before = await sticky.boundingBox();
+      const before = await action.boundingBox();
       assert(before.x >= 0 && before.x + before.width <= width);
       const offset = edge === 'left' ? 8 : edge === 'right' ? before.width - 8 : before.width / 2;
       await page.mouse.move(before.x + offset, before.y + before.height / 2);
       await page.mouse.down();
       await page.waitForTimeout(250);
-      const held = await sticky.boundingBox();
+      const held = await action.boundingBox();
       await page.mouse.up();
       assert(Math.abs(held.x - before.x) < 1, '눌렀을 때 구매 버튼 위치가 바뀜');
       await page.waitForSelector('.checkout-panel');
       await page.keyboard.press('Escape');
       await page.waitForSelector('.checkout-panel', { state: 'hidden' });
     }
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    assert.equal(await page.locator('.stickycta').count(),0);
+    await page.setViewportSize({ width, height: 800 });
     await visit('/ceo');
     assert.match(await suggestion(), /1988년/);
     assert(!posts.includes('/api/twin'));
     await use();
     await page.waitForSelector('.tw-reveal');
+    await page.click('#ceo-offer .tiger-follow');
+    await page.waitForSelector('.checkout-panel');
+    assert.match(await page.innerText('.checkout-panel'), /1988년/);
+    await page.click('.checkout-back');
+    assert(await page.isVisible('.tw-reveal'));
     await visit('/reading?cat=daepyo');
     assert.match(await suggestion(), /1988년/);
     await use();

@@ -7,28 +7,37 @@ import { TigerScene, TigerLoader, LuckyCoin } from '@/app/_components/TigerMotio
 import CeoRoleReading, { type CeoBirth } from '@/app/_components/CeoRoleReading';
 import SavedBirth, { RememberChoice } from '@/app/_components/SavedBirth';
 import { rememberBirth } from '@/lib/recent-birth';
-import { passBirth, readBirthPass } from '@/lib/birth-pass';
+import { readBirthPass } from '@/lib/birth-pass';
 import type { CeoRoleIntro } from '@/lib/interpretation-copy';
 import type { TyPick, shortlist } from '@/lib/tycoon';
 import { birthDateError, readNumericBirth, relatedSolarDate } from '@/lib/reading-input';
 import { kstYmd } from '@/lib/kst';
 import { EL_HEX } from '@/lib/preview';
 import { shareLink } from '@/lib/share-client';
+import { CAT_INFO } from '@/lib/report-categories';
+import { won } from '@/lib/constants';
 import { gaEvent } from '@/lib/ga';
 import { useEntryJourney } from '@/app/_components/FunnelObserver';
-import { trackFunnel } from '@/lib/funnel-client';
-import { topicFocus } from '@/lib/owner-topics';
+import HomePurchase from '@/app/_components/HomePurchase';
+import type { PaidPreview } from '@/lib/paid-preview';
+import '@/app/_components/easy-reading.css';
+import { topicFocus, ownerTopics } from '@/lib/owner-topics';
 import { josa } from '@/lib/josa';
+import FounderSearch from './FounderSearch';
+import type { FounderDirectory } from '@/lib/founder-search';
+import FounderLens from './FounderLens';
+import { trioCard } from './trio-card';
+import { founderLens } from '@/lib/founder-lens';
 import './twin.css';
 
 type Twin = {
   input: CeoBirth; type: string; typeDesc: string; way: string;
   myPills: string; myDist: number[]; me: number;
-  leadership: { delegation: CeoRoleIntro };
+  leadership: { delegation: CeoRoleIntro; examples: Record<string,PaidPreview> };
   picks: ReturnType<typeof shortlist>;
 };
 type Pool = keyof Twin['picks'];
-const pools = { all: '전체', korea: '국내', global: '해외', challenge: '친구의 인물' };
+const pools = { all: '전체', korea: '국내', global: '해외', challenge: '지정 비교' };
 const LV = (level: TyPick['level']) => level === 'twin' ? '닮은 사주' : level === 'near' ? '가까운 사주' : '사주 비교';
 const questions = [
   ['새 판을 짠다', '첫 고객에게 만들고 싶은 결과를 한 장으로 그려 보여 주세요.', '새 일을 맡기 전에 기존 주문의 납기는 누가 챙길까요?', 'partner', '내 역할과 위임할 일'],
@@ -61,9 +70,10 @@ function Evidence({ item, data }: { item: TyPick; data: Twin }) {
   </section>;
 }
 
-export default function CeoTwin({ names }: { names: Record<string,string> }) {
+export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
   const [remember, setRemember] = useState(true);
   const [manual, setManual] = useState(false);
+  const [ready,setReady] = useState(false);
   const [digits, setDigits] = useState('');
   const [lunar, setLunar] = useState(false);
   const [leap, setLeap] = useState(false);
@@ -79,9 +89,11 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
   const list = data && (pool === 'challenge' ? (data.picks.challenge ? [data.picks.challenge] : []) : data.picks[pool]);
   const selected = list?.[choice];
   const res = data && selected && { ...data, ...selected, tyEl: selected.el, tyPills: selected.pills };
-  const total = Object.keys(names).length;
+  const total = Object.keys(directory).length;
   const journey = useEntryJourney('ceo', data ? [data.input.birth, data.input.cal, data.input.leap, data.input.time, data.input.city].join('|') : null);
   const related = habit === null ? null : questions[habit];
+  const purchaseFocus = related && related[3]!=='partner' ? topicFocus(related[3]) : 'ceo-role';
+  const purchaseTopic = purchaseFocus==='ceo-role' ? '역할 분담' : ownerTopics.find(t=>t[0]===related?.[3])![1];
 
   async function run(input: CeoBirth, target = challenge) {
     const invalid = birthDateError(input.birth, input.cal, input.leap);
@@ -98,7 +110,7 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
       const response = await r.json();
       setChoice(0); setHabit(null); setPool(response.picks.challenge ? 'challenge' : 'all');
       setData({ ...response, input });
-      rememberBirth(input, true);
+      if (!data) rememberBirth(input, true);
       gaEvent('founder_result', { entry: response.picks.challenge ? 'challenge' : 'test' });
     } catch { setErr('비교 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); }
     finally { setBusy(false); }
@@ -107,8 +119,9 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    setReady(true);
     const key = new URLSearchParams(location.search).get('challenge');
-    if (key && Object.prototype.hasOwnProperty.call(names, key)) { setChallenge(key); return; }
+    if (key && Object.prototype.hasOwnProperty.call(directory, key)) { setChallenge(key); return; }
     const input = readBirthPass(location.search);
     if (input) {
       setDigits(readNumericBirth(input.birth).digits); setLunar(input.cal === 'lunar'); setLeap(input.leap);
@@ -121,7 +134,7 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
     if (data) { result.current?.focus({ preventScroll: true }); result.current?.scrollIntoView({ block: 'start' }); }
   }, [data]);
 
-  const shareText = res ? `[낙찰사주] 내 사주는 ${res.name}${josa(res.name,'와')} 여섯 항목 중 ${res.count}개가 겹쳤어요. 당신은 몇 개나 닮았을까요?` : '';
+  const shareText = res ? `[낙찰사주] 나는 ${founderLens(res).role}! 내 사주는 ${res.name}${josa(res.name,'와')} 여섯 항목 중 ${res.count}개가 겹쳤어요. 당신은 몇 개나 닮았을까요?` : '';
   async function drawCard(): Promise<Blob | null> {
     if (!res) return null;
     const W = 1080, H = 1350, cv = document.createElement('canvas');
@@ -131,7 +144,7 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
     tiger.src = '/tiger/team.webp';
     await Promise.allSettled([document.fonts.load('80px Jua'), document.fonts.load('700 32px "Pretendard GOV"'), tiger.decode()]);
     const serif = 'Jua, serif', sans = '"Pretendard GOV", sans-serif';
-    x.fillStyle = '#ffdf76'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#f1f6fb'; x.fillRect(0, 0, W, H);
     if (tiger.naturalWidth) {
       x.save();
       roundRect(x, 665, 200, 345, 230, 48); x.clip();
@@ -141,20 +154,20 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
     // 상단 브랜드/키커
     x.fillStyle = '#b83516'; x.font = `38px ${serif}`;
     x.fillText('낙찰사주', cx, 130);
-    x.fillStyle = '#553c2b'; x.font = `600 26px ${sans}`; x.textAlign = 'right';
+    x.fillStyle = '#384250'; x.font = `600 26px ${sans}`; x.textAlign = 'right';
     x.fillText('대표와 회사의 사주', W - cx, 130); x.textAlign = 'left';
-    x.strokeStyle = '#a5862f'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, 165); x.lineTo(cx + 70, 165); x.stroke();
+    x.strokeStyle = '#7891aa'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, 165); x.lineTo(cx + 70, 165); x.stroke();
     // 타이틀
     x.fillStyle = '#103f72'; x.font = `700 44px ${sans}`;
     x.fillText('내 사주와 닮은 사업가', cx, 250);
     // 유형(대형)
     x.fillStyle = '#b83516'; x.font = `112px ${serif}`;
     x.fillText(res.type, cx, 400, 550);
-    x.fillStyle = '#301d10'; x.font = `500 34px ${sans}`;
+    x.fillStyle = '#182333'; x.font = `500 34px ${sans}`;
     x.fillText(`${res.typeDesc} 대표`, cx, 485, 910);
     // 닮은 CEO 카드
     const cardY = 540, cardH = 300;
-    x.fillStyle = '#fff7e3'; roundRect(x, cx, cardY, W - cx * 2, cardH, 26); x.fill();
+    x.fillStyle = '#ffffff'; roundRect(x, cx, cardY, W - cx * 2, cardH, 26); x.fill();
     const face = 200, fx = cx + 40, fy = cardY + 50;
     x.fillStyle = EL_HEX[res.tyEl] || '#8a8270'; roundRect(x, fx, fy, face, face, 24); x.fill();
     x.fillStyle = '#fff'; x.font = `900 92px ${serif}`; x.textAlign = 'center';
@@ -163,9 +176,9 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
     const tx = fx + face + 44;
     x.fillStyle = '#b83516'; x.font = `38px ${serif}`;
     x.fillText(LV(res.level), tx, cardY + 70);
-    x.fillStyle = '#301d10'; x.font = `800 62px ${serif}`;
+    x.fillStyle = '#182333'; x.font = `800 62px ${serif}`;
     x.fillText(res.tycoon.name, tx, cardY + 150, 587);
-    x.fillStyle = '#553c2b'; x.font = `600 30px ${sans}`;
+    x.fillStyle = '#384250'; x.font = `600 30px ${sans}`;
     x.fillText(res.tycoon.en, tx, cardY + 200, 587);
     x.fillStyle = '#773720'; x.font = `38px ${serif}`;
     x.fillText(res.tycoon.co, tx, cardY + 246, 587);
@@ -173,15 +186,15 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
     let chy = cardY + cardH + 80, chx = cx;
     x.font = `700 32px ${sans}`;
     if (res.count) {
-      x.fillStyle = '#553c2b'; x.fillText(`겹치는 명식 부호 ${res.count}가지`, cx, chy); chy += 60;
+      x.fillStyle = '#384250'; x.fillText(`겹치는 명식 부호 ${res.count}가지`, cx, chy); chy += 60;
     }
     for (const m of res.matched.slice(0, 4)) {
       const w = Math.min(W - cx * 2, x.measureText(m).width + 56);
       if (chx + w > W - cx) { chx = cx; chy += 78; }
       if (chy > H - 235) break;
-      x.fillStyle = '#fff7e3'; roundRect(x, chx, chy - 42, w, 60, 30); x.fill();
-      x.strokeStyle = '#a5862f'; x.lineWidth = 2; roundRect(x, chx, chy - 42, w, 60, 30); x.stroke();
-      x.fillStyle = '#301d10'; x.fillText(m, chx + 28, chy, w - 56);
+      x.fillStyle = '#ffffff'; roundRect(x, chx, chy - 42, w, 60, 30); x.fill();
+      x.strokeStyle = '#7891aa'; x.lineWidth = 2; roundRect(x, chx, chy - 42, w, 60, 30); x.stroke();
+      x.fillStyle = '#182333'; x.fillText(m, chx + 28, chy, w - 56);
       chx += w + 18;
       if (chx > W - cx - 200) { chx = cx; chy += 78; }
     }
@@ -200,12 +213,44 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
     await shareLink({ title: '낙찰사주 · 나와 닮은 CEO', text: shareText, url }, copyOnly);
   }
 
+  const [trioMsg,setTrioMsg] = useState('');
+  async function saveTrio(native:boolean) {
+    if(!list || list.length!==3) return;
+    setTrioMsg('');
+    try {
+      const blob=await trioCard(list,pools[pool]);
+      if(!blob) throw new Error();
+      const file=new File([blob],'nakchal-top3.png',{type:'image/png'});
+      const packet={files:[file]};
+      if(native && navigator.canShare?.(packet)){
+        await navigator.share(packet);
+        gaEvent('founder_trio_share',{pool});
+        return;
+      }
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      setTrioMsg(native?'파일 공유를 지원하지 않아 저장을 요청했어요. 사진이나 다운로드에서 선택해 주세요.':'다운로드에서 카드를 확인해 주세요.');
+      gaEvent('founder_trio_save',{pool});
+    } catch(e) {
+      if(!(e instanceof Error && e.name==='AbortError'))setTrioMsg('카드를 만들지 못했어요. 위의 링크 복사를 이용해 주세요.');
+    }
+  }
+  useEffect(()=>{setTrioMsg('');},[data,pool]);
   async function saveImage() {
     const blob = await drawCard(); if (!blob) return;
     gaEvent('founder_card_save');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'nakchal-ceo.png'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
+  function pickTarget(slug:string) {
+    setErr('');
+    setChallenge(slug);
+    window.history.replaceState(window.history.state, '', location.pathname);
+    result.current?.focus({ preventScroll:true });
+    result.current?.scrollIntoView({ block:'start' });
   }
 
   function reset() {
@@ -220,24 +265,28 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
         !res || !list ? <div className="tw-entry">
           <header>
             <span className="tw-tag">복호랑이의 사업가 테스트</span>
-            <h1>{challenge ? <>{names[challenge]}<br/>나도 닮았을까?</> : <>내 사주와 닮은<br/><em>사업가</em>는 누구?</>}</h1>
+            <h1>{challenge ? <>{directory[challenge].name}<br/>나도 닮았을까?</> : <>내 사주와 닮은<br/><em>사업가</em>는 누구?</>}</h1>
             <TigerScene mood="match" />
-            <p>정주영, 샤넬, 스티브 잡스…<br/>국내외 {total}명 중 나와 닮은 <b>세 명</b>을 찾아봐요.</p>
+            {challenge ? <>
+              <p>여섯 항목 중 몇 개가 같을까요?<br/>닮은 사업가 세 명도 함께 찾아드려요.</p>
+              <button type="button" className="tw-clear" onClick={() => pickTarget('')}>지정한 인물 해제</button>
+            </> : <p>정주영, 샤넬, 스티브 잡스…<br/>국내외 {total}명 중 나와 닮은 <b>세 명</b>을 찾아봐요.<br/>내 사업가 유형과 비교 카드까지 무료예요.</p>}
           </header>
           <form onSubmit={e => { e.preventDefault(); void run({ skipSave: remember ? undefined : true, birth: readNumericBirth(digits).date, cal: lunar ? 'lunar' : 'solar', leap: lunar && leap }); }}>
             <SavedBirth skip={manual || !!digits} action="이 정보로 비교"
               onUse={p => { setDigits(readNumericBirth(p.birth).digits); setLunar(p.cal === 'lunar'); setLeap(p.leap); void run(p); }}
               onNew={() => { setManual(true); requestAnimationFrame(() => document.getElementById('twin-birth')?.focus()); }}>
             <label htmlFor="twin-birth">생년월일</label>
-            <div className="tw-toggle">{['양력','음력'].map((x,i) => <button type="button" key={x} aria-pressed={lunar === !!i} onClick={() => {setLunar(!!i); setLeap(false); setErr('');}}>{x}</button>)}</div>
+            <div className="tw-toggle">{['양력','음력'].map((x,i) => <button type="button" key={x} disabled={!ready} aria-pressed={lunar === !!i} onClick={() => {setLunar(!!i); setLeap(false); setErr('');}}>{x}</button>)}</div>
             {lunar && <div className="tw-toggle">{['평달','윤달'].map((x,i) => <button type="button" key={x} aria-pressed={leap === !!i} onClick={() => {setLeap(!!i);setErr('');}}>{x}</button>)}</div>}
-            <input id="twin-birth" inputMode="numeric" autoComplete="off" placeholder="예) 19880521" value={digits} onChange={e => { setDigits(readNumericBirth(e.target.value).digits); setErr(''); }} />
+            <input id="twin-birth" disabled={!ready} inputMode="numeric" autoComplete="off" placeholder="예시 19750315" value={digits} onChange={e => { setDigits(readNumericBirth(e.target.value).digits); setErr(''); }} />
             {err && <p className="tw-error" role="alert">{err}</p>}
             <RememberChoice checked={remember} change={setRemember} />
-            <button className="tw-primary" type="submit">{challenge ? '친구와 같은 인물로 비교하기' : '닮은 사업가 3명 무료로 보기'} →</button>
+            <button className="tw-primary" type="submit" disabled={!ready}>{challenge ? '선택한 사업가와 무료 비교' : '닮은 사업가 3명 무료로 보기'} →</button>
             <small>가입과 결제 없이 무료로 비교해요</small>
             </SavedBirth>
           </form>
+          <FounderSearch key={challenge} directory={directory} choose={pickTarget} />
         </div> : <>
           <header className="tw-heading"><span className="tw-tag">{res.myPills} 일주 · {res.type}</span>
             <h1>나와 닮은 사업가</h1>
@@ -248,7 +297,7 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
           </div>
           <div className="tw-picks" role="group" aria-label="인물 선택">
             {list.map((item,i) => <button key={item.slug} aria-pressed={choice===i} onClick={() => setChoice(i)}>
-              <span>{item.tycoon.co.split(' · ')[0]}</span><b>{item.name}</b>
+              <span>{item.tycoon.co.split(' · ')[0]}</span><b>{item.name}</b><span>공통 {item.count}/6</span>
             </button>)}
           </div>
           <article key={res.slug} className="tw-reveal" aria-live="polite">
@@ -263,12 +312,22 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
           </article>
           {pool === 'challenge' && <button className="tw-primary" onClick={() => setPool('all')}>내 사주와 가장 닮은 세 명 보기 →</button>}
           <div className="tw-actions">
-            <button onClick={() => share()}>친구에게 도전</button>
+            <button onClick={() => share()}>친구에게 공유</button>
             <button onClick={() => share(true)}>링크 복사</button>
             <button onClick={saveImage}>카드 저장</button>
           </div>
           <small>공유할 때 내 생년월일은 포함되지 않아요.</small>
+          {list.length===3 && <div className="fl-share">
+            <b>{pool==='all'?'나와 닮은':pools[pool]} 사업가 세 명을 한 장에</b>
+            <span>카카오톡이나 인스타그램에 올릴 4:5 카드예요. 내 이름과 생일은 들어가지 않아요.</span>
+            <div><button type="button" onClick={()=>saveTrio(false)}>세 명 카드 저장</button>
+            <button type="button" onClick={()=>saveTrio(true)}>이미지 공유</button></div>
+            <span role="status">{trioMsg}</span>
+          </div>}
+          <FounderLens pick={res} items={list} choose={setChoice}/>
           <Evidence key={res.slug + '-proof'} item={res} data={res}/>
+          {err && <p className="tw-error" role="alert">{err} 기존 비교 결과는 그대로예요.</p>}
+          <FounderSearch directory={directory} choose={slug => void run(res.input, slug)} result />
           <section className="tw-quiz">
             <span className="tw-tag"><LuckyCoin /> 내 사업 감각 확인하기</span>
             <h2>큰 주문이 들어왔다!<br/>내가 가장 먼저 하는 일은?</h2>
@@ -277,16 +336,18 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
               <b>{habit===res.me ? `${res.type}의 기질과 통하네요` : `${res.type}에 다른 강점도 보이네요`}</b>
               <p>{questions[habit][1]}</p><p>{questions[habit][2]}</p>
               <small>이 선택은 사주 비교 순위에 영향을 주지 않아요.</small>
-              {related && <Link className="tw-related" href={'/reading?' + new URLSearchParams({
-                cat: 'daepyo', from: 'ceo', q: topicFocus(related[3]), bp: '1', ...(journey ? { j: journey.id } : {}),
-              }).toString()} onClick={() => {
-                passBirth(res.input); trackFunnel(journey, 'bridge_click');
+              {related && <a className="tw-related" href="#ceo-offer" onClick={() => {
                 gaEvent('owner_topic_start', { topic: related[3], place: 'ceo_quiz' });
-              }}><b>{related[4]}</b> 대표 사주 한 대목 미리보기 →</Link>}
+              }}><b>{related[4]}</b> 일부 무료로 미리 보기 →<small>대표 사주 · 선택 구매 · 1회 {won(CAT_INFO.daepyo.price)}</small></a>}
             </div>}
           </section>
-          <CeoRoleReading journey={journey} input={res.input} intro={res.leadership.delegation} ceo={res.name}
+          <CeoRoleReading intro={res.leadership.delegation} ceo={res.name}
             commonSign={res.matched.find(s => s.endsWith(' 주도')) ?? res.matched[0]} />
+          <HomePurchase id="ceo-offer" journey={journey} boss={!!res.input.other}
+            topic={purchaseTopic} focusId={purchaseFocus} preview={res.leadership.examples[purchaseFocus]}
+            input={{birth:res.input.birth,time:res.input.time,city:res.input.city,cal:res.input.cal,leap:res.input.leap,
+              gender:res.input.gender==='M'||res.input.gender==='F'?res.input.gender:undefined}}
+            onReturn={()=>{result.current?.focus({preventScroll:true});result.current?.scrollIntoView({block:'start'});}} />
           <button className="tw-retry" onClick={reset}>다른 생년월일로 다시 찾기</button>
         </>}
     </main>

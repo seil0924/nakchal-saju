@@ -37,7 +37,7 @@ export function aggregateFunnel(rows: FunnelRow[], paid: Journey[]) {
       const advanced = reached.filter(g => g.stages.has(to)).length;
       return { from, to, total: reached.length, advanced, missing: reached.length - advanced };
     };
-    return { source, cat, counts: Object.fromEntries([...EVENTS, 'paid'].map(e => [e, count(e)])),
+    return { source, cat, freeToPaid: next('free_result','paid'), freeToCheckout: next('free_result','checkout_open'), counts: Object.fromEntries([...EVENTS, 'paid'].map(e => [e, count(e)])),
       transitions: [...(source === 'direct' ? [] : [next('entry_result', 'bridge_click'), next('bridge_click', 'input_view')]), next('input_view', 'free_result'), next('free_result', 'preview_view'), next('preview_view', 'checkout_open'), next('checkout_open', 'payment_start'), next('payment_start', 'paid'), next('paid', 'paid_open')] };
   }));
 }

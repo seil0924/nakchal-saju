@@ -22,7 +22,7 @@ export default function PersonPicker({ open, kind, title, onPick, onClose }: {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const refresh = () => { migrateLegacy(); setList(peopleOf(kind)); };
-  useEffect(() => { if (open) { refresh(); setAdding(false); } }, [open, kind]);
+  useEffect(() => { if (open) { setF({name:'',date:'',gender:'',cal:'solar',leap:false,time:'',timeMode:'N'}); refresh(); setAdding(false); } }, [open, kind]);
   if (!open || !mounted) return null;
 
   const isSelf = kind === 'self';
@@ -30,13 +30,13 @@ export default function PersonPicker({ open, kind, title, onPick, onClose }: {
   const dateLabel = KIND_DATELABEL[kind];
 
   const problem = !f.date ? '' : birthDateError(f.date, f.cal, f.leap)
-    || (isSelf && relatedSolarDate(f.date, f.cal, f.leap) > kstYmd() ? '오늘까지의 생년월일을 입력해 주세요.' : '')
+    || ((isSelf || kind === 'partner') && relatedSolarDate(f.date, f.cal, f.leap) > kstYmd() ? '오늘까지의 생년월일을 입력해 주세요.' : '')
     || (isSelf && f.timeMode === 'Y' && !validBirthTime(f.time) ? '태어난 시간을 입력하거나 모름을 선택해 주세요.' : '');
-  const commitNew = () => {
+  const commitNew = (once = false) => {
     if (!f.date || problem) return;
-    const rec = savePerson({ kind, name: f.name, date: f.date, gender: isSelf && f.gender ? f.gender : undefined,
-      cal: f.cal, leap: f.leap, time: isSelf && f.timeMode !== 'N' ? f.time : null, timeMode: isSelf ? f.timeMode : undefined });
-    onPick(rec); onClose();
+    const rec: Person = { id: '', kind, name: f.name, date: f.date, gender: isSelf && f.gender ? f.gender : undefined,
+      cal: f.cal, leap: f.leap, time: isSelf && f.timeMode !== 'N' ? f.time : null, timeMode: isSelf ? f.timeMode : undefined };
+    onPick(once ? rec : savePerson({...rec,id:undefined})); onClose();
   };
   const del = (e: React.MouseEvent, id: string) => { e.stopPropagation(); removePerson(id); refresh(); };
 
@@ -97,10 +97,14 @@ export default function PersonPicker({ open, kind, title, onPick, onClose }: {
               </div>
               {f.timeMode === 'Y' && <input type="time" className="pp-in" value={f.time} onChange={e => setF(s => ({ ...s, time: e.target.value }))} style={{ marginTop: 8 }} />}
             </>)}
+            {kind === 'partner' && <>
+              <p className="pp-l">상대의 동의를 받은 생일만 입력하세요. 음력은 양력으로 바꿔 비교합니다.</p>
+              <div className="pp-btns"><button type="button" className="pp-once" onClick={() => commitNew(true)} disabled={!f.date || !!problem}>기기 목록에 저장 없이 이번만 선택</button></div>
+            </>}
             {problem && <p role="alert">{problem}</p>}
             <div className="pp-btns">
               <button onClick={() => setAdding(false)}>← 목록</button>
-              <button className="pp-ok" onClick={commitNew} disabled={!f.date || !!problem}>저장하고 선택 →</button>
+              <button className="pp-ok" onClick={() => commitNew()} disabled={!f.date || !!problem}>저장하고 선택 →</button>
             </div>
           </div>
         )}

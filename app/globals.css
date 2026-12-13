@@ -1698,3 +1698,6 @@ body:has(#main-content) .site-skip-link:focus{transform:none;outline:3px solid v
   .app .baljupick .bpgo { margin-left:auto; }
   .app .hsblocks { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+/* Fixed-position skip link must remain hidden in reduced-motion mode, including mobile WebKit. */
+body:has(#main-content) .site-skip-link:not(:focus) {clip-path:inset(100%);pointer-events:none}

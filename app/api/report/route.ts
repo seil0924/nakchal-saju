@@ -31,6 +31,9 @@ export async function POST(req: Request) {
   for (const key of ['legal', 'client', 'partner', 'ally'] as const) {
     if (input[key] && relatedDateError(input[key])) return NextResponse.json({ error: 'related_date_invalid', field: key }, { status: 400 });
   }
+  if ((input.cat==='duo'||input.cat==='strategy') && (!input.partner || input.partner>kstYmd())) {
+    return NextResponse.json({error:'related_date_invalid',field:'partner'}, {status:400});
+  }
   // 후보 날짜는 손님이 친 값이다. 원장에 남기기 전에 날짜 꼴·개수를 다듬는다.
   if (input.cands !== undefined) input.cands = parseCands(input.cands);
   if (input.purpose !== undefined && !isPurpose(input.purpose)) delete input.purpose;

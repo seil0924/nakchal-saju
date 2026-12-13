@@ -75,7 +75,7 @@ export default function BusinessReading() {
     if (!reading) return;
     try {
       localStorage.setItem(businessSaveKey(), JSON.stringify(reading)); setSaved(reading);
-      setNotice('저장했습니다. 이 브라우저의 리포트 보관함에서 다시 열 수 있습니다.');
+      setNotice('저장했습니다. 이 브라우저의 내 사주 보관함에서 다시 열 수 있습니다.');
       gaEvent('business_save', { topic: reading.sheet.topic });
     } catch { setNotice('이 브라우저에서는 기기에 저장할 수 없습니다. 인쇄나 공유를 이용해 주세요.'); }
   }

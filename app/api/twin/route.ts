@@ -4,7 +4,7 @@
 // target 을 주면 그 거장 한 명과의 비교(여섯 부호 겹침/다름, 거장 전체 중 순위)를 같이 준다.
 // 거장 상세 페이지(/ceo/<이름>)가 검색으로 들어온 사람을 그 자리에서 견주게 하려고 붙였다(2026-10-21).
 import { interpretChart } from '@/lib/saju-interpretation';
-import { ceoRoleIntro } from '@/lib/interpretation-copy';
+import { ceoRoleIntro, ceoRoleChapter, cardPaidPreview } from '@/lib/interpretation-copy';
 import { NextResponse } from 'next/server';
 import { chartFromBirth, pil } from '@/lib/engine';
 import { koreaCity } from '@/lib/korea-city';
@@ -37,6 +37,11 @@ export async function POST(req: Request) {
         themes: interpretation.themes.map(({ label, strength }) => ({ label, strength })),
         mixed: interpretation.leaders.length > 1,
         delegation: ceoRoleIntro(interpretation),
+        // Only the same excerpts available before purchase on /reading.
+        examples: {
+          'ceo-role': ceoRoleChapter(c).preview,
+          ...Object.fromEntries(['card-business','card-money','card-contract'].map(id=>[id,cardPaidPreview(c,id)])),
+        },
       },
       myPills: pil(c.dGan, c.dZhi),           // 내 일주(맛보기): 전체 원국은 리포트에서
       myDist: threePillars(c).dist,

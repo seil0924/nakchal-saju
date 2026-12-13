@@ -32,7 +32,7 @@ it('대표 사주는 네 주제를 한 번에 열고, 개별 리포트와 전체
   const { productPrice } = await import('../product-guide');
   expect(productPrice('daepyo')).toBe(3900);
   for (const mk of ['決','人','財','方']) expect(CAT_INFO.daepyo.mks).toContain(mk);
-  for (const [key,item] of Object.entries(CAT_INFO)) expect(item.price).toBe(key==='daepyo'?3900:990);
+  for (const [key,item] of Object.entries(CAT_INFO)) expect(item.price).toBe(({daepyo:3900,duo:5900,annual:9900,strategy:19900} as Record<string,number>)[key] ?? 990);
   expect(productPrice('balju')).toBe(9900);
   expect(CAT_INFO.balju.price).toBe(990);
 });

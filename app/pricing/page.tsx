@@ -13,13 +13,14 @@ import '../faq/help.css';
 
 export const metadata = {
   title: '이용안내·요금: 무료 시작부터 리포트 다시 보기까지',
-  description: '생년월일 입력, 무료 결과 확인, 선택 구매, 구매한 리포트 다시 보기까지 순서대로 안내합니다. 상품별 요금과 무료·유료 범위도 확인하세요.',
+  description: '생년월일 입력, 무료 결과 확인, 선택 구매, 결제한 사주 다시 보기까지 순서대로 안내합니다. 상품별 요금과 무료·유료 범위도 확인하세요.',
   alternates: { canonical: '/pricing' },
-  openGraph: { url: 'https://nakchalsaju.com/pricing', type: 'website', locale: 'ko_KR', siteName: '낙찰사주', images: ogCard({ seal: '案', k: '처음 이용 가이드', t: '이용안내 · 요금', s: '무료 시작부터 구매한 리포트 다시 보기까지' }) },
+  openGraph: { url: 'https://nakchalsaju.com/pricing', type: 'website', locale: 'ko_KR', siteName: '낙찰사주', images: ogCard({ seal: '案', k: '처음 이용 가이드', t: '이용안내 · 요금', s: '무료 시작부터 결제한 사주 다시 보기까지' }) },
 };
 
 const GROUPS = [
   { key: 'owner', title: '대표 사주', sub: '대표 한 명의 네 가지 운과 확장 풀이', names: ['대표 사주'] },
+  { key:'deep',title:'심층 풀이 · 두 사람과 연간 계획',sub:'기존 상품과 겹치는 내용은 구매 전에 확인하세요',names:[CAT_INFO.duo.name,CAT_INFO.annual.name,CAT_INFO.strategy.name] },
   { key: 'people', title: '개별 풀이 · 동업과 협정', sub: '상대방 정보까지 넣는 궁합', names: ['협정·궁합 사주'] },
   { key: 'company', title: '개별 풀이 · 회사와 일정', sub: '캘린더, 회사 대운, 자리 사주', names: ['사업운 캘린더 · 이달', '사업운 캘린더 · 연간', '회사 대운', '자리 사주'] },
   { key: 'date', title: '개별 풀이 · 입찰과 발주처', sub: '투찰 택일, 후보 날짜, 발주처 한 곳', names: ['투찰 택일 사주', '후보 날짜 비교', '발주처 사주'] },
@@ -27,8 +28,11 @@ const GROUPS = [
 ];
 
 const PRODUCTS = [
+  { name:CAT_INFO.duo.name, price:CAT_INFO.duo.price, href:'/product/duo',desc:'동업자 한 명과 이익 배분, 역할 교대, 3년 흐름을 비교합니다. 회사 협정 제외.'},
+  { name:CAT_INFO.annual.name,price:CAT_INFO.annual.price,href:'/product/annual',desc:'대표 사주의 월별 질문에 분기별 운영 계획과 중단 기준을 추가합니다. 월별 질문은 중복됩니다.'},
+  { name:CAT_INFO.strategy.name,price:CAT_INFO.strategy.price,href:'/product/strategy',desc:'대표 사주, 동업자 심층 궁합, 연간 사업운 분석에 90일 실행안과 자금 계산표를 더합니다. 동업자 필수 · 기존 구매 차감 없음.'},
   { name: '투찰 택일 사주', price: CAT_INFO.sajeong.price, href: '/product/taekil', desc: '무료 7일에 나머지 23일을 더한 30일 전체 명리 흐름, 길일 날짜와 길일별 시진(시간대).' },
-  { name: '대표 사주', price: CAT_INFO.daepyo.price, href: '/product/daepyo', desc: '사업운·금전운·계약운·동업운을 한 리포트로. 업종과 첫 상품, 견적·정산·검수 조건, 동업자와 나눌 대화까지 봅니다.' },
+  { name: '대표 사주', price: CAT_INFO.daepyo.price, href: '/product/daepyo', desc: '사업운·금전운·계약운·동업운과 3년 확장 풀이. 열두 달 사업 수첩과 견적 계산표를 포함합니다.' },
   { name: '발주처 사주', price: CAT_INFO.balju.price, href: '/reading?cat=balju', desc: '선택한 발주처 한 곳과의 관계, 거래 시나리오와 연도별 풀이. 패스 보유자는 포함 여부를 먼저 확인하세요.' },
   { name: '발주처 프리미엄 패스', price: PRICE_BALJU_PASS, href: '/balju', desc: '발주처 기본 점수·기관 특성은 무료. 패스를 구매하면 모든 발주처의 상세 풀이(삼계·시나리오·주의신호·연도별 흐름)를 열람할 수 있습니다.' },
   { name: '협정·궁합 사주', price: CAT_INFO.gunghap.price, href: '/product/gunghap', desc: '동업·협정 상대와의 성향, 지분·역할·결정권을 나눌 때 참고할 풀이.' },
@@ -51,21 +55,21 @@ export default function Pricing() {
     <ServiceShelf />
     <section className="support-card" id="steps" aria-labelledby="steps-title">
       <h2 id="steps-title">처음이라면 이 순서대로</h2>
-      <p className="support-caption">‘내 대표 카드 무료로 뽑기’를 기준으로 안내합니다.</p>
+      <p className="support-caption">‘내 사주 무료로 보기’를 기준으로 안내합니다.</p>
       <ol className="guide-steps">
         <li><h3>생년월일 입력</h3><p>양력·음력을 먼저 고르고 날짜를 입력하세요. 태어난 시간을 모르면 추가하지 않고 진행할 수 있습니다. 회사·궁합 서비스는 추가 정보가 필요할 수 있습니다.</p></li>
-        <li><h3>입력 확인 후 무료 결과 보기</h3><p>‘무료 풀이 보기’를 누른 뒤 궁금한 주제를 골라 읽으세요. 더 보고 싶다면 대표 사주에서 내 풀이 일부를 미리 확인할 수 있어요.</p></li>
+        <li><h3>무료 결과 보기</h3><p>‘무료 풀이 보기’를 누른 뒤 궁금한 주제를 골라 읽으세요. 더 보고 싶다면 대표 사주에서 내 풀이 일부를 미리 확인할 수 있어요.</p></li>
         <li><h3>더 보고 싶을 때만 구매</h3><p>무료 내용을 읽은 뒤 상품·대상·가격을 확인하세요. 구매자 성함과 휴대폰 번호를 입력하고 카드 결제를 완료하면 구매한 풀이가 열립니다.</p></li>
         <li><h3>다음에는 보관함에서 다시 보기</h3><p>같은 기기에서는 보관함을 확인하세요. 다른 기기이거나 기록이 안 보이면 결제할 때 입력한 구매자 정보로 다시 찾을 수 있습니다.</p></li>
       </ol>
-      <p className="guide-note">휴대폰 번호는 구매한 리포트를 다시 찾는 데 쓰입니다. 사주 대상자와 구매자가 다르면, 결제할 때 입력한 <b>구매자의 성함과 번호</b>를 기억해주세요.</p>
+      <p className="guide-note">휴대폰 번호는 결제한 사주를 다시 찾는 데 쓰입니다. 사주 대상자와 구매자가 다르면, 결제할 때 입력한 <b>구매자의 성함과 번호</b>를 기억해주세요.</p>
     </section>
 
     <section className="support-card" id="free-paid" aria-labelledby="free-paid-title">
       <h2 id="free-paid-title">무료와 유료, 무엇이 다른가요?</h2>
       <p>대표 사주를 예로 들면 아래와 같아요. 회사 설립일이나 동업 상대의 정보까지 넣는 풀이는 별도 상품입니다.</p>
       <div className="guide-compare">
-        <article><span className="guide-label">결제 없이 확인</span><h3>무료 대표 카드</h3><ul><li>나의 대표 유형과 오행 분포</li><li>사업·금전·계약·동업 기본 풀이</li><li>나와 닮은 사업가와 비교</li><li>연도별 흐름과 개인 대운(성별 선택 시)</li></ul></article>
+        <article><span className="guide-label">결제 없이 확인</span><h3>무료 기본 풀이</h3><ul><li>나의 대표 유형과 오행 분포</li><li>사업·금전·계약·동업 기본 풀이</li><li>나와 닮은 사업가와 비교</li><li>연도별 흐름과 개인 대운(성별 선택 시)</li></ul></article>
         <article><span className="guide-label">대표 사주 · {won(CAT_INFO.daepyo.price)}</span><h3>상세 리포트 한 건</h3><ul>{CAT_INFO.daepyo.gives.slice(0,4).map(x => <li key={x}>{x}</li>)}</ul><p className="support-caption">네 주제 포함 · 1회 결제 · 부가세 포함</p></article>
       </div>
       <p className="support-inline"><Link href="/product/daepyo#owner-topics">내 고민에 맞는 대표 사주 예시 고르기 →</Link></p>
@@ -93,7 +97,7 @@ export default function Pricing() {
 
     <section className="support-card" id="reopen" aria-labelledby="reopen-title">
       <h2 id="reopen-title">구매한 리포트, 다시 결제하지 마세요</h2>
-      <div className="support-quick"><Link href="/vault"><b>같은 기기에서 다시 보기 →</b><span>내 리포트 보관함에서 원하는 결과 열기</span></Link><Link href="/find"><b>다른 기기·기록이 없을 때 →</b><span>결제할 때 입력한 성함과 휴대폰 번호로 찾기</span></Link></div>
+      <div className="support-quick"><Link href="/vault"><b>같은 기기에서 다시 보기 →</b><span>내 사주 보관함에서 원하는 결과 열기</span></Link><Link href="/find"><b>다른 기기·기록이 없을 때 →</b><span>결제할 때 입력한 성함과 휴대폰 번호로 찾기</span></Link></div>
       <p>보관함은 기기와 브라우저에 따라 목록이 다를 수 있습니다. 구매 기록 찾기는 구매한 리포트와 패스를 다시 여는 기능이며, 다른 기기의 무료 결과를 옮기지는 않습니다.</p>
       <p className="guide-note">결제했는데 잠겨 있거나 결제 완료 여부가 불확실하면, <Link href="/find">구매 기록부터 확인</Link>해주세요. 해결되지 않으면 <Link href="/contact?topic=pay#write">결제·열람 문제 문의</Link>로 알려주세요.</p>
     </section>

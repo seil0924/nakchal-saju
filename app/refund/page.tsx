@@ -38,7 +38,7 @@ export default function Refund() {
       </ol>
     </section>
     <section className="support-card" aria-labelledby="refund-more-title"><h2 id="refund-more-title">이런 경우도 확인해주세요</h2>
-      <details><summary>구매한 리포트가 안 보이면 바로 환불해야 하나요?</summary><p><Link href="/find">구매한 리포트 찾기</Link>에서 결제할 때 입력한 성함과 번호로 다시 열 수 있습니다. 찾은 뒤에도 열리지 않으면 <Link href="/contact?topic=pay#write">결제·열람 문제 문의</Link>로 알려주세요. 환불을 원하면 환불 요청으로 문의하시면 됩니다.</p></details>
+      <details><summary>구매한 리포트가 안 보이면 바로 환불해야 하나요?</summary><p><Link href="/find">결제한 사주 다시 찾기</Link>에서 결제할 때 입력한 성함과 번호로 다시 열 수 있습니다. 찾은 뒤에도 열리지 않으면 <Link href="/contact?topic=pay#write">결제·열람 문제 문의</Link>로 알려주세요. 환불을 원하면 환불 요청으로 문의하시면 됩니다.</p></details>
       <details><summary>주문번호나 리포트 주소는 어디서 찾나요?</summary><p>리포트 주소는 <Link href="/vault">보관함</Link>에서 해당 리포트를 연 뒤 브라우저 주소창에서 복사할 수 있습니다. 결제일시·금액은 결제한 카드사나 간편결제 앱의 내역에서 확인해주세요. 찾기 어려운 항목은 비워두고 문의하세요.</p></details>
       <details><summary>복채도 같은 환불 기준인가요?</summary><p>복채는 풀이에 대한 자율적 감사·기원의 성격이며 리포트 열람과 무관합니다. 원칙적으로 환불 대상이 아니지만, 오결제 등이 있다면 <Link href="/contact?topic=refund#write">고객센터에 확인을 요청</Link>해주세요.</p></details>
       <p className="support-caption">청약철회란 구매 계약의 취소를 요청하는 것을 말합니다. 자세한 기준은 <Link href="/terms">이용약관 제6·7조</Link>와 <a href="https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률" target="_blank" rel="noopener noreferrer">전자상거래법 제17·18조</a>에서 확인할 수 있습니다.</p>
