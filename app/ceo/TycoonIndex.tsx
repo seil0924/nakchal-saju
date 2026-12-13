@@ -25,7 +25,7 @@ export default function TycoonIndex() {
           <h3 style={h3}>{label} {list.length}인</h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
             {list.map(t => (
-              <Link key={t.name} href={`/ceo/${tycoonSlug(t.name)}`} style={chip}>{t.name}</Link>
+              <Link prefetch={false} key={t.name} href={`/ceo/${tycoonSlug(t.name)}`} style={chip}>{t.name}</Link>
             ))}
           </div>
         </div>
