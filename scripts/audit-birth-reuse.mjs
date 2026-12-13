@@ -112,8 +112,19 @@ async function exercise(width) {
     await page.waitForSelector('.checkout-panel');
     assert.equal(await page.locator('.checkout-panel input:checked').count(), 0);
     await page.click('.checkout-back');
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const sticky = page.locator('.stickycta');
+    const total = page.locator('.chapter-total');
+    assert.equal(await page.locator('.sec.locked .tlink').count(), 1);
+    assert.match(await total.innerText(), /6장 구매 확인 · 3,900원/);
+    await total.evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}));
+    await sticky.waitFor({ state: 'hidden' });
+    await total.click();
+    await page.waitForSelector('.checkout-panel');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.checkout-panel', { state: 'hidden' });
+    // 고정 안내는 미리보기를 지나서 목차 끝의 합계가 보이기 전까지만 나온다.
+    await page.setViewportSize({ width, height: 480 });
+    await page.locator('.prp-open').evaluate(el => window.scrollBy(0, el.getBoundingClientRect().bottom + 15));
     await sticky.waitFor({ state: 'visible' });
     for (const edge of ['left', 'center', 'right']) {
       const before = await sticky.boundingBox();
@@ -129,6 +140,9 @@ async function exercise(width) {
       await page.keyboard.press('Escape');
       await page.waitForSelector('.checkout-panel', { state: 'hidden' });
     }
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await sticky.waitFor({ state: 'hidden' });
+    await page.setViewportSize({ width, height: 800 });
     await visit('/ceo');
     assert.match(await suggestion(), /1988년/);
     assert(!posts.includes('/api/twin'));

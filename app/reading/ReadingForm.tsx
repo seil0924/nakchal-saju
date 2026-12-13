@@ -2,6 +2,8 @@
 import { TigerGlyph, TigerScene, TigerLoader, ReadingMeter, LuckyCoin } from '@/app/_components/TigerMotion';
 import BirthCity from '@/app/_components/BirthCity';
 import { koreaCity } from '@/lib/korea-city';
+import QuotePractice from '@/app/_components/QuotePractice';
+import type { QuoteExample } from '@/lib/quote-example';
 import OwnerRhythm from '@/app/_components/OwnerRhythm';
 import type { OwnerCycle } from '@/lib/owner-cycle';
 import { ReadingArt } from '@/app/_components/Mascot';
@@ -58,7 +60,7 @@ import { reportShareText, shareLink } from '@/lib/share-client';
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
 type Gauge = { dir: string; band: [string, string]; pos: number; precise?: string };
 type Hero = { score: number; big?: string; unit?: string; label: string; headline: string; sub: string; up: boolean };
-type Result = { rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
+type Result = { quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
 
 const BID_TYPES = ['관급 공사', '민간 공사', '용역', '물품·구매', '아직 미정'];
 const currentYear = Number(kstYmd().slice(0, 4));
@@ -912,7 +914,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               </div>
             )}
             {res.wonguk && res.wonguk.length > 0 && <WonGuk p={res.wonguk} />}
-            <OwnerRhythm rhythm={res.rhythm} />
+            <OwnerRhythm rhythm={res.rhythm} focus={res.focus?.id} />
             </div>
             <div className="rright">
             <ReadingFocus focus={answer ? null : res.focus} onRead={() => goToSection(firstReadable?.index ?? -1)} />
@@ -941,7 +943,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             </nav>}
             {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">{answer ? '유료 리포트 구성 보기 ↓' : '상세 리포트 예시 보기 ↓'}</a>}
             <div id="acc">
-              {readingOrder(res.sections, level).map(({ sec, i, access, first, count }) => {
+              {readingOrder(res.sections, level).map(({ sec, i, access, first, last, count }) => {
                 const rank = RANK[sec.tier] ?? 2;
                 const open = rank <= level && !!sec.html;
                 const locked = rank > level;
@@ -969,12 +971,15 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                     days={sec.mk === '率' ? (level >= 1 ? 30 : 7) : undefined} onToggle={() => toggleSec(i)} />
                   <div className="bd" id={`report-content-${i}`}>
                       {sec.html && res.focus?.mk === sec.mk && <p className="focus-chapter-question">처음 궁금했던 질문 · {res.focus.question}</p>}
-                      {sec.html ? <div dangerouslySetInnerHTML={{ __html: sec.html }} />
+                      {sec.html ? <>
+                        <div dangerouslySetInnerHTML={{ __html: sec.html }} />
+                        {sec.mk === '財' && res.quote && <QuotePractice key={res.reportId} example={res.quote} />}
+                      </>
                         : !locked ? null : (
                           <div className="teaser">
                             <div className="ttx" dangerouslySetInnerHTML={{ __html: sec.teaser || '상세 리포트를 구매하면 이 장의 전체 내용이 열립니다.' }} />
                             {catInfo
-                              ? <button type="button" className="tlink" onClick={openThis}>{pName} 전체 구매 확인 · {won(pPrice)}</button>
+                              ? last && <button type="button" className="tlink chapter-total" onClick={openThis}>{pName} {count}장 구매 확인 · {won(pPrice)}</button>
                               : <button className="tunlock" onClick={openThis}>{`${pName} 구매 확인 · ${won(pPrice)}`} →</button>}
                           </div>
                         )}

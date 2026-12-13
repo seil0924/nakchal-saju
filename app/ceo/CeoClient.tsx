@@ -14,11 +14,15 @@ import { birthDateError, readNumericBirth, relatedSolarDate } from '@/lib/readin
 import { kstYmd } from '@/lib/kst';
 import { EL_HEX } from '@/lib/preview';
 import { shareLink } from '@/lib/share-client';
+import { CAT_INFO } from '@/lib/report-categories';
+import { won } from '@/lib/constants';
 import { gaEvent } from '@/lib/ga';
 import { useEntryJourney } from '@/app/_components/FunnelObserver';
 import { trackFunnel } from '@/lib/funnel-client';
 import { topicFocus } from '@/lib/owner-topics';
 import { josa } from '@/lib/josa';
+import FounderSearch from './FounderSearch';
+import type { FounderDirectory } from '@/lib/founder-search';
 import './twin.css';
 
 type Twin = {
@@ -28,7 +32,7 @@ type Twin = {
   picks: ReturnType<typeof shortlist>;
 };
 type Pool = keyof Twin['picks'];
-const pools = { all: '전체', korea: '국내', global: '해외', challenge: '친구의 인물' };
+const pools = { all: '전체', korea: '국내', global: '해외', challenge: '지정 비교' };
 const LV = (level: TyPick['level']) => level === 'twin' ? '닮은 사주' : level === 'near' ? '가까운 사주' : '사주 비교';
 const questions = [
   ['새 판을 짠다', '첫 고객에게 만들고 싶은 결과를 한 장으로 그려 보여 주세요.', '새 일을 맡기 전에 기존 주문의 납기는 누가 챙길까요?', 'partner', '내 역할과 위임할 일'],
@@ -61,7 +65,7 @@ function Evidence({ item, data }: { item: TyPick; data: Twin }) {
   </section>;
 }
 
-export default function CeoTwin({ names }: { names: Record<string,string> }) {
+export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
   const [remember, setRemember] = useState(true);
   const [manual, setManual] = useState(false);
   const [digits, setDigits] = useState('');
@@ -79,7 +83,7 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
   const list = data && (pool === 'challenge' ? (data.picks.challenge ? [data.picks.challenge] : []) : data.picks[pool]);
   const selected = list?.[choice];
   const res = data && selected && { ...data, ...selected, tyEl: selected.el, tyPills: selected.pills };
-  const total = Object.keys(names).length;
+  const total = Object.keys(directory).length;
   const journey = useEntryJourney('ceo', data ? [data.input.birth, data.input.cal, data.input.leap, data.input.time, data.input.city].join('|') : null);
   const related = habit === null ? null : questions[habit];
 
@@ -98,7 +102,7 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
       const response = await r.json();
       setChoice(0); setHabit(null); setPool(response.picks.challenge ? 'challenge' : 'all');
       setData({ ...response, input });
-      rememberBirth(input, true);
+      if (!data) rememberBirth(input, true);
       gaEvent('founder_result', { entry: response.picks.challenge ? 'challenge' : 'test' });
     } catch { setErr('비교 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); }
     finally { setBusy(false); }
@@ -108,7 +112,7 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
     if (started.current) return;
     started.current = true;
     const key = new URLSearchParams(location.search).get('challenge');
-    if (key && Object.prototype.hasOwnProperty.call(names, key)) { setChallenge(key); return; }
+    if (key && Object.prototype.hasOwnProperty.call(directory, key)) { setChallenge(key); return; }
     const input = readBirthPass(location.search);
     if (input) {
       setDigits(readNumericBirth(input.birth).digits); setLunar(input.cal === 'lunar'); setLeap(input.leap);
@@ -208,6 +212,14 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
+  function pickTarget(slug:string) {
+    setErr('');
+    setChallenge(slug);
+    window.history.replaceState(window.history.state, '', location.pathname);
+    result.current?.focus({ preventScroll:true });
+    result.current?.scrollIntoView({ block:'start' });
+  }
+
   function reset() {
     setManual(true); setData(null); setDigits(''); setLunar(false); setLeap(false); setChallenge(''); setErr('');
     window.history.replaceState(null,'',location.pathname);
@@ -220,9 +232,12 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
         !res || !list ? <div className="tw-entry">
           <header>
             <span className="tw-tag">복호랑이의 사업가 테스트</span>
-            <h1>{challenge ? <>{names[challenge]}<br/>나도 닮았을까?</> : <>내 사주와 닮은<br/><em>사업가</em>는 누구?</>}</h1>
+            <h1>{challenge ? <>{directory[challenge].name}<br/>나도 닮았을까?</> : <>내 사주와 닮은<br/><em>사업가</em>는 누구?</>}</h1>
             <TigerScene mood="match" />
-            <p>정주영, 샤넬, 스티브 잡스…<br/>국내외 {total}명 중 나와 닮은 <b>세 명</b>을 찾아봐요.</p>
+            {challenge ? <>
+              <p>여섯 항목 중 몇 개가 같을까요?<br/>닮은 사업가 세 명도 함께 찾아드려요.</p>
+              <button type="button" className="tw-clear" onClick={() => pickTarget('')}>지정한 인물 해제</button>
+            </> : <p>정주영, 샤넬, 스티브 잡스…<br/>국내외 {total}명 중 나와 닮은 <b>세 명</b>을 찾아봐요.</p>}
           </header>
           <form onSubmit={e => { e.preventDefault(); void run({ skipSave: remember ? undefined : true, birth: readNumericBirth(digits).date, cal: lunar ? 'lunar' : 'solar', leap: lunar && leap }); }}>
             <SavedBirth skip={manual || !!digits} action="이 정보로 비교"
@@ -234,10 +249,11 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
             <input id="twin-birth" inputMode="numeric" autoComplete="off" placeholder="예) 19880521" value={digits} onChange={e => { setDigits(readNumericBirth(e.target.value).digits); setErr(''); }} />
             {err && <p className="tw-error" role="alert">{err}</p>}
             <RememberChoice checked={remember} change={setRemember} />
-            <button className="tw-primary" type="submit">{challenge ? '친구와 같은 인물로 비교하기' : '닮은 사업가 3명 무료로 보기'} →</button>
+            <button className="tw-primary" type="submit">{challenge ? '선택한 사업가와 무료 비교' : '닮은 사업가 3명 무료로 보기'} →</button>
             <small>가입과 결제 없이 무료로 비교해요</small>
             </SavedBirth>
           </form>
+          <FounderSearch key={challenge} directory={directory} choose={pickTarget} />
         </div> : <>
           <header className="tw-heading"><span className="tw-tag">{res.myPills} 일주 · {res.type}</span>
             <h1>나와 닮은 사업가</h1>
@@ -269,6 +285,8 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
           </div>
           <small>공유할 때 내 생년월일은 포함되지 않아요.</small>
           <Evidence key={res.slug + '-proof'} item={res} data={res}/>
+          {err && <p className="tw-error" role="alert">{err} 기존 비교 결과는 그대로예요.</p>}
+          <FounderSearch directory={directory} choose={slug => void run(res.input, slug)} result />
           <section className="tw-quiz">
             <span className="tw-tag"><LuckyCoin /> 내 사업 감각 확인하기</span>
             <h2>큰 주문이 들어왔다!<br/>내가 가장 먼저 하는 일은?</h2>
@@ -282,7 +300,7 @@ export default function CeoTwin({ names }: { names: Record<string,string> }) {
               }).toString()} onClick={() => {
                 passBirth(res.input); trackFunnel(journey, 'bridge_click');
                 gaEvent('owner_topic_start', { topic: related[3], place: 'ceo_quiz' });
-              }}><b>{related[4]}</b> 대표 사주 한 대목 미리보기 →</Link>}
+              }}><b>{related[4]}</b> 대표 사주 한 대목 미리보기 →<small>상세 리포트는 선택 구매 · 1회 {won(CAT_INFO.daepyo.price)}</small></Link>}
             </div>}
           </section>
           <CeoRoleReading journey={journey} input={res.input} intro={res.leadership.delegation} ceo={res.name}

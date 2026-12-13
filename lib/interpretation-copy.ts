@@ -1,6 +1,6 @@
 import 'server-only';
 import { judgeSajang } from './sajang';
-import { contracts, annualExample, cardScene, ownerGuide, moneyBasis, monthScenes, ownerScenes } from './owner-reading';
+import { contracts, firstOffers, annualExample, cardScene, ownerGuide, moneyBasis, monthScenes, ownerScenes } from './owner-reading';
 import { GAN_KO, ZHI_KO } from './siksin';
 import { GAN, ZHI, EL } from './manse-core';
 import type { Chart, Seun, Sajeong } from './engine';
@@ -26,12 +26,12 @@ export function cardPaidPreview(c: Chart, id?: string): PaidPreview | null {
   }
   if (id === 'card-money') return {
     ...base, sectionMk: '財', question: scene.money, excerptTitle: '돈이 새기 쉬운 순간', excerpt: guide.margin,
-    next: ['실제 거래에 대입한 정산 예시', '내 견적에서 빠뜨리기 쉬운 항목', '같은 강점을 살릴 수 있는 사업과 운영 방식'],
+    next: ['내 금액과 시간으로 바꿔 보는 견적 계산표', '내 견적에서 빠뜨리기 쉬운 항목', '같은 강점을 살릴 수 있는 사업과 운영 방식'],
     action: '내 금전운과 정산 예시 보기',
   };
   if (id === 'card-business') return {
     ...base, sectionMk: '方', question: '이 강점을 어떤 사업으로 시작할까요?', excerptTitle: '처음 값을 매길 일', excerpt: guide.offer,
-    next: ['나와 맞는 업종 예시', '첫 고객의 반응을 확인할 방법', '시작할 때 부담이 될 수 있는 비용과 조건'],
+    next: ['나와 맞는 업종 예시', '첫 고객에게 건넬 제안 문장과 반응을 읽는 법', '시작할 때 부담이 될 수 있는 비용과 조건'],
     action: '내 업종과 첫 시도 살펴보기',
   };
   const theme = a.themes.find(t => t.group === scene.group)!;
@@ -58,7 +58,7 @@ export function representativePaidPreview(c: Chart): PaidPreview {
     reason: `${t.evidence}${a.hourKnown ? '' : ' · 생시 미상으로 시주 제외'}`,
     excerptTitle: t.title,
     excerpt: t.body, // 決 장의 동일 단락. 적용 방법과 나머지 장은 결제 후 전송한다.
-    next: ['이 구성에 맞는 구체적인 적용 방법', '금전운 · ' + ownerScenes(a)[0].money, '사업운 · 내 강점에 맞는 업종과 작게 시작하는 방법'],
+    next: ['내 금액과 시간으로 바꿔 보는 견적 계산표', '금전운 · ' + ownerScenes(a)[0].money, '사업운 · 내 강점에 맞는 업종과 작게 시작하는 방법'],
   };
 }
 
@@ -183,7 +183,7 @@ export function representativeSections(c: Chart, s: Sajeong, seun?: Seun, year?:
         const deal = contracts[r.group];
         return cards([{ title: deal.question, body: deal.review }, { title: '거래처에 이렇게 물어보세요', body: deal.ask }, { title: '마무리할 때 남길 기록', body: deal.close }]);
       }).join('') + note('일하는 성향을 거래 상황에 대입한 예시예요. 계약의 효력과 위험은 실제 문서와 전문가 검토를 통해 확인하세요.') +
-      p('아래 항목은 실제로 함께 나타난 관계를 골라 정리한 것입니다. 성향의 역할, 적용되는 상황, 실천 방법을 나누어 읽습니다.') +
+      (a.tensions.length ? p('원국에서 함께 나타난 성향이 계약을 검토할 때 어떤 영향을 줄지 살펴보세요.') : '') +
       a.tensions.map(t => `<div class="interpretation-card"><h3>${escape(t.title)}</h3>${p(t.body)}${note(`근거: ${t.evidence}`)}${p(`적용 방법: ${t.action}`)}</div>`).join('') },
     { mk: '人', tier: 'full', t: '협업 · 성향을 역할로 나누는 방법', teaser: '주도권·표현·책임이 협업에서 어떻게 드러나는지, 역할을 나눌 때 확인할 항목을 살핍니다.', html:
       cards(a.themes.map(t => ({ title: t.label + ' · 어디까지 맡길까요?', body: roleExamples[t.group].handoff }))) +
@@ -200,6 +200,8 @@ export function representativeSections(c: Chart, s: Sajeong, seun?: Seun, year?:
       scenes.map(r => cards([
         { title: '처음 값을 매길 일', body: ownerGuide[r.group].offer },
         { title: r.business, body: r.trial },
+        { title: '첫 제안 · ' + firstOffers[r.group].name, body: firstOffers[r.group].pitch },
+        { title: '제안 후 눈여겨볼 반응', body: firstOffers[r.group].evidence },
         { title: '시작 전 따져 볼 부담', body: ownerGuide[r.group].limit },
       ])).join('') +
       (a.leaders.includes(4) ? p('검토를 마칠 기준도 필요해요. 고객의 결정이 달라질 질문을 먼저 적고, 답이 모이면 첫 결과물을 전달해 보세요.') : '') +

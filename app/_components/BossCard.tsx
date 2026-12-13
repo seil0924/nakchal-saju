@@ -11,7 +11,9 @@ import Link from 'next/link';
 import DateSelect from '@/app/_components/DateSelect';
 import { useEntryJourney } from '@/app/_components/FunnelObserver';
 import { trackFunnel } from '@/lib/funnel-client';
-import { birthDateError, readNumericBirth, relatedSolarDate } from '@/lib/reading-input';
+import { birthDateError, displayBirth, readNumericBirth, relatedSolarDate } from '@/lib/reading-input';
+import { GAN, ZHI } from '@/lib/manse-core';
+import { GAN_KO, ZHI_KO } from '@/lib/siksin';
 import { kstYmd } from '@/lib/kst';
 import { sset } from '@/lib/scope';
 import { shareLink } from '@/lib/share-client';
@@ -113,6 +115,17 @@ async function drawCard(c: Card, total: number, who: Who): Promise<Blob | null> 
 
 // place: 어느 화면에 놓였는가(GA 에 남긴다). head 를 주면 본문에 끼우는 모양이 되고, 제목이 카드 안에 들어간다.
 // 입력한 정보는 사용자가 확인한 뒤에만 다시 쓴다.
+function Pillars({ values }: { values: string[] }) {
+  return <dl className="card-pillars">{['연주', '월주', '일주', '시주'].map((name, i) => {
+    const pair = values[i];
+    const stem = pair && GAN_KO[GAN.findIndex(g => g === pair[0])];
+    const branch = pair && ZHI_KO[ZHI.findIndex(z => z === pair[1])];
+    return <div key={name}><dt>{name}</dt>
+      <dd>{pair ? <><strong lang="zh">{pair}</strong>{stem}{branch}</> : <span>시간<br/>미입력</span>}</dd>
+    </div>;
+  })}</dl>;
+}
+
 export default function BossCard({ total, place = 'home', head }: { total: number; place?: string; head?: { eye: string; title: string; sub: string } }) {
   const embed = !!head;
   const STEPS = steps(total);
@@ -127,6 +140,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   const [expanded, setExpanded] = useState(false);
   const entry = useRef<HTMLDialogElement>(null);
   const request = useRef(0);
+  const [resultId, setResultId] = useState(0);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const [err, setErr] = useState('');
@@ -134,6 +148,9 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   const out = useRef<HTMLDivElement>(null);
   const [remember, setRemember] = useState(true);
   const [manual, setManual] = useState(false);
+  // 결과는 제출한 값에 고정한다. 수정 창 안의 임시 값은 재계산이 끝난 뒤에만 넘긴다.
+  const [editing, setEditing] = useState<{ input: Input; remember: boolean; who: Who } | null>(null);
+  const submitted = editing?.input ?? f;
 
   // 렌더링이 느려도 실제 결과가 붙은 뒤에 초점을 옮긴다.
   useEffect(() => {
@@ -160,7 +177,8 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
       const j = await r.json() as Card;
       if (id !== request.current) return;
       entry.current?.close();
-      setExpanded(false); setSample(example); setRes(j);
+      setEditing(null);
+      setExpanded(false); setSample(example); setResultId(id); setRes(j);
       if (example) return;
       gaEvent('card_generate', { place, who, boss_type: j.boss.name, twin_level: j.twin.level });
       if (!remember) return;
@@ -181,7 +199,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
     if (embed) return;
     function showHome() {
       if (window.location.hash !== '#home') return;
-      setManual(false);
+      setManual(false); setEditing(null); entry.current?.close();
       ++request.current;
       setRes(null); setSample(false); setExpanded(false);
       setBusy(false); setErr(''); setExampleError(''); setChoice('');
@@ -194,7 +212,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
     return () => window.removeEventListener('hashchange', showHome);
   }, [embed]);
 
-  const journey = useEntryJourney('home', res && !sample ? [f.birth, f.cal, f.leap, f.time, f.gender, f.city].join('|') : null);
+  const journey = useEntryJourney('home', res && !sample ? [submitted.birth, submitted.cal, submitted.leap, submitted.time, submitted.gender, submitted.city].join('|') : null);
   // 생년월일은 주소에 싣지 않는다. 누르는 순간 이 탭에만 적어 두고 표시(bp=1)만 붙인다(lib/birth-pass).
   const reportLink = (q: string) => res ? '/reading?' + new URLSearchParams({ cat: 'daepyo', bp: '1', from: 'home', q, ...(journey ? { j: journey.id } : {}) }).toString() : '';
   const bridge = reportLink(subjects[topic].focus);
@@ -218,7 +236,22 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
     ++request.current;
     setBusy(false); setErr(''); setExampleError(''); entry.current?.showModal();
   }
+  function editResult(clear: boolean) {
+    setEditing({ input: f, remember, who });
+    setManual(true); setPickDate(false);
+    if (clear) setF({ birth: '', cal: 'solar', leap: false });
+    requestAnimationFrame(openForm);
+  }
+  function cancelEntry() {
+    ++request.current;
+    if (editing) {
+      setF(editing.input); setRemember(editing.remember); setWho(editing.who); setEditing(null);
+    }
+    setBusy(false); setErr(''); entry.current?.close();
+  }
+
   function restart() {
+    if (!sample && !embed) return editResult(true);
     ++request.current;
     setManual(!sample); setRes(null); setSample(false); setExpanded(false); setErr('');
     setPickDate(false); setF({ birth: '', cal: 'solar', leap: false });
@@ -267,7 +300,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           {!embed && <div className="tiger-form-title">
             <span>✿　낙찰사주</span>
             <h2 id={birthId + '-title'}>무료 대표 카드</h2>
-            <button type="button" aria-label="닫기" onClick={() => { ++request.current; setBusy(false); entry.current?.close(); }}>×</button>
+            <button type="button" aria-label="닫기" onClick={cancelEntry}>×</button>
           </div>}
           {head && <p className="bc-head"><b>{head.eye}</b><strong>{head.title}</strong><span>{head.sub}</span></p>}
           {busy ? <TigerLoader label={STEPS[step]} /> : <>
@@ -340,6 +373,9 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   );
   return (
     <div className={embed ? 'bc embed' : 'bc'} id={embed ? undefined : 'card'}>
+      {!embed && <dialog className="tiger-entry" aria-labelledby={birthId + '-title'} ref={entry} onCancel={cancelEntry}>
+        {(!res || editing) && form}
+      </dialog>}
       {!res && (embed ? form : <div className="tiger-start">
         <img className="tiger-poster" src="/tiger/welcome.webp" alt="복호랑이와 까치" width="382" height="740" />
         <div className="tiger-controls">
@@ -364,7 +400,6 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
         <Link className="tiger-ceo" href="/ceo" onClick={() => gaEvent('founder_test_start', { place: 'home' })}>
           <TigerScene mood="match"/><span><small>국내외 사업가 {total}명 · 무료 테스트</small><b>내 사주는 누구와 닮았을까?</b></span><strong>→</strong>
         </Link>
-        <dialog className="tiger-entry" aria-labelledby={birthId + '-title'} ref={entry} onCancel={() => { ++request.current; setBusy(false); setErr(''); }}>{form}</dialog>
       </div>)}
       {res && current && (
         <div className="bc-out" ref={out} tabIndex={-1}>
@@ -390,7 +425,8 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                   <h4>✿　조금 더 들여다보면</h4>
                   <p>{current.detail}</p>
                   <h4>✿　사주 원국</h4>
-                  <p>{res.insights.pillars.map((v,i) => '년월일시'[i] + '주 ' + v).join(' · ')}</p>
+                  <Pillars values={res.insights.pillars} />
+                  <p className="pillar-note">{sample ? '예시 · ' : ''}{res.ilgan.name} 일간 · {res.ilgan.image}</p>
                   <p>{res.insights.basis}</p>
                 </div>
               </div>
@@ -402,32 +438,29 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                     (expanded ? detail?.closest('.tiger-panel') : detail)?.scrollIntoView({block:expanded ? 'start' : 'nearest'});
                   });
                 }}>{expanded ? '기본 풀이 접기 ↑' : `${sample ? '예시' : boss ? '대표님' : '내'} ${subjects[topic].title} 더 보기 →`}</button>
+                {!sample && !embed && <button type="button" className="tiger-link" onClick={() => editResult(false)}>입력 정보 수정</button>}
                 <button type="button" className="tiger-link" onClick={restart}>{sample ? '내 생년월일로 보기' : '다른 생일로 보기'}</button>
-                {!sample && <a className="tiger-link" href={`#${birthId}-cycles`}>대운·세운 무료 보기 ↓</a>}
               </div>
+              {!sample && <nav className="tiger-jump" aria-label="결과 바로가기">
+                <span>무료 풀이</span>
+                <div>
+                  <a href={`#${birthId}-cycles`}>대운·세운</a>
+                  <a href={`#${birthId}-match`}>닮은 사업가</a>
+                  <a href={`#${birthId}-flow`}>입찰 일정</a>
+                </div>
+                <a href={`#${birthId}-offer`}>유료 리포트 안내 · {CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원 ↓</a>
+              </nav>}
             </div>
-            {expanded && !sample && <section className="tiger-next" aria-label="대표 사주 유료 리포트">
-              <div><span>선택 구매 · 유료 리포트</span><strong>{CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원 · 1회</strong></div>
-              <b><LuckyCoin />{subjects[topic].next}</b>
-              <p>사업운·금전운·계약운·동업운 네 주제의 적용 사례를 모두 담았어요.</p>
-              <Link className="tiger-follow" href={bridge} onClick={onContinue}>대표 사주 구성과 예시 보기 →</Link>
-              <small>예시 확인만으로 결제되지 않아요.</small>
-            </section>}
           </div>
-          <div id={birthId + '-cycles'}><OwnerRhythm rhythm={res.rhythm} />
-            {!sample && <Link className="tiger-ceo" href={reportLink('card-growth')} onClick={() => {
-              carry();
-              trackFunnel(journey, 'bridge_click');
-              gaEvent('card_bridge', { place, who, topic: 'card-growth' });
-            }}>
-              <TigerScene mood="read" /><span><small>유료 대표 사주 · 구성 보기</small><b>앞으로 3년, 사람을 더 뽑아도 될까?</b></span><strong>→</strong>
-            </Link>}
+          <div id={birthId + '-cycles'}>
+            <OwnerRhythm key={resultId} rhythm={res.rhythm} topic={topic}
+              onEdit={!sample && !embed ? () => editResult(false) : undefined}
+              birthLabel={sample ? '예시 사주' : displayBirth(submitted.birth, submitted.cal, submitted.leap)} />
           </div>
           {sample ? <p className="bc-note">예시 명식으로 본 풀이입니다. 입력 정보는 저장되지 않습니다.</p> : <>
-          <Link className="tiger-ceo" href="/ceo?bp=1" onClick={() => { carry(); gaEvent('founder_test_start', { place: 'result' }); }}>
-            <TigerScene mood="celebrate"/><span><small>나와 사주가 닮은 사업가 3인</small><b>{res.twin.name} 말고 또 누구?</b></span><strong>→</strong>
+          <Link id={birthId + '-match'} className="tiger-ceo" href="/ceo?bp=1" onClick={() => { carry(); gaEvent('founder_test_start', { place: 'result' }); }}>
+            <TigerScene mood="celebrate"/><span><small>무료 · 나와 사주가 닮은 사업가 3인</small><b>{res.twin.name} 말고 또 누구?</b></span><strong>→</strong>
           </Link>
-          <a className="tiger-link" href={`#${birthId}-flow`}>입찰 일정 보기 ↓</a>
           <div className="bc-card">
             <p className="bc-me"><b style={{ background: EL_HEX[res.el] }}>{res.pills}</b>{res.ilgan.name} 일간 · {res.ilgan.image}</p>
             <div className="bc-is">
@@ -477,16 +510,28 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
             </div>
           </div>
 
-          <div className="bc-next">
-          <Link className="bc-go" href={bridge} onClick={onContinue}>유료 대표 사주 구성 보기</Link>
-          <p className="bc-assure">네 주제 모두 포함 · {CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원 1회 결제</p>
           <div className="bc-acts">
             <button type="button" onClick={share}>{boss ? '대표님께 보내기' : '카드 공유'}</button>
             <button type="button" onClick={save}>이미지로 저장</button>
             <button type="button" onClick={restart}>다른 생일로 보기</button>
           </div>
-          </div>
-          <p className="bc-note">전통 명리로 살핀 참고 정보입니다. 실제 낙찰이나 수익을 예측하지 않습니다. 거장은 공개된 출생일 기준입니다.</p></>}
+          <p className="bc-note">전통 명리로 살핀 참고 정보입니다. 실제 낙찰이나 수익을 예측하지 않습니다. 거장은 공개된 출생일 기준입니다.</p>
+          <div className="tiger-offers">
+            <section id={birthId + '-offer'} className="tiger-next" aria-label="대표 사주 유료 리포트">
+              <div><span>선택 구매 · 유료 리포트</span><strong>{CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원 · 1회</strong></div>
+              <b><LuckyCoin />{subjects[topic].next}</b>
+              <p>사업운·금전운·계약운·동업운 네 주제의 적용 사례를 모두 담았어요.</p>
+              <Link className="tiger-follow" href={bridge} onClick={onContinue}>내 리포트 구성과 예시 보기 →</Link>
+              <small>예시 확인만으로 결제되지 않아요.</small>
+            </section>
+            <Link className="tiger-ceo" href={reportLink('card-growth')} onClick={() => {
+              carry();
+              trackFunnel(journey, 'bridge_click');
+              gaEvent('card_bridge', { place, who, topic: 'card-growth' });
+            }}>
+              <TigerScene mood="read" /><span><small>같은 리포트에 포함된 채용·확장 풀이</small><b>앞으로 3년, 사람을 더 뽑아도 될까?</b></span><strong>→</strong>
+            </Link>
+          </div></>}
         </div>
       )}
     </div>

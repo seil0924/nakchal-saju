@@ -3,6 +3,7 @@ import 'server-only';
 import { BID_CHECK, CEO_ROLE_FOCUS, entryQuestion, type Focus } from './reading-focus';
 import { bidCheckReading } from './bid-check';
 import { cleanJourney, type Journey } from './funnel';
+import { quoteExample, type QuoteExample } from './quote-example';
 import { ownerCycle, type OwnerCycle } from './owner-cycle';
 import { chartFromBirth, compute, todayPillar, sajuYearOf, sajeong, wonguk, seunOf, type Chart, type Pillar, type Seun } from './engine';
 import { buildTiered, reportHeroFor, taekilPaidPreview, type Section, type Hero } from './report-copy';
@@ -50,6 +51,7 @@ function dateChart(v?: string | null): Chart | null {
 
 export type ReportResult = {
   rhythm?: OwnerCycle;
+  quote?: QuoteExample;
   focus: Focus | null;
   journey: Journey | null;
   title: string;
@@ -181,6 +183,8 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const saved = input.focus && sections.some(sec => sec.mk === input.focus!.mk) ? input.focus : null;
   const focusBase = saved ?? (requested ? { id: input.focusId!, question: requested.question, mk: requested.mk } : fallback ? { id: 'preview', question: fallback.question, mk: fallback.sectionMk } : null);
   const focus = focusBase ? { ...focusBase, ...(bid && { answer: bid.answer }), open: sections.some(sec => sec.mk === focusBase.mk && !!sec.html) } : null;
-  return { rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
+  const quote = input.cat === 'daepyo' && level >= 2 && sections.some(sec => sec.mk === '財' && sec.html)
+    ? quoteExample(c) : undefined;
+  return { ...(quote && { quote }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
     selYear, seun: { hanja: seunSelf.hanja, rel: seunSelf.rel, tilt: seunSelf.tilt } };
 }

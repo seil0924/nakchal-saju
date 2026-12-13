@@ -11,14 +11,19 @@ export function useReadingOffer(reportId: string | undefined, level: number) {
     if (!reportId || !report || level >= 2) { setVisible(false); return; }
     const update = () => {
       const offer = report.querySelector('#paid-reading-preview .prp-open, .rd-purchase-action, .readyline + ul + .cta, .tunlock, .tlink');
-      setVisible(!!offer && offer.getBoundingClientRect().bottom < 0);
+      const end = report.querySelector('.chapter-total');
+      // 본문 하단의 합계가 보이면 고정 버튼을 거둔다. 고객지원·다른 상품 위에도 남겨 두지 않는다.
+      setVisible(!!offer && offer.getBoundingClientRect().bottom < 0 &&
+        (end ? end.getBoundingClientRect().top > window.innerHeight : report.getBoundingClientRect().bottom > 0));
     };
     const observer = new ResizeObserver(update);
     observer.observe(report);
+    window.addEventListener('resize', update);
     window.addEventListener('scroll', update, { passive: true });
     update();
     return () => {
       observer.disconnect();
+      window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update);
     };
   }, [reportId, level]);

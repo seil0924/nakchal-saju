@@ -1,10 +1,14 @@
+import OwnerCalendar from './OwnerCalendar';
 import type { OwnerCycle } from '@/lib/owner-cycle';
 
 const month = ({ y, m }: { y: number; m: number }) => `${y}년 ${m}월`;
 
-export default function OwnerRhythm({ rhythm }: { rhythm?: OwnerCycle }) {
+export default function OwnerRhythm({ rhythm, topic, focus, onEdit, birthLabel }: {
+  rhythm?: OwnerCycle; topic?: number; focus?: string; onEdit?: () => void; birthLabel?: string;
+}) {
   if (!rhythm) return null;
   const { timeNote, years, cycle } = rhythm;
+  const entry = topic ?? (focus === 'card-money' ? 1 : focus === 'card-contract' ? 2 : focus === 'card-partner' ? 3 : 0);
   const current = cycle?.blocks[cycle.index];
   const next = cycle && !cycle.finished ? cycle.blocks[cycle.index + 1] : null;
   const wealth = (star: string) => star === '정재' || star === '편재';
@@ -17,6 +21,7 @@ export default function OwnerRhythm({ rhythm }: { rhythm?: OwnerCycle }) {
     <header>
       <img src="/tiger/timing.webp" alt="" width="116" height="77" />
       <h3>내 사업의 시간표</h3>
+      {birthLabel && <p>{birthLabel}</p>}
       <p>{timeNote}</p>
     </header>
     {cycle ? <>
@@ -33,7 +38,10 @@ export default function OwnerRhythm({ rhythm }: { rhythm?: OwnerCycle }) {
         <small>월 단위로 표시한 시작 시점은 절입 계산과 반올림 방식에 따라 달라질 수 있어요.{cycle.estimated && ' 생시를 몰라 정오를 썼어요. 실제 시작 시점과 약 두 달 차이가 날 수 있어요.'}</small>
       </details>
     </> : <p>성별을 선택하면 첫 대운이 언제 시작되는지, 지금과 다음 10년의 주제도 함께 볼 수 있어요.</p>}
-    <h4>돈의 흐름을 눈여겨볼 해</h4>
+    {!cycle && onEdit && <button type="button" className="tiger-link" onClick={onEdit}>성별 추가하고 대운 보기 →</button>}
+    <OwnerCalendar key={entry} rhythm={rhythm} start={entry} />
+    <details>
+      <summary>금전운 · 정재와 편재를 살필 해</summary>
     {money.length ? <>
       <p>내 일간이 다루는 오행을 재성이라고 해요. 해마다 겉에 보이는 천간과 지지 속 중심 기운인 본기를 나눠 봤어요.</p>
       <ul className="cycle-money">{money.map(y => <li key={y.year}>
@@ -43,6 +51,7 @@ export default function OwnerRhythm({ rhythm }: { rhythm?: OwnerCycle }) {
       <p>{stars.includes('편재') && '편재가 드는 해에는 새 거래와 자금 회전을 살펴보세요. '}{stars.includes('정재') && '정재가 드는 해에는 정기 수입과 정산 조건을 점검해 보세요.'}</p>
     </>
       : <p>앞으로 8년의 천간과 지지 본기에는 재성이 직접 드러나지 않아요. 그 기간에 돈을 못 번다는 뜻은 아니에요. 기술, 신뢰, 협업 중 어떤 준비가 수입으로 이어질지 살펴보세요.</p>}
+    </details>
     <details>
       <summary>계약과 책임을 살필 해{agreements.length ? ' · ' + agreements.map(y => y.year).join(' / ') : ''}</summary>
       <p>관성을 약속과 책임의 관점으로 읽었어요. {agreements.length ? '책임이 늘 때 어떤 합의가 필요할지 생각해 보세요.' : '이 기간에는 관성이 천간과 지지 본기에 직접 보이지 않아요. 계약 시기는 실제 일정과 검수 조건을 먼저 보고 정하세요.'}</p>
@@ -59,6 +68,6 @@ export default function OwnerRhythm({ rhythm }: { rhythm?: OwnerCycle }) {
         <p>{y.tip}</p>
       </div>)}
     </details>
-    <small>해의 경계는 입춘이에요. 대운과 해마다의 주제는 일간과 천간의 관계로 읽었어요. 전통 명리 참고 풀이이며 실제 매출이나 수익을 예측하지 않아요.</small>
+    <small>대운과 연도별 사업운의 제목은 일간과 천간의 관계로 읽었어요. 전통 명리 참고 풀이이며 실제 매출이나 수익을 예측하지 않아요.</small>
   </section>;
 }

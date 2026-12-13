@@ -11,6 +11,7 @@ const sections = [
 it('무료와 기존 구매를 먼저 보여주고 목차의 원래 번호를 유지한다', () => {
   const rows = readingOrder([...sections], 1);
   expect(rows.map(r => r.i)).toEqual([1, 3, 2, 0, 4]);
+  expect(rows.filter(r => r.last && r.access === 'locked').map(r => r.i)).toEqual([4]);
   expect(rows.filter(r => r.first).map(r => [r.access, r.count])).toEqual([['free',2], ['included',1], ['locked',2]]);
 });
 it('열린 장과 준비 중인 장을 재결제 대상으로 표시하지 않는다', () => {

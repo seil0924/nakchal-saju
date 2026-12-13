@@ -13,6 +13,6 @@ export function readingOrder<T extends Chapter>(sections: T[], level: number) {
   });
   return (Object.keys(groups) as Access[]).flatMap(access =>
     groups[access].map((chapter, position, group) => ({
-      ...chapter, access, first: position === 0, count: group.length,
+      ...chapter, access, first: position === 0, last: position === group.length - 1, count: group.length,
     })));
 }

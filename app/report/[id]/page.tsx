@@ -1,5 +1,7 @@
 'use client';
 import { TigerBusy, TigerScene, TigerLoader, ReadingMeter } from '@/app/_components/TigerMotion';
+import QuotePractice from '@/app/_components/QuotePractice';
+import type { QuoteExample } from '@/lib/quote-example';
 import OwnerRhythm from '@/app/_components/OwnerRhythm';
 import type { OwnerCycle } from '@/lib/owner-cycle';
 import { ReadingArt } from '@/app/_components/Mascot';
@@ -34,7 +36,7 @@ import { startPurchase, requestJSON, PurchaseError, PURCHASE_PENDING } from '@/l
 import { paymentReturnState, PAYMENT_RETURN_COPY } from '@/lib/payment-status';
 
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
-type Result = { rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
+type Result = { quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
 
 export default function ReportView({ params }: { params: { id: string } }) {
   useEffect(() => { preloadKcp(); }, []);
@@ -153,7 +155,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
               </div>
             )}
             {res.wonguk && res.wonguk.length > 0 && <WonGuk p={res.wonguk} />}
-            <OwnerRhythm rhythm={res.rhythm} />
+            <OwnerRhythm rhythm={res.rhythm} focus={res.focus?.id} />
             </div>
             <div className="rright">
             <ReadingFocus focus={answer ? null : res.focus} onRead={() => { const i = firstReadingSection(res.sections, res.focus); setExpanded(i >= 0 ? [i] : []); requestAnimationFrame(() => document.getElementById('report-section-' + i)?.scrollIntoView({ block: 'start', behavior: 'smooth' })); }} />
@@ -175,7 +177,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
               ); })()}
             {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">{answer ? '유료 리포트 구성 보기 ↓' : '상세 리포트 예시 보기 ↓'}</a>}
             <div className="print-only pfoot" style={{ display: 'none' }}>낙찰사주 · 사주·투찰 택일 리포트 · 명리 기반 참고 정보</div>
-            {readingOrder(res.sections, level).map(({ sec, i, access, first, count }) => {
+            {readingOrder(res.sections, level).map(({ sec, i, access, first, last, count }) => {
               const rank = RANK[sec.tier] ?? 2;
               const open = rank <= level && !!sec.html;
               const locked = rank > level;
@@ -194,9 +196,12 @@ export default function ReportView({ params }: { params: { id: string } }) {
                 <div id={'report-section-' + i} className={'sec' + (open && expanded.includes(i) ? ' open' : '') + (locked ? ' locked' : '')} style={{ animationDelay: Math.min(i * 55, 440) + 'ms' }}>
                   <ReadingSectionTitle title={sec.t} index={i} access={access} expanded={expanded.includes(i)}
                     days={sec.mk === '率' ? (level >= 1 ? 30 : 7) : undefined} onToggle={() => toggleSec(i)} />
-                  <div className="bd" id={`report-content-${i}`}>{sec.html && res.focus?.mk === sec.mk && <p className="focus-chapter-question">처음 궁금했던 질문 · {res.focus.question}</p>}{sec.html ? <div dangerouslySetInnerHTML={{ __html: sec.html }} />
+                  <div className="bd" id={`report-content-${i}`}>{sec.html && res.focus?.mk === sec.mk && <p className="focus-chapter-question">처음 궁금했던 질문 · {res.focus.question}</p>}{sec.html ? <>
+                        <div dangerouslySetInnerHTML={{ __html: sec.html }} />
+                        {sec.mk === '財' && res.quote && <QuotePractice key={res.reportId} example={res.quote} />}
+                      </>
                     : !locked ? null : (<div className="teaser"><div className="ttx" dangerouslySetInnerHTML={{ __html: sec.teaser || '상세 리포트를 구매하면 이 장의 전체 내용이 열립니다.' }} />
-                      {catInfo ? <button type="button" className="tlink" onClick={openThis}>{pName} 전체 구매 확인 · {won(pPrice)}</button> : <button className="tunlock" onClick={openThis}>{`${pName} 구매 확인 · ${won(pPrice)}`} →</button>}</div>)}</div>
+                      {catInfo ? res.purchasePreview && last && <button type="button" className="tlink chapter-total" onClick={openThis}>{pName} {count}장 구매 확인 · {won(pPrice)}</button> : <button className="tunlock" onClick={openThis}>{`${pName} 구매 확인 · ${won(pPrice)}`} →</button>}</div>)}</div>
                 </div>
                 </Fragment>
               );
@@ -211,7 +216,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
                     {catInfo.gives.map((g: string) => <li key={g}>{g}</li>)}
                   </ul>
                 )}
-                                <button type="button" className="cta" onClick={(e) => openModal(e)}>{catInfo.name} 구매 내용 확인<small>{catInfo.lead} · {won(catInfo.price)}</small></button>
+                <button type="button" className="cta chapter-total" onClick={(e) => openModal(e)}>{catInfo.name} 구매 내용 확인<small>{catInfo.lead} · {won(catInfo.price)}</small></button>
                 <div className="ctaassure">1회 결제 · 결제 완료 후 전체 내용이 열립니다</div>
                 <div className="ctapromise">낙찰을 약속하지 않습니다. 정하는 건 대표님입니다.</div>
               </>
