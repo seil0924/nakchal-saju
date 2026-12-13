@@ -58,6 +58,16 @@ async function exercise(width) {
           Math.abs(img.clientHeight - img.clientWidth * img.naturalHeight / img.naturalWidth) <= 2
         ), '호랑이 비율이 원본과 다름');
       }
+      // 작은 화면에서 글자 크기를 키워도 네 메뉴를 구별하고 누를 수 있어야 한다.
+      await page.setViewportSize({width:320, height:568});
+      const enlarged = await page.addStyleTag({content:'html {font-size:15px !important}'});
+      const tabs = page.locator('.btab a');
+      assert.deepEqual(await tabs.allInnerTexts(), ['홈','사주 보기','보관함','전체 메뉴']);
+      assert.equal(await tabs.nth(2).getAttribute('aria-label'), '내 사주 보관함');
+      const positions = await page.locator('.btab a > span').evaluateAll(nodes =>
+        nodes.map(node => { const {left,right}=node.getBoundingClientRect(); return {left,right}; }));
+      assert(positions.every((pos,i)=>i===0 || pos.left-positions[i-1].right>=5), '확대된 하단 메뉴가 붙음');
+      await enlarged.evaluate(el => el.remove());
       await page.setViewportSize({ width, height: 800 });
     }
     assert.equal(await page.locator('.easy-topics button').count(),4);
