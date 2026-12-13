@@ -281,7 +281,7 @@ html body .shell .home6 .home-index a,.home6 .home-tag {
   padding:var(--krds-padding-2) var(--krds-padding-4); border-radius:var(--krds-radius-xlarge1);
 }
 .home6 .home-index a { min-height:var(--krds-size-height-7); border:1px solid var(--tiger-rule); }
-html body .shell .home6 .home-index a:last-child { background:var(--tiger-blue); color:var(--tiger-paper); border-color:var(--tiger-blue); }
+html body .shell .home6 .home-index a:last-child { background:var(--tiger-blue); color:var(--tiger-paper) !important; border-color:var(--tiger-blue); }
 .home6 .home-tag { margin-bottom:var(--krds-gap-4); }
 .home6 main > :is(.h6-sec,.h6-day) {
   margin-block:var(--krds-gap-5); border:1px solid var(--tiger-rule); border-radius:var(--krds-radius-xlarge1);
