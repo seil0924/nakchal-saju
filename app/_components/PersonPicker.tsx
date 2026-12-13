@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { birthDateError, relatedSolarDate, validBirthTime } from '@/lib/reading-input';
+import { kstYmd } from '@/lib/kst';
 import DateSelect from '@/app/_components/DateSelect';
 import { peopleOf, savePerson, removePerson, migrateLegacy, KIND_LABEL, KIND_DATELABEL, type Person, type PersonKind } from '@/lib/people';
 
@@ -14,8 +16,8 @@ export default function PersonPicker({ open, kind, title, onPick, onClose }: {
 }) {
   const [list, setList] = useState<Person[]>([]);
   const [adding, setAdding] = useState(false);
-  const [f, setF] = useState<{ name: string; date: string; gender: 'M' | 'F'; cal: 'solar' | 'lunar'; leap: boolean; time: string; timeMode: 'Y' | 'grid' | 'N' }>(
-    { name: '', date: '', gender: 'M', cal: 'solar', leap: false, time: '09:20', timeMode: 'N' });
+  const [f, setF] = useState<{ name: string; date: string; gender: '' | 'M' | 'F'; cal: 'solar' | 'lunar'; leap: boolean; time: string; timeMode: 'Y' | 'grid' | 'N' }>(
+    { name: '', date: '', gender: '', cal: 'solar', leap: false, time: '', timeMode: 'N' });
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -27,9 +29,12 @@ export default function PersonPicker({ open, kind, title, onPick, onClose }: {
   const heading = title || `${KIND_LABEL[kind]} 선택`;
   const dateLabel = KIND_DATELABEL[kind];
 
+  const problem = !f.date ? '' : birthDateError(f.date, f.cal, f.leap)
+    || (isSelf && relatedSolarDate(f.date, f.cal, f.leap) > kstYmd() ? '오늘까지의 생년월일을 입력해 주세요.' : '')
+    || (isSelf && f.timeMode === 'Y' && !validBirthTime(f.time) ? '태어난 시간을 입력하거나 모름을 선택해 주세요.' : '');
   const commitNew = () => {
-    if (!f.date) return;
-    const rec = savePerson({ kind, name: f.name, date: f.date, gender: isSelf ? f.gender : undefined,
+    if (!f.date || problem) return;
+    const rec = savePerson({ kind, name: f.name, date: f.date, gender: isSelf && f.gender ? f.gender : undefined,
       cal: f.cal, leap: f.leap, time: isSelf && f.timeMode !== 'N' ? f.time : null, timeMode: isSelf ? f.timeMode : undefined });
     onPick(rec); onClose();
   };
@@ -53,7 +58,7 @@ export default function PersonPicker({ open, kind, title, onPick, onClose }: {
                     <span className="pp-tags">
                       <em>{KIND_LABEL[kind]}</em>
                       {p.gender && <em>{p.gender === 'M' ? '남성' : '여성'}</em>}
-                      <em>{p.date}</em>
+                      <em>{p.cal === 'lunar' ? p.leap ? '음력 윤달' : '음력' : '양력'} {p.date} {p.timeMode !== 'N' && p.time}</em>
                     </span>
                     <span className="pp-del" onClick={e => del(e, p.id)} aria-label="삭제">✕</span>
                   </button>
@@ -67,7 +72,7 @@ export default function PersonPicker({ open, kind, title, onPick, onClose }: {
             <input className="pp-in" value={f.name} maxLength={20} placeholder={NAME_PH[kind] ?? '예) 홍길동'} onChange={e => setF(s => ({ ...s, name: e.target.value }))} />
             <label className="pp-l">달력</label>
             <div className="pp-seg">
-              <button className={f.cal === 'solar' ? 'on' : ''} onClick={() => setF(s => ({ ...s, cal: 'solar' }))}>양력</button>
+              <button className={f.cal === 'solar' ? 'on' : ''} onClick={() => setF(s => ({ ...s, cal: 'solar', leap: false }))}>양력</button>
               <button className={f.cal === 'lunar' ? 'on' : ''} onClick={() => setF(s => ({ ...s, cal: 'lunar' }))}>음력</button>
             </div>
             {f.cal === 'lunar' && (
@@ -77,10 +82,11 @@ export default function PersonPicker({ open, kind, title, onPick, onClose }: {
               </div>
             )}
             <label className="pp-l">{dateLabel}</label>
-            <DateSelect value={f.date} onChange={v => setF(s => ({ ...s, date: v }))} cal={f.cal} leap={f.leap} yearFrom={1930} yearTo={2026} />
+            <DateSelect value={f.date} onChange={v => setF(s => ({ ...s, date: v }))} cal={f.cal} leap={f.leap} yearFrom={1900} yearTo={Number(kstYmd().slice(0, 4))} />
             {isSelf && (<>
               <label className="pp-l">성별</label>
               <div className="pp-seg">
+                <button className={!f.gender ? 'on' : ''} onClick={() => setF(s => ({ ...s, gender: '' }))}>미선택</button>
                 <button className={f.gender === 'M' ? 'on' : ''} onClick={() => setF(s => ({ ...s, gender: 'M' }))}>남</button>
                 <button className={f.gender === 'F' ? 'on' : ''} onClick={() => setF(s => ({ ...s, gender: 'F' }))}>여</button>
               </div>
@@ -91,9 +97,10 @@ export default function PersonPicker({ open, kind, title, onPick, onClose }: {
               </div>
               {f.timeMode === 'Y' && <input type="time" className="pp-in" value={f.time} onChange={e => setF(s => ({ ...s, time: e.target.value }))} style={{ marginTop: 8 }} />}
             </>)}
+            {problem && <p role="alert">{problem}</p>}
             <div className="pp-btns">
               <button onClick={() => setAdding(false)}>← 목록</button>
-              <button className="pp-ok" onClick={commitNew} disabled={!f.date}>저장하고 선택 →</button>
+              <button className="pp-ok" onClick={commitNew} disabled={!f.date || !!problem}>저장하고 선택 →</button>
             </div>
           </div>
         )}

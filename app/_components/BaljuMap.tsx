@@ -1,4 +1,6 @@
 'use client';
+import SavedBirth from '@/app/_components/SavedBirth';
+import { rememberBirth } from '@/lib/recent-birth';
 // 발주처 관계지도.
 // 명식이 없으면 99곳이 오행 방위를 떠다니고 가운데가 비어 있다 — 그 빈자리가 입력 동기다.
 // 명식이 있으면 상위 20곳만 남기고, 가장 가까운 5곳은 잠근다(점수는 공개, 정체만 가림).
@@ -6,8 +8,6 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CLIENTS } from '@/lib/clients';
 import { chartFromInput } from '@/lib/preview';
-import { sget } from '@/lib/scope';
-import { migrateLegacy, peopleOf, savePerson } from '@/lib/people';
 import DateSelect from '@/app/_components/DateSelect';
 import {
   rankBalju, splitForMap, dominantOh, fitOf,
@@ -18,29 +18,6 @@ const VB = 460, C = 230;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
 type Me = { gan: number; ji: number; name: string };
-
-// 저장소가 두 벌이다. 통합본(nakchal_people_v1, date)이 정본이고
-// 구버전(nakchal_self_v1, birth)은 아직 남아 있는 기기가 있다. 둘 다 본다.
-function readMe(): Me | null {
-  try {
-    migrateLegacy();
-    const self = peopleOf('self')[0];
-    if (self?.date) {
-      const c = chartFromInput(self.date, self.time ?? null, self.cal ?? 'solar', !!self.leap);
-      if (c) return { gan: c.dGan, ji: c.dZhi, name: (self.name || '대표님').trim() };
-    }
-    const raw = sget('nakchal_self_v1');
-    if (!raw) return null;
-    const list = JSON.parse(raw);
-    if (!Array.isArray(list) || !list.length) return null;
-    const p = list[0];
-    const date = p?.date || p?.birth;          // 구버전은 birth 로 저장돼 있다
-    if (!date) return null;
-    const c = chartFromInput(date, p.time ?? null, p.cal ?? 'solar', !!(p.leap ?? p.isLeap));
-    if (!c) return null;
-    return { gan: c.dGan, ji: c.dZhi, name: (p.name || '대표님').trim() };
-  } catch { return null; }
-}
 
 // 입력 전 — 오행 다섯 방위. 노드마다 주기·지연·진폭을 달리해 규칙적으로 안 보이게 한다.
 function driftNodes() {
@@ -68,15 +45,17 @@ function driftNodes() {
 export default function BaljuMap() {
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
-  useEffect(() => { setMe(readMe()); setReady(true); }, []);
+  useEffect(() => { setReady(true); }, []);
   // 생년월일은 이 화면에서 바로 받는다(2026-10-23). 예전엔 입력 화면으로 보냈고, 거기서 [발주처 고르기]가
   // 다시 이 화면으로 보내 둘이 맴돌았다(대표 지적).
   const [bd, setBd] = useState('');
   const fillMe = () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(bd)) return;
-    try { savePerson({ kind: 'self', date: bd, name: '' }); } catch { /* 저장이 막혀도 이번 화면은 보여 준다 */ }
     const c = chartFromInput(bd, null, 'solar', false);
-    if (c) setMe({ gan: c.dGan, ji: c.dZhi, name: '대표님' });
+    if (c) {
+      rememberBirth({ birth: bd, cal: 'solar', leap: false }, true);
+      setMe({ gan: c.dGan, ji: c.dZhi, name: '대표님' });
+    }
   };
 
   const drift = useMemo(() => driftNodes(), []);
@@ -117,10 +96,14 @@ export default function BaljuMap() {
         </div>
         <div className="bm-fill">
           <div className="bm-fill-lab">생년월일을 넣으면 가운데 자리가 채워지고, {CLIENTS.length}곳이 궁합 순으로 다시 놓입니다</div>
+          <SavedBirth skip={!!bd} action="내 자리 채우기" onUse={p => {
+            const c = chartFromInput(p.birth, p.time || null, p.cal, p.leap, p.city);
+            if (c) setMe({ gan: c.dGan, ji: c.dZhi, name: p.name || '대표님' });
+          }} />
           <DateSelect value={bd} onChange={setBd} />
           <button type="button" className="bm-cta" onClick={fillMe} disabled={!bd}>
             내 자리 채우기
-            <small>무료 · 가입 없이 · 이 화면에서 바로</small>
+            <small>무료 · 양력 생일을 이 브라우저에 저장해요</small>
           </button>
         </div>
       </div>

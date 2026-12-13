@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { chartFromInput, GAN, ZHI } from '@/lib/preview';
 import { nextSolarTerm, todayTaekil, stampNow, type NextTerm, type Taekil } from '@/lib/today-live';
-import { sget } from '@/lib/scope';
+import { recentBirth } from '@/lib/recent-birth';
 
 type Day = { label: string; dow: string; tk: Taekil; today: boolean };
 type Live = { date: string; gz: string; term: NextTerm | null; tk: Taekil; stamp: string; week: Day[] };
@@ -62,17 +62,7 @@ export default function TodayChip() {
       }
     } catch {}
 
-    // 저장된 사람이 있으면 재방문자다 — 다시 입력시키지 않는다.
-    try {
-      const raw = sget('nakchal_self_v1');
-      if (raw) {
-        const list = JSON.parse(raw);
-        if (Array.isArray(list) && list.length > 0) {
-          const nm = list[0]?.name;
-          setResume(typeof nm === 'string' && nm.trim() ? nm.trim() : '저장된 명식');
-        }
-      }
-    } catch {}
+    if (recentBirth()) setResume('저장한 생년월일');
 
     // 최근 발행 — 칼럼 로더가 server-only라 엔드포인트로 받는다.
     fetch('/api/recent')
@@ -126,7 +116,7 @@ export default function TodayChip() {
 
       {resume && (
         <Link className="tl-resume" href="/reading">
-          <span className="tlr-t"><b>{resume}</b> 님 명식으로 이어보기</span>
+          <span className="tlr-t"><b>{resume}</b> 확인하고 이어보기</span>
           <span className="tlr-go" aria-hidden="true">→</span>
         </Link>
       )}

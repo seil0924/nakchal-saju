@@ -75,7 +75,7 @@ export default function TermPage({ params }: { params: { slug: string } }) {
         </Link>
         {/* 들어온 사람 열에 아홉은 이 한 장만 보고 나간다(GA 28일, 세션당 1.26장). 다른 화면으로 보내지 않고 여기서 바로 뽑게 한다(2026-11-30). */}
         <BossCard total={TYCOONS.length} place="glossary" head={{ eye: '무료 · 30초', title: t.cat === '입찰·조달' ? '오늘은 넣기 편한 날일까' : '나는 어떤 대표일까', sub: '생년월일만 넣으면 오늘이 넣기 편한 날인지, 지금 달의 흐름, 대표 유형과 닮은 거장이 카드 한 장으로 나옵니다.' }} />
-        <Link href="/reading" style={cta}>오늘의 투찰 택일 무료로 보기 →<span style={{ display: 'block', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', marginTop: 3 }}>성함·생년월일만 · 30초 무료로 시작</span></Link>
+        <Link href="/reading?cat=sajeong" style={cta}>오늘의 투찰 택일 무료로 보기 →<span style={{ display: 'block', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', marginTop: 3 }}>오늘부터 7일 무료 · 30일 전체는 선택 구매</span></Link>
         <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', margin: '20px 0 10px' }}>다른 용어</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: 22 }}>
           {GLOSSARY.filter(x => x.slug !== t.slug && x.cat === t.cat).slice(0, 12).map(x => (<Link key={x.slug} href={`/glossary/${x.slug}`} style={chip}>{x.term}</Link>))}

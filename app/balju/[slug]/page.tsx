@@ -25,7 +25,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   // 설명에는 시스템 이름만(괄호·쉼표 뒤 덧붙임은 화면에서 본다)
   const sys = f?.notice ? f.notice.split(/[(,]/)[0].trim() : '';
   const lead = sys ? `${c.name} 입찰공고는 ${sys}에서 봅니다${f?.hq ? `. 본사 ${f.hq}` : ''}. ` : '';
-  const description = `${lead}${c.name}(${c.date.slice(0, 4)} 설립·${ct.sector}) 입찰 방식과 준비 포인트, 대표님 사주 궁합. 설립일 사주 × 대표 사주로 30초 무료 진단.`;
+  const description = `${lead}${c.name}(${c.date.slice(0, 4)} 설립·${ct.sector}) 입찰 방식과 준비 포인트, 대표님 사주 궁합. 기본 점수는 무료로 확인할 수 있습니다.`;
   const url = `${BASE}/balju/${clientSlug(c.name)}`;
   return {
     title, description,
@@ -130,7 +130,7 @@ export default function BaljuLanding({ params }: { params: { slug: string } }) {
 
         <Link href={readingUrl} style={cta}>
           {c.name}{josa(c.name, '과', '와')} 내 궁합 보기 →
-          <span style={{ display: 'block', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', marginTop: 3 }}>대표님 성함·생년월일만 · 30초 무료로 시작</span>
+          <span style={{ display: 'block', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', marginTop: 3 }}>기본 궁합 무료 · 상세는 선택 구매</span>
         </Link>
 
         <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', textAlign: 'center', margin: '10px 0 20px', lineHeight: 1.6 }}>

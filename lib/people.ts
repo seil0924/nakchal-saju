@@ -1,8 +1,9 @@
 // lib/people.ts — 통합 사람/업체 저장소 (사주아이식 선택 풀)
 // 본인(대표)·법인·발주처·동업·협정 상대를 한 풀에 저장하고, 어디서든 골라 쓴다.
 'use client';
+import { birthDateError } from './reading-input';
 import { koreaCity } from './korea-city';
-import { scopedKey } from './scope';
+import { scopedKey, srem } from './scope';
 
 export type PersonKind = 'self' | 'legal' | 'client' | 'partner' | 'ally';
 export type Person = {
@@ -33,20 +34,59 @@ const newId = () => 'p_' + Date.now().toString(36) + Math.random().toString(36).
 
 export function loadPeople(): Person[] {
   if (typeof window === 'undefined') return [];
-  try { const s = localStorage.getItem(scopedKey(KEY)); return s ? JSON.parse(s) : []; } catch { return []; }
+  try {
+    const rows = JSON.parse(localStorage.getItem(scopedKey(KEY)) || '[]');
+    if (!Array.isArray(rows)) return [];
+    return rows.filter(p => p && KINDS.includes(p.kind) && typeof p.date === 'string' && typeof p.name === 'string');
+  } catch { return []; }
 }
 export function peopleOf(kind: PersonKind): Person[] { return loadPeople().filter(p => p.kind === kind); }
+function notifyPeople() {
+  if (typeof window !== 'undefined' && window.dispatchEvent) window.dispatchEvent(new Event('nv:people'));
+}
+
+function sameCalendar(a: Person, b: Partial<Person>) {
+  return (a.cal || 'solar') === (b.cal || 'solar') && (a.cal !== 'lunar' || !!a.leap === !!b.leap);
+}
+
 export function savePerson(p: Partial<Person> & { kind: PersonKind; date: string }): Person {
   const rec: Person = { id: p.id || newId(), kind: p.kind, name: (p.name || '').trim(), date: p.date,
-    gender: p.gender, city: p.time ? koreaCity(p.city) : undefined, cal: p.cal || 'solar', leap: !!p.leap, time: p.time ?? null, timeMode: p.timeMode };
-  const arr = loadPeople().filter(x => !(x.kind === rec.kind && x.date === rec.date && x.name === rec.name) && x.id !== rec.id);
+    gender: p.gender, city: p.time ? koreaCity(p.city) : undefined, cal: p.cal || 'solar', leap: p.cal === 'lunar' && !!p.leap, time: p.time ?? null, timeMode: p.timeMode };
+  const arr = loadPeople().filter(x => !(x.kind === rec.kind && x.date === rec.date && x.name === rec.name && sameCalendar(x, rec)) && x.id !== rec.id);
   arr.unshift(rec);
-  try { localStorage.setItem(scopedKey(KEY), JSON.stringify(arr.slice(0, 60))); } catch {}
+  try { localStorage.setItem(scopedKey(KEY), JSON.stringify(arr.slice(0, 60))); notifyPeople(); } catch {}
   return rec;
 }
+function clearTransfer(date?: string) {
+  for (const key of ['nakchal_birth_pass', 'nakchal_business_transfer']) {
+    try {
+      const value = JSON.parse(sessionStorage.getItem(scopedKey(key)) || 'null');
+      if (!date || (value?.input || value)?.birth === date) sessionStorage.removeItem(scopedKey(key));
+    } catch { /* 차단된 저장소 */ }
+  }
+}
+export function forgetBoss() {
+  srem('nv:card:boss');
+  srem('nv:card:who');
+  clearTransfer();
+  notifyPeople();
+}
+
 export function removePerson(id: string) {
-  const arr = loadPeople().filter(x => x.id !== id);
-  try { localStorage.setItem(scopedKey(KEY), JSON.stringify(arr)); } catch {}
+  const people = loadPeople();
+  const target = people.find(x => x.id === id);
+  if (!target) return;
+  try {
+    localStorage.setItem(scopedKey(KEY), JSON.stringify(people.filter(x => x.id !== id)));
+    if (target.kind === 'self') {
+      clearTransfer(target.date);
+      // 통합 이전 화면에서 따로 적어 둔 사본도 삭제한다.
+      const key = scopedKey('nakchal_self_v1');
+      const old = JSON.parse(localStorage.getItem(key) || '[]');
+      if (Array.isArray(old)) localStorage.setItem(key, JSON.stringify(old.filter(p => p?.birth !== target.date)));
+    }
+    notifyPeople();
+  } catch { /* 차단된 저장소 */ }
 }
 
 // 기존 분산 저장(nakchal_self_v1 / _legal_v1 / _saved_targets_v1)을 1회 이관
@@ -75,7 +115,8 @@ export function clearPeople() {
   }
   // 계정 구분 전 홈에 저장한 대표님 정보도 전체 삭제 시 함께 정리한다.
   try { localStorage.removeItem('nv:card:boss'); localStorage.removeItem('nv:card:who'); } catch {}
-  try { sessionStorage.removeItem(scopedKey('nakchal_birth_pass')); sessionStorage.removeItem(scopedKey('nakchal_business_transfer')); } catch {}
+  clearTransfer();
+  notifyPeople();
 }
 export function exportPeople(now: Date = new Date()): string {
   return JSON.stringify({ kind: EXPORT_KIND, version: 1, exportedAt: now.toISOString(), people: loadPeople() }, null, 2);
@@ -92,12 +133,16 @@ export function importPeople(text: string): number {
   for (const raw of o.people as Record<string, unknown>[]) {
     if (!raw || !KINDS.includes(raw.kind as PersonKind) || typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) continue;
     const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, 40) : '';
-    if (cur.some(x => x.kind === raw.kind && x.date === raw.date && x.name === name)) continue;
+    const cal = raw.cal === 'lunar' ? 'lunar' : 'solar';
+    const leap = cal === 'lunar' && raw.leap === true;
+    if (raw.kind === 'self' && birthDateError(raw.date, cal, leap)) continue;
+    if (cur.some(x => x.kind === raw.kind && x.date === raw.date && x.name === name && sameCalendar(x, { cal, leap }))) continue;
+    if (cur.length >= 60) break;
     const time = typeof raw.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.time) ? raw.time : null;
     cur.push({ id: newId(), kind: raw.kind as PersonKind, name, date: raw.date, gender: raw.gender === 'M' || raw.gender === 'F' ? raw.gender : undefined,
-      cal: raw.cal === 'lunar' ? 'lunar' : 'solar', leap: raw.leap === true, time, city: time ? koreaCity(raw.city) : undefined, timeMode: time ? 'Y' : 'N' });
+      cal, leap, time, city: time ? koreaCity(raw.city) : undefined, timeMode: time ? 'Y' : 'N' });
     added++;
   }
-  if (added) { try { localStorage.setItem(scopedKey(KEY), JSON.stringify(cur.slice(0, 60))); } catch { return -1; } }
+  if (added) { try { localStorage.setItem(scopedKey(KEY), JSON.stringify(cur.slice(0, 60))); notifyPeople(); } catch { return -1; } }
   return added;
 }

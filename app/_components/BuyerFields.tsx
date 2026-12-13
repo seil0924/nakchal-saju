@@ -20,7 +20,7 @@ export default function BuyerFields({ v, set }: { v: BuyerState; set: (p: Partia
       <p className="buyer-why">다른 기기에서 <Link href="/find">구매한 리포트 찾기</Link>를 할 때 이 성함과 번호를 씁니다. 회원가입은 없고 문자도 보내지 않습니다.</p>
       <label className="consent">
         <input type="checkbox" checked={v.agree} onChange={e => set({ agree: e.target.checked })} />
-        <span>개인정보 수집·이용에 동의합니다. 항목: 성함, 휴대폰 번호 · 목적: 결제 확인, 구매한 리포트 찾기, 문의 응대 · 보관: 거래기록과 함께 5년(전자상거래법) 뒤 파기. <Link href="/privacy" className="legal-link">처리방침</Link></span>
+        <span>개인정보 수집·이용에 동의합니다. 항목: 성함, 휴대폰 번호 · 목적: 결제 확인, 구매한 리포트 찾기, 문의 응대 · 보관: 거래기록과 함께 5년(전자상거래법) 뒤 파기. <Link href="/privacy" className="legal-link" target="_blank" rel="noopener noreferrer">처리방침</Link></span>
       </label>
     </div>
   );

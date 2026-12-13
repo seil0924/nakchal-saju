@@ -27,7 +27,7 @@ export const PRODUCT_GUIDES: Record<ProductGuideKey, ProductGuide> = {
   daepyo: {
     purpose: '업종 선택과 거래 조건, 내 몫과 동업자의 역할이 궁금할 때',
     prepare: ['성함·생년월일·양력/음력', '태어난 시간은 선택 · 모르면 그대로 진행'],
-    startLabel: '내 대표 사주 무료로 보기', freeSummary: '기본 성향·해석 근거·시기별 요약 무료',
+    startLabel: '내 기본 성향 무료로 보기', freeSummary: '기본 성향·해석 근거·시기별 요약 무료',
     scope: '입력한 대표 한 분의 사업운·금전운·계약운·동업운 상세 사례를 한 번에 엽니다. 회사 대운이나 날짜별 캘린더는 별도 상품입니다.',
     sample: {
       free: { title: '기본 성향과 시기별 종합 해석', lines: ['일간이 같아도 태어난 달과 주변 기운에 따라 풀이가 달라집니다. 비중이 같은 성향은 함께 읽습니다.', '타고난 성향, 선택 연도, 오늘의 점검 주제를 구분해 보여줍니다.'] },
@@ -37,7 +37,7 @@ export const PRODUCT_GUIDES: Record<ProductGuideKey, ProductGuide> = {
   gunghap: {
     purpose: '동업 상대나 협정 회사와의 성향·역할 차이를 살펴보고 싶을 때',
     prepare: ['내 성함·생년월일·양력/음력', '동업: 상대 대표의 생년월일 / 협정: 상대 회사의 설립일', '동업·협정 중 하나를 입력해도 진행 가능'],
-    startLabel: '내 관계·궁합 무료로 보기', freeSummary: '궁합 점수·관계 요약 무료',
+    startLabel: '궁합 점수와 요약 무료로 보기', freeSummary: '궁합 점수·관계 요약 무료',
     scope: '입력한 상대와의 상세 궁합을 엽니다. 동업 상대와 협정 회사를 모두 넣으면 두 관계를 함께 풀이합니다. 계약·법률 판단을 대신하지 않습니다.',
     sample: {
       free: { title: '두 사람의 관계 요약', lines: ['관계 예시: 서로 다른 강점을 보완하는 조합', '궁합 점수와 등급, 관계의 성격을 먼저 읽습니다. 점수는 관계의 성공 확률이 아닙니다.'] },
@@ -47,7 +47,7 @@ export const PRODUCT_GUIDES: Record<ProductGuideKey, ProductGuide> = {
   daeun: {
     purpose: '대표와 회사의 관계, 장기적인 사업 흐름을 함께 보고 싶을 때',
     prepare: ['대표 성함·생년월일·양력/음력', '회사명과 설립일 · 개인사업자는 개업연월일'],
-    startLabel: '내 회사 대운 무료로 보기', freeSummary: '현재 대운 구간·올해 요약 무료',
+    startLabel: '회사 대운 현재 구간 무료로 보기', freeSummary: '현재 대운 구간·올해 요약 무료',
     scope: '입력한 대표와 회사의 상세 풀이를 엽니다. 대운은 명리에서 보는 장기 흐름이며 실제 매출이나 투자 수익의 예측이 아닙니다.',
     sample: {
       free: { title: '지금 회사가 서 있는 구간', lines: ['구간 예시: 설립 후 10~19년차 · 기반을 정비하는 흐름', '현재의 큰 흐름과 올해의 요약을 먼저 보여줍니다. 구간과 해석은 입력한 설립일에 따라 달라집니다.'] },
@@ -57,7 +57,7 @@ export const PRODUCT_GUIDES: Record<ProductGuideKey, ProductGuide> = {
   calendar: {
     purpose: '앞으로 한 달의 일정을 날짜 단위로 살펴보고 싶을 때',
     prepare: ['성함·생년월일·양력/음력', '태어난 시간은 선택 · 모르면 그대로 진행'],
-    startLabel: '내 30일 달력 무료로 보기', freeSummary: '30일 달력·이번 주 요약 무료',
+    startLabel: '30일 기본 달력 무료로 보기', freeSummary: '30일 달력·이번 주 요약 무료',
     scope: '리포트 기준일부터 30일의 상세 풀이를 엽니다. 투찰 택일의 길일·시간대 풀이와는 별도 상품입니다.',
     sample: {
       free: { title: '30일 달력과 이번 주 흐름', lines: ['달력에서 날짜별 명리 흐름을 색으로 구분해 살펴봅니다.', '계약·채용·발표 등 날짜의 성격과 이번 주 요약을 읽습니다. 일정의 성공을 보장하는 표시는 아닙니다.'] },
@@ -67,7 +67,7 @@ export const PRODUCT_GUIDES: Record<ProductGuideKey, ProductGuide> = {
   calendar_year: {
     purpose: '한 해의 흐름을 월별로 보고 큰 계획을 정리하고 싶을 때',
     prepare: ['성함·생년월일·양력/음력', '태어난 시간은 선택 · 모르면 그대로 진행'],
-    startLabel: '내 연간 흐름 무료로 보기', freeSummary: '이달·다음 달 흐름 무료',
+    startLabel: '이달과 다음 달 무료로 보기', freeSummary: '이달·다음 달 흐름 무료',
     scope: '리포트에 표시된 연도의 월별 상세 풀이를 엽니다. 날짜별 일정이 필요하면 이달 캘린더를 살펴보세요.',
     sample: {
       free: { title: '이달과 다음 달 한눈에', lines: ['이달 예시: 진행 중인 일의 조건을 다시 확인하는 흐름', '다음 달 예시: 대화와 협의를 넓혀가는 흐름 · 두 달의 할 일을 먼저 확인합니다.'] },
@@ -77,7 +77,7 @@ export const PRODUCT_GUIDES: Record<ProductGuideKey, ProductGuide> = {
   balju: {
     purpose: '관심 있는 발주처의 특성과 나와의 궁합을 살펴보고 싶을 때',
     prepare: ['발주처 목록에서 관심 기관 선택', '대표 성함·생년월일로 나와의 궁합 확인'],
-    startLabel: '발주처 고르고 무료로 보기', freeSummary: '기관 특성·기본 궁합 무료',
+    startLabel: '발주처 기본 궁합 무료로 보기', freeSummary: '기관 특성·기본 궁합 무료',
     scope: '프리미엄 패스는 한 번 구매하면 모든 발주처의 상세 풀이를 열람하는 상품입니다. 개별 발주처 리포트 구매와 범위가 다르므로 결제창의 상품명을 확인하세요.',
     sample: {
       free: { title: '발주처 특성과 궁합 요약', lines: ['관계 예시: 정해진 기준과 조건을 꼼꼼히 확인하며 접근하는 조합', '기관의 특성과 나와의 궁합 요약을 함께 읽습니다. 실제 평가점수나 낙찰 확률을 뜻하지 않습니다.'] },

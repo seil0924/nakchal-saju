@@ -15,7 +15,6 @@ import { TYPES } from '@/lib/sajang';
 import { LuckyCoin } from '@/app/_components/TigerMotion';
 import BrandMark from '@/app/_components/BrandMark';
 import { CARD_START, FREE_START, GROUPS } from '@/lib/nav';
-import { won, PRICE_OWNER } from '@/lib/constants';
 import { BRAND } from '@/lib/brand';
 import DayPlate from '@/app/_components/DayPlate';
 import { kstYmd } from '@/lib/kst';
@@ -71,7 +70,7 @@ export default function Home() {
         <ol className="h6-types h6-whens">
           {decisions.map(([label,q,desc,url]) => <li key={label}><Link href={url}><small>{label} →</small><b>{q}</b><p>{desc}</p></Link></li>)}
         </ol>
-        <p className="h6-note">기본 풀이와 한 대목은 무료예요. 대표 사주 한 건에 네 가지 주제의 상세 풀이가 모두 들어 있어요. <b>{won(PRICE_OWNER)} · 1회 결제</b></p>
+        <p className="h6-note">질문을 고르면 내 사주에 맞춘 기본 풀이와 한 대목을 결제 없이 읽을 수 있어요.</p>
       </section>
       <section className="h6-day" aria-label="오늘 일진과 무료 도구">
         <div><span className="home-tag">무료 도구</span><h2 className="h6-h">오늘의 흐름과 만세력</h2></div>

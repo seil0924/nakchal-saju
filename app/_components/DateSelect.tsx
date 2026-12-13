@@ -2,10 +2,11 @@
 // 생년월일/설립일 통일 셀렉트박스 — 값은 YYYY-MM-DD 문자열.
 // 부분 선택(년만/월만)도 내부 상태로 즉시 반영하고, 셋 다 고르면 onChange 발화.
 import { useEffect, useState } from 'react';
+import { kstYmd } from '@/lib/kst';
 import { birthMonthDays, solarMonthDays, type Calendar } from '@/lib/reading-input';
 type Props = { value: string; onChange: (v: string) => void; yearFrom?: number; yearTo?: number; cal?: Calendar; leap?: boolean };
 
-export default function DateSelect({ value, onChange, yearFrom = 1930, yearTo = 2012, cal = 'solar', leap = false }: Props) {
+export default function DateSelect({ value, onChange, yearFrom = 1900, yearTo = Number(kstYmd().slice(0, 4)), cal = 'solar', leap = false }: Props) {
   const [y, setY] = useState<number>(value ? +value.slice(0, 4) : 0);
   const [m, setM] = useState<number>(value ? +value.slice(5, 7) : 0);
   const [d, setD] = useState<number>(value ? +value.slice(8, 10) : 0);

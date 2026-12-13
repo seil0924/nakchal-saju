@@ -9,7 +9,7 @@ export default function ChapterHeading({ access, count, product }: {
   return <div className={'chapter-heading chapter-' + access + ' no-print'}>
     <h3>{headings[access]} <span>{count}장</span></h3>
     {access === 'locked' && (product
-      ? <p><b>{product.name} · {won(product.price)}</b> 한 번 결제하면 아래 {count}장이 모두 열려요.</p>
+      ? <p><b>{product.name} · {won(product.price)}</b> 장별 추가 결제 없이 아래 {count}장이 모두 열려요.</p>
       : <p>장마다 연결된 상품을 확인하세요. 상품별로 구매할 수 있어요.</p>)}
   </div>;
 }

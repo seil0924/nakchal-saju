@@ -17,7 +17,13 @@ import { supportHref } from '@/lib/support';
 type Props = { journey?: Journey | null; focus?: Focus | null; admin?: boolean; reportId?: string; name: string; price: number; details: string[]; subject?: string; buyer: BuyerState; setBuyer: (p: Partial<BuyerState>) => void; consent: boolean; setConsent: (v: boolean) => void; busy: boolean; error: string; recovery: boolean; onPay: () => void; onClose: () => void; onCheck: () => void };
 
 export default function Checkout(p: Props) {
-  const close = () => { trackFunnel(p.journey, 'checkout_close', p.admin); p.onClose(); };
+  const close = () => {
+    if (p.busy) return;
+    trackFunnel(p.journey, 'checkout_close', p.admin);
+    p.setConsent(false);
+    p.setBuyer({ agree: false });
+    p.onClose();
+  };
   useEffect(() => { trackFunnel(p.journey, 'checkout_open', p.admin); }, [p.journey?.id, p.admin]);
   const box = useRef<HTMLDivElement>(null);
   const [validation, setValidation] = useState('');
@@ -67,7 +73,7 @@ export default function Checkout(p: Props) {
           <h3>구매자 정보</h3>
           <p className="checkout-help">리포트를 다시 찾을 때 사용합니다. 대신 구매한다면 결제하는 분의 정보를 입력하세요.</p>
           <BuyerFields v={p.buyer} set={v => { setValidation(''); p.setBuyer(v); }} />
-          <label className="consent"><input type="checkbox" checked={p.consent} onChange={e => { setValidation(''); p.setConsent(e.target.checked); }} /><span>결제 및 <Link href="/terms" className="legal-link">이용약관</Link>·<Link href="/privacy" className="legal-link">개인정보처리방침</Link>에 동의합니다. (열람 후 청약철회 제한: <Link href="/refund" className="legal-link">청약철회·환불 안내</Link>)</span></label>
+          <label className="consent"><input type="checkbox" checked={p.consent} onChange={e => { setValidation(''); p.setConsent(e.target.checked); }} /><span>결제 및 <Link href="/terms" className="legal-link" target="_blank" rel="noopener noreferrer">이용약관</Link>·<Link href="/privacy" className="legal-link" target="_blank" rel="noopener noreferrer">개인정보처리방침</Link>에 동의합니다. (열람 후 청약철회 제한: <Link href="/refund" className="legal-link" target="_blank" rel="noopener noreferrer">청약철회·환불 안내</Link>)</span></label>
         </fieldset>}
         {(validation || p.error || p.recovery) && <div className="errbox" role="alert" tabIndex={-1}>{validation || p.error || PURCHASE_PENDING}</div>}
         {p.recovery ? <div className="purchase-actions"><Link href="/find">구매 기록 확인하기</Link><button type="button" disabled={p.busy} onClick={p.onCheck}>결제 상태 다시 확인</button><Link href={supportHref('pay', p.reportId)}>결제·열람 문제 문의</Link></div> : <><button className="paygo" type="submit" disabled={p.busy || !p.price}>{p.busy ? <TigerBusy>결제 결과를 확인하고 있습니다…</TigerBusy> : `${won(p.price)} 카드 결제로 이어가기`}</button><p className="checkout-help">다음 결제창에서 신용·체크카드를 선택합니다. 결제 후 구매한 내용이 열리고, 보관함에서 다시 볼 수 있습니다.</p></>}

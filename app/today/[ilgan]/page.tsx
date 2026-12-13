@@ -83,7 +83,7 @@ export default function TodayIlgan({ params }: { params: { ilgan: string } }) {
         </div>
         <Link className="il-cta" href="/reading?cat=sajeong">
           내 생년월일로 오늘 보기
-          <small>일지 충까지 넣은 신호 · 30일 길일 · 무료로 시작</small>
+          <small>오늘부터 7일 무료 · 30일 전체는 선택 구매</small>
         </Link>
       </section>
 

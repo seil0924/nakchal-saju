@@ -442,7 +442,19 @@ html body .gives li::before{content:''!important;width:14px!important;height:14p
 .rd-bar-tx span{font-size:var(--krds-pc-font-size-body-xsmall);color:var(--krds-color-light-gray-60)}
 html body .rd-bar .go{flex:none;width:auto!important;margin:0!important;min-height:var(--krds-size-height-7);padding:0 var(--krds-padding-7)!important;border-radius:var(--krds-radius-xlarge1)!important;font-size:var(--krds-pc-font-size-body-small)!important}
 body:has(.rd-bar) .shell{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-@media (min-width:900px){.rd-bar{left:252px}}
+@media (max-width:374px) {
+  .rd-bar { padding-inline:var(--krds-padding-4); gap:var(--krds-gap-2); }
+  .rd-bar-tx b { white-space:normal; text-wrap:balance; }
+  html body .rd-bar .go { max-width:60%; padding-inline:var(--krds-padding-4)!important; white-space:normal; text-wrap:balance; }
+}
+/* 입력 카드와 같은 축에 고정한다. 넓은 모니터에서 사이드바 뒤에 금액과 안내가 숨지 않도록 한다. */
+@media (min-width:600px) {
+  .rd-bar { max-width:760px; margin-inline:auto; border-radius:var(--krds-radius-xlarge1) var(--krds-radius-xlarge1) 0 0; box-shadow:0 -3px 16px var(--krds-color-light-alpha-black10); }
+}
+@media (min-width:900px) {
+  .rd-bar { left:252px; max-width:min(588px, calc(100% - 340px)); }
+  body:has(.dsidebar) .stickycta { left:252px; }
+}
 
 /* sweep21 보강 — 머리의 금빛 번짐, 발주처 지도 글씨, 카드 제목 서체 */
 html body .hero::before,html body .home .hero::before{display:none!important}

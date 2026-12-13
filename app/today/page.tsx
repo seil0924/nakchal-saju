@@ -50,7 +50,7 @@ export default function TodayHub() {
         <IlganFinder base="/today" />
         <Link className="il-cta" href="/reading?cat=sajeong">
           내 생년월일로 오늘 보기
-          <small>일지 충까지 넣은 신호 · 30일 길일 · 무료로 시작</small>
+          <small>오늘부터 7일 무료 · 30일 전체는 선택 구매</small>
         </Link>
         <p className="il-disc">일간 하나와 그날 일진, 건제십이신으로 낸 명리 기반 참고 정보입니다. 사정률은 복수예비가격 추첨이라 누구도 미리 맞히지 못합니다. 낙찰을 약속하지 않습니다.</p>
       </section>

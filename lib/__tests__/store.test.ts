@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import {
-  backend, createOrder, confirmOrder, getOrder,
+  backend, createOrder, confirmOrder, getOrder, saveChart, listCharts,
   unlockLevel, isUnlocked, BALJU_PASS_KEY, hasEntitlement, hasBaljuPass,
 } from '../store';
 
@@ -101,5 +101,17 @@ describe('통합 무료 리포트의 개별 상품 결제', () => {
     }
     expect(result.sections.some(sec=>sec.mk==='決')).toBe(cat==='daepyo');
     expect(result.rhythm!==undefined).toBe(cat==='daepyo');
+  });
+});
+
+describe('저장한 생일의 계정 구분', () => {
+  it('비회원은 공용 목록을 만들지 않고 로그인한 사람은 자신의 기록만 본다', async () => {
+    const chart = { kind: 'self', birth_date: '1988-05-21' };
+    await saveChart(null, chart);
+    expect(await listCharts()).toEqual([]);
+    await saveChart('test-account-a', chart);
+    expect(await listCharts('test-account-a')).toMatchObject([chart]);
+    expect(await listCharts('test-account-b')).toEqual([]);
+    expect(await listCharts()).toEqual([]);
   });
 });

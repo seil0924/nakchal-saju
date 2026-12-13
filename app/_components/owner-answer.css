@@ -9,12 +9,8 @@
 html body .shell .owner-answer h2 { margin:var(--krds-gap-3) 0; font:var(--krds-mobile-font-size-heading-large)/1.35 var(--tiger-type); }
 .owner-answer p { margin:var(--krds-gap-4) 0; font-size:var(--krds-mobile-font-size-body-medium); line-height:1.7; }
 .owner-answer p b { display:block; color:var(--tiger-blue); }
-.owner-answer > a { display:block; padding:var(--krds-padding-4); color:var(--tiger-ink); background:var(--krds-color-light-secondary-10); border-radius:var(--krds-radius-large1); text-align:center; font-size:var(--krds-mobile-font-size-body-small); line-height:1.6; }
-.owner-answer > a strong { font:var(--krds-mobile-font-size-heading-medium)/1.6 var(--tiger-type); color:var(--c-accent); }
-.owner-answer > small { display:block; margin-top:var(--krds-gap-3); text-align:center; color:var(--krds-color-light-gray-70); font-size:var(--krds-mobile-font-size-body-small); }
-@media(min-width:900px) {
-  .owner-answer { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); column-gap:var(--krds-gap-6); }
-  .owner-answer > :is(span,h2,p) { grid-column:1; }
-  .owner-answer > a { grid-area:1/2/3; align-self:end; }
-  .owner-answer > small { grid-column:2; }
+.owner-answer > a {
+  display:block; padding:var(--krds-padding-3) 0; border-top:1px solid var(--tiger-rule);
+  text-decoration:underline; text-underline-offset:4px; color:var(--tiger-blue);
+  font-weight:700; font-size:var(--krds-mobile-font-size-body-small); line-height:1.6;
 }

@@ -1,4 +1,6 @@
 'use client';
+import SavedBirth from '@/app/_components/SavedBirth';
+import { rememberBirth } from '@/lib/recent-birth';
 import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -18,6 +20,7 @@ const note = '생년월일로 본 명리 풀이입니다. 입찰 조건과 투�
 export default function BusinessReading() {
   const router = useRouter();
   const [topic, setTopic] = useState<BusinessTopic>('annual');
+  const [self, setSelf] = useState(false);
   const [birth, setBirth] = useState('');
   const [cal, setCal] = useState<Calendar>('solar');
   const [leap, setLeap] = useState(false);
@@ -63,6 +66,7 @@ export default function BusinessReading() {
       const res = await fetch('/api/business', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...input, topic }), signal: controller.signal });
       const data = await res.json();
       if (!res.ok || !isBusinessSheet(data)) throw new Error();
+      if (self) rememberBirth(input, true);
       opened({ input, sheet: data }); gaEvent('business_result', { topic });
     } catch { setError('풀이를 불러오지 못했습니다. 입력한 내용은 그대로 있으니 다시 눌러 주세요.'); }
     finally { clearTimeout(timer); inFlight.current = false; setBusy(false); }
@@ -81,7 +85,7 @@ export default function BusinessReading() {
     } catch { setNotice('저장한 풀이를 지우지 못했습니다. 다시 시도해 주세요.'); }
   }
   function edit() {
-    setReading(null); setNotice(''); setError(''); started.current = false;
+    setSelf(false); setReading(null); setNotice(''); setError(''); started.current = false;
     requestAnimationFrame(() => formHeading.current?.focus());
   }
   const sheet = reading?.sheet;
@@ -93,7 +97,7 @@ export default function BusinessReading() {
     {partnership && <p className="br-eyebrow">이번 협정 상대까지 함께 보면</p>}
     <h2>{partnership ? PARTNER_QUESTIONS[partnership.focusId] : choice.product + '으로 이어 보기'}</h2>
     <p><b>무료로 볼 내용</b> {choice.free}</p>
-    <p><b>상세 풀이 · {price}</b> {choice.paid}</p>
+    <p><b>선택 구매 · {price} 1회</b> {choice.paid}</p>
     {partnership && <details className="br-disclosure" onToggle={e => {
       if (e.currentTarget.open) gaEvent('business_excerpt_view', { topic: sheet.topic, cat: choice.cat });
     }}>
@@ -106,7 +110,7 @@ export default function BusinessReading() {
       const params = new URLSearchParams({ cat: choice.cat, from: 'business', q: partnership?.focusId ?? sheet.topic });
       const id = passBusinessBirth(reading.input); if (id) params.set('h', id);
       gaEvent('business_detail', { topic: sheet.topic, cat: choice.cat }); router.push('/reading?' + params);
-    }}>{partnership ? '상대와의 기본 궁합 무료로 보기' : choice.product + ' 무료 내용 보기 →'}</button>
+    }}>{partnership ? '상대와의 기본 궁합 무료로 보기' : choice.product + ' 기본 풀이 보기 →'}</button>
   </section>;
 
   return <main className="br-main">
@@ -121,9 +125,11 @@ export default function BusinessReading() {
       </fieldset>
       <fieldset className="br-field" disabled={busy}><legend>대표님의 생년월일</legend>
         <p>담당자가 대신 보는 경우에도 대표님의 생일을 넣어 주세요. 태어난 시간은 몰라도 됩니다.</p>
+        <SavedBirth skip={!!birth} onUse={p => { setBirth(p.birth); setCal(p.cal); setLeap(p.leap); setError(''); }} />
         <div className="br-options">{(['solar', 'lunar'] as const).map(v => <label key={v}><input type="radio" name="calendar" checked={cal === v} onChange={() => { setCal(v); setLeap(false); setError(''); }} />{v === 'solar' ? '양력' : '음력'}</label>)}</div>
         {cal === 'lunar' && <div className="br-options">{[false, true].map(v => <label key={String(v)}><input type="radio" name="leap" checked={leap === v} onChange={() => { setLeap(v); setError(''); }} />{v ? '윤달' : '평달'}</label>)}</div>}
         <div className="br-date"><DateSelect value={birth} onChange={setBirth} yearFrom={1900} yearTo={Number(currentDay.slice(0, 4))} cal={cal} leap={leap} /></div>
+        <label className="br-choice"><input type="checkbox" checked={self} onChange={e => setSelf(e.target.checked)} />내 생일로 저장해 다른 화면에서 사용하기</label>
       </fieldset>
       {error && <p role="alert" className="br-error">{error}</p>}
       <button className="br-primary" disabled={busy}>{busy ? <TigerBusy>풀이를 불러오는 중…</TigerBusy> : '무료 사업운 한 장 보기'}</button>

@@ -16,7 +16,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const r = bySlug(params.slug);
   if (!r) return { title: '낙찰사주' };
   const title = `${r.name} 대표 입찰 사주: 낙찰 흐름과 발주처 궁합`;
-  const description = `${r.name} 대표님을 위한 입찰 사주: 오늘의 투찰 택일·길일·발주처 궁합을 30초 무료로. ${r.intro}`.slice(0, 155);
+  const description = `${r.name} 대표님을 위한 입찰 사주: 오늘의 투찰 택일과 7일 흐름, 발주처 기본 궁합은 무료입니다. ${r.intro}`.slice(0, 155);
   return { title, description, alternates: { canonical: `/industry/${r.slug}` },
     openGraph: { title, description, url: `${BASE}/industry/${r.slug}`, type: 'article', siteName: '낙찰사주',
       images: ogCard({ seal: '業', k: '業種 入札', t: `${r.name} 대표 입찰 사주`, s: '낙찰 흐름과 발주처 궁합' }) },
@@ -50,7 +50,7 @@ export default function IndustryPage({ params }: { params: { slug: string } }) {
         <div style={card}><div style={h}>{r.name} 입찰·적격심사 특성</div><p style={p}>{r.trait}</p></div>
         <div style={card}><div style={h}>명리로 보는 {r.name} 대표</div><p style={p}>{r.myeong}</p></div>
 
-        <Link href="/reading?cat=sajeong" style={cta}>오늘의 투찰 택일 무료로 보기 →<span style={{ display: 'block', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', marginTop: 3 }}>성함·생년월일만 · 30초 무료로 시작</span></Link>
+        <Link href="/reading?cat=sajeong" style={cta}>오늘의 투찰 택일 무료로 보기 →<span style={{ display: 'block', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', marginTop: 3 }}>오늘부터 7일 무료 · 30일 전체는 선택 구매</span></Link>
 
         {rel.length > 0 && (<>
         <div style={{ ...h, margin: '22px 0 10px' }}>{r.name} 주요 발주처 궁합</div>

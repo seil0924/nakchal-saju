@@ -207,6 +207,10 @@
 @media(max-width:355px) {
   .lang-nudge ~ main { --min-poster:136px; }
   .home6 .h6-top .h6-challenge .ft-coin { display:none; }
+  .home6 .h6-top { padding-inline:var(--krds-padding-4); column-gap:var(--krds-gap-2); }
+  html body .shell .home6 .h6-brand { font-size:var(--krds-mobile-font-size-heading-large) !important; white-space:nowrap; }
+  .home6 .tiger-controls { padding-inline:var(--krds-padding-5); }
+  .home6 .tiger-controls .tiger-go { padding-inline:var(--krds-padding-4); gap:var(--krds-gap-2); font-size:var(--krds-mobile-font-size-heading-medium); }
 }
 @media(min-width:550px) and (max-width:899px) {
   .tiger-poster { --home-chrome:330px; }
@@ -235,7 +239,8 @@
 .home6 .h6-intro-links { justify-content:center; }
 .home6 .h6-h { font-size:var(--krds-pc-font-size-heading-medium); }
 .home6 .h6-cta { gap:var(--krds-gap-3); }
-@media(min-width:900px) {
+@media(min-width:680px) and (min-height:751px), (min-width:900px) {
+  .tiger-start::before,.tiger-start::after { content:none; }
   .tiger-start { display:grid; grid-template-columns:46fr 54fr; align-items:center; gap:var(--krds-gap-5); max-width:none; padding:var(--krds-padding-8) var(--krds-padding-9) var(--krds-padding-9) var(--krds-padding-5); }
   .tiger-poster { max-width:334px; justify-self:center; mask-image:linear-gradient(transparent,black 4%,black 94%,transparent),linear-gradient(90deg,transparent,black 7%,black 92%,transparent); mask-composite:intersect; }
   .tiger-controls { padding:var(--krds-padding-8); background:var(--tiger-paper); border-radius:var(--krds-number-10); border:1px solid var(--tiger-rule); gap:var(--krds-gap-5); }
@@ -262,7 +267,7 @@
   .home6 .h6-brand .brandmark { width:32px; height:32px; }
   .home6 .tiger-pick select { font-size:var(--krds-mobile-font-size-body-medium); }
 }
-@media (min-width:900px) and (max-width:1090px) {
+@media (min-width:680px) and (max-width:1090px) {
   .home6 .tiger-controls { padding:var(--krds-padding-5); min-width:0; }
   .home6 .tiger-start { grid-template-columns:minmax(0,4fr) minmax(0,6fr); padding-inline:var(--krds-padding-5); }
   .home6 .tiger-pick select { font-size:var(--krds-mobile-font-size-body-medium); }

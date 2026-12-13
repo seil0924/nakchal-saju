@@ -74,7 +74,7 @@ export default function BidPlanner({ days, today, place, onCompare }: { days: Wi
               </ol>
             )}
             {v.compare.length >= BIGYO_MIN && (
-              <Link className="bp-cmp" href={bigyoHref('입찰일', v.compare)} onClick={() => { onCompare?.(); gaEvent('bid_compare', { place }); }}>
+              <Link className="bp-cmp" href={bigyoHref('입찰일', v.compare) + (onCompare ? '&bp=1' : '')} onClick={() => { onCompare?.(); gaEvent('bid_compare', { place }); }}>
                 <span>이 {v.compare.length}일을 시간대까지 비교하기</span><small>{won(CAT_INFO.bigyo.price)} · 한 번 결제</small>
               </Link>
             )}

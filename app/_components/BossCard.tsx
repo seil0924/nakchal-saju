@@ -4,16 +4,16 @@ import { TigerBusy, TigerLoader, LuckyCoin, TigerScene } from '@/app/_components
 import OwnerRhythm from '@/app/_components/OwnerRhythm';
 import type { OwnerCycle } from '@/lib/owner-cycle';
 import BirthCity from '@/app/_components/BirthCity';
-import { koreaCity } from '@/lib/korea-city';
+import SavedBirth, { RememberChoice } from './SavedBirth';
+import { rememberBirth } from '@/lib/recent-birth';
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import DateSelect from '@/app/_components/DateSelect';
 import { useEntryJourney } from '@/app/_components/FunnelObserver';
 import { trackFunnel } from '@/lib/funnel-client';
-import { birthDateError, readNumericBirth, validBirthTime, relatedSolarDate } from '@/lib/reading-input';
+import { birthDateError, readNumericBirth, relatedSolarDate } from '@/lib/reading-input';
 import { kstYmd } from '@/lib/kst';
-import { migrateLegacy, peopleOf, savePerson } from '@/lib/people';
-import { sget, sset } from '@/lib/scope';
+import { sset } from '@/lib/scope';
 import { shareLink } from '@/lib/share-client';
 import { EL_HEX } from '@/lib/preview';
 import { gaEvent } from '@/lib/ga';
@@ -43,7 +43,7 @@ type Card = {
 type Input = { birth: string; city?: string; gender?: 'M' | 'F'; time?: string; cal: 'solar' | 'lunar'; leap: boolean };
 type Who = 'me' | 'boss';
 // 담당자가 대표님 생일로 뽑은 카드는 '내 생일' 저장소(people)에 넣지 않는다. 넣으면 다른 화면이 담당자 본인 생일로 안다.
-const WHO_KEY = 'nv:card:who', BOSS_KEY = 'nv:card:boss';
+const BOSS_KEY = 'nv:card:boss';
 
 const LEVEL = { twin: '닮은 사주', near: '가까운 사주', none: '결이 비슷한 사주' } as const;
 // 투찰 화면(/today)과 같은 계산, 같은 말(lib/ilgan TONE_LABEL).
@@ -112,7 +112,7 @@ async function drawCard(c: Card, total: number, who: Who): Promise<Blob | null> 
 }
 
 // place: 어느 화면에 놓였는가(GA 에 남긴다). head 를 주면 본문에 끼우는 모양이 되고, 제목이 카드 안에 들어간다.
-// 본문에서는 되살린 카드를 먼저 펼치지 않는다. 글을 읽으러 온 사람 앞에 긴 카드가 끼어들면 방해가 된다. 날짜만 채워 둔다.
+// 입력한 정보는 사용자가 확인한 뒤에만 다시 쓴다.
 export default function BossCard({ total, place = 'home', head }: { total: number; place?: string; head?: { eye: string; title: string; sub: string } }) {
   const embed = !!head;
   const STEPS = steps(total);
@@ -131,57 +131,48 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   const [step, setStep] = useState(0);
   const [err, setErr] = useState('');
   const [exampleError, setExampleError] = useState('');
-  const [active, setActive] = useState(false);   // 이번 방문에서 직접 뽑았는가(되살린 카드는 유입으로 세지 않는다)
   const out = useRef<HTMLDivElement>(null);
-  const fromLogo = useRef(false);
+  const [remember, setRemember] = useState(true);
+  const [manual, setManual] = useState(false);
 
-  // 렌더링이 느려도 실제 결과가 붙은 뒤에 초점을 옮긴다. 자동 복원 시에는 스크롤을 유지한다.
+  // 렌더링이 느려도 실제 결과가 붙은 뒤에 초점을 옮긴다.
   useEffect(() => {
-    if (!res || !(active || sample)) return;
+    if (!res) return;
     out.current?.focus({ preventScroll: true });
     out.current?.scrollIntoView({ block: 'start' });
-  }, [res, active, sample]);
+  }, [res]);
 
-  async function run(input: Input, silent = false, w: Who = who, example = false) {
+  async function run(input: Input, example = false) {
     setExampleError(''); setErr('');
-    const bad = !silent && !pickDate && input.birth.length < 10
+    const bad = !pickDate && input.birth.length < 10
       ? '생년월일을 숫자 8자리로 입력해 주세요.'
       : birthDateError(input.birth, input.cal, input.leap);
     if (bad || relatedSolarDate(input.birth, input.cal, input.leap) > kstYmd()) {
-      if (!silent) setErr(bad || '오늘까지의 생년월일을 입력해 주세요.');
+      setErr(bad || '오늘까지의 생년월일을 입력해 주세요.');
       return;
     }
     const id = ++request.current;
-    if (!silent) { setBusy(true); setStep(0); }
-    const tick = silent ? null : setInterval(() => setStep(s => Math.min(s + 1, STEPS.length - 1)), 600);
+    setBusy(true); setStep(0);
+    const tick = setInterval(() => setStep(s => Math.min(s + 1, STEPS.length - 1)), 600);
     try {
       const r = await fetch('/api/card', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
       if (!r.ok) throw new Error();
       const j = await r.json() as Card;
       if (id !== request.current) return;
       entry.current?.close();
-      setExpanded(false); setSample(example); setRes(j); setActive(!silent && !example);
+      setExpanded(false); setSample(example); setRes(j);
       if (example) return;
-      if (!silent) {
-        gaEvent('card_generate', { place, who: w, boss_type: j.boss.name, twin_level: j.twin.level });
-        try {
-          sset(WHO_KEY, w);
-          if (w === 'boss') sset(BOSS_KEY, JSON.stringify(input));
-          else {
-            const existing = peopleOf('self').find(p => p.date === input.birth && !p.name);
-            savePerson({ ...existing, kind: 'self', date: input.birth, cal: input.cal, leap: input.leap,
-              gender: input.gender, city: input.city, time: input.time || null, timeMode: input.time ? 'Y' : 'N' });
-          }
-        } catch { /* 저장이 막혀도 카드는 보여 준다 */ }
-
-      }
+      gaEvent('card_generate', { place, who, boss_type: j.boss.name, twin_level: j.twin.level });
+      if (!remember) return;
+      if (who === 'boss') sset(BOSS_KEY, JSON.stringify(input));
+      else rememberBirth(input);
     } catch {
-      if (!silent && id === request.current) {
+      if (id === request.current) {
         if (example) setExampleError('예시를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
         else setErr('카드를 만드는 중 문제가 생겼습니다. 잠시 후 다시 눌러 주세요.');
       }
     }
-    finally { if (tick) clearInterval(tick); if (!silent && id === request.current) setBusy(false); }
+    finally { if (tick) clearInterval(tick); if (id === request.current) setBusy(false); }
   }
 
   // 로고로 돌아오면 저장 정보는 그대로 두고 첫 화면을 보여 준다.
@@ -190,9 +181,9 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
     if (embed) return;
     function showHome() {
       if (window.location.hash !== '#home') return;
-      fromLogo.current = true;
+      setManual(false);
       ++request.current;
-      setRes(null); setActive(false); setSample(false); setExpanded(false);
+      setRes(null); setSample(false); setExpanded(false);
       setBusy(false); setErr(''); setExampleError(''); setChoice('');
       setWho('me'); setPickDate(false); setF({ birth: '', cal: 'solar', leap: false });
       window.history.replaceState(window.history.state, '', '/');
@@ -203,35 +194,13 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
     return () => window.removeEventListener('hashchange', showHome);
   }, [embed]);
 
-  // 전에 넣은 생년월일이 이 기기에 있으면 입력 없이 카드를 먼저 보여 준다.
-  useEffect(() => {
-    if (fromLogo.current) return;
-    try {
-      migrateLegacy();
-      // 마지막에 대표님 생일로 뽑았던 기기(입찰 담당자)는 그 카드를 되살린다.
-      if (sget(WHO_KEY) === 'boss') {
-        const b = JSON.parse(sget(BOSS_KEY) || 'null');
-        if (b && /^\d{4}-\d{2}-\d{2}$/.test(b.birth)) {
-          const input: Input = { birth: b.birth, city: koreaCity(b.city), gender: b.gender === 'M' || b.gender === 'F' ? b.gender : undefined, cal: b.cal === 'lunar' ? 'lunar' : 'solar', leap: !!b.leap, time: validBirthTime(b.time) ? b.time : '' };
-          setWho('boss'); setF(input); if (!embed) void run(input, true, 'boss');
-          return;
-        }
-      }
-      const me = peopleOf('self')[0];
-      if (me?.date && /^\d{4}-\d{2}-\d{2}$/.test(me.date)) {
-        const input: Input = { birth: me.date, city: koreaCity(me.city), gender: me.gender, cal: me.cal === 'lunar' ? 'lunar' : 'solar', leap: !!me.leap, time: validBirthTime(me.time) ? me.time! : '' };
-        setF(input); if (!embed) void run(input, true);
-      }
-    } catch { /* 저장소를 못 읽으면 빈 입력으로 시작 */ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const journey = useEntryJourney('home', res && active ? [f.birth, f.cal, f.leap, f.time, f.gender, f.city].join('|') : null);
+  const journey = useEntryJourney('home', res && !sample ? [f.birth, f.cal, f.leap, f.time, f.gender, f.city].join('|') : null);
   // 생년월일은 주소에 싣지 않는다. 누르는 순간 이 탭에만 적어 두고 표시(bp=1)만 붙인다(lib/birth-pass).
   const reportLink = (q: string) => res ? '/reading?' + new URLSearchParams({ cat: 'daepyo', bp: '1', from: 'home', q, ...(journey ? { j: journey.id } : {}) }).toString() : '';
   const bridge = reportLink(subjects[topic].focus);
+  const carry = () => passBirth({ ...f, skipSave: remember ? undefined : true, other: who === 'boss' ? true : undefined });
   const onContinue = () => {
-    passBirth({ birth: f.birth, time: f.time || undefined, city: f.time ? f.city : undefined, gender: f.gender, cal: f.cal, leap: f.cal === 'lunar' && f.leap });
+    carry();
     trackFunnel(journey, 'bridge_click');
     gaEvent('card_bridge', { place, who, topic: subjects[topic].focus });
   };
@@ -251,7 +220,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   }
   function restart() {
     ++request.current;
-    setRes(null); setActive(false); setSample(false); setExpanded(false); setErr('');
+    setManual(!sample); setRes(null); setSample(false); setExpanded(false); setErr('');
     setPickDate(false); setF({ birth: '', cal: 'solar', leap: false });
     requestAnimationFrame(() => {
       document.getElementById(birthId + '-start')?.focus({ preventScroll: true });
@@ -265,7 +234,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
 
   function switchPerson(next: Who) {
     if (next === who) return;
-    setWho(next); setErr(''); setPickDate(false);
+    setManual(false); setWho(next); setErr(''); setPickDate(false);
     setF({ birth: '', cal: 'solar', leap: false });
   }
   function changeBirth(birth: string) {
@@ -297,7 +266,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
         <form className="bc-form" onSubmit={event => { event.preventDefault(); if (!busy) void run(f); }}>
           {!embed && <div className="tiger-form-title">
             <span>✿　낙찰사주</span>
-            <h2 id={birthId + '-title'}>언제 태어나셨나요?</h2>
+            <h2 id={birthId + '-title'}>무료 대표 카드</h2>
             <button type="button" aria-label="닫기" onClick={() => { ++request.current; setBusy(false); entry.current?.close(); }}>×</button>
           </div>}
           {head && <p className="bc-head"><b>{head.eye}</b><strong>{head.title}</strong><span>{head.sub}</span></p>}
@@ -307,6 +276,18 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
               <button type="button" className={!boss ? 'on' : undefined} aria-pressed={!boss} onClick={() => switchPerson('me')}>내 생일로</button>
               <button type="button" className={boss ? 'on' : undefined} aria-pressed={boss} onClick={() => switchPerson('boss')}>우리 대표님 생일로</button>
             </div>
+          </fieldset>
+          <SavedBirth key={who} other={boss} skip={manual || !!f.birth} action="이 정보로 보기"
+            onNew={() => { setManual(true); requestAnimationFrame(() => document.getElementById(birthId)?.focus()); }}
+            onEdit={({ birth, time, city, cal, leap, gender }) => {
+              setF({ birth, time, city, cal, leap, gender });
+              requestAnimationFrame(() => document.getElementById(birthId)?.focus());
+            }}
+            onUse={({ birth, time, city, cal, leap, gender }) => {
+              const input = { birth, time, city, cal, leap, gender };
+              setF(input); void run(input);
+            }}>
+          <fieldset className="bc-form-controls" aria-label="생년월일 입력">
             <div className="bc-cal" role="group" aria-label="달력">
               <button type="button" className={f.cal === 'solar' ? 'on' : undefined} aria-pressed={f.cal === 'solar'} onClick={() => setF(s => ({ ...s, cal: 'solar', leap: false }))}>양력</button>
               <button type="button" className={f.cal === 'lunar' && !f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && !f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: false }))}>음력</button>
@@ -348,10 +329,12 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
             </div>
           </fieldset>
           {err && <p className="bc-err" id={`${birthId}-error`} role="alert">{err}</p>}
+          <RememberChoice checked={remember} change={setRemember} />
           <button type="submit" className="bc-go">
             {boss ? '대표님 카드 무료로 보기' : '무료 풀이 보기'}
           </button>
-          <p className="bc-assure">{boss ? '대표님 동의를 받고 입력해 주세요. 이 기기에 저장돼요.' : '시간은 몰라도 돼요. 다시 볼 수 있게 이 기기에 저장해요.'}</p>
+          <p className="bc-assure">{boss ? '대표님 동의를 받고 입력해 주세요.' : '시간을 몰라도 기본 풀이를 볼 수 있어요.'}</p>
+          </SavedBirth>
           </>}
         </form>
   );
@@ -363,7 +346,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           <div className="tiger-intro">
             <span>✿　복호랑이의 사업 사주</span>
             <h2>어떤 운이 궁금하세요?</h2>
-            <p>내게 맞는 사업부터 계약 전에 확인할 조건까지.<br />생년월일로 네 가지 운을 무료로 풀어봐요.</p>
+            <p>내게 맞는 사업부터 계약 전에 확인할 조건까지.<br />네 가지 운의 기본 풀이를 무료로 읽어보세요.</p>
           </div>
           <div className="tiger-pick">
           <select value={choice} aria-label="궁금한 운세 선택" onChange={e => setChoice(e.target.value)}>
@@ -373,7 +356,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" stroke="currentColor" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </div>
           <button id={birthId + '-start'} className="tiger-go" type="button" onClick={openForm}>{choice ? subjects[topic].title + ' 무료로 보기' : '내 운세 무료로 보기'} <span aria-hidden="true">→</span></button>
-          <button type="button" className="tiger-link" disabled={busy} onClick={() => void run({ birth: '1980-08-04', time: '12:00', gender: 'M', cal: 'solar', leap: false }, false, 'me', true)}>
+          <button type="button" className="tiger-link" disabled={busy} onClick={() => void run({ birth: '1980-08-04', time: '12:00', gender: 'M', cal: 'solar', leap: false }, true)}>
             {busy ? <TigerBusy>예시를 불러오는 중</TigerBusy> : '생년월일 없이 예시 보기'}
           </button>
           {exampleError && <p role="alert" className="bc-err">{exampleError}</p>}
@@ -386,12 +369,14 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
       {res && current && (
         <div className="bc-out" ref={out} tabIndex={-1}>
           <div className="tiger-result">
-            <div className="tiger-identity">
-              <p className="tiger-heading">{sample ? '예시 · 나의 대표 유형' : boss ? '우리 대표님의 유형' : '나의 대표 유형'}</p>
-              <h2>{res.boss.name}</h2>
-              <img src="/tiger/result.webp" width="382" height="177" alt="" />
-              <div className="tiger-elements" role="group" aria-label="오행 분포">
-                {res.insights.counts.map((n,i) => <span key={i} className={n === Math.max(...res.insights.counts) ? 'strongest' : ''}>{'목화토금수'[i]}<b>{n}</b></span>)}
+            <div className="tiger-portrait">
+              <div className="tiger-identity">
+                <p className="tiger-heading">{sample ? '예시 · 나의 대표 유형' : boss ? '우리 대표님의 유형' : '나의 대표 유형'}</p>
+                <h2>{res.boss.name}</h2>
+                <img src="/tiger/result.webp" width="382" height="177" alt="" />
+                <div className="tiger-elements" role="group" aria-label="오행 분포">
+                  {res.insights.counts.map((n,i) => <span key={i} className={n === Math.max(...res.insights.counts) ? 'strongest' : ''}>{'목화토금수'[i]}<b>{n}</b></span>)}
+                </div>
               </div>
             </div>
             <div className="tiger-story">
@@ -399,7 +384,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 <div className="tiger-tabs" role="group" aria-label="궁금한 주제">
                   {subjects.map((t,i) => <button type="button" key={t.focus} aria-pressed={topic === i} onClick={() => {setChoice(String(i)); setExpanded(false);}}>{t.title}</button>)}
                 </div>
-                <div className="tiger-flower" aria-hidden="true">✿</div>
+                <div className="tiger-flower">✿　{sample ? '예시' : '무료 기본 풀이'}</div>
                 <div aria-live="polite"><h3 key={topic}>{current.question}</h3><p>{current.body}</p></div>
                 <div hidden={!expanded} id={birthId + '-detail'}>
                   <h4>✿　조금 더 들여다보면</h4>
@@ -407,35 +392,39 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                   <h4>✿　사주 원국</h4>
                   <p>{res.insights.pillars.map((v,i) => '년월일시'[i] + '주 ' + v).join(' · ')}</p>
                   <p>{res.insights.basis}</p>
-                  {!sample && <div className="tiger-next">
-                    <b><LuckyCoin />{subjects[topic].next}</b>
-                    <p>대표 사주에서 맞춤 풀이 한 대목을 먼저 읽어보세요. 네 주제의 상세 사례는 한 리포트에 모두 담겨요.</p>
-                    <Link className="tiger-follow" href={bridge} onClick={onContinue}>대표 사주 무료로 이어보기 →</Link>
-                    <small>상세 전체 {CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원 · 1회 결제</small>
-                  </div>}
                 </div>
               </div>
               <div className="tiger-actions">
-                <button className="tiger-go" type="button" aria-expanded={expanded} aria-controls={birthId + '-detail'} onClick={() => {
+                <button className={expanded ? "tiger-link tiger-fold" : "tiger-go"} type="button" aria-expanded={expanded} aria-controls={birthId + '-detail'} onClick={() => {
                   setExpanded(!expanded);
-                  if (!expanded) requestAnimationFrame(() => document.getElementById(birthId + '-detail')?.scrollIntoView({block:'nearest'}));
-                }}>{expanded ? '상세 풀이 접기' : `${sample ? '예시' : boss ? '대표님' : '내'} ${subjects[topic].title} 더 보기 →`}</button>
-                <button type="button" className="tiger-link" onClick={restart}>{sample ? '내 생년월일로 보기' : '다른 생년월일로 보기'}</button>
-                {!sample && <a className="tiger-link" href={`#${birthId}-cycles`}>대운·연도별 풀이 ↓</a>}
+                  requestAnimationFrame(() => {
+                    const detail = document.getElementById(birthId + '-detail');
+                    (expanded ? detail?.closest('.tiger-panel') : detail)?.scrollIntoView({block:expanded ? 'start' : 'nearest'});
+                  });
+                }}>{expanded ? '기본 풀이 접기 ↑' : `${sample ? '예시' : boss ? '대표님' : '내'} ${subjects[topic].title} 더 보기 →`}</button>
+                <button type="button" className="tiger-link" onClick={restart}>{sample ? '내 생년월일로 보기' : '다른 생일로 보기'}</button>
+                {!sample && <a className="tiger-link" href={`#${birthId}-cycles`}>대운·세운 무료 보기 ↓</a>}
               </div>
             </div>
+            {expanded && !sample && <section className="tiger-next" aria-label="대표 사주 유료 리포트">
+              <div><span>선택 구매 · 유료 리포트</span><strong>{CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원 · 1회</strong></div>
+              <b><LuckyCoin />{subjects[topic].next}</b>
+              <p>사업운·금전운·계약운·동업운 네 주제의 적용 사례를 모두 담았어요.</p>
+              <Link className="tiger-follow" href={bridge} onClick={onContinue}>대표 사주 구성과 예시 보기 →</Link>
+              <small>예시 확인만으로 결제되지 않아요.</small>
+            </section>}
           </div>
           <div id={birthId + '-cycles'}><OwnerRhythm rhythm={res.rhythm} />
             {!sample && <Link className="tiger-ceo" href={reportLink('card-growth')} onClick={() => {
-              passBirth(f);
+              carry();
               trackFunnel(journey, 'bridge_click');
               gaEvent('card_bridge', { place, who, topic: 'card-growth' });
             }}>
-              <TigerScene mood="read" /><span><small>대표 사주에 포함 · 무료 미리보기</small><b>앞으로 3년, 사람을 더 뽑아도 될까?</b></span><strong>→</strong>
+              <TigerScene mood="read" /><span><small>유료 대표 사주 · 구성 보기</small><b>앞으로 3년, 사람을 더 뽑아도 될까?</b></span><strong>→</strong>
             </Link>}
           </div>
           {sample ? <p className="bc-note">예시 명식으로 본 풀이입니다. 입력 정보는 저장되지 않습니다.</p> : <>
-          <Link className="tiger-ceo" href="/ceo?bp=1" onClick={() => { passBirth(f); gaEvent('founder_test_start', { place: 'result' }); }}>
+          <Link className="tiger-ceo" href="/ceo?bp=1" onClick={() => { carry(); gaEvent('founder_test_start', { place: 'result' }); }}>
             <TigerScene mood="celebrate"/><span><small>나와 사주가 닮은 사업가 3인</small><b>{res.twin.name} 말고 또 누구?</b></span><strong>→</strong>
           </Link>
           <a className="tiger-link" href={`#${birthId}-flow`}>입찰 일정 보기 ↓</a>
@@ -474,7 +463,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
               <span><em>오늘 {res.today.label} · 일진 {res.today.ganji}</em><strong className={'t-' + res.today.tone}>{TODAY[res.today.tone]}</strong><small>{res.today.line}{res.week ? ' ' + weekLine(res.week) : ''}</small></span>
               <i aria-hidden="true">→</i>
             </Link>
-            {res.days && res.days.length > 0 && <BidPlanner days={res.days} today={res.days[0].ymd} place={place} onCompare={() => passBirth({ birth: f.birth, time: f.time || undefined, city: f.time ? f.city : undefined, gender: f.gender, cal: f.cal, leap: f.cal === 'lunar' && f.leap })} />}
+            {res.days && res.days.length > 0 && <BidPlanner days={res.days} today={res.days[0].ymd} place={place} onCompare={carry} />}
             {res.month && (
               <div className="bc-row">
                 <span><em>지금 달 · {res.month.from}부터 {res.month.to}까지</em><strong className={'t-' + res.month.tone}>{res.month.head}</strong>{monthLine(res.month) && <small>{monthLine(res.month)}</small>}</span>
@@ -489,8 +478,8 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           </div>
 
           <div className="bc-next">
-          <Link className="bc-go" href={bridge} onClick={onContinue}>{subjects[topic].title} · 대표 사주 리포트 보기</Link>
-          <p className="bc-assure">기본 풀이 무료 · 상세 리포트 {CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원</p>
+          <Link className="bc-go" href={bridge} onClick={onContinue}>유료 대표 사주 구성 보기</Link>
+          <p className="bc-assure">네 주제 모두 포함 · {CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원 1회 결제</p>
           <div className="bc-acts">
             <button type="button" onClick={share}>{boss ? '대표님께 보내기' : '카드 공유'}</button>
             <button type="button" onClick={save}>이미지로 저장</button>

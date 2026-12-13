@@ -42,7 +42,7 @@
 .il-chips a { display: inline-flex; align-items: center; min-height: var(--krds-size-height-6); padding: 0 var(--krds-padding-5); border: 1px solid var(--il-line); border-radius: var(--krds-radius-max); font-size: var(--krds-pc-font-size-body-small); font-weight: var(--krds-font-weight-bold); color: var(--il-blue-d) !important; text-decoration: none; background: var(--krds-color-light-gray-0); }
 .il-chips a[aria-current] { background: var(--il-blue); border-color: var(--il-blue); color: var(--krds-color-light-gray-0) !important; }
 
-.il-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--krds-gap-3); }
+.il-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--krds-gap-3); }
 .il-grid a { display: grid; gap: var(--krds-gap-2); padding: var(--krds-padding-5); border: 1px solid var(--il-line); border-radius: var(--krds-radius-xlarge1); text-decoration: none; }
 .il-grid a b { font-size: var(--krds-pc-font-size-body-medium); }
 .il-grid a span { font-size: var(--krds-pc-font-size-body-xsmall); color: var(--il-sub); }
@@ -63,3 +63,6 @@
 .il-find input:focus-visible { outline: 2px solid var(--il-blue); outline-offset: 2px; }
 .il-find p { margin: 0; font-size: var(--krds-pc-font-size-body-small); }
 .il-find a { color: var(--il-blue-d) !important; font-weight: var(--krds-font-weight-bold); }
+
+.il-grid a { height:100%; grid-template-columns:minmax(0,1fr); align-content:start; }
+.il-grid .il-tag { height:auto; min-height:var(--krds-size-height-4); white-space:normal; text-wrap:balance; }

@@ -75,3 +75,25 @@
   font-size:var(--krds-mobile-font-size-body-small); text-decoration:none;
 }
 .tw-answer .tw-related b { display:block; color:var(--tiger-ink); font:var(--krds-mobile-font-size-heading-medium)/1.5 var(--tiger-type); }
+
+/* 입력 전에는 설명과 입력을 한눈에, 결과는 읽기 편한 기존 폭으로 유지한다. */
+@media (min-width:700px) and (max-width:899px), (min-width:1040px) {
+  .dmain .pagein:has(.twins .tw-entry) { width:100%; }
+  .twins .tw-main:has(.tw-entry) { width:100%; padding:var(--krds-padding-6); }
+  .twins .tw-entry {
+    display:grid; grid-template-columns:minmax(0, 44fr) minmax(0, 56fr);
+    align-items:center; gap:var(--krds-gap-6); padding:var(--krds-padding-7);
+    background:var(--tiger-grain) 0 0/128px,var(--tiger-gold);
+    border-radius:var(--krds-radius-xlarge2);
+  }
+  .twins .tw-entry header p { text-wrap:balance; }
+  .twins .tw-entry .ft-scene { width:min(100%,230px); margin-block:var(--krds-gap-4); }
+  .twins .tw-entry form { min-width:0; margin:0; }
+  .twins .tw-entry form:has(.saved-birth) { padding:0; border:0; }
+  .twins .tw-entry form .saved-birth { margin:0; }
+}
+
+.twins .tw-main .tw-primary { text-wrap:balance; }
+@media (max-width:359px) {
+  .twins .tw-main .tw-primary { font-size:var(--krds-mobile-font-size-body-large); padding-inline:var(--krds-padding-2); }
+}

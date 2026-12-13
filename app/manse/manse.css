@@ -142,7 +142,7 @@
   .ms-app .il-hero { padding: var(--krds-padding-10) var(--krds-padding-9) var(--krds-padding-3); }
   .ms-app .il-hero h1 { font-size: var(--krds-mobile-font-size-display-small); }
   .ms-app .il-sec { padding: var(--krds-number-11) var(--krds-padding-9); }
-  .ms-form { max-width: 560px; }
+  .ms-form { grid-template-columns: minmax(0, 1fr); }
   /* 격자로 두 칸을 만들면 줄마다 큰 카드 높이에 맞춰져 작은 카드 아래가 빈다. 두 단으로 흘려 담는다. */
   .ms-pack { display: block; column-count: 2; column-gap: var(--krds-gap-4); }
   .ms-pack > .ms-card { break-inside: avoid; margin-bottom: var(--krds-gap-4); }
@@ -157,6 +157,8 @@
 /* 여덟 글자는 왼쪽, 읽는 법과 안내는 오른쪽. 한 단으로 두면 카드 오른쪽 250px 가 비었다.
    본문이 800px 로 넓어지는 1160px 부터만. 그 아래에서 가르면 오른쪽 단이 64px 로 줄어 글자가 세로로 선다. */
 @media (min-width: 1160px) {
+  .ms-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--krds-gap-7); align-items:start; }
+  .ms-form > :not(fieldset), .ms-form > fieldset:last-of-type { grid-column: 1 / -1; }
   .ms-pillars { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); column-gap: var(--krds-number-11); align-items: start; }
   .ms-pillars > h2 { grid-column: 1 / -1; }
   .ms-side { padding-top: var(--krds-number-4); }
