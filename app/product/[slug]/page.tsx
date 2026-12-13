@@ -8,6 +8,7 @@ import { PRODUCT_GUIDES, productPrice, productPurchaseName } from '@/lib/product
 import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
 import Preview from './Preview';
+import OwnerTopics from '@/app/_components/OwnerTopics';
 import type { Metadata } from 'next';
 import { ogCard, ogCardUrl } from '@/lib/og';
 
@@ -54,6 +55,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
       <p className="product-caption">무료 내용을 보는 것만으로 결제되지 않습니다. 구매할 때 상품·대상·금액을 확인합니다.</p>
     </header>
     <nav className="product-jumps" aria-label="상품 내용 바로가기"><a href="#prepare">준비할 정보</a><a href="#example">내용 예시</a><a href="#scope">무료·유료 범위</a><a href="#purchase">구매·다시 보기</a></nav>
+    {p.key === 'daepyo' && <OwnerTopics />}
     <section className="product-section" id="prepare" aria-labelledby="prepare-title"><h2 id="prepare-title">시작 전에 이것만 준비하세요</h2><ul className="product-list">{guide.prepare.map(x => <li key={x}>{x}</li>)}</ul><p className="product-caption">화면에서 필요한 정보를 차례로 안내합니다. <Link href="/pricing#steps">처음 이용하는 방법 보기 →</Link></p></section>
     <section className="product-section" id="example" aria-labelledby="example-title"><h2 id="example-title">어떤 풀이인지 짧게 읽어보세요</h2><Preview k={p.key} /><Link className="product-text-link" href={sampleHref}>이 예시와 다른 상품 비교하기 →</Link></section>
     <section className="product-section" id="scope" aria-labelledby="scope-title"><h2 id="scope-title">무료와 유료, 여기서 나뉩니다</h2><div className="product-scope-grid"><article className="product-scope free"><span className="sample-label">결제 없이 확인</span><h3>무료로 보는 내용</h3><ul>{p.free.map(x => <li key={x}>{x}</li>)}</ul></article><article className="product-scope paid"><span className="sample-label">원할 때 구매</span><h3>구매하면 추가되는 내용</h3><ul>{p.paid.map(x => <li key={x}>{x}</li>)}</ul></article></div><p className="product-caption">{guide.scope}</p></section>

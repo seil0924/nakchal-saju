@@ -77,6 +77,8 @@ async function paths() {
   const body = await r.text();
   const locs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(m => decodeURIComponent(m[1].replace(/^https?:\/\/[^/]+/, '')) || '/');
+  // 첫 화면과 같은 버튼이 안내 페이지에서는 다른 색으로 덮이는 경우도 살핀다.
+  locs.unshift('/', '/full', '/pricing', '/product/daepyo');
   if (SCOPE === 'all') return [...new Set(locs)];
   const fam = new Map();
   for (const p of locs) {
@@ -84,6 +86,32 @@ async function paths() {
     const l = fam.get(k) || []; if (l.length < 2) l.push(p); fam.set(k, l);
   }
   return [...new Set([].concat(...fam.values()))];
+}
+
+// 창 높이에 따라 사진의 너비와 높이가 따로 고정되는 회귀를 방지한다.
+async function checkPoster(page, bad) {
+  const sizes = [[320,568], [360,640], [390,844], [540,704], [768,1024], [812,375], [1200,900]];
+  try {
+    const poster = page.locator('.tiger-poster');
+    await poster.waitFor({ timeout: 5000 });
+    await poster.evaluate(img => img.decode());
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      const problem = await poster.evaluate(img => {
+        const { width: w, height: h } = img.getBoundingClientRect();
+        if (!w || !h || !img.naturalWidth || Math.abs(w / h * img.naturalHeight / img.naturalWidth - 1) > .015) {
+          return '복호랑이 원본 비율 불일치';
+        }
+        const action = document.querySelector('.tiger-controls .tiger-go');
+        if (!action) return '시작 버튼 누락';
+        const r = action.getBoundingClientRect();
+        if (!action.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 6))) return '시작 버튼 가림';
+      });
+      if (problem) bad.push(`/ · ${width}×${height} — ${problem}`);
+    }
+  } finally {
+    await page.setViewportSize({ width: 1200, height: 900 });
+  }
 }
 
 async function main() {
@@ -98,6 +126,7 @@ async function main() {
     const url = BASE + p.split('/').map(encodeURIComponent).join('/').replace(/%2F/g, '/');
     try {
       await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+      if (p === '/') await checkPoster(page, bad);
       const hits = await page.evaluate(PROBE);
       for (const h of hits) bad.push(`${p} — ${h}`);
     } catch (e) {
@@ -114,7 +143,7 @@ async function main() {
     console.error('');
     process.exit(1);
   }
-  console.log(`✓ ${list.length}개 경로 명암비 이상 없음`);
+  console.log(`✓ ${list.length}개 경로 명암비와 메인 이미지 비율 이상 없음`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

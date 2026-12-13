@@ -3,6 +3,7 @@ import { TigerBusy, TigerScene, TigerLoader, ReadingMeter } from '@/app/_compone
 import OwnerRhythm from '@/app/_components/OwnerRhythm';
 import type { OwnerCycle } from '@/lib/owner-cycle';
 import { ReadingArt } from '@/app/_components/Mascot';
+import OwnerAnswer, { firstAnswer } from '@/app/_components/OwnerAnswer';
 import ReadingFocus from '@/app/_components/ReadingFocus';
 import { BID_CHECK, firstReadingSection, type Focus } from '@/lib/reading-focus';
 import type { Journey } from '@/lib/funnel';
@@ -54,6 +55,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
   const level = res?.level ?? (res?.unlocked ? 2 : 0);
   const catInfo = isCatKey(res?.cat) ? CAT_INFO[res!.cat as string] : null;
   const bidCheck = res?.focus?.id === BID_CHECK.id;
+  const answer = firstAnswer(res?.purchasePreview, res?.focus);
   const offerPurchase = level < (res?.cat === 'sajeong' ? 1 : 2);
 
   const sticky = useReadingOffer(res?.reportId, level);
@@ -136,6 +138,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
           </div>
         </div>}
         {err && !res && <div className="purchase-notice"><h2>다시 여는 방법을 선택해주세요</h2><p>결제할 때 입력한 성함과 휴대폰 번호로 구매 기록을 찾을 수 있습니다.</p><div className="purchase-actions"><button disabled={checking} onClick={() => load()}>다시 불러오기</button><Link href="/find">구매한 리포트 찾기</Link><Link href="/vault">보관함</Link></div></div>}
+        {res && answer && <OwnerAnswer preview={answer} focus={res.focus} />}
         {res && (
           <div className="rcols" id="rep">
             <div className="rleft">
@@ -151,7 +154,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
             <OwnerRhythm rhythm={res.rhythm} />
             </div>
             <div className="rright">
-            <ReadingFocus focus={res.focus} onRead={() => { const i = firstReadingSection(res.sections, res.focus); setExpanded(i >= 0 ? [i] : []); requestAnimationFrame(() => document.getElementById('report-section-' + i)?.scrollIntoView({ block: 'start', behavior: 'smooth' })); }} />
+            <ReadingFocus focus={answer ? null : res.focus} onRead={() => { const i = firstReadingSection(res.sections, res.focus); setExpanded(i >= 0 ? [i] : []); requestAnimationFrame(() => document.getElementById('report-section-' + i)?.scrollIntoView({ block: 'start', behavior: 'smooth' })); }} />
             {/* 관리자는 결제 없이 전부 열린다. 표시가 없으면 결제가 그냥 넘어가는 줄 안다(2026-10-21 실제로 그렇게 보였다). */}
             {res.admin && (
               <div className="adminview no-print">
@@ -168,7 +171,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
                   <span>제목을 누르면 펼쳐집니다</span>
                 </div>
               ); })()}
-            {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">내 유료 풀이 일부 미리보기 ↓</a>}
+            {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">{answer ? '상세 풀이에 포함된 내용 보기 ↓' : '내 유료 풀이 일부 미리보기 ↓'}</a>}
             <div className="print-only pfoot" style={{ display: 'none' }}>낙찰사주 · 사주·투찰 택일 리포트 · 명리 기반 참고 정보</div>
             {res.sections.map((sec, i) => {
               const rank = RANK[sec.tier] ?? 2;
@@ -182,7 +185,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
               const openThis = (e?: any) => { setErr(''); if (!catInfo && prod) setPending(prod.key); openModal(e); };
               return (
                 <Fragment key={i}>
-                {res.purchasePreview && i === res.sections.findIndex(s => !s.html && !s.free) && <PaidReadingPreview journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy || checking} onOpen={() => {
+                {res.purchasePreview && i === res.sections.findIndex(s => !s.html && !s.free) && <PaidReadingPreview excerptShown={!!answer} journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy || checking} onOpen={() => {
                   setErr(''); if (!catInfo) setPending(res.purchasePreview!.cat); openModal();
                 }} />}
                 <div id={'report-section-' + i} className={'sec' + (open && expanded.includes(i) ? ' open' : '') + (locked ? ' locked' : '')} style={{ animationDelay: Math.min(i * 55, 440) + 'ms' }}>
@@ -250,7 +253,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
 
       {modal && <Checkout journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} name={(catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.name ?? '선택한 풀이'}
         price={(catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.price ?? 0} subject={res?.title}
-        details={(bidCheck && res?.purchasePreview ? res.purchasePreview.next : (catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.gives?.slice(0, 3)) ?? ['선택한 상품의 유료 풀이가 열립니다']}
+        details={((bidCheck || answer) && res?.purchasePreview ? res.purchasePreview.next : (catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null))?.gives?.slice(0, 3)) ?? ['선택한 상품의 유료 풀이가 열립니다']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent} busy={busy || checking}
         error={err} recovery={recovery} onPay={() => pay(sku)} onClose={() => setModal(false)} onCheck={() => load()} />}
 

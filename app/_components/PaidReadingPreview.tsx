@@ -7,8 +7,8 @@ import type { PaidPreview } from '@/lib/paid-preview';
 import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
 
-export default function PaidReadingPreview({ preview, onOpen, busy = false, journey, admin }: {
-  journey?: Journey | null; admin?: boolean;
+export default function PaidReadingPreview({ preview, onOpen, busy = false, journey, admin, excerptShown = false }: {
+  journey?: Journey | null; admin?: boolean; excerptShown?: boolean;
   preview: PaidPreview; onOpen: () => void; busy?: boolean;
 }) {
   const id = useId();
@@ -19,11 +19,15 @@ export default function PaidReadingPreview({ preview, onOpen, busy = false, jour
     <p className="prp-eyebrow">내 사주에서 이어지는 질문</p>
     <h2 id={id}>{preview.question}</h2>
     <p className="prp-reason">{preview.reason}</p>
-    <div className="prp-excerpt">
+    {excerptShown ? <details className="prp-excerpt">
+      <summary>무료로 읽은 대목 다시 보기</summary>
+      <h3>{preview.excerptTitle}</h3>
+      <blockquote>{preview.excerpt}</blockquote>
+    </details> : <div className="prp-excerpt">
       <span className="prp-label">내 유료 풀이 일부 · 무료 미리보기</span>
       <h3>{preview.excerptTitle}</h3>
       <blockquote>{preview.excerpt}</blockquote>
-    </div>
+    </div>}
     <h3 className="prp-next-title">이어서 확인할 내용</h3>
     <ul>{preview.next.map(item => <li key={item}>{item}</li>)}</ul>
     <button type="button" className="prp-open" onClick={onOpen} disabled={busy}>

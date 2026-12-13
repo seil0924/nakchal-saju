@@ -14,16 +14,16 @@ import Link from 'next/link';
 const KEY = 'nakchal_lang_nudge';
 
 const wrap: CSSProperties = {
-  display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-  padding: '9px 14px', background: '#1c1c1d', color: 'var(--krds-color-light-gray-5)',
+  display: 'flex', alignItems: 'center', gap: 'var(--krds-gap-3)',
+  paddingInline: 'var(--krds-padding-5)', background: 'var(--tiger-blue)', color: 'var(--krds-color-light-gray-5)',
   fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.5,
 };
 const go: CSSProperties = {
-  color: 'var(--krds-color-light-secondary-20)', fontWeight: 'var(--krds-font-weight-bold)', textDecoration: 'underline', textUnderlineOffset: 3,
+  display: 'inline-flex', alignItems: 'center', minHeight: 44, color: 'var(--krds-color-light-secondary-20)', fontWeight: 'var(--krds-font-weight-bold)', textDecoration: 'underline', textUnderlineOffset: 3,
 };
 const x: CSSProperties = {
   marginLeft: 'auto', border: 0, background: 'none', cursor: 'pointer',
-  color: 'rgba(239,234,224,.7)', fontSize: 'var(--krds-pc-font-size-body-medium)', lineHeight: 1, padding: '2px 4px',
+  color: 'var(--tiger-paper)', minWidth: 44, minHeight: 44, fontSize: 'var(--krds-pc-font-size-body-medium)', lineHeight: 1, padding: '2px 4px',
 };
 
 export default function LangNudge() {
@@ -46,9 +46,8 @@ export default function LangNudge() {
 
   if (!show) return null;
   return (
-    <div style={wrap} lang="en" role="note">
-      <span>This page is in Korean. There is an English BaZi calculator.</span>
-      <Link href="/en/bazi" hrefLang="en" style={go} onClick={close}>Open it</Link>
+    <div className="lang-nudge" style={wrap} lang="en" role="note">
+      <Link href="/en/bazi" hrefLang="en" style={go} onClick={close}>English BaZi calculator →</Link>
       <button type="button" onClick={close} aria-label="Dismiss" style={x}>×</button>
     </div>
   );

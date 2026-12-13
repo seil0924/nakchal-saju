@@ -34,11 +34,13 @@ export default function Checkout(p: Props) {
     if (error) { requestAnimationFrame(() => box.current?.querySelector<HTMLElement>('[role="alert"]')?.focus()); return; }
     p.onPay();
   }
+  const owner = p.name === CAT_INFO.daepyo.name;
+  const includes = <ul>{p.details.map(x => <li key={x}>{x}</li>)}</ul>;
   return createPortal(<div className="checkout-overlay" onClick={e => { if (e.target === e.currentTarget && !p.busy) close(); }}>
     <div className="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkout-title" ref={box} tabIndex={-1} onKeyDown={e => {
       if (e.key === 'Escape' && !p.busy) close();
       if (e.key !== 'Tab') return;
-      const nodes = box.current?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),input:not(:disabled)');
+      const nodes = box.current?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),input:not(:disabled),summary');
       if (!nodes?.length) return;
       const first = nodes[0], last = nodes[nodes.length - 1];
       if (e.shiftKey && (document.activeElement === first || document.activeElement === box.current)) { e.preventDefault(); last.focus(); }
@@ -46,12 +48,24 @@ export default function Checkout(p: Props) {
     }}>
       <div className="checkout-top"><span><TigerGlyph /> 구매 확인 · 카드 결제 · 리포트 열기</span><button type="button" aria-label="결제 창 닫기" disabled={p.busy} onClick={close}>×</button></div>
       <h2 id="checkout-title">구매할 내용을 확인해주세요</h2>
-      <div className="checkout-order">{p.focus && <p><b>처음 궁금했던 질문</b><br />{p.focus.question}<br /><small>구매 후 이 질문과 연결된 풀이부터 펼칩니다.</small></p>}<b>{p.name}</b>{p.name === CAT_INFO.daepyo.name && <p>사업운·금전운·계약운·동업운을 한 번에 열어요. 질문마다 따로 결제할 필요가 없어요.</p>}{p.subject && <p>{p.subject}</p>}<ul>{p.details.map(x => <li key={x}>{x}</li>)}</ul><div className="checkout-total"><span>이번 결제 금액 · 부가세 포함</span><strong>{won(p.price)}</strong></div><small>한 번 결제 · 자동으로 반복 결제되지 않습니다</small></div>
+      <div className="checkout-order">
+        <b>{p.name}</b>
+        {p.subject && <p>{p.subject}</p>}
+        {owner && <p className="checkout-bundle">사업운·금전운·계약운·동업운 모두 포함</p>}
+        {p.focus && <p className="checkout-question"><b>먼저 열릴 질문</b> {p.focus.question}</p>}
+        {owner ? <details>
+          <summary>포함된 상세 사례 보기</summary>
+          {includes}
+          <p>다른 사람과의 궁합, 회사 사주, 날짜별 캘린더는 별도 상품입니다.</p>
+        </details> : includes}
+        <div className="checkout-total"><span>이번 결제 금액 · 부가세 포함</span><strong>{won(p.price)}</strong></div>
+        <small>한 번 결제 · 자동 갱신 없음</small>
+      </div>
       <p className="checkout-help"><Link href="/refund" target="_blank" rel="noopener noreferrer">환불 기준·요청 방법 확인 (새 창)</Link></p>
       <form onSubmit={submit}>
         {!p.recovery && <fieldset disabled={p.busy}>
-          <h3>구매 기록을 찾을 정보</h3>
-          <p className="checkout-help">풀이 대상과 구매자가 다르면, 구매자의 성함과 번호로 바꿔주세요. 다음에도 이 정보로 찾습니다.</p>
+          <h3>구매자 정보</h3>
+          <p className="checkout-help">리포트를 다시 찾을 때 사용합니다. 대신 구매한다면 결제하는 분의 정보를 입력하세요.</p>
           <BuyerFields v={p.buyer} set={v => { setValidation(''); p.setBuyer(v); }} />
           <label className="consent"><input type="checkbox" checked={p.consent} onChange={e => { setValidation(''); p.setConsent(e.target.checked); }} /><span>결제 및 <Link href="/terms" className="legal-link">이용약관</Link>·<Link href="/privacy" className="legal-link">개인정보처리방침</Link>에 동의합니다. (열람 후 청약철회 제한: <Link href="/refund" className="legal-link">청약철회·환불 안내</Link>)</span></label>
         </fieldset>}

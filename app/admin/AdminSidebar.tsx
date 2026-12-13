@@ -26,12 +26,12 @@ export default function AdminSidebar() {
   );
   return (
     <aside className="aside">
-      <Link href="/admin" className="abrand"><BrandMark size={44} /><span className="n">낙찰사주<em>ADMIN</em></span></Link>
+      <a href="/#home" className="abrand"><BrandMark size={44} /><span className="n">낙찰사주<em>ADMIN</em></span></a>
       <div className="agrp">기본 관리</div>
       {BASIC.map(item)}
       <div className="agrp">낙찰사주 관리</div>
       {OWN.map(item)}
-      <div className="afoot"><BrandMark size={30} /><span>운영자</span></div>
+      <div className="afoot"><a href="/#home" aria-label="낙찰사주 홈"><BrandMark size={30} /></a><span>운영자</span></div>
     </aside>
   );
 }

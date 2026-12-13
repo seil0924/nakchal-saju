@@ -64,6 +64,7 @@ export default function Pricing() {
         <article><span className="guide-label">결제 없이 확인</span><h3>무료 대표 카드</h3><ul><li>나의 대표 유형과 오행 분포</li><li>사업·금전·계약·동업 기본 풀이</li><li>나와 닮은 사업가와 비교</li><li>연도별 흐름과 개인 대운(성별 선택 시)</li></ul></article>
         <article><span className="guide-label">대표 사주 · {won(CAT_INFO.daepyo.price)}</span><h3>상세 리포트 한 건</h3><ul>{CAT_INFO.daepyo.gives.slice(0,4).map(x => <li key={x}>{x}</li>)}</ul><p className="support-caption">네 주제 포함 · 1회 결제 · 부가세 포함</p></article>
       </div>
+      <p className="support-inline"><Link href="/product/daepyo#owner-topics">내 고민에 맞는 대표 사주 예시 고르기 →</Link></p>
       <p className="support-caption">명리 기반 참고·오락용 정보입니다. 실제 사정률·낙찰 확률을 예측하거나 낙찰을 보장하지 않으며, 투찰금액 산정 근거로 사용할 수 없습니다.</p>
     </section>
 

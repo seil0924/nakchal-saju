@@ -47,10 +47,10 @@ export default function Home() {
 
   const faces = FACES.map(n => TYCOONS.find(t => t.name === n)).filter((t): t is NonNullable<typeof t> => !!t).map(t => ({ t, f: tycoonFacts(t) }));
   return (
-    <div className="app home6">
+    <div className="app home6" id="home">
       <LangNudge />
       <header className="h6-top">
-        <Link href="/" className="h6-brand" aria-label="낙찰사주 홈"><BrandMark size={40} /><span>낙찰사주</span></Link>
+        <a href="/#home" className="h6-brand" aria-label="낙찰사주 홈"><BrandMark size={40} /><span>낙찰사주</span></a>
         <Link href="/ceo" className="h6-challenge"><LuckyCoin />닮은 사업가 찾기</Link>
         <Link href="/more" className="h6-menu" aria-label="전체 메뉴">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -120,14 +120,14 @@ export default function Home() {
         <h2 id="h6-faq" className="h6-h">시작 전에 궁금한 점</h2>
         <details><summary>낙찰사주는 어떤 서비스인가요?</summary><p>{BRAND.description} 나인굿즈가 운영하며, 이 홈페이지에서 무료 결과 확인과 리포트 구매·다시 보기를 이용할 수 있습니다. <Link href="/about">운영 정보와 공식 채널 보기</Link></p></details>
         <details><summary>대표 카드는 무료인가요?</summary><p>네. 가입 없이 사업운·금전운·계약운·동업운 네 가지를 모두 볼 수 있어요. 오행 분포와 대표 유형, 나와 닮은 거장, 투찰 일정도 무료예요. 강점과 주의점을 길게 풀어 주는 대표 사주 리포트는 무료 결과를 본 뒤 구매를 선택할 수 있습니다. <Link href="/pricing">이용안내·요금 보기</Link></p></details>
-        <details><summary>입찰 담당 직원이 대표님 생일로 뽑아도 되나요?</summary><p>됩니다. ‘운세 보러 가기’를 누른 뒤 ‘우리 대표님 생일로’를 고르고 대표님 생년월일을 넣으세요. 결과는 ‘대표님께 보내기’로 전할 수 있습니다. 입력 전 대표님의 동의를 받아 주세요.</p></details>
+        <details><summary>입찰 담당 직원이 대표님 생일로 뽑아도 되나요?</summary><p>됩니다. ‘내 운세 무료로 보기’를 누른 뒤 ‘우리 대표님 생일로’를 고르고 대표님 생년월일을 넣으세요. 결과는 ‘대표님께 보내기’로 전할 수 있습니다. 입력 전 대표님의 동의를 받아 주세요.</p></details>
         <details><summary>닮은 거장은 어떻게 고르나요?</summary><p>일간 오행, 음양, 가장 강한 기운과 약한 기운, 주도하는 십성, 신살까지 여섯 가지를 거장 {total}인의 명식과 하나씩 견줍니다. 태어난 시간을 뺀 여섯 글자를 양쪽에 적용하고, 같은 수만큼 겹치면 오행 개수가 더 비슷한 사람을 먼저 보여 드립니다. 재미로 보는 유형 비교이며 같은 성과를 뜻하지 않습니다. <Link href="/ceo">닮은 CEO 자세히 보기</Link></p></details>
         <details><summary>태어난 시간을 몰라도 되나요?</summary><p>대표 카드는 생년월일만 입력해도 됩니다. 시간을 아시면 시주까지 포함해서 풀이합니다. 리포트를 볼 때 시간을 모르면 입력 화면에서 ‘모름’을 선택하세요. 시간에 따라 달라지는 해석에는 제한이 있습니다.</p></details>
         <details><summary>사정률이나 낙찰을 예측하나요?</summary><p>사정률이나 낙찰 확률을 예측하지 않습니다. 생년월일과 날짜를 명리 기준으로 해석하는 참고 정보이며, 투찰금액 산정 근거가 아닙니다. 실제 입찰은 공고와 마감 시간을 우선해 판단하세요. <Link href="/method">계산 방법 보기</Link></p></details>
         <div className="h6-help"><Link href="/pricing#steps">처음 이용하는 방법 →</Link><Link href="/faq">자주 묻는 질문 더 보기 →</Link><Link href="/contact">문의하기 →</Link></div>
       </section>
       <section className="h6-sec h6-close" aria-labelledby="h6-ready">
-        <BrandMark size={60} /><h2 id="h6-ready" className="h6-h">나의 대표 유형이 궁금하다면</h2>
+        <a href="/#home" aria-label="낙찰사주 홈"><BrandMark size={60} /></a><h2 id="h6-ready" className="h6-h">나의 대표 유형이 궁금하다면</h2>
         <p>생년월일만 있으면 무료로 볼 수 있어요.</p>
         <Link className="h6-cta" href={CARD_START.href}>{CARD_START.label}<span aria-hidden="true">→</span></Link>
       </section>

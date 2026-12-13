@@ -133,6 +133,14 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   const [exampleError, setExampleError] = useState('');
   const [active, setActive] = useState(false);   // 이번 방문에서 직접 뽑았는가(되살린 카드는 유입으로 세지 않는다)
   const out = useRef<HTMLDivElement>(null);
+  const fromLogo = useRef(false);
+
+  // 렌더링이 느려도 실제 결과가 붙은 뒤에 초점을 옮긴다. 자동 복원 시에는 스크롤을 유지한다.
+  useEffect(() => {
+    if (!res || !(active || sample)) return;
+    out.current?.focus({ preventScroll: true });
+    out.current?.scrollIntoView({ block: 'start' });
+  }, [res, active, sample]);
 
   async function run(input: Input, silent = false, w: Who = who, example = false) {
     setExampleError(''); setErr('');
@@ -153,10 +161,6 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
       if (id !== request.current) return;
       entry.current?.close();
       setExpanded(false); setSample(example); setRes(j); setActive(!silent && !example);
-      if (!silent) requestAnimationFrame(() => {
-        out.current?.focus({ preventScroll: true });
-        out.current?.scrollIntoView({ block: 'start' });
-      });
       if (example) return;
       if (!silent) {
         gaEvent('card_generate', { place, who: w, boss_type: j.boss.name, twin_level: j.twin.level });
@@ -180,8 +184,28 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
     finally { if (tick) clearInterval(tick); if (!silent && id === request.current) setBusy(false); }
   }
 
+  // 로고로 돌아오면 저장 정보는 그대로 두고 첫 화면을 보여 준다.
+  // 같은 페이지에서 누르면 문서 이동 없이 hashchange만 발생한다.
+  useEffect(() => {
+    if (embed) return;
+    function showHome() {
+      if (window.location.hash !== '#home') return;
+      fromLogo.current = true;
+      ++request.current;
+      setRes(null); setActive(false); setSample(false); setExpanded(false);
+      setBusy(false); setErr(''); setExampleError(''); setChoice('');
+      setWho('me'); setPickDate(false); setF({ birth: '', cal: 'solar', leap: false });
+      window.history.replaceState(window.history.state, '', '/');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    if (window.location.hash === '#home') showHome();
+    window.addEventListener('hashchange', showHome);
+    return () => window.removeEventListener('hashchange', showHome);
+  }, [embed]);
+
   // 전에 넣은 생년월일이 이 기기에 있으면 입력 없이 카드를 먼저 보여 준다.
   useEffect(() => {
+    if (fromLogo.current) return;
     try {
       migrateLegacy();
       // 마지막에 대표님 생일로 뽑았던 기기(입찰 담당자)는 그 카드를 되살린다.
@@ -348,7 +372,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           </select>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" stroke="currentColor" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </div>
-          <button id={birthId + '-start'} className="tiger-go" type="button" onClick={openForm}>{choice ? subjects[topic].title + ' 무료로 보기' : '운세 보러 가기'} <span aria-hidden="true">→</span></button>
+          <button id={birthId + '-start'} className="tiger-go" type="button" onClick={openForm}>{choice ? subjects[topic].title + ' 무료로 보기' : '내 운세 무료로 보기'} <span aria-hidden="true">→</span></button>
           <button type="button" className="tiger-link" disabled={busy} onClick={() => void run({ birth: '1980-08-04', time: '12:00', gender: 'M', cal: 'solar', leap: false }, false, 'me', true)}>
             {busy ? <TigerBusy>예시를 불러오는 중</TigerBusy> : '생년월일 없이 예시 보기'}
           </button>

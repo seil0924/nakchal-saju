@@ -7,3 +7,10 @@
 @media(max-width:600px){.checkout-overlay{padding:var(--krds-padding-3);align-items:flex-end}.checkout-panel{padding:var(--krds-padding-7) var(--krds-padding-6);border-radius:var(--krds-radius-xlarge1);max-height:calc(100dvh - 16px)}.checkout-panel h2{font-size:var(--krds-mobile-font-size-heading-medium)}.purchase-actions>*{flex:1;text-align:center}}
 
 .vault-recovery{margin:var(--krds-gap-5) var(--krds-gap-5)}.checkout-panel :focus-visible{outline:3px solid var(--c-mid);outline-offset:3px}
+
+.checkout-order .checkout-bundle { color:var(--tiger-blue); font-weight:var(--krds-font-weight-bold); font-size:var(--krds-mobile-font-size-body-small); }
+.checkout-order .checkout-question { line-height:1.6; font-size:var(--krds-mobile-font-size-body-small); }
+.checkout-order .checkout-question b { color:var(--c-accent); margin-inline-end:var(--krds-gap-2); }
+.checkout-order summary { cursor:pointer; color:var(--c-accent); padding-block:var(--krds-padding-3); text-decoration:underline; text-underline-offset:3px; font-size:var(--krds-mobile-font-size-body-small); }
+.checkout-order .checkout-total { flex-wrap:wrap; gap:var(--krds-gap-2); margin-top:var(--krds-gap-2); padding-top:var(--krds-padding-4); }
+.checkout-panel .checkout-top button { min-width:var(--krds-size-height-6); min-height:var(--krds-size-height-6); }

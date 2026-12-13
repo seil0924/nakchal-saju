@@ -5,6 +5,7 @@ import { koreaCity } from '@/lib/korea-city';
 import OwnerRhythm from '@/app/_components/OwnerRhythm';
 import type { OwnerCycle } from '@/lib/owner-cycle';
 import { ReadingArt } from '@/app/_components/Mascot';
+import OwnerAnswer, { firstAnswer } from '@/app/_components/OwnerAnswer';
 import ReadingFocus from '@/app/_components/ReadingFocus';
 import { BID_CHECK, CEO_ROLE_FOCUS, entryQuestion, firstReadingSection, type Focus } from '@/lib/reading-focus';
 import { businessTopicOfFocus } from '@/lib/business-reading';
@@ -138,6 +139,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const [cat, setCat] = useState(isCatKey(initialCat) ? initialCat : ''); // 카테고리(대표·택일·발주처·궁합·대운)
   const [bp, setBp] = useState({ y: 0, m: 0, d: 0 }); // 생년월일 3분할 선택 누적
   const [picker, setPicker] = useState<{ open: boolean; kind: PersonKind }>({ open: false, kind: 'self' });
+  const [showSavedBirth, setShowSavedBirth] = useState(false);
   const [more, setMore] = useState(false);
   const [clientPick, setClientPick] = useState(false);   // 발주처 고르기 창(입력 화면 안에서)   // 성함·시간·성별: 접어 두고 필요한 사람만 연다
   const catInfo = isCatKey(cat) ? CAT_INFO[cat] : null;
@@ -211,6 +213,10 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         setF(s => ({ ...s, birth: b, city: pass?.city || '', name: n || s.name, cal, leap, time, timeMode: time ? 'Y' : 'N', sijin: -1, gender: gender === 'M' || gender === 'F' ? gender : s.gender }));
         const [yy, mm, dd] = b.split('-').map(Number); setBp({ y: yy, m: mm, d: dd });
         const source = p.get('from');
+        // 직전에 검증한 생일만 요약한다. 주소의 옛 매개변수나 보관함에서 읽은 값은 직접 확인한다.
+        if (pass && p.get('cat') === 'daepyo' && (source === 'home' || source === 'ceo')) {
+          setShowSavedBirth(true);
+        }
         setEntrySource(p.get('cat') === 'daepyo' && (source === 'home' || source === 'ceo' || source === 'sajang') ? source : '');
       }
       // 다른 화면(발주처 지도 등)에서 이미 넣은 대표 생년월일이 있으면 채워 둔다. 같은 걸 두 번 넣게 하지 않는다(2026-10-23).
@@ -344,8 +350,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     };
     setFieldErrors(errors);
     if (errors.name) { focusField('rd-name'); return; }
-    if (errors.birth) { focusField(!pickBirth ? 'rd-birth-digits' : !bp.y ? 'rd-year' : !bp.m ? 'rd-month' : 'rd-day'); return; }
-    if (errors.time) { setMore(true); focusField('rd-time-options'); return; }
+    if (errors.birth) { setShowSavedBirth(false); focusField(!pickBirth ? 'rd-birth-digits' : !bp.y ? 'rd-year' : !bp.m ? 'rd-month' : 'rd-day'); return; }
+    if (errors.time) { setShowSavedBirth(false); setMore(true); focusField('rd-time-options'); return; }
     if (f.legal && relatedDateError(f.legal)) { setErr('회사 설립일을 다시 확인해주세요. 선택한 달에 있는 날짜여야 합니다.'); return; }
     if (targets.some(t => relatedDateError(t.date))) { setErr('상대방의 날짜를 다시 확인해주세요. 선택한 달에 있는 날짜여야 합니다.'); return; }
     // 카테고리별 필수 입력 안내
@@ -464,6 +470,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     section.html && (RANK[section.tier] ?? 2) <= level ? [{ index: i, title: section.t }] : [],
   ) ?? [];
   const preferredSection = res ? firstReadingSection(res.sections, res.focus) : -1;
+  const answer = firstAnswer(res?.purchasePreview, res?.focus);
   const firstReadable = readableSections.find(({ index }) => index === preferredSection) ?? readableSections[0];
 
   function goToSection(index: number) {
@@ -571,6 +578,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const editInput = () => { const next = newJourney(journey?.source ?? 'direct', cat); setJourney(next); trackFunnel(next, 'input_view'); setPurchased(false); setRecovery(false); setRes(null); setLevel(0); setConfirm(false); setErr(''); focusField('rd-name'); };
   const editReviewField = (id: string) => {
     setConfirm(false);
+    if (id !== 'rd-name') setShowSavedBirth(false);
     if (id === 'rd-time-options') setMore(true);
     focusField(id);
   };
@@ -592,7 +600,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {entrySource && !entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entrySource === 'ceo' ? '내가 대표가 된다면, 나의 강점과 일하는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '대표 카드' : entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 확인 후 무료 성향과 유료 풀이 일부를 볼 수 있습니다.</span></div>}
         {entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entryPrompt}</b><span>{startsBidCheck
           ? '생년월일로 이번 입찰에서 먼저 살필 한 가지와 오늘부터 7일 흐름을 무료로 봅니다. 태어난 시간을 몰라도 괜찮습니다.'
-          : `${entrySource === 'home' ? '대표 카드' : focusId?.startsWith('card-') ? '대표 사주' : focusId === CEO_ROLE_FOCUS ? '닮은 CEO' : '대표님 사업운 한 장'}에서 이어 온 질문입니다. 대표님의 정보를 확인하고 무료 풀이를 이어 보세요.`}</span></div>}
+          : showSavedBirth ? '생년월일을 가져왔어요. 리포트에 쓸 성함을 입력해 주세요.'
+          : `${entrySource === 'home' ? '대표 카드' : entrySource === 'ceo' ? '닮은 사업가' : focusId?.startsWith('card-') ? '대표 사주' : focusId === CEO_ROLE_FOCUS ? '닮은 CEO' : '대표님 사업운 한 장'}에서 이어 온 질문입니다. 대표님의 정보를 확인하고 무료 풀이를 이어 보세요.`}</span></div>}
         {!entrySource && !entryPrompt && cat && HOOK[cat] && (
           <div className="rd-hook"><ReadingArt category={cat} />
             <b>{HOOK[cat].t}</b>
@@ -630,7 +639,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {/* 2. 대표님 정보 */}
         <div className="card">
           <div className="st"><span className="l"><span className="b" />기본 정보</span><span className="opt">필수</span></div>
-          {savedSelf.length > 0 && (
+          {!showSavedBirth && savedSelf.length > 0 && (
             <button type="button" className="pickbtn" onClick={() => setPicker({ open: true, kind: 'self' })}>
               <span className="pktx"><b>저장된 정보 불러오기</b><em>{f.birth ? '아래 정보가 본인 정보인지 확인해주세요.' : '이전에 입력한 정보를 선택할 수 있습니다.'}</em></span>
               <span className="pkgo">›</span>
@@ -639,8 +648,20 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           {/* 성함은 필수(2026-10-22). 리포트 제목과 보관함 목록이 성함으로 갈린다 — 비면 '대표님' 리포트가 줄줄이 쌓였다. */}
           <label htmlFor="rd-name" className="rd-namel">성함</label>
           <input id="rd-name" className="rd-name" value={f.name} maxLength={12} required aria-required="true" autoComplete="name" aria-invalid={!!fieldErrors.name} aria-describedby={fieldErrors.name ? 'rd-name-error' : 'rd-name-help'}
-            placeholder="예) 홍길동" onChange={e => { set('name', e.target.value); setFieldErrors(x => ({ ...x, name: '' })); }} />
+            placeholder="예) 홍길동" onKeyDown={e => {
+              if (showSavedBirth && e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); }
+            }} onChange={e => { set('name', e.target.value); setFieldErrors(x => ({ ...x, name: '' })); }} />
           {fieldErrors.name ? <p id="rd-name-error" className="rd-field-error" role="alert">{fieldErrors.name}</p> : <p id="rd-name-help" className="rd-help">리포트 제목과 보관함에서 구분할 이름입니다.</p>}
+          {showSavedBirth && <div className="rd-carry">
+            <strong>앞에서 입력한 생년월일</strong>
+            <p>{displayBirth(f.birth, f.cal, f.leap)}</p>
+            <p>{[effTime || '태어난 시간 미입력', f.timeMode === 'Y' && f.city, f.gender === 'M' ? '남' : f.gender === 'F' ? '여' : ''].filter(Boolean).join(' · ')}</p>
+            <button type="button" onClick={() => {
+              setShowSavedBirth(false); setMore(true);
+              focusField(pickBirth ? 'rd-year' : 'rd-birth-digits');
+            }}>생일 수정 · 시간과 출생지 등 추가</button>
+          </div>}
+          <div hidden={showSavedBirth}>
           <div className="rd-birth-heading">
             {pickBirth ? <span id="rd-birth-label" className="rd-namel">생년월일</span> : <label htmlFor="rd-birth-digits" className="rd-namel">생년월일</label>}
             <button type="button" onClick={switchBirthMode}>{pickBirth ? '숫자로 입력' : '연월일 골라서 입력'}</button>
@@ -700,6 +721,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             <button type="button" aria-pressed={f.gender === 'F'} className={seg(f.gender === 'F')} onClick={() => set('gender', f.gender === 'F' ? '' : 'F')}>여</button>
           </div>
           </div>)}
+          </div>
 
           {/* 실시간 만세력 미리보기: 생년월일이 들어온 뒤에만 */}
           {chart && <details className="prevbox rd-preview">
@@ -847,9 +869,10 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {res && <section className="rd-result-intro" aria-labelledby="rd-result-title">
           <h2 id="rd-result-title" tabIndex={-1}>{level > 0 ? '상세 풀이 결과' : '무료 풀이 결과'}</h2>
           <p>{f.name} · {displayBirth(f.birth, f.cal, f.leap)}</p>
-          {firstReadable && <p className="rd-result-first">먼저 읽을 풀이 <strong>{firstReadable.title}</strong></p>}
+          {answer && <OwnerAnswer preview={answer} focus={res.focus} />}
+          {!answer && firstReadable && <p className="rd-result-first">먼저 읽을 풀이 <strong>{firstReadable.title}</strong></p>}
           <div className="rd-result-actions no-print">
-            {firstReadable && <button type="button" className="rd-result-primary" onClick={() => goToSection(firstReadable.index)}>첫 풀이 읽기</button>}
+            {firstReadable && <button type="button" className={answer ? undefined : 'rd-result-primary'} onClick={() => goToSection(firstReadable.index)}>{answer ? '무료 본문 읽기' : '첫 풀이 읽기'}</button>}
             <button type="button" onClick={editInput}>입력 내용 수정</button>
             <Link href="/vault">내 리포트 보관함</Link>
           </div>
@@ -872,7 +895,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             <OwnerRhythm rhythm={res.rhythm} />
             </div>
             <div className="rright">
-            <ReadingFocus focus={res.focus} onRead={() => goToSection(firstReadable?.index ?? -1)} />
+            <ReadingFocus focus={answer ? null : res.focus} onRead={() => goToSection(firstReadable?.index ?? -1)} />
             {/* 관리자는 결제 없이 전부 열려 보인다. 그걸 안 적어두면 손님 화면이 이런 줄 알고
                 유료 게이팅이 고장 난 걸 멀쩡한 걸로 착각하게 된다. */}
             {res.admin && (
@@ -896,7 +919,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               </li>)}</ul>
               {lockedCount > 0 && <p className="rd-help">유료 풀이 {lockedCount}장의 제목과 열람 범위는 아래에서 확인할 수 있습니다.</p>}
             </nav>}
-            {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">내 유료 풀이 일부 미리보기 ↓</a>}
+            {res.purchasePreview && <a className="prp-jump no-print" href="#paid-reading-preview">{answer ? '상세 풀이에 포함된 내용 보기 ↓' : '내 유료 풀이 일부 미리보기 ↓'}</a>}
             <div id="acc">
               {(() => { const firstLockedIdx = res.sections.findIndex((s2: any) => (RANK[s2.tier] ?? 2) > level && !s2.html); return res.sections.map((sec, i) => {
                 const rank = RANK[sec.tier] ?? 2;
@@ -908,7 +931,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                 const openThis = () => { setErr(''); if (catInfo) setModal(true); else if (prod) openProduct(prod.key); };
                 return (
                   <React.Fragment key={i}>
-                    {res.purchasePreview && i === firstLockedIdx && <PaidReadingPreview journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy} onOpen={() => {
+                    {res.purchasePreview && i === firstLockedIdx && <PaidReadingPreview excerptShown={!!answer} journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy} onOpen={() => {
                       setErr(''); if (catInfo) setModal(true); else openProduct(res.purchasePreview!.cat, 'preview');
                     }} />}
                     {!res.purchasePreview && catInfo && level < 2 && i === firstLockedIdx && (
@@ -1018,7 +1041,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       {modal && res && mounted && <Checkout journey={passMode ? null : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId}
         name={passMode ? '발주처 프리미엄 패스' : catInfo?.name ?? '선택한 풀이'}
         price={passMode ? PRICE_BALJU_PASS : unlockPrice} subject={res.title}
-        details={passMode ? [`핵심 발주처 ${CORE_CLIENT_COUNT}곳의 상세 풀이`] : ((bidCheck || res.focus?.id.startsWith('card-')) && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives?.slice(0, 3)) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}
+        details={passMode ? [`핵심 발주처 ${CORE_CLIENT_COUNT}곳의 상세 풀이`] : ((bidCheck || answer) && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives?.slice(0, 3)) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent}
         busy={busy} error={err} recovery={recovery} onPay={() => passMode ? payPass() : pay(sku)}
         onClose={() => { setModal(false); setPassMode(false); }}

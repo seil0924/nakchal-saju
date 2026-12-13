@@ -68,3 +68,10 @@
 .twins .tw-main button { white-space:normal; overflow-wrap:anywhere; }
 .twins .tw-picks button { word-break:keep-all; }
 .twins .tw-main form { grid-template-columns:minmax(0,1fr); }
+.tw-answer .tw-related {
+  display:block; margin-top:var(--krds-gap-5); padding:var(--krds-padding-5);
+  border:1px solid var(--tiger-rule); border-radius:var(--krds-radius-xlarge1);
+  color:var(--c-accent); background:var(--tiger-paper); text-align:center;
+  font-size:var(--krds-mobile-font-size-body-small); text-decoration:none;
+}
+.tw-answer .tw-related b { display:block; color:var(--tiger-ink); font:var(--krds-mobile-font-size-heading-medium)/1.5 var(--tiger-type); }
