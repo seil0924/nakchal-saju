@@ -81,7 +81,6 @@ export default function Checkout(p: Props) {
   },[p.busy,p.error,p.recovery]);
   const key=(Object.keys(CAT_INFO) as CatKey[]).find(k=>CAT_INFO[k].name===p.name);
   const guide=key ? purchaseGuide[key] : null;
-  const owner = p.name === CAT_INFO.daepyo.name;
   const includes = <ul>{p.details.map(x => <li key={x}>{x}</li>)}</ul>;
   return createPortal(<div className="checkout-overlay" onClick={e => { if (e.target === e.currentTarget && !p.busy) close(); }}>
     <div className="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkout-title" ref={box} tabIndex={-1} onKeyDown={e => {
@@ -102,7 +101,7 @@ export default function Checkout(p: Props) {
           close();
           p.onEdit?.();
         }}>정보 수정</button>}</p>}
-        {guide && <p className="checkout-bundle">{owner ? '사업·금전·계약·동업 풀이 6장과 12개월 수첩, 견적 계산표' : guide.benefit}</p>}
+        {guide && <p className="checkout-bundle">{guide.benefit}</p>}
         {p.focus && <p className="checkout-question"><b>내 질문</b> {p.focus.question}</p>}
         {guide?.limit && <p className="checkout-limit">{guide.limit}</p>}
         {guide ? <details><summary>상세 구성 확인</summary>{includes}</details> : includes}

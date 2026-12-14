@@ -204,6 +204,6 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const focus = focusBase ? { ...focusBase, ...(bid && { answer: bid.answer }), open: sections.some(sec => sec.mk === focusBase.mk && !!sec.html) } : null;
   const quote = personal && level >= 2 && sections.some(sec => sec.mk === '財' && sec.html)
     ? quoteExample(c) : undefined;
-  return { ...(quote && { quote, months:decisionMonths(c,now), book:ownerBook(c,rhythm!,quote,focus) }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
+  return { ...(quote && { quote, months:decisionMonths(c,now), book:ownerBook(c,rhythm!,focus) }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
     selYear, seun: { hanja: seunSelf.hanja, rel: seunSelf.rel, tilt: seunSelf.tilt } };
 }

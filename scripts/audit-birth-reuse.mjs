@@ -144,7 +144,7 @@ async function exercise(width) {
     assert.match(await offer.innerText(),/여기까지 무료/);
     assert.equal(await offer.locator('.prp-open').count(),1);
     await offer.locator('summary').last().click();
-    assert.equal(await offer.locator('ol li').count(),6);
+    assert.deepEqual(await offer.locator('ol li').allTextContents(),['타고난 기질','사업운','금전운','대운과 재물의 시기','계약운','동업운','닮은 사업가','올해부터 3년']);
     await offer.locator('summary').last().click();
     assert.equal(await page.locator('.checkout-panel').count(), 0);
     await page.click('#owner-answer a');

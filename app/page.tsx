@@ -35,10 +35,10 @@ export const revalidate = 600;
 const FACES = ['정주영', '이병철', '스티브 잡스', '코코 샤넬', '이건희', '존 록펠러', '월트 디즈니', '마쓰시타 고노스케'];
 const TYPE_ORDER = ['bi', 'sik', 'jae', 'gwan', 'in'] as const;
 const decisions = [
-  ['사업운', '첫 상품, 무엇으로 시작할까?', '내 강점에 맞는 업종과 첫 고객의 반응을 살피는 법', '/reading?cat=daepyo&from=home&q=card-business'],
-  ['금전운', '매출은 느는데 왜 돈이 안 남을까?', '마지막 거래부터 되짚는 숨은 비용과 정산 조건', '/reading?cat=daepyo&from=home&q=card-money'],
-  ['계약운', '서명 전, 딱 한 가지 더 묻는다면?', '견적부터 검수까지 거래처와 맞춰 둘 조건', '/reading?cat=daepyo&from=home&q=card-contract'],
-  ['동업운', '친한 사이일수록 미리 정할 일은?', '결정권과 책임을 나누는 대화 예시', '/reading?cat=daepyo&from=home&q=card-partner'],
+  ['사업운', '나도 내 사업을 하면 잘될까?', '내 기질이 빛나는 업종과 독립의 시기', '/reading?cat=daepyo&from=home&q=card-business'],
+  ['금전운', '나는 언제부터 돈이 모일까?', '돈이 들어오는 길과 재물운이 움직이는 해', '/reading?cat=daepyo&from=home&q=card-money'],
+  ['계약운', '어떤 계약이 내게 복이 될까?', '약속이 신뢰가 될 때와 짐이 될 때', '/reading?cat=daepyo&from=home&q=card-contract'],
+  ['동업운', '혼자 할까, 손을 잡을까?', '내 기질을 보완해 줄 동업자와 인연', '/reading?cat=daepyo&from=home&q=card-partner'],
 ];
 
 export default function Home() {

@@ -134,6 +134,7 @@ export async function reportPdf(data:Source) {
     book.chapters.forEach((c,i)=>{
       chapter(c.title,'0'+(i+1)+'    '+c.label);
       c.paragraphs.forEach(p=>print(p,12,p.startsWith('“')?blue:ink));
+      c.years?.forEach(y=>{heading(y.title);y.body.forEach(p=>print(p));});
     });
   }else if(data.cat!=='ijeon'){
     print(paragraphs(hero.headline).map(x=>x.text).join(' '),16,blue);
@@ -147,7 +148,7 @@ export async function reportPdf(data:Source) {
     }
   }
   include(chapters);
-  if(book){heading('다음 거래에서 기억할 한 가지');print(book.closing);}
+  if(book){heading('대표님 사주에 오래 남는 힘');print(book.closing);}
   if(wonguk.length){
     chapter('내 사주 원국','사주 구성');
     print(wonguk.map((p,i)=>['년주','월주','일주','시주'][i]+' '+(GAN_KO[p.gan]??'')+(ZHI_KO[p.zhi]??'')+' '+p.sip).join('    /    '));

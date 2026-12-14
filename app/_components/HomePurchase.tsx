@@ -22,21 +22,21 @@ export default function HomePurchase({ id, journey, input, boss, topic, focusId,
     {(openOrder,pending) => <FunnelObserver journey={journey} event="preview_view">
     <section id={id} tabIndex={-1} className="simple-owner" aria-label="대표 사주 상세 풀이">
       <div className="simple-taste">
-        <b>{preview.excerptTitle}</b>
-        <p>{preview.excerpt}</p>
+        <b>{preview.fortune ? '내 이야기와 닮았나요?' : preview.excerptTitle}</b>
+        <p>{preview.fortune?.hook ?? preview.excerpt}</p>
       </div>
       <p className="simple-stop">여기까지 무료 풀이입니다.</p>
       <div className="tiger-next simple-paid">
         <header><span>유료 · 대표 사주</span><strong>{price} 한 번만</strong></header>
         <h2>{question.question}</h2>
-        <p className="simple-first"><b>{topic}</b>부터 시작해 네 가지 운세를 한 번에 읽을 수 있어요.</p>
+        <p className="simple-first"><b>{topic}</b> 질문에 먼저 답하고, 내 사주를 여덟 장으로 이어서 풀어드려요.</p>
         <ul>
-          <li>{preview.next.slice(0,2).join(' · ')}</li>
-          <li>사업운과 금전운 · 업종과 첫 상품, 견적 계산표</li>
-          <li>계약운과 동업운 · 정산 예시와 역할 분담</li>
-          <li>12개월 사업 수첩과 3년간 확장·채용 시 고려할 점</li>
+          <li>내게 맞는 업종과 돈이 움직이는 해</li>
+          <li>{input.gender?'지난 대운부터 앞으로의 변화':'올해부터 3년의 사업 흐름'} · 확장과 내실의 시기</li>
+          <li>계약운과 동업운, 나와 닮은 사업가</li>
+          <li>12개월 사업 수첩과 전체 풀이 PDF</li>
         </ul>
-        <p>한 분의 사주입니다. 두 사람의 궁합은 별도 상품입니다.</p>
+        <p>한 분의 사주입니다. {!input.gender && '성별을 선택해야 개인 대운을 계산할 수 있어요.'}</p>
         <p className="simple-terms"><b>카드 승인 즉시 전체 풀이가 열립니다.</b><br/>자동 결제 없이 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요.</p>
         <button type="button" className="tiger-follow" onClick={openOrder}>{pending?'결제 상태 확인하기':price+' 결제 전 확인하기'} →</button>
         <small>누르면 주문 내용만 보여요. 바로 결제되지 않아요.</small>

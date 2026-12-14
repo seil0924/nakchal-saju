@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import {useState} from 'react';
+import {tokParam} from '@/lib/rtok';
 import ReportDownload from './ReportDownload';
 import {bookOrder} from '@/lib/book-order';
 import {CAT_INFO, catUI, isCatKey} from '@/lib/report-categories';
@@ -28,10 +30,28 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
   data:Report; cat?:string|null; level:number; justPaid?:boolean; busy:boolean;
   onCalendar?:()=>void; switchYear:(year:number)=>void; noticeId:'purchase-status'|'purchase-success';
 }) {
-  const {book,reportId:id,hero,quote,rhythm,months,wonguk}=data;
+  const {reportId:id,hero,quote,months,wonguk}=data;
+  const [chosen,setChosen]=useState<{id:string;gender:'M'|'F';book:OwnerBook;rhythm:OwnerCycle}>();
+  const [calculating,setCalculating]=useState(false);
+  const [error,setError]=useState(false);
+  const active=chosen?.id===id?chosen:undefined;
+  const book=active?.book??data.book, rhythm=active?.rhythm??data.rhythm;
+  async function calculate(gender:'M'|'F'){
+    if(calculating)return;
+    setCalculating(true);setError(false);
+    try{
+      const t=tokParam(id,data.token || (location.pathname.startsWith('/report/')?new URLSearchParams(location.search).get('t'):null));
+      const response=await fetch('/api/report/get',{method:'POST',body:new URLSearchParams({id,t,gender})});
+      if(!response.ok) throw new Error();
+      const result=await response.json();
+      if(!result.book || !result.rhythm?.cycle) throw new Error();
+      setChosen({id,gender,book:result.book,rhythm:result.rhythm});
+    }catch{setError(true);}
+    finally{setCalculating(false);}
+  }
   const product=isCatKey(cat) ? CAT_INFO[cat].name : '사주 리포트';
   const {chapters,more}=bookOrder(data.sections,level,!!book);
-  const pdf={id,year:data.selYear,token:data.token};
+  const pdf={id,year:data.selYear,token:data.token,gender:active?.gender};
   const status=data.admin?'관리자 열람':justPaid?'결제 완료':'구매한 풀이';
   const label=(i:number)=>String(i+1).padStart(2,'0');
   return <main className="paid-book" id="main-content">
@@ -57,8 +77,16 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
       {book?.chapters.map((chapter,i)=><section className="bk-chapter" key={chapter.label}>
         <div className="bk-index">{label(i)}　{chapter.label}</div>
         <h2>{chapter.title}</h2>
+        {chapter.label==='대운과 재물의 시기' && !data.rhythm?.cycle && <div className="bk-gender no-print" role="group" aria-label="개인 대운 계산">
+          <b>대운을 보려면 성별을 선택하세요</b>
+          <p>지금 보는 풀이와 PDF에만 반영합니다. 추가 비용은 없어요.</p>
+          {(['M','F'] as const).map(g=><button type="button" key={g} aria-pressed={active?.gender===g} disabled={calculating} onClick={()=>calculate(g)}>{g==='M'?'남성':'여성'}</button>)}
+          <div role="status">{calculating?'대운을 계산하고 있어요.':error?'계산하지 못했어요. 잠시 후 다시 선택해 주세요.':active?'대운 풀이를 아래에 반영했습니다.':''}</div>
+        </div>}
         {chapter.paragraphs.map((line,j)=>line.startsWith('“') && line.endsWith('”')
           ? <blockquote key={j}>{line}</blockquote> : <p key={j}>{line}</p>)}
+        {chapter.years?.map(y=><section className="bk-year" key={y.title}><h3>{y.title}</h3>
+          {y.body.map((p,j)=><p key={j}>{p}</p>)}</section>)}
       </section>)}
       {chapters.map((s,i)=><section key={i} className="bk-chapter">
         <div className="bk-index">{label((book?.chapters.length??0)+i)}</div>
@@ -66,7 +94,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         <div className="bk-original" dangerouslySetInnerHTML={{__html:s.html}} />
       </section>)}
       {book && <section className="bk-closing">
-        <h2>다음 거래에서 기억할 한 가지</h2>
+        <h2>대표님 사주에 오래 남는 힘</h2>
         <p>{book.closing}</p>
       </section>}
       <div className="bk-save no-print">
@@ -82,7 +110,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         {chapters.some(s=>s.mk==='策') && <details><summary>운영 자금 계산하기</summary><CashRunway key={id}/></details>}
         {rhythm && <details><summary>대운과 연도별 사업운</summary><OwnerRhythm rhythm={rhythm} focus={data.focus?.id}/></details>}
         {!!wonguk?.length && <details><summary>내 사주 원국</summary><WonGuk p={wonguk}/></details>}
-        {more.length>0 && <details><summary>추가 사례와 명리 해설 전문</summary>
+        {more.length>0 && <details><summary>명리 해설과 거래 사례 더 읽기</summary>
           {more.map((s,i)=><section key={i} className="bk-chapter">
             <h2>{s.t}</h2>
             <div className="bk-original" dangerouslySetInnerHTML={{__html:s.html}}/>

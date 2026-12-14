@@ -5,10 +5,10 @@ export const CEO_ROLE_FOCUS = 'ceo-role';
 export const BID_CHECK = { id: 'bid-check', question: '이번 입찰에서 내가 놓치기 쉬운 건 뭘까?', mk: '擇' } as const;
 export const ENTRY_QUESTIONS = {
   'card-growth': { question: '앞으로 3년, 사람을 뽑거나 일을 늘리기 전에 무엇을 살필까요?', mk: '士' },
-  'card-contract': { question: '이번 계약에서 서명 전에 무엇을 확인하면 좋을까요?', mk: '決' },
-  'card-partner': { question: '동업할 때 어떤 일을 맡고 무엇을 나누면 좋을까요?', mk: '人' },
-  'card-money': { question: '내가 일한 만큼 돈을 남기려면 어디부터 살펴야 할까요?', mk: '財' },
-  'card-business': { question: '내 강점을 살릴 업종과 첫 시도는 무엇일까요?', mk: '方' },
+  'card-contract': { question: '어떤 계약이 내게 복이 되고 어떤 약속이 짐이 될까요?', mk: '決' },
+  'card-partner': { question: '혼자 할까요, 어떤 사람과 손잡을까요?', mk: '人' },
+  'card-money': { question: '돈이 들어오는 때와 내 손에 남는 때는 언제일까요?', mk: '財' },
+  'card-business': { question: '내가 사업으로 자리를 잡는다면 어떤 업종이 맞을까요?', mk: '方' },
   ceo: { question: '내가 대표가 된다면 어떤 스타일일까요?', mk: '方' },
   [CEO_ROLE_FOCUS]: { question: '내가 대표라면 어디까지 직접 맡아야 할까?', mk: '人' },
   bi: { question: '내 추진력은 언제 강점이 되고, 언제 무리가 될까요?', mk: '人' },

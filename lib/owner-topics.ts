@@ -3,10 +3,10 @@ import type { ENTRY_QUESTIONS } from './reading-focus';
 // 안내 페이지와 상품 선택 화면이 같은 장으로 이어지게 한다.
 type Topic = readonly [key: string, title: string, question: string, body: string];
 export const ownerTopics = [
-  ['business', '사업운', '내 기술을 직접 팔까, 가르칠까?', '같은 결과물을 보고 고객이 무엇을 물어보는지에 따라 첫 상품과 시험할 방법을 살펴봐요.'],
-  ['money', '금전운', '큰 주문을 받고도 왜 통장이 비었을까?', '매출이 생긴 날과 실제로 돈이 들어온 날 사이에 내가 먼저 부담한 비용을 짚어요.'],
-  ['contract', '계약운', '“검수 후 지급”이면 언제 받을 수 있을까?', '무엇을 완료로 볼지, 누가 확인할지, 거래처에 어떻게 물어볼지 사례로 읽어요.'],
-  ['partner', '동업운', '비용과 결정권도 반씩 나누면 될까?', '직접 맡을 일과 함께 결정할 일을 나누고 동업자에게 건넬 말을 찾아봐요.'],
+  ['business', '사업운', '내 이름으로 일해도 잘 맞을까?', '타고난 사업 기질과 내 강점이 잘 드러나는 업종을 살펴봐요.'],
+  ['money', '금전운', '나는 언제 돈이 모일까?', '재물이 나에게 들어오는 길과 재성이 찾아오는 해를 함께 읽어요.'],
+  ['contract', '계약운', '어떤 약속이 내게 복이 될까?', '신뢰가 기회가 될 때와 무거운 책임이 될 때를 짚어요.'],
+  ['partner', '동업운', '혼자 할까, 손잡고 갈까?', '내가 편하게 맡을 역할과 곁에서 부족한 점을 채워 줄 사람을 살펴봐요.'],
 ] as const satisfies readonly Topic[];
 
 export type OwnerTopicKey = typeof ownerTopics[number][0];
@@ -16,3 +16,5 @@ export function topicFocus(key: OwnerTopicKey) {
 export function topicHref(key: OwnerTopicKey) {
   return '/reading?cat=daepyo&q=' + topicFocus(key);
 }
+
+export const ownerContents = ['타고난 기질', '사업운', '금전운', '대운과 재물의 시기', '계약운', '동업운', '닮은 사업가', '올해부터 3년'] as const;

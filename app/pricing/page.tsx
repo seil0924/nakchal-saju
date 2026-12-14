@@ -32,7 +32,7 @@ const PRODUCTS = [
   { name:CAT_INFO.annual.name,price:CAT_INFO.annual.price,href:'/product/annual',desc:'대표 사주의 월별 질문에 분기별 운영 계획과 중단 기준을 추가합니다. 월별 질문은 중복됩니다.'},
   { name:CAT_INFO.strategy.name,price:CAT_INFO.strategy.price,href:'/product/strategy',desc:'대표 사주, 동업자 심층 궁합, 연간 사업운 분석에 90일 실행안과 자금 계산표를 더합니다. 동업자 필수 · 기존 구매 차감 없음.'},
   { name: '투찰 택일 사주', price: CAT_INFO.sajeong.price, href: '/product/taekil', desc: '무료 7일에 나머지 23일을 더한 30일 전체 명리 흐름, 길일 날짜와 길일별 시진(시간대).' },
-  { name: '대표 사주', price: CAT_INFO.daepyo.price, href: '/product/daepyo', desc: '사업운·금전운·계약운·동업운과 3년 확장 풀이. 열두 달 사업 수첩과 견적 계산표를 포함합니다.' },
+  { name: '대표 사주', price: CAT_INFO.daepyo.price, href: '/product/daepyo', desc: '사업운·금전운·계약운·동업운부터 닮은 사업가와 3년 흐름까지 여덟 장의 풀이와 PDF를 제공합니다.' },
   { name: '발주처 사주', price: CAT_INFO.balju.price, href: '/reading?cat=balju', desc: '선택한 발주처 한 곳과의 관계, 거래 시나리오와 연도별 풀이. 패스 보유자는 포함 여부를 먼저 확인하세요.' },
   { name: '발주처 프리미엄 패스', price: PRICE_BALJU_PASS, href: '/balju', desc: '발주처 기본 점수·기관 특성은 무료. 패스를 구매하면 모든 발주처의 상세 풀이(삼계·시나리오·주의신호·연도별 흐름)를 열람할 수 있습니다.' },
   { name: '협정·궁합 사주', price: CAT_INFO.gunghap.price, href: '/product/gunghap', desc: '동업·협정 상대와의 성향, 지분·역할·결정권을 나눌 때 참고할 풀이.' },

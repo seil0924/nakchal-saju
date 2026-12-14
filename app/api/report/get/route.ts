@@ -9,3 +9,18 @@ export async function GET(req:Request) {
   if(result.status!==200) return NextResponse.json({error:'not_found'},{status:result.status});
   return NextResponse.json(result.data,{headers:{'Cache-Control':'private, no-store'}});
 }
+
+// 결제 때 생략한 성별로 대운을 다시 계산한다. 구매한 원본과 DB는 그대로 둔다.
+export async function POST(req:Request) {
+  const headers={'Cache-Control':'private, no-store'};
+  if(req.headers.get('sec-fetch-site')==='cross-site')return new Response(null,{status:403,headers});
+  const form=await req.formData().catch(()=>null);
+  const id=form?.get('id'),t=form?.get('t'),gender=form?.get('gender');
+  if(typeof id!=='string'||!id||id.length>128||typeof t!=='string'||(gender!=='M'&&gender!=='F'))
+    return new Response(null,{status:400,headers});
+  const result=await reportDocument(id,t,undefined,'paid',gender);
+  if(result.status!==200)return new Response(null,{status:result.status,headers});
+  const {book,rhythm}=result.data;
+  if(!book||!rhythm)return new Response(null,{status:400,headers});
+  return NextResponse.json({book,rhythm},{headers});
+}

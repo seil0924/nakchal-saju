@@ -58,10 +58,10 @@ const LEVEL = { twin: '닮은 사주', near: '가까운 사주', none: '결이 �
 // 투찰 화면(/today)과 같은 계산, 같은 말(lib/ilgan TONE_LABEL).
 const TODAY: Record<Tone, string> = { go: '넣기 편한 날', mid: '보통인 날', hold: '미루는 편이 나은 날' };
 const subjects = [
-  { title: '사업운', focus: 'card-business', next: '내 강점에 맞는 업종과 첫 상품' },
-  { title: '금전운', focus: 'card-money', next: '다음 견적에 넣을 숨은 비용' },
-  { title: '계약운', focus: 'card-contract', next: '거래처에 건넬 질문과 정산 예시' },
-  { title: '동업운', focus: 'card-partner', next: '역할과 비용을 나누는 대화 예시' },
+  { title: '사업운', focus: 'card-business', next: '내 이름으로 자리 잡을 업종' },
+  { title: '금전운', focus: 'card-money', next: '재물이 들어오는 해와 내 몫' },
+  { title: '계약운', focus: 'card-contract', next: '내게 복이 되는 계약' },
+  { title: '동업운', focus: 'card-partner', next: '내 곁에 둘 사람' },
 ] as const;
 const steps = (total: number) => ['사주를 세우는 중', '오늘과 이번 달 흐름을 보는 중', `거장 ${total}인과 견주는 중`];
 const weekLine = (w: Card['week']) => !w ? '' : w.tone === 'hold' ? '앞으로 7일 평일은 모두 무거운 편입니다.'
@@ -225,12 +225,12 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   const boss = who === 'boss';
   const birthLabel = boss ? '대표님 생년월일' : '내 생년월일';
 
-  const current = res && [
+  const current = res && (res.examples[subjects[topic].focus].fortune ?? [
     { ...res.insights.topics[0], detail: res.insights.topics[2].body + ' 먼저 살펴볼 분야는 ‘' + res.boss.fit + '’입니다.' },
     { ...res.insights.topics[1], detail: res.insights.topics[1].basis },
     { ...res.contract, detail: res.contract.tip },
     { ...res.partner, detail: res.partner.tip },
-  ][topic];
+  ][topic]);
   function openForm() {
     ++request.current;
     setBusy(false); setErr(''); setExampleError(''); entry.current?.showModal();
@@ -420,7 +420,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 </div>
                 <div className="tiger-flower">✿　{sample ? '예시' : '무료 기본 풀이'}</div>
                 <div aria-live="polite"><h3 key={topic}>{current.question}</h3><p>{current.body}</p></div>
-                <h4>✿　내 일에 적용하면</h4>
+                <h4>✿　내 사주를 들여다보면</h4>
                 <p>{current.detail}</p>
                 <div hidden={!expanded} id={birthId + '-detail'}>
                   <h4>✿　타고난 사주 구성</h4>

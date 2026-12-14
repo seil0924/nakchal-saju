@@ -56,3 +56,10 @@ html body .paid-book .bk-original .interpretation-card{display:block;padding:0;b
 .paid-book .bk-extra.app{min-height:0;background:transparent;overflow:visible}
 .paid-book .bk-extra :is(.qp-inputs,.runway) input{min-width:0;max-width:100%;box-sizing:border-box}
 .bk-save .bk-calendar{border:0;background:transparent;color:#183b65;min-height:46px;text-decoration:underline;cursor:pointer;font-size:16px}
+.paid-book .bk-year{padding-top:20px;margin-top:24px;border-top:1px solid var(--bk-line)}
+.paid-book .bk-year h3{font-size:21px;color:#174977;margin:0 0 12px}
+.paid-book .bk-year p{font-size:18px;margin:0 0 16px;line-height:1.85}
+.bk-gender{margin:0 0 24px;padding:18px;background:#f3f6fb;border-radius:12px;font-size:17px}
+.bk-gender p,.bk-gender [role=status]{color:#455b73;font-size:16px;margin:4px 0 10px}
+.bk-gender button{min-width:85px;min-height:48px;border-radius:8px;border:1px solid #395b80;color:#183b65;background:white;margin-right:10px;font:inherit;cursor:pointer}
+.bk-gender button[aria-pressed=true]{color:white;background:#183b65}

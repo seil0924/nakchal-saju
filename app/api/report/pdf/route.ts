@@ -15,7 +15,7 @@ export async function POST(req:Request){
   const id=form?.get('id'), t=form?.get('t');
   if(!form || typeof id!=='string' || !id || id.length>128 || typeof t!=='string')return unavailable(400);
   try {
-    const result=await reportDocument(id,t,Number(form.get('year'))||undefined,form.get('edition')==='free'?'free':'paid');
+    const result=await reportDocument(id,t,Number(form.get('year'))||undefined,form.get('edition')==='free'?'free':'paid',form.get('gender'));
     if(result.status!==200)return unavailable(result.status);
     const bytes=await reportPdf(result.data);
     const mode=form.get('mode')==='inline'?'inline':'attachment';

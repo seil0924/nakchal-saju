@@ -9,8 +9,8 @@ import './reading-offer.css';
 
 const offers = {
   owner: {
-    cat: 'daepyo', title: '내 강점을 어떤 상품으로 팔면 좋을까요?',
-    points: ['내 사주에 맞는 업종과 첫 상품 예시', '일한 만큼 남기는 견적 계산과 계약 조건', '동업할 때 나눌 일과 12개월 사업 수첩'],
+    cat: 'daepyo', title: '내가 사업으로 자리 잡을 시기는 언제일까요?',
+    points: ['내 기질에 맞는 업종과 닮은 사업가', '돈이 움직이는 해와 3년의 사업 흐름', '계약과 동업에서 주의할 인연, 전체 풀이 PDF'],
   },
   annual: {
     cat: 'annual', title: '사업을 넓힐 때와 지출을 줄일 때를 어떻게 가릴까요?',
@@ -44,7 +44,7 @@ export default function ReadingOffer({kind, focus, input, partner, title, more, 
     <div className="ro-end">여기까지 무료 풀이입니다</div>
     <div className="ro-box">
       <div className="ro-price"><span>유료 · {product.name}</span><strong>{price} · 1회</strong></div>
-      <h2>{title || (focus==='card-money'?'추가 작업까지 제값을 받으려면 견적을 어떻게 잡을까요?':offer.title)}</h2>
+      <h2>{title || (focus==='card-money'?'내게 재물운이 들어오는 해는 언제일까요?':offer.title)}</h2>
       <ul>{offer.points.map(p=><li key={p}>{p}</li>)}</ul>
       {kind==='annual' && <p>다음 절기월에 다시 열면 분석 기간도 한 달 이동해요. 2027년 1~12월 기본 운세는 계속 무료입니다.</p>}
       {kind==='pair' && <p>동업에 관한 풀이입니다. 상대가 유료 풀이에 생년월일을 쓰는 데 동의한 경우에만 주문해 주세요.</p>}
