@@ -4,7 +4,11 @@ import {bookOrder} from '../book-order';
 import {reportDocument} from '../report-document';
 import {paragraphs} from '../report-pdf';
 import {POST as calculate} from '@/app/api/report/get/route';
-import {POST} from '@/app/api/report/pdf/route';
+import {POST} from '@/app/api/report/pdf-data/route';
+import {reportPdf} from '../report-pdf';
+import PDFDocument from 'pdfkit';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {entitlement} from '../entitle';
 import {getReport} from '../store';
 import {ENTRY_QUESTIONS} from '../reading-focus';
@@ -81,7 +85,7 @@ describe('구매한 대표 사주',()=>{
   });
 });
 
-const request=(fields:Record<string,string>,headers?:Record<string,string>)=>POST(new Request('https://example.com/api/report/pdf',{method:'POST',headers,body:new URLSearchParams(fields)}));
+const request=(fields:Record<string,string>,headers?:Record<string,string>)=>POST(new Request('https://example.com/api/report/pdf-data',{method:'POST',headers,body:new URLSearchParams(fields)}));
 describe('PDF 파일과 열람 권한',()=>{
   it('다른 사이트와 소유권 없는 요청, 미결제 요청을 거부한다',async()=>{
     const valid={id:'sample',t:'access'};
@@ -96,13 +100,15 @@ describe('PDF 파일과 열람 권한',()=>{
     expect(free.data?.book).toBeUndefined();
     expect(free.data?.level).toBe(0);
   });
-  it('구매자에게 실제 한글 PDF를 내려주고 파일을 캐시하지 않는다',async()=>{
+  it('구매자에게 내용을 내주고 그 내용으로 실제 한글 PDF를 만든다',async()=>{
     const response=await request({id:'sample',t:'access',edition:'paid'});
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toContain('no-store');
-    expect(response.headers.get('content-type')).toBe('application/pdf');
-    expect(response.headers.get('content-disposition')).toMatch(/^attachment;.*\.pdf/);
-    const data=Buffer.from(await response.arrayBuffer());
+    // 브라우저가 하는 일과 같다: 내용 + pdfkit + 글꼴·로고
+    const bytes=await reportPdf(await response.json(),{PDFDocument,
+      font:readFileSync(join(process.cwd(),'public/fonts/report-kr.ttf')),
+      tiger:readFileSync(join(process.cwd(),'public/brand/pwa-192.png'))});
+    const data=Buffer.from(bytes);
     expect(data.subarray(0,5).toString()).toBe('%PDF-');
     expect(data.subarray(-15).toString()).toContain('%%EOF');
   },15000);
