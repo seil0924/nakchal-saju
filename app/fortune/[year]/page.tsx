@@ -4,6 +4,8 @@ import '../fortune.css';
 // 계산은 /saeobunse/2027(사업운)과 같고 문장이 다르다. 해마다 FORTUNE_YEARS 에 한 해씩 더한다. 지난 해 주소는 그대로 둔다.
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
+import {newYear2027} from '@/lib/new-year-2027';
 import { notFound } from 'next/navigation';
 import SiteTop from '@/app/_components/SiteTop';
 import { ogCard, ogCardUrl } from '@/lib/og';
@@ -25,7 +27,7 @@ export function generateMetadata({ params }: { params: { year: string } }): Meta
   if (!FORTUNE_YEARS.includes(year)) return { title: '신년운세' };
   const y = yearRead(0, year);
   const t = `${year}년 ${y.ganjiKo}년 신년운세`;
-  const d = `${year}년 ${y.ganjiKo}년(${y.name})이 내 일간에게 어떤 해인지, 한 해의 주제와 열두 달의 흐름을 일간 열 가지로 적었습니다. 생년월일을 넣으면 내 일간을 찾아 바로 보여 드립니다. 가입 없이 무료입니다.`;
+  const d = `${year}년 ${y.ganjiKo}년(${y.name})이 내 일간에게 어떤 해인지, 2026년과 달라지는 사업운과 금전운, 계약에서 주의할 점을 알아보세요. 내 생년월일로 1~12월을 무료로 풀어 드립니다.`;
   const card = { seal: y.ganji[0], k: `${year} 신년운세`, t: `${year}년 ${y.ganjiKo}년\n신년운세`, s: '한 해의 주제와 열두 달 · 무료' };
   return {
     title: { absolute: `${t}: 일간별 한 해와 열두 달 | 낙찰사주` }, description: d,
@@ -58,12 +60,23 @@ export default function FortuneYear({ params }: { params: { year: string } }) {
     <div className="app il-app ft-app">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <SiteTop />
-      <header className="il-hero" data-glyph="年">
-        <p className="il-eye">{y0.start} 입춘부터 · {y0.name}</p>
-        <h1>{year}년 {y0.ganjiKo}년 신년운세</h1>
-        <p className="il-lead">같은 해도 일간에 따라 다르게 읽습니다. 한 해의 주제와 열두 달의 흐름을 일간 열 가지로 적었습니다.</p>
+      <header className="ny-hero">
+        <div className="ny-top">
+          <div><p className="il-eye">붉은 양의 해 · 정미년</p><h1>{year}년 신년운세</h1></div>
+          <Image src="/tiger/growth.webp" width={130} height={95} priority alt="" />
+        </div>
+        <h2>작년에 만난 손님, 올해는 왜 다시 올까요?</h2>
+        <p>2026년 병오년의 불을 멀리까지 비추는 해에 비유한다면, 2027년 정미년의 불은 한 가지 일에 오래 집중하는 등불에 가까워요. 그 아래에는 여름의 열기를 머금은 흙이 있습니다.</p>
+        <p>지난해 새 거래처를 넓혔다면 올해는 그중 누가 다시 주문할지 살펴보세요. 첫 납품 뒤 한 달쯤 지나 사용법을 알려 주거나 점검을 제안하는 일이 두 번째 매출로 이어질 수 있어요.</p>
+        <a className="ny-jump" href="#my-fortune">내 생년월일로 월별 운세 무료로 보기 ↓</a>
+        <dl className="ny-seasons">
+          <div><dt>1~4월 · 사업운</dt><dd>1월은 아직 병오년입니다. 미룬 주문을 마치고 2월 4일 입춘부터 봄까지는 단골이 자주 부탁한 일을 새 상품으로 시험해 보세요.</dd></div>
+          <div><dt>5~7월 · 계약과 동업</dt><dd>여름에는 불기운이 강해져 일을 빨리 벌이기 쉬워요. 특히 해와 달이 모두 정미인 7월에는 함께 일할 사람과 비용을 나눌 기준부터 맞춰 보세요.</dd></div>
+          <div><dt>8~10월 · 금전운</dt><dd>가을은 결실을 가리는 때예요. 가장 많이 팔린 품목이 재료비와 인건비를 빼고도 제일 많이 남았는지 살펴보세요.</dd></div>
+          <div><dt>11~12월 · 재계약</dt><dd>겨울은 이어 갈 인연을 고르는 때예요. 연말에 다시 연락할 곳과 내년부터 단가를 바꿀 곳을 나눠 두세요.</dd></div>
+        </dl>
       </header>
-      <section className="il-sec" aria-label="내 생년월일로 보기">
+      <section id="my-fortune" className="il-sec" aria-label="내 생년월일로 보기">
         <FortuneMine mode="year" year={year} today={kstYmd()} />
       </section>
       <section className="il-sec" aria-labelledby="ft-years-h">
@@ -75,16 +88,10 @@ export default function FortuneYear({ params }: { params: { year: string } }) {
           {rows.map(({ x, y }) => (
             <article className="ft-year" id={x.slug} key={x.slug} aria-labelledby={'ft-y-' + x.idx}>
               <h3 id={'ft-y-' + x.idx}>{x.ko}{x.el} {x.hanja} 일간 · {x.image} · {y.stemStar}의 해</h3>
-              <p className="ft-big">{y.head}</p>
-              <p>{y.body}</p>
-              <p className="ft-line">{y.branchLine}</p>
-              <p className="ft-ask"><b>스스로 물어볼 것</b>{y.ask}</p>
-              <details>
-                <summary>{x.ko}{x.el} 일간의 열두 달 보기</summary>
-                <ol className="ft-months">
-                  {y.months.map(m => <li key={m.from}><span>{m.from}부터<small>{m.ganjiKo}월 · {m.star}</small></span><b>{m.head}</b></li>)}
-                </ol>
-              </details>
+              <p className="ft-big">{newYear2027[x.idx].title}</p>
+              <p>{newYear2027[x.idx].work}</p>
+              <p className="ft-line">{newYear2027[x.idx].money}</p>
+              <p>{newYear2027[x.idx].contract}</p>
             </article>
           ))}
         </div>

@@ -9,7 +9,7 @@ export function usePurchaseNotice(visible:boolean, id:'purchase-success'|'purcha
     const frame=requestAnimationFrame(()=>{
       const notice=document.getElementById(id);
       notice?.focus({preventScroll:true});
-      notice?.scrollIntoView({block:'start',behavior:'instant'});
+      (notice?.closest('.paid-book') ?? notice)?.scrollIntoView({block:'start',behavior:'instant'});
     });
     return ()=>cancelAnimationFrame(frame);
   },[visible,id]);

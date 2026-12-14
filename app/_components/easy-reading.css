@@ -72,3 +72,8 @@
 .simple-paid summary::-webkit-details-marker {display:none}
 .simple-paid summary:after {content:"＋";font-size:var(--krds-mobile-font-size-heading-medium)}
 .simple-paid details[open] summary:after {content:"−"}
+
+.bc .bc-free-more {max-width:690px;margin:auto;padding:0 var(--krds-padding-4)}
+:is(.bc,.twins,.tw) .simple-taste {padding:18px;margin-bottom:16px;color:var(--tiger-ink);background:#f4f7fb;border-radius:14px;font-size:var(--krds-pc-font-size-body-medium);line-height:1.7}
+:is(.bc,.twins,.tw) .simple-taste b {color:var(--tiger-blue)}
+:is(.bc,.twins,.tw) .simple-taste p {margin:8px 0 0}

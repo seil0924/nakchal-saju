@@ -92,3 +92,25 @@
 .ft-areas dt { font-weight: var(--krds-font-weight-bold); color: var(--krds-color-light-gray-95); }
 .ft-areas dd { margin: 0; color: var(--krds-color-light-gray-80); }
 .zd-sky { color: var(--krds-color-light-gray-80); }
+
+.ft-app .ny-hero {padding:clamp(18px,4vw,32px);font-size:17px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.ft-app .ny-jump {display:block;padding:10px 0;color:var(--il-blue-d);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.ny-top {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ny-top img {width:29%;height:auto;max-width:145px;border-radius:14px}
+.ny-top h1 {font-size:clamp(23px,5.8vw,34px);margin-bottom:0}
+.ny-hero h2 {font-size:clamp(20px,4.5vw,24px);margin:18px 0 8px;color:var(--tiger-blue,#183c68);line-height:1.45}
+.ny-hero>p {margin:0 0 12px}
+.ny-seasons,.ny-months {display:grid;margin:20px 0 0;gap:0 24px}
+.ny-seasons div,.ny-months li {border-top:1px solid var(--il-line);padding:14px 0}
+.ny-seasons dt,.ny-months span {font-weight:700;color:var(--il-blue-d)}
+.ny-seasons dd {margin:4px 0 0}
+.ny-months li {word-break:keep-all;font-size:17px;line-height:1.7}
+.ny-months h3 {font-size:20px;margin:4px 0}
+.ft-mine .ft-h,.ft-app #my-week,.ft-app .ft-year,.ft-app #my-fortune {scroll-margin-top:92px}
+.ft-mine .reading-text h2 {margin:8px 0 12px}
+.ft-app .ft-year h3 {font-size:16px}
+@media(min-width:800px){.ny-seasons,.ny-months {grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ft-app .zd-list li:target {grid-column:1/-1;scroll-margin-top:100px}
+.zd-list .reading-offer .ro-box li {display:list-item;list-style:disc;padding:0;border:0;background:none}
+.zd-list>li:target {padding:14px}
+.zd-list .reading-offer .ro-box {padding:14px}

@@ -82,7 +82,7 @@ export function businessPlan(key:DeepKey,chart:Chart,rhythm:OwnerCycle,partner:s
   if(key!=='duo'){
     const months=decisionMonths(chart,today);
     add('年序','이번 한 해의 출발점',block(current.year+'년 '+current.name+' · '+current.title,
-      owner.timing,owner.month,'이번 분석은 '+months[0].from+'부터 '+months[11].to+'까지입니다. 조회한 절기월부터 세 달씩 나눴습니다. 한국 정오의 월주로 날짜를 구분하며 다음 절기월에 다시 열면 시작일도 한 달 이동합니다.'));
+      owner.timing,owner.month,'이번 분석은 '+months[0].from+'부터 '+months[11].to+'까지입니다. 조회한 절기월부터 세 달씩 나눴습니다. 한국에서 절기가 드는 날부터 계산하며 다음 절기월에 다시 열면 시작일도 한 달 이동합니다.'));
     quarters.forEach(([label,action,stop],i)=>{
       const group=months.slice(i*3,i*3+3);
       const heading=(i+1)+'구간 · '+label;

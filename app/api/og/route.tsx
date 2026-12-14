@@ -6,8 +6,8 @@ export const runtime = 'nodejs';
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
   const seal = shortLine(p.get('seal') || '福', 3);
-  const kicker = shortLine(p.get('k') || '대표와 회사의 사주', 26);
-  const title = (p.get('t') || '사장님,\n오늘 운 어때요?').replace(/<br\/?>/g, '\n');
+  const kicker = shortLine(p.get('k') || '사장님의 사업 운세', 26);
+  const title = (p.get('t') || '사장님,\n올해 사업은 어떨까요?').replace(/<br\/?>/g, '\n');
   const lines = title.split('\n').filter(Boolean).slice(0, 2).map(line => shortLine(line, 30));
   const sub = shortLine(p.get('s') || '사업운 · 금전운 · 계약운 · 동업운 무료 풀이', 38);
   const { fonts, tiger } = await shareArt();

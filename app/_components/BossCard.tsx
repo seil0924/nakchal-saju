@@ -16,7 +16,7 @@ import { GAN, ZHI } from '@/lib/manse-core';
 import { GAN_KO, ZHI_KO } from '@/lib/siksin';
 import { kstYmd } from '@/lib/kst';
 import { sset } from '@/lib/scope';
-import { shareLink } from '@/lib/share-client';
+import InviteShare from './InviteShare';
 import { EL_HEX } from '@/lib/preview';
 import { gaEvent } from '@/lib/ga';
 import { CAT_INFO } from '@/lib/report-categories';
@@ -58,10 +58,10 @@ const LEVEL = { twin: '닮은 사주', near: '가까운 사주', none: '결이 �
 // 투찰 화면(/today)과 같은 계산, 같은 말(lib/ilgan TONE_LABEL).
 const TODAY: Record<Tone, string> = { go: '넣기 편한 날', mid: '보통인 날', hold: '미루는 편이 나은 날' };
 const subjects = [
-  { title: '사업운', focus: 'card-business', next: '내 강점에 맞는 업종과 첫 상품' },
-  { title: '금전운', focus: 'card-money', next: '다음 견적에 넣을 숨은 비용' },
-  { title: '계약운', focus: 'card-contract', next: '거래처에 건넬 질문과 정산 예시' },
-  { title: '동업운', focus: 'card-partner', next: '역할과 비용을 나누는 대화 예시' },
+  { title: '사업운', focus: 'card-business', next: '내 이름으로 자리 잡을 업종' },
+  { title: '금전운', focus: 'card-money', next: '재물이 들어오는 해와 내 몫' },
+  { title: '계약운', focus: 'card-contract', next: '내게 복이 되는 계약' },
+  { title: '동업운', focus: 'card-partner', next: '내 곁에 둘 사람' },
 ] as const;
 const steps = (total: number) => ['사주를 세우는 중', '오늘과 이번 달 흐름을 보는 중', `거장 ${total}인과 견주는 중`];
 const weekLine = (w: Card['week']) => !w ? '' : w.tone === 'hold' ? '앞으로 7일 평일은 모두 무거운 편입니다.'
@@ -225,12 +225,12 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   const boss = who === 'boss';
   const birthLabel = boss ? '대표님 생년월일' : '내 생년월일';
 
-  const current = res && [
+  const current = res && (res.examples[subjects[topic].focus].fortune ?? [
     { ...res.insights.topics[0], detail: res.insights.topics[2].body + ' 먼저 살펴볼 분야는 ‘' + res.boss.fit + '’입니다.' },
     { ...res.insights.topics[1], detail: res.insights.topics[1].basis },
     { ...res.contract, detail: res.contract.tip },
     { ...res.partner, detail: res.partner.tip },
-  ][topic];
+  ][topic]);
   function openForm() {
     ++request.current;
     setBusy(false); setErr(''); setExampleError(''); entry.current?.showModal();
@@ -274,17 +274,6 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
     setErr('');
   }
 
-  async function share() {
-    if (!res) return;
-    await shareLink({
-      title: boss ? '낙찰사주 · 우리 대표님 사주' : '낙찰사주 · 나의 사주',
-      text: boss
-        ? `[낙찰사주] 대표님 생년월일로 뽑아 봤습니다. 오늘은 ${TODAY[res.today.tone]}, 대표 유형은 ${res.boss.name}로 나옵니다.`
-        : `[낙찰사주] 제 대표 유형은 ${res.boss.name}, 거장 ${total}인 중에서는 ${res.twin.name} 쪽과 닮았다고 합니다. 대표님도 생년월일로 뽑아 보세요.`,
-      url: `${location.origin}/`,
-    });
-    gaEvent('card_share', { place, who });
-  }
   async function save() {
     if (!res) return;
     const blob = await drawCard(res, total, who); if (!blob) return;
@@ -410,6 +399,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 <h2>{res.boss.name}</h2>
                 <img src="/tiger/result.webp" width="382" height="177" alt="" />
                 <p className="easy-verdict">{res.boss.one}</p>
+                {!sample && <InviteShare compact place="home" invite={res.twin} other={boss}/>}
 
               </div>
             </div>
@@ -420,9 +410,9 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 </div>
                 <div className="tiger-flower">✿　{sample ? '예시' : '무료 기본 풀이'}</div>
                 <div aria-live="polite"><h3 key={topic}>{current.question}</h3><p>{current.body}</p></div>
+                <h4>✿　내 사주를 들여다보면</h4>
+                <p>{current.detail}</p>
                 <div hidden={!expanded} id={birthId + '-detail'}>
-                  <h4>✿　조금 더 들여다보면</h4>
-                  <p>{current.detail}</p>
                   <h4>✿　타고난 사주 구성</h4>
                   <Pillars values={res.insights.pillars} />
                 <div className="tiger-elements" role="group" aria-label="오행 분포">
@@ -439,16 +429,28 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 </div>
               </div>
               <div className="tiger-actions">
-                <button className={expanded ? "tiger-link tiger-fold" : "tiger-go"} type="button" aria-expanded={expanded} aria-controls={birthId + '-detail'} onClick={() => {
+                <button className={expanded?"tiger-link tiger-fold":"tiger-link tiger-basis"} type="button" aria-expanded={expanded} aria-controls={birthId + '-detail'} onClick={() => {
                   setExpanded(!expanded);
                   requestAnimationFrame(() => {
                     const detail = document.getElementById(birthId + '-detail');
                     (expanded ? detail?.closest('.tiger-panel') : detail)?.scrollIntoView({block:expanded ? 'start' : 'nearest'});
                   });
-                }}>{expanded ? '기본 풀이 접기 ↑' : `왜 이렇게 풀이했나요? ↓`}</button>
-                {!sample && !embed && <button type="button" className="tiger-link" onClick={() => editResult(false)}>입력 정보 수정</button>}
-                <button type="button" className="tiger-link" onClick={restart}>{sample ? '내 생년월일로 보기' : '다른 생일로 보기'}</button>
+                }}>{expanded ? '사주표 접기 ↑' : '사주표와 풀이 근거 보기 · 무료 ↓'}</button>
+                {sample && <button type="button" className="tiger-link" onClick={restart}>내 생년월일로 보기</button>}
               </div>
+            </div>
+          </div>
+          {!sample && <HomePurchase key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
+            input={submitted} journey={journey} boss={boss} focusId={subjects[topic].focus}
+            preview={res.examples[subjects[topic].focus]}
+            onEdit={embed ? undefined : ()=>editResult(false)}
+            onReturn={()=>{out.current?.focus({preventScroll:true});out.current?.scrollIntoView({block:'start'});}}/>}
+          {!sample && <div className="tiger-actions">
+                {!embed && <button type="button" className="tiger-link" onClick={() => editResult(false)}>입력 정보 수정</button>}
+                <button type="button" className="tiger-link" onClick={restart}>다른 생일로 보기</button>
+          </div>}
+          <h2 className="easy-more">더 볼 수 있는 무료 운세</h2>
+          <div className="bc-free-more">
               <div className="easy-today">
                   <h3>오늘 살펴볼 네 가지</h3>
                   <ul>{subjects.map((x,i)=><li key={x.focus}><b>{x.title}</b><span>{res.brief[0].actions[i]}</span></li>)}</ul>
@@ -460,20 +462,11 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                   <a href={`#${birthId}-match`}>닮은 사업가</a>
                   <a href={`#${birthId}-flow`}>주간 운세</a>
                 </div>
-                <a href={`#${birthId}-offer`}>유료 대표 사주 안내 · {CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원 ↓</a>
               </nav>}
-            </div>
           </div>
           {!sample && <div className="bc-acts">
-            <button type="button" onClick={share}>{boss ? '대표님께 보내기' : '카카오톡 등으로 공유'}</button>
-            <button type="button" onClick={save}>이미지로 저장</button>
+            <InviteShare place="home" invite={res.twin} other={boss} save={save}/>
           </div>}
-          {!sample && <HomePurchase key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
-            input={submitted} journey={journey} boss={boss} focusId={subjects[topic].focus}
-            preview={res.examples[subjects[topic].focus]}
-            onEdit={embed ? undefined : ()=>editResult(false)}
-            onReturn={()=>{out.current?.focus({preventScroll:true});out.current?.scrollIntoView({block:'start'});}}/>}
-          <h2 className="easy-more">더 볼 수 있는 무료 운세</h2>
           <div id={birthId + '-cycles'}>
             <OwnerRhythm key={resultId} rhythm={res.rhythm} topic={topic}
               onEdit={!sample && !embed ? () => editResult(false) : undefined}

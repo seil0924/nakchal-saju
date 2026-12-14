@@ -6,7 +6,7 @@ import { GAN_KO, ZHI_KO, type Star } from './siksin';
 import { HIDDEN_STEMS } from './saju-interpretation';
 import { GAN, ZHI } from './manse-core';
 
-// 회계월이 아닌 절기월. 홈의 monthNow와 같은 한국 정오 기준을 쓴다.
+// 회계월이 아닌 절기월. 홈의 monthNow와 같은 한국 절입일 기준을 쓴다.
 // 천문 계산 결과만 보관한다. 명식이나 조회 정보는 캐시에 넣지 않는다.
 let cache: { year: number; spans: ReturnType<typeof monthsOf> } | undefined;
 function spansFor(year:number) {

@@ -43,7 +43,13 @@ ${(c.tags || []).map(t => `      <category>${esc(t)}</category>`).join('\n')}
   <channel>
     <title>낙찰사주 칼럼</title>
     <link>${BASE}/column</link>
-    <description>입찰·수주 대표를 위한 입찰 실무와 회사 사주 칼럼</description>
+    <description>사장님을 위한 사업운·금전운·계약운과 입찰 실무 칼럼</description>
+    <image>
+      <url>${BASE}/brand/pwa-192.png</url>
+      <title>낙찰사주 칼럼</title>
+      <link>${BASE}/column</link>
+      <width>96</width><height>96</height>
+    </image>
     <language>ko</language>
     <atom:link href="${BASE}/rss.xml" rel="self" type="application/rss+xml" />
 ${cols[0] ? `    <lastBuildDate>${rfc822(cols[0].date)}</lastBuildDate>\n` : ''}${items}

@@ -2,15 +2,15 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: '낙찰사주: 대표와 회사의 사주',
+    name: '낙찰사주 | 사장님을 위한 사업 운세',
     short_name: '낙찰사주',
     description: '복호랑이와 함께 보는 사업운, 금전운, 계약운과 동업운.',
     start_url: '/?utm_source=pwa',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#fff7e3',
-    theme_color: '#ffdf76',
+    background_color: '#ffffff',
+    theme_color: '#ffffff',
     lang: 'ko',
     categories: ['business', 'productivity', 'lifestyle'],
     icons: [

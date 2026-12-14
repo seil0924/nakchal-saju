@@ -3,6 +3,7 @@ export const BRAND = {
   name: '낙찰사주',
   url: 'https://nakchalsaju.com',
   blog: 'https://blog.naver.com/nakchalsaju',
-  title: '낙찰사주 | 대표의 사업운·금전운·계약운 무료 풀이',
-  description: '낙찰사주는 자영업자와 기업 대표, 예비 창업자를 위한 사주명리 서비스입니다. 생년월일로 사업운·금전운·계약운·동업운과 닮은 사업가를 무료로 보고, 대표·회사 사주, 궁합, 택일의 상세 풀이를 선택할 수 있습니다. 사정률이나 낙찰 확률을 예측하지 않습니다.',
+  logo: 'https://nakchalsaju.com/brand/pwa-512.png',
+  title: '낙찰사주 | 사업운·금전운·계약운 무료 풀이',
+  description: '사장님, 올해 사업은 어떨까요? 복호랑이가 생년월일로 사업운·금전운·계약운·동업운을 풀어드립니다. 네 가지 기본 풀이와 닮은 사업가 3명 찾기는 무료입니다. 상세 사주는 원할 때만 구매하세요.',
 };

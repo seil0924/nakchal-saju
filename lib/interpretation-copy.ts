@@ -1,4 +1,5 @@
 import 'server-only';
+import {freeFortune} from './owner-fortune';
 import { judgeSajang } from './sajang';
 import { contracts, firstOffers, annualExample, cardScene, ownerGuide, moneyBasis, monthScenes, ownerScenes } from './owner-reading';
 import { GAN_KO, ZHI_KO } from './siksin';
@@ -15,7 +16,8 @@ export function cardPaidPreview(c: Chart, id?: string): PaidPreview | null {
   const scene = cardScene(a, judgeSajang(c).type.group);
   const guide = ownerGuide[scene.group];
   const reason = `${scene.group} ${a.counts[GROUPS.indexOf(scene.group)]}자리 · 월지 본기 ${a.monthStar} · ${a.hourKnown ? '시주 포함' : '시주 제외'}`;
-  const base = { cat: 'daepyo' as const, reason };
+  const fortune=freeFortune(c)[['card-business','card-money','card-contract','card-partner'].indexOf(id)];
+  const base = { cat: 'daepyo' as const, reason, fortune };
   if (id === 'card-contract') {
     const deal = contracts[scene.group];
     return {
@@ -58,7 +60,7 @@ export function representativePaidPreview(c: Chart): PaidPreview {
     reason: `${t.evidence}${a.hourKnown ? '' : ' · 생시 미상으로 시주 제외'}`,
     excerptTitle: t.title,
     excerpt: t.body, // 決 장의 동일 단락. 적용 방법과 나머지 장은 결제 후 전송한다.
-    next: ['내 금액과 시간으로 바꿔 보는 견적 계산표', '금전운 · ' + ownerScenes(a)[0].money, '사업운 · 내 강점에 맞는 업종과 작게 시작하는 방법'],
+    next: ['내게 맞는 사업과 돈이 들어오는 해', '올해부터 3년, 확장과 내실의 갈림길', '계약운과 동업운'],
   };
 }
 

@@ -505,14 +505,14 @@ function daeunDeepHtml(d:any, legalName:string, curYear:number){
 
 // 궁합 무료 장 — 점수·등급·첫 문단까지. 역할·적합도·3계는 유료 장에 있다.
 const allyBasis = '<p class="twinnote">우리 쪽은 대표님의 생년월일, 상대 쪽은 회사 설립일을 기준으로 풀이했습니다.</p>';
-function compatFreeHtml(cm:any,c:any,otherLabel:string,kind:string){
+function compatFreeHtml(cm:any,c:any,otherLabel:string,kind:string,unlocked=false){
   const meCol=EL_HEX[GAN_ELc[c.dGan]],otCol=EL_HEX[cm.oel];
   return `<div class="cverdict">`+
     `<div class="cvs"><div class="cnm">대표님</div><div class="cpl" style="background:${meCol}">${pil(c.dGan,c.dZhi)}</div></div>`+
     `<div class="cvscore"><div class="n cvring">${ringSvg(cm.score2,cm.gc,84)}</div><div class="g2" style="color:${cm.gc}">${cm.grade}</div></div>`+
     `<div class="cvs"><div class="cnm">${otherLabel}</div><div class="cpl" style="background:${otCol}">${cm.pills}</div></div>`+
   `</div>`+(kind === '협정' ? allyBasis : '')+`<p>${cm.paras[0]||''}</p>`+
-    `<p class="jinhook">이 ${kind}${josa(kind, '이')} 오래 가려면 무엇을 누가 맡아야 하는지 봅니다. <b>장기 적합도 ${QV(2)}</b>, <b>역할 분담 ${QV(4)}</b>, 관계가 상하는 지점은 아래에서 열립니다.</p>`;
+    (unlocked ? '' : `<p class="jinhook">이 ${kind}${josa(kind, '이')} 오래 가려면 무엇을 누가 맡아야 하는지 봅니다. <b>장기 적합도 ${QV(2)}</b>, <b>역할 분담 ${QV(4)}</b>, 관계가 상하는 지점은 아래에서 열립니다.</p>`);
 }
 // 궁합 히어로 — 대표↔상대 명식 나란히 + 큰 점수 (사주아이식 극화)
 function compatBlock(cm,c,otherLabel,ctx?,stepTitle?){
@@ -796,7 +796,7 @@ function bizGrid(c:Chart,y:number,m:number,d:number){
   return `<div class="bizcal">${dh}${cells}</div><div class="bizleg">${legend}</div>`;
 }
 // 무료 미리보기: 30일 요약(움직일/조심할) + 이번 주 구체 날짜
-function bizFreeLead(c:Chart,y:number,m:number,d:number){
+function bizFreeLead(c:Chart,y:number,m:number,d:number,unlocked=false){
   const days=rollDays(c,y,m,d);
   const cnt:Record<string,number>={}; days.forEach(x=>{cnt[x.key]=(cnt[x.key]||0)+1;});
   const good=(cnt.jae||0)+(cnt.in||0)+(cnt.bi||0)+(cnt.sik||0), care=(cnt.gwanY||0), rest=(cnt.gwanE||0);
@@ -808,10 +808,10 @@ function bizFreeLead(c:Chart,y:number,m:number,d:number){
   return `<div class="bizsum"><div class="bsc"><span class="bsk mv">움직일 날</span><span class="bsv">${good}일</span></div>`+
     `<div class="bsc"><span class="bsk av">조심할 날</span><span class="bsv">${care}일</span></div>`+
     `<div class="bsc"><span class="bsk rt">재정비</span><span class="bsv">${rest}일</span></div></div>`+
-    `<div class="bizweek"><div class="bwhd">이번 주 미리보기<span>· 무료</span></div>`+
+    `<div class="bizweek"><div class="bwhd">${unlocked?'이번 주 일정':'이번 주 미리보기<span>· 무료</span>'}</div>`+
     `<p class="bwl"><span class="bwm mv">움직일 날</span>${moveList}</p>`+
     `<p class="bwl"><span class="bwm av">조심할 날</span>${avoidList}</p></div>`+
-    `<p class="bizhint">오늘부터 <b>30일 전체</b>: 계약에 최적인 <b>핵심 3일</b>, 카테고리별 정확한 날짜, <b>주차별 전략</b>과 피해야 할 날까지는 아래 <b>이달 상세</b>에서 한 번에 열립니다.</p>`;
+    (unlocked?'':`<p class="bizhint">오늘부터 <b>30일 전체</b>: 계약에 최적인 <b>핵심 3일</b>, 카테고리별 정확한 날짜, <b>주차별 전략</b>과 피해야 할 날까지는 아래 <b>이달 상세</b>에서 한 번에 열립니다.</p>`);
 }
 // 이달 상세(유료): 핵심 3일 + 카테고리별 날짜 + 주차별 전략 + 마무리 — '오늘부터 30일'
 const PRIO:Record<string,number>={jae:4,in:3,bi:3,sik:1,gwanY:-2,gwanE:-1};
@@ -923,7 +923,7 @@ function sajeongMonthHtml(c:Chart,y:number,m:number,today:number,unlocked:boolea
   }
   return grid+`<p style="margin-top:11px">앞으로 30일 중 명리 기준 <b>길일</b>은 <b>${up30.length?gilList(up30,m):'해당 없음'}</b>입니다. 일정 비교에 참고하되, 실제 제출은 공고의 마감 시각과 참가 조건을 우선하세요.</p>`;
 }
-function weekAheadHtml(c:Chart,y:number,m:number,d:number){
+function weekAheadHtml(c:Chart,y:number,m:number,d:number,paid=false){
   const wn=['일','월','화','수','목','금','토'];let cells='';
   for(let i=0;i<7;i++){const dt=new Date(Date.UTC(y,m-1,d+i));
     const yy=dt.getUTCFullYear(),mm=dt.getUTCMonth()+1,dd=dt.getUTCDate();
@@ -933,7 +933,7 @@ function weekAheadHtml(c:Chart,y:number,m:number,d:number){
     const lab=strong?'유리':up?'무난':(rel==='gwan'?'주의':'관망');
     const h=strong?26:up?19:(rel==='gwan'?24:14);
     cells+=`<div class="wacell${i===0?' now':''}"><span class="wad">${mm}/${dd}</span><span class="waw">${wn[dt.getUTCDay()]}</span><span class="watk"><span class="wabar" style="height:${h}px;background:${col}"></span></span><span class="wal" style="color:${col}">${lab}</span></div>`;}
-  return `<div class="weekhd">이번 주 7일 흐름<span>· 무료</span></div><div class="weekahead">${cells}</div>`+
+  return `<div class="weekhd">이번 주 7일 흐름${paid?'':'<span>· 무료</span>'}</div><div class="weekahead">${cells}</div>`+
     `<p class="wanote">오늘부터 이레간, 대표님께 <b>유리한 날</b>과 <b>조심할 날</b>의 방향입니다. 각 날의 유리한 시간대와 30일 투찰 길일은 아래에서 이어집니다.</p>`;
 }
 const TIER_RANK:Record<string,number>={free:0,taekil:1,full:2};
@@ -974,7 +974,7 @@ function secSajeong(x:any):any[]{
   if(nowYMD){
     rateHtml+=`<div class="sajmonhd">오늘부터 <b>30일</b> 명리 흐름 달력</div>`;
     rateHtml+=sajeongMonthHtml(c,nowYMD.y,nowYMD.m,nowYMD.d,preciseOn);
-    rateHtml+=weekAheadHtml(c,nowYMD.y,nowYMD.m,nowYMD.d);
+    rateHtml+=weekAheadHtml(c,nowYMD.y,nowYMD.m,nowYMD.d,preciseOn);
   }
   if(nowYMD){const gc=gilCount(c,nowYMD.y,nowYMD.m,nowYMD.d);
     rateHtml+=`<div class="giltease"><div class="glt">오늘부터 30일 안에 명리 기준 길일이 <b>${gc}일</b> 있습니다</div><div class="gls">${preciseOn?'전체 날짜와 길일별 시진은 아래 택일 캘린더에서 확인하세요.':`길일 개수는 무료입니다. 전체 날짜와 길일별 시진은 ${CAT_INFO.sajeong.price.toLocaleString('ko-KR')}원 결제 후 열립니다.`}</div></div>`;}
@@ -990,7 +990,7 @@ function secCalendarMonth(x:any):any[]{
   const out:any[]=[];
   // 曆 · 사업운 캘린더 (그리드는 무료 노출, 날짜별 상세는 결제 후)
   if(nowYMD){
-    out.push({mk:'曆',tier:'free',t:`오늘부터 한 달. 사업운 캘린더`,html:bizGrid(c,nowYMD.y,nowYMD.m,nowYMD.d)+bizFreeLead(c,nowYMD.y,nowYMD.m,nowYMD.d)});
+    out.push({mk:'曆',tier:'free',t:`오늘부터 한 달. 사업운 캘린더`,html:bizGrid(c,nowYMD.y,nowYMD.m,nowYMD.d)+bizFreeLead(c,nowYMD.y,nowYMD.m,nowYMD.d,unlocked)});
     const rd=rollDays(c,nowYMD.y,nowYMD.m,nowYMD.d);const rc:Record<string,number>={};rd.forEach(q=>{rc[q.key]=(rc[q.key]||0)+1;});
     out.push({mk:'曆詳',tier:'full',teaser:`큰 건을 걸 <b>핵심 3일</b>은 ${QV(2)}일 · ${QV(2)}일 · ${QV(2)}일. 앞으로 30일 중 계약에 좋은 날 <b>${rc.jae||0}일</b>, 채용·투자 검토 <b>${rc.in||0}일</b>, 조심할 날 <b>${rc.gwanY||0}일</b>의 정확한 날짜와 주차별 전략이 여기 있습니다.`,t:`오늘부터 30일 상세. 핵심 3일·주차별 전략`,html:bizMonthDetail(c,nowYMD.y,nowYMD.m,nowYMD.d)});
   }
@@ -1002,16 +1002,16 @@ function secCalendarYear(x:any):any[]{
   const out:any[]=[];
   {const yy=selYear||(nowYMD?nowYMD.y:2026); const cm=(nowYMD&&nowYMD.y===yy)?nowYMD.m:0;
    const ms=yearMonths(c); const ahead=ms.filter(q=>!cm||q.m>=cm); const good=ahead.filter(q=>q.rel==='in'||q.rel==='jae'); const tough=ahead.filter(q=>q.rel==='gwan');
-   const lockedN=ahead.length-2; const span=cm?`남은 ${ahead.length}개월`:'12개월';
+   const lockedN=Math.max(0,ahead.length-2); const span=cm?`남은 ${ahead.length}개월`:'12개월';
    const show=cm?[cm,cm%12+1]:[1,2];
    // 지난 달은 가려 봐야 궁금할 게 없다 — 올해면 이달부터 12월까지만 보인다
-   const rowsF=ms.filter(q=>!cm||q.m>=cm).map(q=>show.includes(q.m)
+   const rowsF=ms.filter(q=>!cm||q.m>=cm).map(q=>unlocked||show.includes(q.m)
      ?`<div class="myrow${q.m===cm?' now':''}"><span class="mym">${q.m}월${q.m===cm?'<em>이달</em>':''}</span><span class="mytag" style="background:${(BY_REL[q.rel]||BY_REL.bi)[1]}">${(BY_REL[q.rel]||BY_REL.bi)[0]}운</span><span class="myd">${BY_DESC[q.rel]}<em class="mydo">할 일: ${BY_DO[q.rel]}</em></span></div>`
      :`<div class="myrow lockrow"><span class="mym">${q.m}월</span><span class="mytag qtag">${QV(2)}운</span><span class="myd">결제 후 공개</span></div>`).join('');
-   out.push({mk:'曆年要',tier:'free',t:`${yy}년 한눈에. 이달과 다음 달은 무료`,html:
+   out.push({mk:'曆年要',tier:'free',t:unlocked||!lockedN?`${yy}년 사업운 한눈에 보기`:`${yy}년 한눈에. 이달과 다음 달은 무료`,html:
      `<div class="bizsum"><div class="bsc"><span class="bsk mv">밀어주는 달</span><span class="bsv">${good.length}개월</span></div><div class="bsc"><span class="bsk av">조여지는 달</span><span class="bsv">${tough.length}개월</span></div><div class="bsc"><span class="bsk rt">고른 달</span><span class="bsv">${ahead.length-good.length-tough.length}개월</span></div></div>`+
      `<div class="bizyear"><div class="byhd">${yy}년 · ${span} 사업운 흐름</div>${rowsF}</div>`+
-     `<p class="bizhint">나머지 ${lockedN}개월의 흐름과 달마다 할 일·피할 일, <b>승부처</b>와 분기별 운용은 아래 <b>연간 상세</b>에서 열립니다.</p>`});
+     (unlocked||!lockedN?'':`<p class="bizhint">나머지 ${lockedN}개월의 흐름과 달마다 할 일·피할 일, <b>승부처</b>와 분기별 운용은 아래 <b>연간 상세</b>에서 열립니다.</p>`)});
    out.push({mk:'曆年',tier:'full',teaser:`${span} 중 밀어주는 달은 ${good.map(()=>QV(2)+'월').join(' · ')||'없음'} (${good.length}개월), 조여지는 달 <b>${tough.length}개월</b>: 달마다 할 일·피할 일과 <b>승부처 달</b>이 여기 있습니다.`,t:`${yy}년 12개월 사업운 흐름. 밀어주는 달, 조여지는 달`,html:bizYearHtml(c,yy,cm)});}
   return out;
 }
@@ -1036,8 +1036,8 @@ function secDaeun(x:any):any[]{
       out.unshift({mk:'今',tier:'free',t:`${names.legal||'회사'}${josa(names.legal||'회사','는')} 지금 ${curB.from}~${curB.to}년차 구간`,html:P([
         `설립 <b>${d.age}년차</b>: 지금은 <b>${GAN[curB.gan]}${ZHI[curB.zhi]}</b> 대운입니다. ${DAEUN_REL[relc]}.`,
         `<b>${daeunMeta.curYear}년</b>은 <b>${SEUN_REL[r0][0]}</b>입니다. ${SEUN_REL[r0][1]}.`,
-        `앞으로 8년 중 회사를 밀어주는 해가 <b>${upN}번</b>, 조이는 해가 <b>${dnN}번</b> 있습니다.`+(nextUp?` 다음에 밀어주는 대운은 설립 ${QV(2)}년차부터입니다.`:''),
-        `그 해가 언제인지, 그리고 이 회사가 대표님을 받치는지 누르는지는 아래에서 열립니다.`])});
+        `앞으로 8년 중 회사를 밀어주는 해가 <b>${upN}번</b>, 조이는 해가 <b>${dnN}번</b> 있습니다.`+(nextUp?` 다음에 밀어주는 대운은 설립 ${unlocked ? nextUp.from : QV(2)}년차부터입니다.`:''),
+        unlocked ? '지금 회사가 대표님에게 힘이 되는 부분과 부담이 커지는 시기를 함께 살펴보겠습니다.' : `그 해가 언제인지, 그리고 이 회사가 대표님을 받치는지 누르는지는 아래에서 열립니다.`])});
       out.push({mk:'運',tier:'full',teaser:`앞으로 8년 중 밀어주는 해 <b>${upN}번</b>: ${yrs.map((r,i)=>(r==='in'||r==='jae')?QV(4)+'년':'').filter(Boolean).slice(0,3).join(' · ')} 그 해가 언제인지와 다음 10년 확장·정비의 때가 여기 있습니다.`,t:`${names.legal||'회사'}의 대운. 지금은 ${d.list[d.curBlock].from}~${d.list[d.curBlock].to}년차`,html:daeunSectionHtml(d,names.legal,daeunMeta.curYear)});}}
   return out;
 }
@@ -1056,10 +1056,10 @@ function secGunghap(x:any):any[]{
   const {c,today,s,worryTxt,clientChart,legalChart,partnerChart,allyChart,level,names,daeunMeta,nowYMD,selYear,seunSelf,clientCore,me,gan,sip,dom,strong,weak,zero,P,unlocked,preciseOn,baljuPremium}=x;
   const out:any[]=[];
   if(partnerChart){const cm=compatWith(c,partnerChart,DONGUP,'대표님','동업 상대',seunSelf);
-    out.push({mk:'同點',tier:'free',t:`${names.partner||'상대 대표'}${josa(names.partner||'상대 대표','과')}의 동업 궁합 · ${cm.score2}점 ${cm.grade}`,html:compatFreeHtml(cm,c,names.partner||'동업 상대','동업')});
+    out.push({mk:'同點',tier:'free',t:`${names.partner||'상대 대표'}${josa(names.partner||'상대 대표','과')}의 동업 궁합 · ${cm.score2}점 ${cm.grade}`,html:compatFreeHtml(cm,c,names.partner||'동업 상대','동업',unlocked)});
     out.push({mk:'同',tier:'full',teaser:`장기 동업 적합도 ${QV(2)} · 역할은 대표님 ${QV(4)} × 상대 ${QV(4)} · 스트레스가 터지는 지점과 깨지지 않게 나누는 3계가 여기 있습니다.`,t:`동업 · ${names.partner||'상대 대표'} · ${cm.t}`,html:compatBlock(cm,c,names.partner||'동업 상대','partner','깨지지 않게 나누는 3계')});}
   if(allyChart){const cm=compatWith(c,allyChart,HYEOPJEONG,'우리 법인','상대 회사',seunSelf);
-    out.push({mk:'協點',tier:'free',t:`${names.ally||'상대 회사'}${josa(names.ally||'상대 회사','과')}의 협정 궁합 · ${cm.score2}점 ${cm.grade}`,html:compatFreeHtml(cm,c,names.ally||'상대 회사','협정')});
+    out.push({mk:'協點',tier:'free',t:`${names.ally||'상대 회사'}${josa(names.ally||'상대 회사','과')}의 협정 궁합 · ${cm.score2}점 ${cm.grade}`,html:compatFreeHtml(cm,c,names.ally||'상대 회사','협정',unlocked)});
     out.push({mk:'協',tier:'full',teaser:`회사 역할은 우리 ${QV(4)} × 상대 ${QV(4)}, 장기 협정 적합도 ${QV(2)} · 주관사·지분·계약 전 반드시 짚을 3계가 여기 있습니다.`,t:`협정 · ${names.ally||'상대 회사'} · ${cm.t}`,html:compatBlock(cm,c,names.ally||'상대 회사','ally','계약 전 반드시 짚을 3계')});}
   return out;
 }

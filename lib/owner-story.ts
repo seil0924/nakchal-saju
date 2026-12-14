@@ -68,11 +68,11 @@ const routes=[
     trial:'공동으로 만든 안내서 한 장을 각자 퇴사 후에도 써도 될지 물어보세요. 원본 보관, 고객 정보 삭제, 교육 수익 배분을 먼저 합의하세요.',
   },
 ];
-export function ownerStory(c:Chart,rhythm:OwnerCycle) {
+export function ownerStory(c:Chart,rhythm:OwnerCycle,preferred?:typeof GROUPS[number]) {
   const r=interpretChart(c);
   const day=GAN_KO[c.dGan]+ZHI_KO[c.dZhi];
   const seat=stemStar(c.dGan,HIDDEN_STEMS[c.dZhi].at(-1)!);
-  const lead=r.leaders.includes(r.monthGroup)?r.monthGroup:r.leaders[0];
+  const lead=r.leaders.find(i=>GROUPS[i]===preferred) ?? (r.leaders.includes(r.monthGroup)?r.monthGroup:r.leaders[0]);
   const main=routes[lead], paired=r.leaders.find(i=>i!==lead);
   const next=paired??r.monthGroup;
   const key=r.leaders.map(i=>GROUPS[i]+' '+r.counts[i]+'자리').join(' · ');

@@ -1,0 +1,45 @@
+body:has(.iv-dialog[open]){overflow:hidden}
+.invite-wrap{--iv-ink:#17283f;--iv-blue:#153f72;--iv-pale:#f0f6fc;--iv-line:#c8d9eb;--iv-fire:#b63b18;color:var(--iv-ink);text-align:left;line-height:1.55;font-size:17px;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
+.invite-wrap *{box-sizing:border-box}
+.invite-wrap:not(.invite-mini){margin:24px auto;width:100%;max-width:620px}
+.invite-wrap .iv-panel{background:var(--iv-pale);border:1px solid var(--iv-line);border-radius:18px;padding:18px}
+.invite-wrap .iv-tease,.invite-wrap .iv-head,.invite-wrap .iv-preview>div,.invite-wrap .iv-actions,.invite-wrap .iv-choice{display:flex;align-items:center;gap:10px}
+.invite-wrap .iv-tease img{width:clamp(50px,14vw,68px);height:auto;flex-shrink:0;object-fit:contain}
+.invite-wrap .iv-tease b{display:block;font-size:20px;line-height:1.42;letter-spacing:-.04em;color:var(--iv-ink)}
+.invite-wrap .iv-tease p{font-size:16px;margin:4px 0 0;color:#304e70;line-height:1.5}
+.invite-wrap .iv-actions{flex-wrap:wrap;margin-top:15px}
+.invite-wrap .iv-actions .iv-send{flex:2 1 175px}
+.invite-wrap .iv-actions .iv-copy{flex:1 1 100px}
+html body .invite-wrap button.iv-button{width:auto;min-height:50px;display:inline-flex;gap:8px;align-items:center;justify-content:center;font:inherit;font-weight:700;line-height:1.45;letter-spacing:-.025em;border-radius:12px;border:1px solid transparent;cursor:pointer;margin:0;padding:10px 13px;box-shadow:none;word-break:keep-all}
+html body .invite-wrap .iv-button.iv-send{background:var(--iv-fire);color:white}
+html body .invite-wrap .iv-button:is(.iv-copy,.iv-compact){background:white;color:var(--iv-blue);border-color:#869fbc}
+html body .invite-wrap .iv-button.iv-compact{font-size:16px;min-height:44px;padding:8px 13px;border-radius:24px}
+html body .invite-wrap .iv-button:hover{filter:brightness(.94)}
+.invite-wrap :focus-visible{outline:3px solid #2466aa;outline-offset:3px}
+.invite-wrap .iv-dialog{position:fixed;inset:0;width:min(440px,calc(100vw - 24px));max-width:none;max-height:90vh;max-height:90dvh;margin:auto;padding:0;border-radius:22px;border:none;background:#fff;color:var(--iv-ink);box-shadow:0 12px 60px #06172b26;text-align:left;overflow:auto;overscroll-behavior:contain}
+.invite-wrap .iv-dialog::backdrop{background:#0b20379c}
+.invite-wrap .iv-body{padding:clamp(16px,5vw,26px);font:inherit}
+.invite-wrap .iv-head{justify-content:space-between;margin-bottom:14px}
+html body .invite-wrap .iv-head h2{margin:0;font-size:24px;font-weight:750;color:var(--iv-ink);line-height:1.3;letter-spacing:-.035em}
+html body .invite-wrap .iv-button.iv-close{min-height:44px;min-width:44px;padding:0;font:28px/1 sans-serif;color:var(--iv-ink);background:#f2f5fa}
+.invite-wrap .iv-preview{border-radius:16px;background:var(--iv-pale);padding:16px}
+.invite-wrap .iv-preview img{width:44px;height:44px;border-radius:50%}
+.invite-wrap .iv-preview b{color:var(--iv-blue);font-size:19px}
+html body .invite-wrap .iv-preview p{font-size:18px;color:var(--iv-ink);line-height:1.6;margin:10px 0 6px;text-align:left}
+html body .invite-wrap .iv-preview small{display:block;font-size:15px;color:#4b637f;text-align:left}
+html body .invite-wrap .iv-choice{min-height:48px;cursor:pointer;font-size:16px;font-weight:600;margin:10px 0 0;color:var(--iv-ink)}
+html body .invite-wrap .iv-choice input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--iv-blue);appearance:auto}
+html body .invite-wrap .iv-private{color:#43576d;font-size:16px;line-height:1.6;margin:10px 0 16px;text-align:left}
+html body .invite-wrap .iv-body>.iv-button{width:100%;margin-top:8px}
+.invite-wrap .iv-status:not(:empty){margin:14px 0 0;font-size:16px;font-weight:700;color:var(--iv-blue)}
+.invite-wrap .iv-dialog textarea{width:100%;font-size:16px;height:104px;margin-top:12px;padding:8px;overflow-wrap:anywhere}
+.iv-status-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.invite-home.invite-mini{margin:10px auto;text-align:center}
+.invite-reading.invite-mini,.invite-report.invite-mini{margin:14px auto;text-align:center}
+.twins .iv-compare{background:#eff6fc;text-align:center;border-radius:16px;border:1px solid #c8daed;padding:14px 12px;margin:16px auto;font-size:17px;color:#173b63;word-break:keep-all}
+.twins .iv-compare b{font-size:19px;display:block}
+.twins .iv-compare p{margin:6px auto;font-size:16px;line-height:1.55}
+.twins .iv-compare strong{color:#a63817}
+.twins .iv-versus{display:flex;gap:16px;justify-content:center;align-items:center;padding:8px;font-size:19px}
+@media(max-width:400px){.invite-wrap .iv-panel{padding:14px}.invite-wrap .iv-actions .iv-send{flex-basis:155px}.invite-wrap .iv-actions .iv-copy{flex-basis:95px}}
+@media print{.invite-wrap{display:none!important}}

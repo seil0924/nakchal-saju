@@ -1,4 +1,7 @@
 'use client';
+import PaidBook from '@/app/_components/PaidBook';
+import ReportDownload from '@/app/_components/ReportDownload';
+import type {OwnerBook} from '@/lib/owner-book';
 import { TigerGlyph, TigerScene, TigerLoader, ReadingMeter, LuckyCoin } from '@/app/_components/TigerMotion';
 import BirthCity from '@/app/_components/BirthCity';
 import { koreaCity } from '@/lib/korea-city';
@@ -60,12 +63,13 @@ import { markResultSeen } from '@/app/_components/AddToHome';
 import { preloadKcp } from '@/app/_components/kcpPay';
 import { getScope, sget, sset } from '@/lib/scope';
 import { setTok, tokParam } from '@/lib/rtok';
-import { reportShareText, shareLink } from '@/lib/share-client';
+import InviteShare from '@/app/_components/InviteShare';
+import type {Invitation} from '@/lib/invitation';
 
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
 type Gauge = { dir: string; band: [string, string]; pos: number; precise?: string };
 type Hero = { score: number; big?: string; unit?: string; label: string; headline: string; sub: string; up: boolean };
-type Result = { months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
+type Result = { invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
 
 const BID_TYPES = ['관급 공사', '민간 공사', '용역', '물품·구매', '아직 미정'];
 const currentYear = Number(kstYmd().slice(0, 4));
@@ -91,7 +95,7 @@ const HOOK: Record<string, { seal: string; t: string; d: string }> = {
   duo: { seal:'伴',t:'같은 거래를 두고 의견이 다르다면?',d:'대표와 동업자의 양력 환산 생일로 두 사람의 기본 성향을 무료로 대조해요. 동업자의 동의를 받고 양력 생일을 추가해 주세요.' },
   annual: { seal:'年',t:'앞으로 열두 달, 무엇을 바꿀까요?',d:'지금 세운과 첫 질문은 무료예요. 상세 분석은 조회한 절기월부터 열두 달간 네 가지 운세와 세 달마다 확인할 기준을 담아요.' },
   strategy: { seal:'策',t:'두 사람이 함께할 첫 90일',d:'동업자의 동의를 받고 양력 생일을 추가해 주세요. 대표 사주·동업자 심층 궁합·연간 분석을 포함해요. 기존 구매 금액은 차감되지 않습니다.' },
-  daepyo:  { seal: '鏡', t: '내 사업에서 돈이 남는 조건은?', d: '사업운·금전운·계약운·동업운을 함께 읽어요. 기본 성향과 풀이 한 대목까지 무료예요.' },
+  daepyo:  { seal: '鏡', t: '내 사업은 언제 운이 트일까요?', d: '사업운·금전운·계약운·동업운을 함께 읽어요. 기본 성향과 풀이 한 대목까지 무료예요. 개인 대운도 보려면 아래에서 성별을 선택하세요.' },
   sajeong: { seal: '率', t: '성함과 생년월일을 입력해주세요', d: '오늘의 해석과 7일 흐름은 무료입니다. 태어난 시간을 몰라도 시작할 수 있습니다.' },
   balju:   { seal: '宮', t: '이 발주처와 잘 맞을까요?', d: '발주처 설립일과 대표님 사주로 본 기본 궁합 점수와 기관 특성을 무료로 확인하세요.' },
   gunghap: { seal: '合', t: '손을 잡기 전에 무엇부터 정할까요?', d: '두 사람의 궁합 점수와 관계 요약을 무료로 확인하세요.' },
@@ -529,13 +533,6 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   }
   const payPass = () => pay('baljuPass');
 
-  async function share(copyOnly = false) {
-    if (!res) return;
-    const url = `${location.origin}/report/${res.reportId}?t=${encodeURIComponent(tokParam(res.reportId))}`;
-    const title = catInfo?.name ?? res.title;
-    await shareLink({ title: `낙찰사주 · ${title}`, text: reportShareText(title, res.hero?.sub), url }, copyOnly);
-  }
-
   function exportIcs() {
     if (!chart) return;
     const me = chart.dayMasterEl;
@@ -607,6 +604,11 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     if (id === 'rd-time-options') setMore(true);
     focusField(id);
   };
+
+  if (res && (level >= 2 || (level >= 1 && cat === 'sajeong') || (cat === 'balju' && res.sections.some(s=>s.mk==='處' && s.passLock===false))) && !res.sections.some(s=>s.passLock)) {
+    return <PaidBook data={res} cat={cat} level={level} busy={busy} switchYear={switchYear}
+      justPaid={purchased} noticeId="purchase-success" onCalendar={chart && res.sections.some(s=>['曆','曆詳','曆年'].includes(s.mk)) ? exportIcs : undefined} />;
+  }
 
   return (
     <div className="app reading-page">
@@ -957,8 +959,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             <h2 className="rephd">{res.title}</h2>
             {res.sections.some(sec => sec.mk === '率') && <TaekilAccess unlocked={level >= 1} bidCheck={bidCheck} />}
             <div className="rd-share-actions no-print" role="group" aria-label="결과 보관과 공유">
-              <button className="topshare" type="button" onClick={() => share()}>결과 공유</button>
-              <button className="topshare" type="button" onClick={() => share(true)}>링크 복사</button>
+              <InviteShare invite={res.invite} other={otherPerson} place="reading" compact/>
               {res.hero && <a className="topshare" href={`/api/og/card?score=${encodeURIComponent(String(res.hero.big ?? res.hero.score))}&unit=${encodeURIComponent(res.hero.unit ?? '점')}&type=${encodeURIComponent(res.hero.label)}&note=${encodeURIComponent(res.hero.sub || '')}&up=${res.hero.up ? '1' : '0'}`} target="_blank" rel="noopener">카드 저장</a>}
             </div>
             {res.selYear && ui.yearBar && <YearBar year={res.selYear} hanja={res.seun?.hanja} busy={busy} onChange={switchYear} />}
@@ -1048,11 +1049,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               <div className="unlocked-note">✓ 결제 확인됨 · 오늘부터 30일 투찰 길일과 유리한 시진이 전부 열렸습니다</div>
             )}
             {level>=2 && <p className="no-print report-trust"><Link href="/review#review-write">사용한 리포트 후기 남기기</Link></p>}
-            <button className="sharebtn no-print" onClick={() => share()}>결과 링크 공유하기 <span style={{ fontWeight: 'var(--krds-font-weight-regular)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--sub)' }}>· 카카오톡·문자</span></button>
-            <button className="sharebtn no-print" style={{ marginTop: 9 }} onClick={() => window.print()}>
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z" /></svg>
-              PDF로 내보내기 · 저장
-            </button>
+            <InviteShare invite={res.invite} other={otherPerson} place="reading"/>
+            <ReportDownload id={res.reportId} token={res.token} year={res.selYear} paid={level>0} />
             {res.sections.some((s2: any) => s2.mk === '曆' || s2.mk === '曆詳' || s2.mk === '曆年') && (
             <button className="sharebtn no-print" style={{ marginTop: 9 }} onClick={exportIcs}>
               30일 길일 <b style={{ color: 'var(--navy)' }}>캘린더 담기</b> · .ics <span style={{ fontWeight: 'var(--krds-font-weight-regular)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--sub)' }}>· 구글·애플·네이버</span>

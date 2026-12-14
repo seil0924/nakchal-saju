@@ -1,4 +1,6 @@
 'use client';
+import ReadingOffer from '@/app/_components/ReadingOffer';
+import type { OrderInput } from '@/app/_components/DirectOrder';
 import SavedBirth from '@/app/_components/SavedBirth';
 // 운세 달력(2026-12-08, 기획서 14번). 달을 넘겨 가며 음력·일진·절기·공휴일·손 없는 날을 본다.
 // 이 기기에 저장한 생년월일이 있으면 고른 날이 내 일간에게 어떤 날인지도 같이 보여 준다. 계산은 전부 브라우저에서 한다.
@@ -18,7 +20,7 @@ export default function CalendarView({ today: serverToday }: { today: string }) 
   const [today, setToday] = useState(serverToday);
   const [ym, setYm] = useState({ y: +serverToday.slice(0, 4), m: +serverToday.slice(5, 7) });
   const [pick, setPick] = useState(serverToday);
-  const [me, setMe] = useState<{ gan: number; zhi: number } | null>(null);
+  const [me, setMe] = useState<{ gan: number; zhi: number; input: OrderInput } | null>(null);
 
   useEffect(() => {
     const t = kstYmd(); setToday(t);
@@ -78,7 +80,7 @@ export default function CalendarView({ today: serverToday }: { today: string }) 
           </dl>
           {!me && <SavedBirth action="내 일간으로 보기" alternative="건너뛰기" onUse={p => {
             const c = chartFromInput(p.birth, p.time || null, p.cal, p.leap, p.city);
-            if (c) setMe({ gan: c.dGan, zhi: c.dZhi });
+            if (c) setMe({ gan: c.dGan, zhi: c.dZhi, input:{...p,time:p.time||undefined} });
           }}>
             <p className="cal-cap"><Link href="/manse">무료 만세력</Link>에서 내 생일을 저장하면 날짜별로 내 일간의 흐름도 볼 수 있어요.</p>
           </SavedBirth>}
@@ -101,6 +103,7 @@ export default function CalendarView({ today: serverToday }: { today: string }) 
           </ul>
         </section>
       </div>
+        <ReadingOffer kind="dates" input={me?.input} />
       </div>
     </div>
   );

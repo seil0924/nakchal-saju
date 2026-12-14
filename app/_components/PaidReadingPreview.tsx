@@ -2,6 +2,7 @@
 import FunnelObserver from './FunnelObserver';
 import type { Journey } from '@/lib/funnel';
 import { useId } from 'react';
+import {ownerContents} from '@/lib/owner-topics';
 import type { PaidPreview } from '@/lib/paid-preview';
 import { CAT_INFO, type CatKey } from '@/lib/report-categories';
 import { purchaseGuide } from '@/lib/purchase-guide';
@@ -15,17 +16,18 @@ export default function PaidReadingPreview({ preview, question, cat, chapters=[]
   const id=useId();
   const key=cat ?? preview?.cat;
   if(!key) return null;
+  const contents=key==='daepyo'?ownerContents:chapters;
   const product=CAT_INFO[key], guide=purchaseGuide[key], price=won(product.price);
   return <FunnelObserver journey={journey} event="preview_view" admin={admin}>
     <section id="paid-reading-preview" className="unlock-guide no-print" aria-labelledby={id}>
-      {hasFree && <div className="free-stop"><b>여기까지 무료</b><span>결제 없이 계속 읽을 수 있어요.</span></div>}
+      {hasFree && <div className="free-stop"><b>여기까지 무료</b><span>기본 풀이는 결제 없이 다시 볼 수 있어요.</span></div>}
       <div className="unlock-box">
         <div className="unlock-heading chapter-locked">
-          <div><small>상세 사주 · 선택 구매</small><h2 id={id}>{product.name}</h2></div>
+          <div><small>유료 상세 풀이 · 선택 구매</small><h2 id={id}>{product.name}</h2></div>
           <div><strong>{price}</strong><small>1회 결제</small></div>
         </div>
         <h3>{question || preview?.question || guide.question}</h3>
-        {preview && key==='daepyo' && <ul className="unlock-points">{preview.next.slice(0,2).map(x=><li key={x}>{x}</li>)}</ul>}
+        {preview && key==='daepyo' && <ul className="unlock-points">{(preview.fortune?['돈이 움직이는 해와 나에게 맞는 업종','내 곁에 둘 사람과 닮은 사업가']:preview.next.slice(0,2)).map(x=><li key={x}>{x}</li>)}</ul>}
         <p>{guide.benefit}</p>
         {preview && !excerptShown && <blockquote><b>무료로 한 대목 읽기</b>{preview.excerpt}</blockquote>}
         <details>
@@ -34,9 +36,9 @@ export default function PaidReadingPreview({ preview, question, cat, chapters=[]
           <p><b>활용 예시</b> {guide.sample}</p>
           {preview && <p>{preview.reason}</p>}
         </details>
-        {!!chapters.length && <details>
-          <summary>포함된 상세 풀이 {chapters.length}장 보기</summary>
-          <ol>{chapters.map((t,i)=><li key={i}>{t}</li>)}</ol>
+        {!!contents.length && <details>
+          <summary>포함된 상세 풀이 {contents.length}장 보기</summary>
+          <ol>{contents.map((t,i)=><li key={i}>{t}</li>)}</ol>
         </details>}
         {guide.limit && <p className="unlock-limit">{guide.limit}</p>}
         <div className="unlock-how">

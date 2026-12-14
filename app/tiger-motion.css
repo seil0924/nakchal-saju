@@ -56,7 +56,8 @@
   .app :is(.tiger-elements span,.wgcol):nth-child(3) { animation-delay:.12s; }
   .app :is(.tiger-elements span,.wgcol):nth-child(4) { animation-delay:.18s; }
   .app .tiger-elements span:nth-child(5) { animation-delay:.24s; }
-  .app .tiger-entry[open],.checkout-panel,.app .tiger-panel,.app .rhero,.app .owner-rhythm details[open] > :not(summary) { animation:ft-show .32s ease-out; }
+  /* 주문창을 여는 중에도 잘못 입력한 칸으로 바로 이동할 수 있도록 한다. */
+  .app .tiger-entry[open],.app .tiger-panel,.app .rhero,.app .owner-rhythm details[open] > :not(summary) { animation:ft-show .32s ease-out; }
   .app .tiger-start .tiger-go span { animation:ft-arrow 1.8s ease-in-out 3; }
   .app .tiger-go:hover .ft-coin,.app .tiger-go:focus-visible .ft-coin { animation:ft-flip .65s ease-out; }
   .app .tiger-panel .tiger-flower { animation:ft-show .42s ease-out both; }

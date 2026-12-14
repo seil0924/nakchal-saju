@@ -13,6 +13,10 @@ const nextConfig = {
   // App Router 에서는 안 쓰는 font-manifest(430KB)가 Cloudflare 워커에 통째로 실린다.
   // 무료 워커 한도(압축 3MB)를 넘겨서 끈다 (2026-12-09). 글꼴은 layout 의 <link> 로 그대로 받는다.
   optimizeFonts: false,
+  experimental: {
+    serverComponentsExternalPackages: ['pdfkit'],
+    outputFileTracingIncludes: { '/api/report/pdf': ['./public/fonts/report-kr.ttf', './public/brand/pwa-192.png'] },
+  },
   async redirects() {
     return [{ source: "/tiger.html", destination: "/", permanent: false }];
   },

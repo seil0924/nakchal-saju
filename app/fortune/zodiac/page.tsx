@@ -35,7 +35,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: '합과 충은 무슨 뜻인가요?', a: '합은 두 지지가 짝을 이루는 자리이고 충은 마주 보는 자리입니다. 전통적으로 합은 함께하는 일이 어울리는 날, 충은 자리가 움직이기 쉬운 날로 읽습니다. 좋고 나쁨을 가르는 말로 쓰지 않습니다.' },
 ];
 
-const yy = (y: number) => String(y % 100).padStart(2, '0');
+
 
 export default function FortuneZodiac() {
   const today = kstYmd();
@@ -61,28 +61,9 @@ export default function FortuneZodiac() {
         <h1>띠별 오늘의 운세</h1>
         <p className="il-lead">내 띠와 오늘 일진이 어떤 사이인지로 그날의 주제와 스스로 물어볼 질문을 매일 적어 둡니다.</p>
       </header>
-      <section className="il-sec" aria-labelledby="zd-pick-h">
-        <h2 id="zd-pick-h" className="il-h">내 띠 고르기</h2>
-        <ZodiacMine />
-        <nav className="zd-nav" aria-label="열두 띠">
-          {rows.map(r => <a key={r.idx} href={`#zd-${r.idx}`}>{r.animal}띠</a>)}
-        </nav>
-        <p className="ft-cap">띠는 입춘(양력 2월 4일쯤)에 바뀝니다. 그 전에 태어났다면 앞 해의 띠입니다. <Link href="/manse">무료 만세력</Link>의 년주에서 확인할 수 있습니다.</p>
-      </section>
-      <section className="il-sec" aria-labelledby="zd-list-h">
-        <h2 id="zd-list-h" className="il-h">열두 띠의 오늘</h2>
-        <ul className="ft-list zd-list">
-          {rows.map(r => (
-            <li key={r.idx} id={`zd-${r.idx}`}>
-              <span className="n">{r.animal}띠 {r.zhi} · {r.years.map(yy).join(', ')}년생</span>
-              <b>{r.head}</b>
-              <p>{r.line}</p>
-              <p className="zd-sky">{r.sky}</p>
-              <p className="zd-ask">{r.ask}</p>
-              <p className="zd-next">내일 {nextLabel} · {next[r.idx].head}</p>
-            </li>
-          ))}
-        </ul>
+
+        <ZodiacMine rows={rows} next={next} nextLabel={nextLabel} />
+      <section className="il-sec" aria-label="띠별 운세 참고 사항">
         <p className="il-disc">띠 하나와 그날 일진으로 낸 명리 기반 참고 정보입니다. 명리는 전통 해석이며 앞일을 맞히는 계산이 아닙니다. 중요한 결정의 근거로 쓰지 마세요.</p>
       </section>
       <section className="il-sec ft-faq" aria-labelledby="ft-faq-h">
