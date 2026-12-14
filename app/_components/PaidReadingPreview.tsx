@@ -21,7 +21,7 @@ export default function PaidReadingPreview({ preview, question, cat, chapters=[]
       {hasFree && <div className="free-stop"><b>여기까지 무료</b><span>결제 없이 계속 읽을 수 있어요.</span></div>}
       <div className="unlock-box">
         <div className="unlock-heading chapter-locked">
-          <div><small>상세 사주 · 선택 구매</small><h2 id={id}>{product.name}</h2></div>
+          <div><small>유료 상세 풀이 · 선택 구매</small><h2 id={id}>{product.name}</h2></div>
           <div><strong>{price}</strong><small>1회 결제</small></div>
         </div>
         <h3>{question || preview?.question || guide.question}</h3>

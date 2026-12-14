@@ -1,0 +1,23 @@
+.reading-offer,.reading-text { --reading-navy:var(--tiger-blue,#183c68); min-width:0; word-break:keep-all; overflow-wrap:anywhere; line-height:1.65; font-size:var(--krds-pc-font-size-body-medium,17px); color:var(--tiger-ink,#192232); }
+.reading-offer {scroll-margin-top:94px;margin:20px 0 8px; text-align:left}
+.reading-offer .ro-end {display:flex;align-items:center;gap:12px;margin-bottom:16px;color:#465466;font-weight:600;font-size:16px}
+.ro-end:before,.ro-end:after {content:'';background:#cfd6df;height:1px;flex:1}
+.reading-offer .ro-box {padding:clamp(16px,4vw,28px);border:1px solid #ccd6e2;border-top:4px solid var(--reading-navy);border-radius:18px;background:#fff}
+.reading-offer .ro-price {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;font-weight:700;color:var(--reading-navy)}
+.reading-offer .ro-price strong {color:#a83110;white-space:nowrap;font-size:19px}
+.reading-offer .ro-box h2,.app .reading-text h2 {font-size:clamp(21px,4.6vw,26px);line-height:1.42;letter-spacing:-.025em;font-weight:750;margin:12px 0;text-wrap:pretty}
+.reading-offer .ro-box ul {display:grid;gap:6px;list-style:disc;padding:0 0 0 21px;margin:14px 0}
+.reading-offer .ro-box li {display:list-item;list-style:disc;padding:0;border:none;background:transparent;font-size:inherit}
+.reading-offer li::marker {color:var(--reading-navy)}
+.reading-offer .ro-box p {font-size:16px;color:#475465;line-height:1.65;margin:10px 0}
+.reading-offer .ro-go {display:flex;justify-content:center;align-items:center;width:100%;min-height:56px;margin:18px 0 12px;padding:12px;background:var(--c-fill,#bc401b);color:white;border-radius:12px;font-weight:700;font-size:18px;line-height:1.4;text-align:center;text-decoration:none}
+.reading-offer .ro-go:hover {background:var(--c-hover,#a63111)}
+.reading-offer a:not(.ro-go),.reading-text a {color:var(--reading-navy);text-decoration:underline;text-underline-offset:4px;font-weight:650}
+.ro-find,.ro-more {display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center}
+.ro-more {margin-top:10px}
+.reading-text {background:white;padding:clamp(16px,4vw,28px);border-radius:18px;border:1px solid #dee4eb}
+.reading-text .rt-key {font-weight:700;color:var(--reading-navy)}
+.reading-text p {margin:0;line-height:1.75}
+.app .reading-text h3 {font-size:19px;line-height:1.45;color:#a83110;margin:18px 0 4px;font-weight:700}
+.reading-text .rt-reason {margin-top:18px;padding:14px 16px;background:#f4f7fb;color:#394961;border-radius:12px;font-size:16px}
+.reading-text .rt-reason b {display:block;color:var(--reading-navy)}

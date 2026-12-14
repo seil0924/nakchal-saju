@@ -240,3 +240,6 @@ body:has(.tiger-entry[open]) { overflow:hidden; }
 .bc .tiger-jump div a { color:var(--tiger-blue); }
 .bc .tiger-next .offer-topic { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--krds-gap-2); color:white; margin:0 0 var(--krds-gap-4); font-size:var(--krds-mobile-font-size-body-medium); }
 .bc .tiger-next .offer-topic select { appearance:auto; width:auto; max-width:100%; min-height:var(--krds-size-height-7); padding:0 var(--krds-padding-4); font:var(--krds-mobile-font-size-body-medium)/1.4 var(--tiger-type); border:0; background:var(--tiger-paper); color:var(--tiger-ink); border-radius:var(--krds-radius-medium3); cursor:pointer; }
+
+.bc .tiger-actions .tiger-basis {width:100%;margin:0;color:var(--tiger-blue);font-size:var(--krds-pc-font-size-body-small)}
+.bc .simple-owner + .tiger-actions {margin:0 auto;max-width:690px;justify-content:center}

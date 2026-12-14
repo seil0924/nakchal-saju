@@ -1,0 +1,60 @@
+'use client';
+import Link from 'next/link';
+import { CAT_INFO } from '@/lib/report-categories';
+import { won } from '@/lib/constants';
+import { kstYmd } from '@/lib/kst';
+import { relatedSolarDate } from '@/lib/reading-input';
+import DirectOrder, { type OrderInput } from './DirectOrder';
+import './reading-offer.css';
+
+const offers = {
+  owner: {
+    cat: 'daepyo', title: '내 강점을 어떤 상품으로 팔면 좋을까요?',
+    points: ['내 사주에 맞는 업종과 첫 상품 예시', '일한 만큼 남기는 견적 계산과 계약 조건', '동업할 때 나눌 일과 12개월 사업 수첩'],
+  },
+  annual: {
+    cat: 'annual', title: '사업을 넓힐 때와 지출을 줄일 때를 어떻게 가릴까요?',
+    points: ['조회한 절기월부터 12개월간 매달 사업·금전·계약·동업을 짚는 질문 4개씩', '3개월마다 새로 시도할 일과 멈출 기준', '자금 흐름과 재계약을 점검하는 표'],
+  },
+  dates: {
+    cat: 'calendar', title: '내 사주로 보면 언제 계약을 제안하면 좋을까요?',
+    points: ['오늘부터 30일 중 계약 후보일 3일', '채용·발표·영업에 어울리는 날과 주의할 날'],
+  },
+  pair: {
+    cat: 'duo', title: '한 사람은 돈을, 한 사람은 시간을 더 쓴다면요?',
+    points: ['두 사람의 성향에 맞춰 역할과 결정권 나누기', '보수와 적자를 나눠 계산하는 예시', '동업 조건을 바꾸거나 그만둘 때 쓸 합의 문안'],
+  },
+} as const;
+
+type Props = { focus?:'card-money'|'card-business'; title?: string; more?: { href: string; label: string }; onEdit?: () => void } & (
+  { kind: 'pair'; input: OrderInput; partner: string } |
+  { kind: 'owner'|'annual'|'dates'; input?: OrderInput; partner?: never }
+);
+
+export default function ReadingOffer({kind, focus, input, partner, title, more, onEdit}: Props) {
+  const offer = offers[kind];
+  const product = CAT_INFO[offer.cat];
+  const price = won(product.price);
+  // 저장한 프로필의 부가 필드가 주문에 섞이지 않도록 허용한 값만 넘긴다.
+  const order = input && {birth:input.birth, cal:input.cal, leap:input.leap, time:input.time || undefined,
+    city:input.time ? input.city : undefined, gender:input.gender || undefined};
+  if (order && (relatedSolarDate(order.birth,order.cal,order.leap)>kstYmd() ||
+    (kind==='pair' && (!partner || partner>kstYmd())))) return null;
+  return <section id="reading-offer" className="reading-offer" aria-label={product.name+' 유료 상세 풀이'}>
+    <div className="ro-end">여기까지 무료 풀이입니다</div>
+    <div className="ro-box">
+      <div className="ro-price"><span>유료 · {product.name}</span><strong>{price} · 1회</strong></div>
+      <h2>{title || (focus==='card-money'?'추가 작업까지 제값을 받으려면 견적을 어떻게 잡을까요?':offer.title)}</h2>
+      <ul>{offer.points.map(p=><li key={p}>{p}</li>)}</ul>
+      {kind==='annual' && <p>다음 절기월에 다시 열면 분석 기간도 한 달 이동해요. 2027년 1~12월 기본 운세는 계속 무료입니다.</p>}
+      {kind==='pair' && <p>동업에 관한 풀이입니다. 상대가 유료 풀이에 생년월일을 쓰는 데 동의한 경우에만 주문해 주세요.</p>}
+      {order ? <DirectOrder key={JSON.stringify([order,partner,kind])} cat={offer.cat} input={order} partner={partner}
+        focusId={kind==='owner'?(focus ?? 'card-business'):undefined} onEdit={onEdit}>
+        {(open,pending)=><button className="ro-go" type="button" onClick={open}>{pending?'결제 상태 확인하기':price+' 결제 전 확인하기'} →</button>}
+      </DirectOrder> : <Link className="ro-go" href={'/reading?cat='+offer.cat}>생년월일 입력하고 상세 풀이 확인하기 →</Link>}
+      <p className="ro-note">{order?'주문 내용을 먼저 확인해요. 바로 결제되지 않아요.':'다음 화면에서 생년월일을 입력해요.'} 카드 승인 후 전체 풀이가 열리고 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요. 자동 결제는 없습니다.</p>
+      <Link className="ro-find" href="/find">이미 결제한 사주 찾기</Link>
+    </div>
+    {more && <a className="ro-more" href={more.href}>{more.label} ↓</a>}
+  </section>;
+}

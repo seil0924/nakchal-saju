@@ -420,9 +420,9 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 </div>
                 <div className="tiger-flower">✿　{sample ? '예시' : '무료 기본 풀이'}</div>
                 <div aria-live="polite"><h3 key={topic}>{current.question}</h3><p>{current.body}</p></div>
+                <h4>✿　내 일에 적용하면</h4>
+                <p>{current.detail}</p>
                 <div hidden={!expanded} id={birthId + '-detail'}>
-                  <h4>✿　조금 더 들여다보면</h4>
-                  <p>{current.detail}</p>
                   <h4>✿　타고난 사주 구성</h4>
                   <Pillars values={res.insights.pillars} />
                 <div className="tiger-elements" role="group" aria-label="오행 분포">
@@ -439,16 +439,28 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 </div>
               </div>
               <div className="tiger-actions">
-                <button className={expanded ? "tiger-link tiger-fold" : "tiger-go"} type="button" aria-expanded={expanded} aria-controls={birthId + '-detail'} onClick={() => {
+                <button className={expanded?"tiger-link tiger-fold":"tiger-link tiger-basis"} type="button" aria-expanded={expanded} aria-controls={birthId + '-detail'} onClick={() => {
                   setExpanded(!expanded);
                   requestAnimationFrame(() => {
                     const detail = document.getElementById(birthId + '-detail');
                     (expanded ? detail?.closest('.tiger-panel') : detail)?.scrollIntoView({block:expanded ? 'start' : 'nearest'});
                   });
-                }}>{expanded ? '기본 풀이 접기 ↑' : `왜 이렇게 풀이했나요? ↓`}</button>
-                {!sample && !embed && <button type="button" className="tiger-link" onClick={() => editResult(false)}>입력 정보 수정</button>}
-                <button type="button" className="tiger-link" onClick={restart}>{sample ? '내 생년월일로 보기' : '다른 생일로 보기'}</button>
+                }}>{expanded ? '사주표 접기 ↑' : '사주표와 풀이 근거 보기 · 무료 ↓'}</button>
+                {sample && <button type="button" className="tiger-link" onClick={restart}>내 생년월일로 보기</button>}
               </div>
+            </div>
+          </div>
+          {!sample && <HomePurchase key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
+            input={submitted} journey={journey} boss={boss} focusId={subjects[topic].focus}
+            preview={res.examples[subjects[topic].focus]}
+            onEdit={embed ? undefined : ()=>editResult(false)}
+            onReturn={()=>{out.current?.focus({preventScroll:true});out.current?.scrollIntoView({block:'start'});}}/>}
+          {!sample && <div className="tiger-actions">
+                {!embed && <button type="button" className="tiger-link" onClick={() => editResult(false)}>입력 정보 수정</button>}
+                <button type="button" className="tiger-link" onClick={restart}>다른 생일로 보기</button>
+          </div>}
+          <h2 className="easy-more">더 볼 수 있는 무료 운세</h2>
+          <div className="bc-free-more">
               <div className="easy-today">
                   <h3>오늘 살펴볼 네 가지</h3>
                   <ul>{subjects.map((x,i)=><li key={x.focus}><b>{x.title}</b><span>{res.brief[0].actions[i]}</span></li>)}</ul>
@@ -460,20 +472,12 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                   <a href={`#${birthId}-match`}>닮은 사업가</a>
                   <a href={`#${birthId}-flow`}>주간 운세</a>
                 </div>
-                <a href={`#${birthId}-offer`}>유료 대표 사주 안내 · {CAT_INFO.daepyo.price.toLocaleString('ko-KR')}원 ↓</a>
               </nav>}
-            </div>
           </div>
           {!sample && <div className="bc-acts">
             <button type="button" onClick={share}>{boss ? '대표님께 보내기' : '카카오톡 등으로 공유'}</button>
             <button type="button" onClick={save}>이미지로 저장</button>
           </div>}
-          {!sample && <HomePurchase key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
-            input={submitted} journey={journey} boss={boss} focusId={subjects[topic].focus}
-            preview={res.examples[subjects[topic].focus]}
-            onEdit={embed ? undefined : ()=>editResult(false)}
-            onReturn={()=>{out.current?.focus({preventScroll:true});out.current?.scrollIntoView({block:'start'});}}/>}
-          <h2 className="easy-more">더 볼 수 있는 무료 운세</h2>
           <div id={birthId + '-cycles'}>
             <OwnerRhythm key={resultId} rhythm={res.rhythm} topic={topic}
               onEdit={!sample && !embed ? () => editResult(false) : undefined}

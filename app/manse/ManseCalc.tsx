@@ -1,4 +1,6 @@
 'use client';
+import ReadingOffer from '@/app/_components/ReadingOffer';
+import { basicReading } from '@/lib/free-reading';
 import { birthPlace } from '@/lib/korea-city';
 import BirthCity from '@/app/_components/BirthCity';
 import SavedBirth from '@/app/_components/SavedBirth';
@@ -56,7 +58,7 @@ export default function ManseCalc() {
   }, [res]);
 
   const touch = () => { if (!started.current) { started.current = true; gaEvent('service_start', { service: 'manse' }); } };
-  const set = (p: Partial<Form>) => { touch(); setErr(''); setF(s => ({ ...s, ...p })); };
+  const set = (p: Partial<Form>) => { touch(); setRes(null); setErr(''); setF(s => ({ ...s, ...p })); };
 
   function run() {
     touch();
@@ -82,14 +84,20 @@ export default function ManseCalc() {
   }
   function unsave() { try { removePerson(savedId); } catch { /* 없음 */ } setSavedId(''); }
 
+  const edit = () => {
+    setRes(null);
+    requestAnimationFrame(()=>form.current?.querySelector('select')?.focus());
+  };
+  const form = useRef<HTMLDivElement>(null);
   const v = res?.v;
   const rf = res?.f;
+  const reading = v && basicReading(v);
   const dateText = (o: { y: number; m: number; d: number }) => `${o.y}년 ${o.m}월 ${o.d}일`;
   const shiftText = (n: number) => (n === 0 ? '고치지 않음' : `${Math.abs(n) >= 60 ? `${Math.floor(Math.abs(n) / 60)}시간 ` : ''}${Math.abs(n) % 60 ? `${Math.abs(n) % 60}분 ` : ''}${n < 0 ? '뺌' : '더함'}`);
 
   return (
     <div className="ms">
-      <div className="ms-form">
+      <div className="ms-form" ref={form}>
         <SavedBirth skip={!!f.birth || f.abroad} onUse={p => set({ birth: p.birth, cal: p.cal, leap: p.leap, knowTime: !!p.time, time: p.time || '', city: p.city, gender: p.gender || '' })} />
         <fieldset className="ms-f">
           <legend>달력</legend>
@@ -157,7 +165,7 @@ export default function ManseCalc() {
         </fieldset>
         <button type="button" className="ms-go" onClick={run}>만세력 보기</button>
         {err && <p className="ms-err" role="alert">{err}</p>}
-        <p className="ms-assure">가입 없이 무료입니다. 이 화면에서만 계산하고 생년월일을 서버로 보내지 않습니다.</p>
+        <p className="ms-assure">무료 풀이는 이 기기에서 계산합니다. 유료 주문 시에만 입력 정보를 전송합니다.</p>
       </div>
 
       {v && rf && (
@@ -168,8 +176,27 @@ export default function ManseCalc() {
             {rf.knowTime ? ` ${rf.time}` : ' · 시각 모름'} · {res.place ? cityKey(res.place) : (rf.knowTime && rf.city) || '한국'}
           </p>
 
+          {reading && <>
+            <section className="reading-text" aria-labelledby="ms-h-dm">
+              <p className="rt-key">무료 기본 풀이 · {v.dayMaster.slug} 일간</p>
+              <h2 id="ms-h-dm">{reading.title}</h2>
+              <p>{reading.nature}</p>
+              <h3>사업운</h3><p>{reading.business}</p>
+              <h3>금전운</h3><p>{reading.money}</p>
+              <h3>계약운</h3><p>{reading.contract}</p>
+              <p className="rt-reason"><b>내 사주에서 이렇게 읽은 이유</b>
+                나를 나타내는 일간은 {v.dayMaster.slug}입니다. {v.dayMaster.image}에 비유해요. 태어난 달의 중심 기운은 {v.interp.monthStar}입니다.
+                일간을 뺀 {v.hourKnown ? '일곱' : '다섯'} 자리 중 {v.groups[reading.group]}곳에 {GROUP_KO[reading.group]} 기운이 보여요.
+                {v.interp.leaders.length>1 && ' 비중이 같은 기운 중 하나를 중심으로 읽었어요.'}
+                {v.alt && ' 절기가 바뀌는 날이라 출생 시각에 따라 풀이가 달라질 수 있어요.'}</p>
+              <a className="ro-more" href="#ms-h-pillars">사주표와 계산 근거 무료로 보기 ↓</a>
+            </section>
+            {!rf.abroad && <ReadingOffer kind="owner" input={{birth:rf.birth,cal:rf.cal,leap:rf.cal==='lunar' && rf.leap,time:rf.knowTime?rf.time:undefined,city:rf.city,gender:rf.gender||undefined}}
+              onEdit={edit} focus={reading.group===1 ? "card-money":"card-business"} />}
+          </>}
+
           <section className="ms-card ms-pillars" aria-labelledby="ms-h-pillars">
-            <h2 id="ms-h-pillars">사주 여덟 글자</h2>
+            <h2 id="ms-h-pillars" style={{scrollMarginTop:96}}>무료 사주표 · {v.hourKnown ? "여덟 글자" : "시주를 뺀 여섯 글자"}</h2>
             <div className="ms-grid">
               {v.pillars.map(p => (
                 <div className={'ms-col' + (p.key === 'day' ? ' day' : '')} key={p.key}>
@@ -193,13 +220,6 @@ export default function ManseCalc() {
           </section>
 
           <div className="ms-pack">
-          <section className="ms-card" aria-labelledby="ms-h-dm">
-            <h2 id="ms-h-dm">일간</h2>
-            <p className="ms-dm"><b style={{ background: EL_HEX[v.pillars[2].stem!.el] }}>{v.dayMaster.hanja}</b>
-              <span><strong>{v.dayMaster.ko}{v.dayMaster.el}</strong>{v.dayMasterYang ? '양' : '음'}의 {v.dayMaster.el} · {v.dayMaster.image}에 비유합니다</span></p>
-            <Link className="ms-link" href={`/saju/${encodeURIComponent(v.dayMaster.slug + '-일간')}`}>{v.dayMaster.ko}{v.dayMaster.el} 일간 이야기 읽기</Link>
-          </section>
-
           <section className="ms-card" aria-labelledby="ms-h-sip">
             <h2 id="ms-h-sip">십성 분포</h2>
             <ul className="ms-sip">
@@ -258,7 +278,8 @@ export default function ManseCalc() {
           })()}
 
           <section className="ms-card" aria-labelledby="ms-h-read">
-            <h2 id="ms-h-read">기본 풀이</h2>
+            <h2 id="ms-h-read">사주 구성과 해석 근거</h2>
+            <Link className="ms-link" href={`/saju/${encodeURIComponent(v.dayMaster.slug + '-일간')}`}>{v.dayMaster.slug} 일간의 뜻과 특징</Link>
             <p className="ms-line">{v.interp.summary}</p>
             {v.interp.themes.map(t => (
               <div className="ms-theme" key={t.group}>

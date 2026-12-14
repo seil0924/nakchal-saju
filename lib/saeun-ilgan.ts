@@ -33,7 +33,9 @@ export function monthsOf(year: number): { start: number; end: number; g: number;
   let prev = -1;
   for (let t = Date.UTC(year, 1, 1); t <= Date.UTC(year + 1, 1, 10); t += 86400000) {
     const d = new Date(t);
-    const p = corePillars(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), 12);
+    // 한국 날짜로 절기가 드는 날부터 표시한다. 정오를 쓰면 오후에 든 절기가 다음 날로 밀린다.
+    const endOfDayJd = 2440587.5 + t / 86400000 + (15 * 3600 - 1) / 86400;
+    const p = corePillars(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), null, false, endOfDayJd);
     if (p.mZhi !== prev) {
       if (out.length) out[out.length - 1].end = t - 86400000;
       if (out.length === 12) break;

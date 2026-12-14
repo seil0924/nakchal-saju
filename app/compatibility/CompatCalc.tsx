@@ -1,4 +1,6 @@
 'use client';
+import ReadingOffer from '@/app/_components/ReadingOffer';
+import { relatedSolarDate } from '@/lib/reading-input';
 import SavedBirth, { RememberChoice } from '@/app/_components/SavedBirth';
 import { rememberBirth } from '@/lib/recent-birth';
 // 두 사람 궁합(2026-12-08, 기획서 15번). 이 화면에서만 계산한다. 두 사람의 생년월일을 서버로 보내지 않고 주소에도 싣지 않는다.
@@ -42,10 +44,15 @@ export default function CompatCalc() {
   const [kind, setKind] = useState<Kind>('love');
   const [a, setA] = useState<Birth>(EMPTY);
   const [b, setB] = useState<Birth>(EMPTY);
-  const [res, setRes] = useState<{ c: Compat; kind: Kind } | null>(null);
+  const [res, setRes] = useState<{ c: Compat; kind: Kind; owner: Birth; partner: string } | null>(null);
   const [err, setErr] = useState('');
   const [resetCount, setResetCount] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const form = useRef<HTMLDivElement>(null);
+  const edit = () => {
+    setRes(null);
+    requestAnimationFrame(()=>form.current?.querySelector('select')?.focus());
+  };
   const otherBirth = useRef<HTMLDivElement>(null);
 
 
@@ -70,7 +77,7 @@ export default function CompatCalc() {
     const c = compat(A, B, kind);
     if (!c) { setErr('계산하지 못했습니다. 날짜를 다시 골라 주세요.'); return; }
     if (remember) rememberBirth(A, true);
-    setErr(''); setRes({ c, kind });
+    setErr(''); setRes({ c, kind, owner:A, partner:relatedSolarDate(B.birth,B.cal,B.leap) });
     gaEvent('service_complete', { service: 'compatibility', kind });   // 생년월일은 보내지 않는다
   }
   const c = res?.c;
@@ -78,23 +85,23 @@ export default function CompatCalc() {
 
   return (
     <div className="ms">
-      <div className="ms-form">
+      <div className="ms-form" ref={form}>
         <fieldset className="ms-f">
           <legend>어떤 사이인가요</legend>
           <div className="cp-kinds" role="group" aria-label="관계">
-            {KINDS.map(k => <button type="button" key={k.key} className={kind === k.key ? 'on' : undefined} aria-pressed={kind === k.key} onClick={() => setKind(k.key)}>{k.label}</button>)}
+            {KINDS.map(k => <button type="button" key={k.key} className={kind === k.key ? 'on' : undefined} aria-pressed={kind === k.key} onClick={() => {setRes(null);setKind(k.key);}}>{k.label}</button>)}
           </div>
         </fieldset>
-        <SavedBirth skip={!!a.birth} onUse={({ birth, cal, leap }) => { setErr(''); setA({ birth, cal, leap }); }} />
-        <Who title="내 생년월일" v={a} onChange={v => { setErr(''); setA(v); }} />
+        <SavedBirth skip={!!a.birth} onUse={({ birth, cal, leap }) => { setRes(null); setErr(''); setA({ birth, cal, leap }); }} />
+        <Who title="내 생년월일" v={a} onChange={v => { setRes(null); setErr(''); setA(v); }} />
         <RememberChoice checked={remember} change={setRemember} />
-        <p className="ms-cap">상대 생일은 저장하지 않아요.</p>
+        <p className="ms-cap">상대 생일은 이 기기의 생일 목록에 저장하지 않아요.</p>
         <div ref={otherBirth}>
-          <Who key={resetCount} title="상대 생년월일" v={b} onChange={v => { setErr(''); setB(v); }} />
+          <Who key={resetCount} title="상대 생년월일" v={b} onChange={v => { setRes(null); setErr(''); setB(v); }} />
         </div>
         <button type="button" className="ms-go" onClick={run}>궁합 보기</button>
         {err && <p className="ms-err" role="alert">{err}</p>}
-        <p className="ms-assure">상대의 생년월일은 본인이 알려 준 경우에만 넣어 주세요. 이 화면에서만 계산하고 서버로 보내지 않습니다.</p>
+        <p className="ms-assure">상대의 생년월일은 본인이 알려 준 경우에만 넣어 주세요. 무료 풀이는 이 기기에서 계산합니다. 유료 주문 시에만 입력 정보를 전송합니다.</p>
       </div>
 
       {c && res && (
@@ -133,6 +140,9 @@ export default function CompatCalc() {
             {c.note && <p className="ms-note warn">{c.note}</p>}
             <p className="ms-cap">명리는 전통 해석입니다. 상대의 마음이나 두 사람의 앞날을 맞히는 계산이 아닙니다. 관계의 결정은 두 사람이 나눈 이야기로 하세요.</p>
           </section>
+          {res.kind==='partner' || res.kind==='work'
+            ? <ReadingOffer kind="pair" input={res.owner} partner={res.partner} onEdit={edit} />
+            : <ReadingOffer kind="owner" input={res.owner} title="내 사주만 보면, 혼자 일할 때 어떤 강점이 있을까요?" onEdit={edit} />}
           <div className="ms-acts">
             <button type="button" className="ms-btn" onClick={() => {
               setRes(null);

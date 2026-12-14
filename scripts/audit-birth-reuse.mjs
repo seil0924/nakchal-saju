@@ -82,14 +82,14 @@ async function exercise(width) {
     await fill(born);
     for (let i = 1; i <= 4; i++) {
       await page.click('.tiger-tabs button:nth-child(' + i + ')');
-      await page.click('.tiger-actions .tiger-go');
+      assert(await page.isVisible('.tiger-panel h4 + p'));
+      assert(await page.isVisible('.simple-taste p'));
+      assert(await page.locator('.simple-owner').evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('.bc-acts')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+      await page.click('.tiger-actions button[aria-controls]');
       assert.doesNotMatch(await page.innerText('.tiger-panel'), /[0-9]원|결제|구매/);
-      assert.match(await page.innerText('.tiger-jump > a:last-child'), /유료 대표 사주 안내 · 3,900원/);
-      assert.match(await page.innerText('.tiger-next header'), /선택 구매[\s\S]*3,900원 한 번만/);
-      // 일부 발췌만 무료다. 가격, 상품명, 주문 버튼에는 무료라고 쓰지 않는다.
-      const sample = await page.innerText('.tiger-next summary');
-      assert.match(sample, /일부 무료로 미리 보기$/);
-      assert.doesNotMatch((await page.innerText('.tiger-next')).replace(sample, ''), /무료/);
+      assert.match(await page.innerText('.simple-stop'),/여기까지 무료 풀이/);
+      assert.match(await page.innerText('.tiger-next header'), /유료 · 대표 사주[\s\S]*3,900원 한 번만/);
+      assert.doesNotMatch(await page.innerText('.tiger-next'), /무료/);
       assert.match(await page.innerText('.tiger-next .tiger-follow'), /3,900원 결제 전 확인하기/);
       assert.equal(await page.locator('.checkout-panel').count(), 0);
       await page.locator('.tiger-next').evaluate(el => el.scrollIntoView({ block: 'center' }));
@@ -107,9 +107,7 @@ async function exercise(width) {
     await page.click('.bc-who button:last-child');
     assert.equal(await page.inputValue('.bc-date-input'), '');
     await fill(boss);
-    await page.click('.tiger-actions .tiger-go');
-    await page.click('.simple-paid summary');
-    assert(await page.isVisible('.simple-paid details p'));
+    assert(await page.isVisible('.simple-taste p'));
     assert.equal(await page.locator('.checkout-panel').count(), 0);
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.click('.tiger-follow');

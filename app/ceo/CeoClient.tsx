@@ -338,12 +338,12 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
               <small>이 선택은 사주 비교 순위에 영향을 주지 않아요.</small>
               {related && <a className="tw-related" href="#ceo-offer" onClick={() => {
                 gaEvent('owner_topic_start', { topic: related[3], place: 'ceo_quiz' });
-              }}><b>{related[4]}</b> 일부 무료로 미리 보기 →<small>대표 사주 · 선택 구매 · 1회 {won(CAT_INFO.daepyo.price)}</small></a>}
+              }}><b>{related[4]}</b> 풀이 예시와 가격 보기 →<small>유료 대표 사주 · 1회 {won(CAT_INFO.daepyo.price)}</small></a>}
             </div>}
           </section>
           <CeoRoleReading intro={res.leadership.delegation} ceo={res.name}
             commonSign={res.matched.find(s => s.endsWith(' 주도')) ?? res.matched[0]} />
-          <HomePurchase id="ceo-offer" journey={journey} boss={!!res.input.other}
+          <HomePurchase key={res.input.birth} id="ceo-offer" journey={journey} boss={!!res.input.other}
             topic={purchaseTopic} focusId={purchaseFocus} preview={res.leadership.examples[purchaseFocus]}
             input={{birth:res.input.birth,time:res.input.time,city:res.input.city,cal:res.input.cal,leap:res.input.leap,
               gender:res.input.gender==='M'||res.input.gender==='F'?res.input.gender:undefined}}

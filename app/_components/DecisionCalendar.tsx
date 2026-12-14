@@ -54,7 +54,7 @@ export default function DecisionCalendar({ months, focus }: { months:DecisionMon
       {months.map((m,i)=><article key={m.from}>
         {i===0 && <header>
           <h2>열두 달 사업 수첩 · {topics[topic]}</h2>
-          <p>한국 시각 정오의 월주로 나눈 절기월입니다. 실제 수익이나 성사를 예측하는 자료가 아닙니다.</p>
+          <p>한국에서 절기가 드는 날부터 한 달로 봅니다. 실제 수익이나 성사를 예측하는 자료가 아닙니다.</p>
         </header>}
         <h3>{label(m)} · {m.term} {m.name}월{index===i?' 〔선택〕':compare===i?' 〔비교〕':''}</h3>
         <p><b>{m.title} · {m.star}</b>　{m.actions[topic]}</p>
@@ -111,7 +111,7 @@ export default function DecisionCalendar({ months, focus }: { months:DecisionMon
     </div>
     <p className="dm-save">PDF로 저장하면 {topics[topic]} 열두 달이 모두 담겨요. 선택한 달과 비교한 달은 따로 표시해요.</p>
     <button type="button" className="dm-export" onClick={()=>window.print()}>전체 리포트 인쇄·PDF 저장</button>
-    <small>조회일이 속한 절기월부터 표시합니다. 한국 시각 정오의 월주를 기준으로 하루를 구분해 절입 당일의 시각별 차이는 반영하지 않아요. 전통 명리로 살펴본 참고용 질문이며 실제 수익이나 계약 성사를 예측하지 않습니다.</small>
+    <small>조회일이 속한 절기월부터 표시합니다. 한국에서 절기가 드는 날짜로 구분해 절입 당일의 시각별 차이는 반영하지 않아요. 전통 명리로 살펴본 참고용 질문이며 실제 수익이나 계약 성사를 예측하지 않습니다.</small>
   </section>
   </>;
 }
