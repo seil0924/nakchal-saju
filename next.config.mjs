@@ -10,6 +10,10 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    serverComponentsExternalPackages: ['pdfkit'],
+    outputFileTracingIncludes: { '/api/report/pdf': ['./public/fonts/report-kr.ttf', './public/brand/pwa-192.png'] },
+  },
   async redirects() {
     return [{ source: "/tiger.html", destination: "/", permanent: false }];
   },

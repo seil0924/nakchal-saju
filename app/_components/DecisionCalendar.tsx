@@ -109,8 +109,7 @@ export default function DecisionCalendar({ months, focus }: { months:DecisionMon
       <MonthCard key={current.from} month={current} topic={topic} />
       {other && <MonthCard key={other.from} month={other} topic={topic} />}
     </div>
-    <p className="dm-save">PDF로 저장하면 {topics[topic]} 열두 달이 모두 담겨요. 선택한 달과 비교한 달은 따로 표시해요.</p>
-    <button type="button" className="dm-export" onClick={()=>window.print()}>전체 리포트 인쇄·PDF 저장</button>
+    <p className="dm-save">전체 풀이 PDF에는 12개월의 네 가지 주제가 모두 담깁니다.</p>
     <small>조회일이 속한 절기월부터 표시합니다. 한국에서 절기가 드는 날짜로 구분해 절입 당일의 시각별 차이는 반영하지 않아요. 전통 명리로 살펴본 참고용 질문이며 실제 수익이나 계약 성사를 예측하지 않습니다.</small>
   </section>
   </>;

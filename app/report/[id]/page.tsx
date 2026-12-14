@@ -1,4 +1,7 @@
 'use client';
+import PaidBook from '@/app/_components/PaidBook';
+import ReportDownload from '@/app/_components/ReportDownload';
+import type {OwnerBook} from '@/lib/owner-book';
 import { TigerBusy, TigerScene, TigerLoader, ReadingMeter } from '@/app/_components/TigerMotion';
 import { usePurchaseNotice } from '@/app/_components/usePurchaseNotice';
 import OwnerShortcuts from '@/app/_components/OwnerShortcuts';
@@ -40,7 +43,7 @@ import { startPurchase, requestJSON, PurchaseError, PURCHASE_PENDING } from '@/l
 import { paymentReturnState, PAYMENT_RETURN_COPY } from '@/lib/payment-status';
 
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
-type Result = { months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
+type Result = { book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
 
 export default function ReportView({ params }: { params: { id: string } }) {
   useEffect(() => { preloadKcp(); }, []);
@@ -126,6 +129,11 @@ export default function ReportView({ params }: { params: { id: string } }) {
   }, [res, level]);
   usePurchaseNotice(payNote?.kind==='ok' && !checking && !modal,'purchase-status');
   const toggleSec = (i: number) => setExpanded(ex => ex.includes(i) ? ex.filter(x => x !== i) : [...ex, i]);
+
+  if (res && (level >= 2 || (level >= 1 && res.cat === 'sajeong') || (res.cat === 'balju' && res.sections.some(s=>s.mk==='處' && s.passLock===false))) && !res.sections.some(s=>s.passLock)) {
+    return <PaidBook data={res} cat={res.cat} level={level} busy={busy} switchYear={switchYear}
+      justPaid={payNote?.justPaid} noticeId="purchase-status" />;
+  }
 
   return (
     <div className="app">
@@ -245,10 +253,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
               </p>
             )}
             <SupportLinks reportId={id} />
-            <button className="sharebtn no-print" style={{ marginTop: 12 }} onClick={() => window.print()}>
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z" /></svg>
-              PDF로 내보내기 · 저장
-            </button>
+            <ReportDownload id={res.reportId} token={res.token} year={res.selYear} paid={level>0} />
             <div className="print-only pfoot" style={{ display: 'none' }}>낙찰사주 · {catInfo?.name ?? '사주 리포트'} · 명리 기반 참고 정보</div>
             {offerPurchase && <div className="no-print" style={{ textAlign: 'center', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginTop: 6 }}>상품을 열면 잠긴 섹션까지 담아 PDF로 저장됩니다</div>}
             </div>

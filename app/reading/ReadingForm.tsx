@@ -1,4 +1,7 @@
 'use client';
+import PaidBook from '@/app/_components/PaidBook';
+import ReportDownload from '@/app/_components/ReportDownload';
+import type {OwnerBook} from '@/lib/owner-book';
 import { TigerGlyph, TigerScene, TigerLoader, ReadingMeter, LuckyCoin } from '@/app/_components/TigerMotion';
 import BirthCity from '@/app/_components/BirthCity';
 import { koreaCity } from '@/lib/korea-city';
@@ -65,7 +68,7 @@ import { reportShareText, shareLink } from '@/lib/share-client';
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
 type Gauge = { dir: string; band: [string, string]; pos: number; precise?: string };
 type Hero = { score: number; big?: string; unit?: string; label: string; headline: string; sub: string; up: boolean };
-type Result = { months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
+type Result = { book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
 
 const BID_TYPES = ['관급 공사', '민간 공사', '용역', '물품·구매', '아직 미정'];
 const currentYear = Number(kstYmd().slice(0, 4));
@@ -608,6 +611,11 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     focusField(id);
   };
 
+  if (res && (level >= 2 || (level >= 1 && cat === 'sajeong') || (cat === 'balju' && res.sections.some(s=>s.mk==='處' && s.passLock===false))) && !res.sections.some(s=>s.passLock)) {
+    return <PaidBook data={res} cat={cat} level={level} busy={busy} switchYear={switchYear}
+      justPaid={purchased} noticeId="purchase-success" onCalendar={chart && res.sections.some(s=>['曆','曆詳','曆年'].includes(s.mk)) ? exportIcs : undefined} />;
+  }
+
   return (
     <div className="app reading-page">
       <header className="u-top">
@@ -1049,10 +1057,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             )}
             {level>=2 && <p className="no-print report-trust"><Link href="/review#review-write">사용한 리포트 후기 남기기</Link></p>}
             <button className="sharebtn no-print" onClick={() => share()}>결과 링크 공유하기 <span style={{ fontWeight: 'var(--krds-font-weight-regular)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--sub)' }}>· 카카오톡·문자</span></button>
-            <button className="sharebtn no-print" style={{ marginTop: 9 }} onClick={() => window.print()}>
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z" /></svg>
-              PDF로 내보내기 · 저장
-            </button>
+            <ReportDownload id={res.reportId} token={res.token} year={res.selYear} paid={level>0} />
             {res.sections.some((s2: any) => s2.mk === '曆' || s2.mk === '曆詳' || s2.mk === '曆年') && (
             <button className="sharebtn no-print" style={{ marginTop: 9 }} onClick={exportIcs}>
               30일 길일 <b style={{ color: 'var(--navy)' }}>캘린더 담기</b> · .ics <span style={{ fontWeight: 'var(--krds-font-weight-regular)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--sub)' }}>· 구글·애플·네이버</span>

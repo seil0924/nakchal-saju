@@ -15,15 +15,18 @@
     "@supabase/ssr": "0.4.0",
     "@supabase/supabase-js": "2.45.0",
     "gray-matter": "^4.0.3",
+    "htmlparser2": "^10.0.0",
     "krds-uiux": "1.1.0",
     "marked": "^14.1.4",
     "next": "^14.2.35",
+    "pdfkit": "^0.17.2",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "server-only": "0.0.1"
   },
   "devDependencies": {
     "@types/node": "20.14.10",
+    "@types/pdfkit": "^0.17.7",
     "@types/react": "18.3.3",
     "@vitest/coverage-v8": "^2.1.9",
     "typescript": "5.5.3",
