@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import InviteShare from '@/app/_components/InviteShare';
+import type {Invitation} from '@/lib/invitation';
 import {useState} from 'react';
 import {tokParam} from '@/lib/rtok';
 import ReportDownload from './ReportDownload';
@@ -21,6 +23,7 @@ import YearBar from './YearBar';
 import './book.css';
 
 type Report = {
+  invite?:Invitation;
   reportId:string;title:string; book?:OwnerBook; rhythm?:OwnerCycle; months?:DecisionMonths; quote?:QuoteExample;
   focus?:Focus|null; hero?:Hero; sections:Section[]; wonguk?:Pillar[]; admin?:boolean; selYear?:number;
   seun?:{hanja:string}; token?:string;
@@ -61,7 +64,10 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
     </header>
     <article id="rep">
       <header className="bk-intro" tabIndex={-1} id={noticeId}>
-        <p className="bk-status" role="status">{status}{book?' · '+product:''}</p>
+        <div className="iv-status-line">
+          <p className="bk-status" role="status">{status}{book?' · '+product:''}</p>
+          <InviteShare place="paid" compact invite={data.invite}/>
+        </div>
         <h1>{book?.title || product}</h1>
         <p className="bk-by">{data.title}</p>
         {book ? <div className="bk-answer">
@@ -97,6 +103,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         <h2>대표님 사주에 오래 남는 힘</h2>
         <p>{book.closing}</p>
       </section>}
+      <InviteShare place="finish" invite={data.invite}/>
       <div className="bk-save no-print">
         <ReportDownload {...pdf} />
         <p>앱에서 다운로드가 안 되면 아래에서 PDF를 열어 공유 메뉴로 저장하세요.</p>

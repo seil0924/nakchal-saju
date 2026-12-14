@@ -16,7 +16,7 @@ import { GAN, ZHI } from '@/lib/manse-core';
 import { GAN_KO, ZHI_KO } from '@/lib/siksin';
 import { kstYmd } from '@/lib/kst';
 import { sset } from '@/lib/scope';
-import { shareLink } from '@/lib/share-client';
+import InviteShare from './InviteShare';
 import { EL_HEX } from '@/lib/preview';
 import { gaEvent } from '@/lib/ga';
 import { CAT_INFO } from '@/lib/report-categories';
@@ -274,17 +274,6 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
     setErr('');
   }
 
-  async function share() {
-    if (!res) return;
-    await shareLink({
-      title: boss ? '낙찰사주 · 우리 대표님 사주' : '낙찰사주 · 나의 사주',
-      text: boss
-        ? `[낙찰사주] 대표님 생년월일로 뽑아 봤습니다. 오늘은 ${TODAY[res.today.tone]}, 대표 유형은 ${res.boss.name}로 나옵니다.`
-        : `[낙찰사주] 제 대표 유형은 ${res.boss.name}, 거장 ${total}인 중에서는 ${res.twin.name} 쪽과 닮았다고 합니다. 대표님도 생년월일로 뽑아 보세요.`,
-      url: `${location.origin}/`,
-    });
-    gaEvent('card_share', { place, who });
-  }
   async function save() {
     if (!res) return;
     const blob = await drawCard(res, total, who); if (!blob) return;
@@ -410,6 +399,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 <h2>{res.boss.name}</h2>
                 <img src="/tiger/result.webp" width="382" height="177" alt="" />
                 <p className="easy-verdict">{res.boss.one}</p>
+                {!sample && <InviteShare compact place="home" invite={res.twin} other={boss}/>}
 
               </div>
             </div>
@@ -475,8 +465,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
               </nav>}
           </div>
           {!sample && <div className="bc-acts">
-            <button type="button" onClick={share}>{boss ? '대표님께 보내기' : '카카오톡 등으로 공유'}</button>
-            <button type="button" onClick={save}>이미지로 저장</button>
+            <InviteShare place="home" invite={res.twin} other={boss} save={save}/>
           </div>}
           <div id={birthId + '-cycles'}>
             <OwnerRhythm key={resultId} rhythm={res.rhythm} topic={topic}

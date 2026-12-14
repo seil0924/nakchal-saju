@@ -63,12 +63,13 @@ import { markResultSeen } from '@/app/_components/AddToHome';
 import { preloadKcp } from '@/app/_components/kcpPay';
 import { getScope, sget, sset } from '@/lib/scope';
 import { setTok, tokParam } from '@/lib/rtok';
-import { reportShareText, shareLink } from '@/lib/share-client';
+import InviteShare from '@/app/_components/InviteShare';
+import type {Invitation} from '@/lib/invitation';
 
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
 type Gauge = { dir: string; band: [string, string]; pos: number; precise?: string };
 type Hero = { score: number; big?: string; unit?: string; label: string; headline: string; sub: string; up: boolean };
-type Result = { book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
+type Result = { invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
 
 const BID_TYPES = ['관급 공사', '민간 공사', '용역', '물품·구매', '아직 미정'];
 const currentYear = Number(kstYmd().slice(0, 4));
@@ -532,13 +533,6 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   }
   const payPass = () => pay('baljuPass');
 
-  async function share(copyOnly = false) {
-    if (!res) return;
-    const url = `${location.origin}/report/${res.reportId}?t=${encodeURIComponent(tokParam(res.reportId))}`;
-    const title = catInfo?.name ?? res.title;
-    await shareLink({ title: `낙찰사주 · ${title}`, text: reportShareText(title, res.hero?.sub), url }, copyOnly);
-  }
-
   function exportIcs() {
     if (!chart) return;
     const me = chart.dayMasterEl;
@@ -965,8 +959,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             <h2 className="rephd">{res.title}</h2>
             {res.sections.some(sec => sec.mk === '率') && <TaekilAccess unlocked={level >= 1} bidCheck={bidCheck} />}
             <div className="rd-share-actions no-print" role="group" aria-label="결과 보관과 공유">
-              <button className="topshare" type="button" onClick={() => share()}>결과 공유</button>
-              <button className="topshare" type="button" onClick={() => share(true)}>링크 복사</button>
+              <InviteShare invite={res.invite} other={otherPerson} place="reading" compact/>
               {res.hero && <a className="topshare" href={`/api/og/card?score=${encodeURIComponent(String(res.hero.big ?? res.hero.score))}&unit=${encodeURIComponent(res.hero.unit ?? '점')}&type=${encodeURIComponent(res.hero.label)}&note=${encodeURIComponent(res.hero.sub || '')}&up=${res.hero.up ? '1' : '0'}`} target="_blank" rel="noopener">카드 저장</a>}
             </div>
             {res.selYear && ui.yearBar && <YearBar year={res.selYear} hanja={res.seun?.hanja} busy={busy} onChange={switchYear} />}
@@ -1056,7 +1049,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               <div className="unlocked-note">✓ 결제 확인됨 · 오늘부터 30일 투찰 길일과 유리한 시진이 전부 열렸습니다</div>
             )}
             {level>=2 && <p className="no-print report-trust"><Link href="/review#review-write">사용한 리포트 후기 남기기</Link></p>}
-            <button className="sharebtn no-print" onClick={() => share()}>결과 링크 공유하기 <span style={{ fontWeight: 'var(--krds-font-weight-regular)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--sub)' }}>· 카카오톡·문자</span></button>
+            <InviteShare invite={res.invite} other={otherPerson} place="reading"/>
             <ReportDownload id={res.reportId} token={res.token} year={res.selYear} paid={level>0} />
             {res.sections.some((s2: any) => s2.mk === '曆' || s2.mk === '曆詳' || s2.mk === '曆年') && (
             <button className="sharebtn no-print" style={{ marginTop: 9 }} onClick={exportIcs}>

@@ -13,7 +13,8 @@ import type { TyPick, shortlist } from '@/lib/tycoon';
 import { birthDateError, readNumericBirth, relatedSolarDate } from '@/lib/reading-input';
 import { kstYmd } from '@/lib/kst';
 import { EL_HEX } from '@/lib/preview';
-import { shareLink } from '@/lib/share-client';
+import InviteShare from '@/app/_components/InviteShare';
+import type {MatchInvite} from '@/lib/invitation';
 import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
 import { gaEvent } from '@/lib/ga';
@@ -22,12 +23,10 @@ import HomePurchase from '@/app/_components/HomePurchase';
 import type { PaidPreview } from '@/lib/paid-preview';
 import '@/app/_components/easy-reading.css';
 import { topicFocus, ownerTopics } from '@/lib/owner-topics';
-import { josa } from '@/lib/josa';
 import FounderSearch from './FounderSearch';
 import type { FounderDirectory } from '@/lib/founder-search';
 import FounderLens from './FounderLens';
 import { trioCard } from './trio-card';
-import { founderLens } from '@/lib/founder-lens';
 import './twin.css';
 
 type Twin = {
@@ -70,7 +69,7 @@ function Evidence({ item, data }: { item: TyPick; data: Twin }) {
   </section>;
 }
 
-export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
+export default function CeoTwin({ directory,invite }: { directory:FounderDirectory;invite?:MatchInvite }) {
   const [remember, setRemember] = useState(true);
   const [manual, setManual] = useState(false);
   const [ready,setReady] = useState(false);
@@ -81,7 +80,7 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
   const [pool, setPool] = useState<Pool>('all');
   const [choice, setChoice] = useState(0);
   const [habit, setHabit] = useState<number | null>(null);
-  const [challenge, setChallenge] = useState('');
+  const [challenge, setChallenge] = useState(invite?.slug ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const started = useRef(false);
@@ -111,7 +110,7 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
       setChoice(0); setHabit(null); setPool(response.picks.challenge ? 'challenge' : 'all');
       setData({ ...response, input });
       if (!data) rememberBirth(input, true);
-      gaEvent('founder_result', { entry: response.picks.challenge ? 'challenge' : 'test' });
+      gaEvent('founder_result', { entry: invite && target===invite.slug ? 'invitation' : response.picks.challenge ? 'challenge' : 'test' });
     } catch { setErr('비교 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); }
     finally { setBusy(false); }
   }
@@ -120,13 +119,14 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
     if (started.current) return;
     started.current = true;
     setReady(true);
+    if(invite){gaEvent('invite_landing');return;}
     const key = new URLSearchParams(location.search).get('challenge');
     if (key && Object.prototype.hasOwnProperty.call(directory, key)) { setChallenge(key); return; }
     const input = readBirthPass(location.search);
     if (input) {
       setDigits(readNumericBirth(input.birth).digits); setLunar(input.cal === 'lunar'); setLeap(input.leap);
       setRemember(!input.skipSave);
-      window.history.replaceState(window.history.state, '', location.pathname);
+      window.history.replaceState(window.history.state, '', '/ceo');
       void run(input);
     }
   }, []);
@@ -134,7 +134,6 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
     if (data) { result.current?.focus({ preventScroll: true }); result.current?.scrollIntoView({ block: 'start' }); }
   }, [data]);
 
-  const shareText = res ? `[낙찰사주] 나는 ${founderLens(res).role}! 내 사주는 ${res.name}${josa(res.name,'와')} 여섯 항목 중 ${res.count}개가 겹쳤어요. 당신은 몇 개나 닮았을까요?` : '';
   async function drawCard(): Promise<Blob | null> {
     if (!res) return null;
     const W = 1080, H = 1350, cv = document.createElement('canvas');
@@ -206,13 +205,6 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
     return await new Promise<Blob | null>(r => cv.toBlob(b => r(b), 'image/png', 0.95));
   }
 
-  async function share(copyOnly = false) {
-    if (!res) return;
-    const url = `${location.origin}/ceo?challenge=${encodeURIComponent(res.slug)}`;
-    gaEvent('founder_share_start', { mode: copyOnly ? 'copy' : 'share' });
-    await shareLink({ title: '낙찰사주 · 나와 닮은 CEO', text: shareText, url }, copyOnly);
-  }
-
   const [trioMsg,setTrioMsg] = useState('');
   async function saveTrio(native:boolean) {
     if(!list || list.length!==3) return;
@@ -248,14 +240,14 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
   function pickTarget(slug:string) {
     setErr('');
     setChallenge(slug);
-    window.history.replaceState(window.history.state, '', location.pathname);
+    window.history.replaceState(window.history.state, '', '/ceo');
     result.current?.focus({ preventScroll:true });
     result.current?.scrollIntoView({ block:'start' });
   }
 
   function reset() {
     setManual(true); setData(null); setDigits(''); setLunar(false); setLeap(false); setChallenge(''); setErr('');
-    window.history.replaceState(null,'',location.pathname);
+    window.history.replaceState(window.history.state,'','/ceo');
     window.scrollTo(0,0);
   }
   return <div className="app twins">
@@ -264,11 +256,13 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
       {busy ? <TigerLoader match label={`사업가 ${total}명의 사주와 비교하고 있어요`} /> :
         !res || !list ? <div className="tw-entry">
           <header>
-            <span className="tw-tag">복호랑이의 사업가 테스트</span>
+            <span className="tw-tag">{invite && challenge===invite.slug ? '친구가 보낸 무료 비교 초대' : '복호랑이의 사업가 테스트'}</span>
             <h1>{challenge ? <>{directory[challenge].name}<br/>나도 닮았을까?</> : <>내 사주와 닮은<br/><em>사업가</em>는 누구?</>}</h1>
             <TigerScene mood="match" />
             {challenge ? <>
-              <p>여섯 항목 중 몇 개가 같을까요?<br/>닮은 사업가 세 명도 함께 찾아드려요.</p>
+              {invite && challenge===invite.slug ?
+                <p>친구의 사주는 <b>6개 중 {invite.count}개</b>가 같았어요.<br/>내 생년월일로 비교해 보세요.<br/>내 결과는 친구에게 자동으로 전송되지 않아요.</p>
+                : <p>여섯 항목 중 몇 개가 같을까요?<br/>닮은 사업가 세 명도 함께 찾아드려요.</p>}
               <button type="button" className="tw-clear" onClick={() => pickTarget('')}>지정한 인물 해제</button>
             </> : <p>정주영, 샤넬, 스티브 잡스…<br/>국내외 {total}명 중 나와 닮은 <b>세 명</b>을 찾아봐요.<br/>내 사업가 유형과 비교 카드까지 무료예요.</p>}
           </header>
@@ -300,6 +294,11 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
               <span>{item.tycoon.co.split(' · ')[0]}</span><b>{item.name}</b><span>공통 {item.count}/6</span>
             </button>)}
           </div>
+          {invite && pool==='challenge' && invite.slug===res.slug && <div className="iv-compare" role="status">
+            <b>{res.name} 사주와 겹치는 항목</b>
+            <div className="iv-versus"><span>친구 {invite.count}개</span><strong>나 {res.count}개</strong></div>
+            <p>{res.count===invite.count?'두 사람의 공통 항목 수가 같아요!':'두 결과는 '+Math.abs(res.count-invite.count)+'개 차이예요.'} 아래에서 내가 닮은 부분을 확인해 보세요.</p>
+          </div>}
           <article key={res.slug} className="tw-reveal" aria-live="polite">
             <div className="tw-person">
               <TigerScene mood="celebrate"/>
@@ -311,12 +310,7 @@ export default function CeoTwin({ directory }: { directory:FounderDirectory }) {
             <Link href={'/ceo/' + encodeURIComponent(res.slug)}>{res.name} 사주와 이야기 →</Link>
           </article>
           {pool === 'challenge' && <button className="tw-primary" onClick={() => setPool('all')}>내 사주와 가장 닮은 세 명 보기 →</button>}
-          <div className="tw-actions">
-            <button onClick={() => share()}>친구에게 공유</button>
-            <button onClick={() => share(true)}>링크 복사</button>
-            <button onClick={saveImage}>카드 저장</button>
-          </div>
-          <small>공유할 때 내 생년월일은 포함되지 않아요.</small>
+          <InviteShare key={res.slug + '-share'} place="founder" invite={res} other={!!res.input.other} save={saveImage}/>
           {list.length===3 && <div className="fl-share">
             <b>{pool==='all'?'나와 닮은':pools[pool]} 사업가 세 명을 한 장에</b>
             <span>카카오톡이나 인스타그램에 올릴 4:5 카드예요. 내 이름과 생일은 들어가지 않아요.</span>
