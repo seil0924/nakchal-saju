@@ -1,7 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { isPublicPath, COLUMN_MERGED } from '../../middleware';
+import { NextRequest } from 'next/server';
+import { isPublicPath, COLUMN_MERGED, middleware } from '../../middleware';
 import fs from 'node:fs';
 import path from 'node:path';
+
+describe('상품의 이전 주소', () => {
+  it.each([
+    ['beopin', 'daeun'],
+    ['dongup', 'gunghap'],
+    ['sajeong', 'taekil'],
+    ['ijeon', 'jari'],
+  ])('/product/%s 요청에 목적지 Location 헤더를 보낸다', async (oldSlug, slug) => {
+    const response = await middleware(new NextRequest(`https://nakchalsaju.com/product/${oldSlug}?utm_source=blog`));
+    expect(response.status).toBe(308);
+    expect(response.headers.get('location')).toBe(`https://nakchalsaju.com/product/${slug}?utm_source=blog`);
+    const canonical = await middleware(new NextRequest(`https://nakchalsaju.com/product/${slug}`));
+    expect(canonical.headers.get('location')).toBeNull();
+  });
+});
 
 describe('isPublicPath — 로그인 게이트 판정', () => {
   it('공개 경로는 true (랜딩·로그인·무료 리딩·세일즈 입구)', () => {

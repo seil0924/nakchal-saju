@@ -14,7 +14,7 @@ import type { Metadata } from 'next';
 import { ogCard, ogCardUrl } from '@/lib/og';
 
 export function generateStaticParams() {
-  return PRODUCT_PAGES.flatMap(p => [p.slug, ...(p.old || [])]).filter((s, i, a) => a.indexOf(s) === i).map(slug => ({ slug }));
+  return PRODUCT_PAGES.map(({ slug }) => ({ slug }));
 }
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const p = productPageBySlug(decodeURIComponent(params.slug));

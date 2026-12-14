@@ -4,6 +4,7 @@
 //       인증 미설정(데모)이면 게이트 없음.
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { productPageBySlug } from './lib/product-pages';
 
 // 로그인 없이 접근 가능한 공개 경로.
 const PUBLIC_EXACT = new Set<string>([
@@ -130,6 +131,13 @@ export async function middleware(req: NextRequest) {
   // 한글 별칭은 인증보다 먼저 처리한다 — 어차피 공개 페이지로 보낼 것이라.
   let koPath = req.nextUrl.pathname;
   try { koPath = decodeURIComponent(koPath); } catch { /* 잘못된 인코딩은 그대로 둔다 */ }
+  const productSlug = koPath.match(/^\/product\/([^/]+)\/?$/)?.[1];
+  const product = productSlug ? productPageBySlug(productSlug) : null;
+  if (product && product.slug !== productSlug) {
+    const url = req.nextUrl.clone();
+    url.pathname = `/product/${product.slug}`;
+    return NextResponse.redirect(url, 308);
+  }
   // 합쳐진 칼럼은 인증보다 먼저 301 로 넘긴다.
   const cm = koPath.match(/^\/column\/([^/]+)\/?$/);
   if (cm && COLUMN_MERGED[cm[1]]) {
