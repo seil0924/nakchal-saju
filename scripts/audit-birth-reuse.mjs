@@ -80,7 +80,13 @@ async function exercise(width) {
     await open();
     await page.waitForSelector('.bc-date-input');
     assert.equal(await page.locator('.saved-birth').count(), 0);
+    assert.equal(await page.locator('.owner-stage [aria-pressed=true]').count(),0);
+    await page.click('button.bc-go[type=submit]');
+    assert(await page.isVisible('.owner-stage [role=alert]'));
+    await page.click('[data-stage=starting]');
+    assert(await page.locator('.owner-stage').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     await fill(born);
+    assert.match(await page.innerText('.tiger-flower'),/예비창업자/);
     const tips = new Set(), questions = new Set();
     for (let i = 1; i <= 4; i++) {
       await page.click('.tiger-tabs button:nth-child(' + i + ')');
@@ -113,7 +119,9 @@ async function exercise(width) {
     assert.equal(await page.inputValue('.tiger-time input'), '09:15');
     await page.click('.bc-who button:last-child');
     assert.equal(await page.inputValue('.bc-date-input'), '');
+    assert.equal(await page.getAttribute('[data-stage=running]','aria-pressed'),'true');
     await fill(boss);
+    assert.match(await page.innerText('.tiger-flower'),/현직 대표/);
     assert(await page.isVisible('.simple-taste p'));
     assert.equal(await page.locator('.checkout-panel').count(), 0);
     const followUp = await page.innerText('.simple-paid h2');
@@ -121,6 +129,7 @@ async function exercise(width) {
     await page.click('.tiger-follow');
     await page.waitForSelector('.checkout-panel');
     assert((await page.innerText('.checkout-panel')).includes(followUp));
+    assert.match(await page.innerText('.checkout-panel'),/현직 대표/);
     assert.equal(await page.locator('.checkout-panel').evaluate(el=>getComputedStyle(el).animationName),'none');
     await page.click('button.paygo');
     await page.waitForFunction(()=>document.activeElement?.id==='by-name');
@@ -141,6 +150,7 @@ async function exercise(width) {
     assert(await page.isVisible('.tiger-tabs'));
     // 상품 페이지에서 직접 시작하는 사용자 경로도 유지한다.
     await visit('/reading?cat=daepyo&q=card-money');
+    await page.click('[data-stage=starting]');
     await use();
     assert.match(await page.innerText('.rd-carry'), /1988년/);
     await page.fill('#rd-name', '대리입력');
@@ -164,6 +174,7 @@ async function exercise(width) {
     await page.waitForSelector('.checkout-panel');
     assert.match(await page.innerText('.checkout-panel'), /3,900원/);
     assert((await page.innerText('.checkout-panel')).includes(moneyQuestion));
+    assert.match(await page.innerText('.checkout-panel'),/예비창업자/);
     assert.equal(await page.inputValue('#by-name'), '대리입력');
     for (const check of await page.locator('.checkout-panel input[type=checkbox]').all()) await check.check();
     await page.keyboard.press('Escape');
@@ -195,6 +206,7 @@ async function exercise(width) {
     assert.equal(await page.locator('.stickycta').count(),0);
     await page.setViewportSize({ width, height: 800 });
     await visit('/ceo');
+    await page.click('[data-stage=running]');
     assert.match(await suggestion(), /1988년/);
     assert(!posts.includes('/api/twin'));
     await use();
@@ -202,12 +214,21 @@ async function exercise(width) {
     await page.click('#ceo-offer .tiger-follow');
     await page.waitForSelector('.checkout-panel');
     assert.match(await page.innerText('.checkout-panel'), /1988년/);
+    assert.match(await page.innerText('.checkout-panel'), /현직 대표/);
     await page.click('.checkout-back');
     assert(await page.isVisible('.tw-reveal'));
     await visit('/reading?cat=daepyo');
     assert.match(await suggestion(), /1988년/);
     await use();
     assert.match(await page.innerText('.rd-carry'), /09:15 · 수원/);
+    await visit('/sajang');
+    await page.click('[data-stage=starting]');
+    await use();
+    await page.waitForSelector('.sj-cta');
+    const follow = await page.innerText('#sj-followup-title');
+    await page.click('.sj-cta');
+    await page.waitForSelector('[data-stage=starting][aria-pressed=true]');
+    assert((await page.innerText('.rd-hook')).includes(follow));
     await visit('/jari');
     await use();
     for (const row of await page.locator('.jr-pbtns').all()) await row.locator('button').first().click();

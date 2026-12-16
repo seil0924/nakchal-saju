@@ -6,6 +6,8 @@ import {monthScenes} from './owner-reading';
 import type {OwnerCycle} from './owner-cycle';
 import type {Focus} from './reading-focus';
 import {CEO_ROLE_FOCUS, ENTRY_QUESTIONS} from './reading-focus';
+import {stageQuestion,type OwnerStage} from './owner-stage';
+import {firstJob,startAdvice} from './start-reading';
 import {businessExamples, ownerAdvice} from './owner-advice';
 import {delegationAdvice, growthAdvice} from './interpretation-copy';
 import {shortlist} from './tycoon';
@@ -29,7 +31,7 @@ function founder(c:Chart){
   ]};
 }
 type Chapter={label:string;title:string;paragraphs:string[];years?:{title:string;body:string[]}[]};
-export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null){
+export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null,stage?:OwnerStage){
   const {r,il,day,voice:v,seat,seen,hidden,wealth,lead,pattern,scene}=birthReading(c);
   const examples=businessExamples[scene.group];
   const timing=readTiming(c,rhythm);
@@ -81,10 +83,14 @@ export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null){
     bi:peers+' '+v.partner,sik:v.calling+' '+v.partner,jae:v.income+' '+moneyLead,gwan:authority+' '+v.partner,in:v.fork,
   };
   const id=focus?.id??'';
-  const advice = id === CEO_ROLE_FOCUS ? delegationAdvice(r)
+  const starting=stage==='starting';
+  const job=firstJob[scene.group];
+  const advice = starting && id!=='card-growth' ? startAdvice(id===CEO_ROLE_FOCUS?r.themes[0].group:scene.group,id)
+    : id === CEO_ROLE_FOCUS ? delegationAdvice(r)
     : id === 'card-growth' ? growthAdvice(rhythm) : ownerAdvice(scene, id);
   const specific=Object.prototype.hasOwnProperty.call(answers,id);
-  const question=specific?ENTRY_QUESTIONS[id as keyof typeof ENTRY_QUESTIONS].question:'내 사업을 키우고 돈을 모으려면 어떤 때를 눈여겨볼까요?';
+  const defaultQuestion=specific?ENTRY_QUESTIONS[id as keyof typeof ENTRY_QUESTIONS].question:'내 사업을 키우고 돈을 모으려면 어떤 때를 눈여겨볼까요?';
+  const question=stage && focus ? focus.question : stageQuestion(stage,id,defaultQuestion);
   const chapters:Chapter[]=[
     {label:'타고난 기질',title:day+' 일주, 남들이 보는 나와 속마음',paragraphs:[
       v.before,
@@ -95,13 +101,13 @@ export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null){
     ]},
     {label:'사업운',title:'어떤 일을 내 손에 남기고 키울까요?',paragraphs:[
       v.fork,`${id==='card-business'?'어떤 업종이든 대표님이 맡을 자리가 그 일의 중심에 있는지가 중요합니다. 사람을 많이 뽑아 그 자리에서 물러나야만 커지는 사업이라면, 규모가 커질수록 오히려 내 강점을 쓰기 어려워질 수 있어요.':v.calling+' 이런 기질이 잘 살아나는 분야는 '+v.field+'입니다.'}`,
-      '이미 사업을 운영 중이라면 · '+examples.running,
-      '창업을 준비 중이라면 · '+examples.starting,
+      ...(!stage || stage==='running'?['이미 사업을 운영 중이라면 · '+examples.running]:[]),
+      ...(!stage || starting?['창업을 준비 중이라면 · '+examples.starting]:[]),
       strength,`그래서 대표님의 사업을 읽을 때는 ‘${lens[seat]}’${josa(lens[seat],'을')} 내 손에 남길 수 있는지가 중요해요. 그걸 얻기 위해 시작한 일이 오히려 그것을 빼앗아 간다면, 매출이 늘어도 마음이 편치 않을 수 있습니다.`,
     ]},
     {label:'금전운',title:'돈을 버는 복과 모으는 복은 어떻게 다를까요?',paragraphs:[
       `명리에서는 내가 다룰 수 있는 오행을 재성이라고 합니다. ${il.slug}인 대표님에게는 ${wealth}입니다. ${pot}${root}`,
-      pattern,river,income,v.income,
+      pattern,river,income,starting?'첫 주문부터 내 시간을 비용에 포함해 보세요. 첫 시도에서 얼마를 남겼는지 알아야 같은 값으로 한 번 더 맡을지 결정할 수 있습니다.':v.income,
     ].filter(Boolean)},
     {label:'대운과 재물의 시기',title:timing.headline,paragraphs:[
       ...timing.past,id==='card-money' && timing.point?'첫머리에서 짚은 재물운을 한 해씩 조금 더 들여다볼게요.':timing.turning,...timing.windows,
@@ -121,10 +127,43 @@ export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null){
       `${il.slug} 일간을 기준으로 해마다 들어오는 두 글자를 읽습니다. 명리에서 한 해가 바뀌는 경계는 양력 1월 1일이 아니라 입춘입니다.`,
     ],years:timing.three},
   ];
+  if(stage) {
+    // 명식과 시기 계산은 같아도, 각 장의 질문과 적용 사례는 구매 시 선택한 상황으로 고정한다.
+    const apply=(index:number,title:string,body:string)=>{
+      chapters[index].title=title;
+      if(!advice.steps.some(step=>body.includes(step))) chapters[index].paragraphs.push(body);
+    };
+    if(starting){
+      answers['card-business']='첫 상품은 '+v.field+'에서 찾아보세요. 처음부터 모든 과정을 맡기보다 '+job.role+'에 강점을 쓰기 좋습니다.';
+      answers['card-money']=v.calling+' 첫 매출이 생기기 전에는 주문이 없어도 나가는 돈과 첫 주문을 받아야 나가는 돈을 나눠 보세요. '+moneyLead;
+      answers['card-contract']=v.terms+' 첫 거래에서 서로 다르게 이해할 만한 부분은 바로 '+job.boundary+'입니다.';
+      answers['card-partner']=v.partner+' 처음부터 같이 회사를 세우기 전에 혼자 맡아도 되는 일과 다른 사람의 판단이 필요한 일을 나눠 보세요.';
+      answers['ceo-role']=v.calling+' 함께 시작하는 사람이 각자 고객에게 답하면 약속이 달라질 수 있어요. 최종 답변을 맡을 사람을 정해 두세요.';
+      apply(0,day+' 일주, 내 첫 일감의 단서','아직 고객이 없어도 괜찮아요. 지인이나 동료가 내게 거듭 부탁한 일 가운데 '+job.role+'에 가까운 일이 있었는지 떠올려 보세요.');
+      apply(1,'어떤 일로 첫 주문을 받아볼까요?',job.test+' '+job.proof);
+      apply(2,'첫 매출 전에 필요한 돈은 얼마일까요?',job.expense+'처럼 시작 전에 나갈 돈을 먼저 적어 보세요. 첫 주문이 취소될 경우 돌려받을 수 있는 금액도 표시하면 감당할 부담이 보입니다.');
+      apply(3,'창업을 준비할 때와 주문을 받아 볼 때','기회가 보이는 해에는 고객 한 명에게 유료로 제안해 보세요. 관심을 보인 사람 수와 실제로 값을 낸 사람 수를 구분하면 다음에 무엇을 바꿀지 알 수 있습니다.');
+      apply(4,'첫 견적에서 어디까지 약속할까요?',startAdvice(scene.group,'card-contract').steps[0]);
+      apply(5,'혼자 시험할 일과 동업자에게 부탁할 일','처음부터 지분을 나누기 전에 '+job.ally+'과 일 한 건을 시험해 보세요. 한 사람이 일을 중단하면 누가 고객에게 마무리할지도 정해 두세요.');
+      apply(6,'닮은 사업가의 출발에서 무엇을 배울까요?','이미 커진 회사의 모습보다 처음 어떤 불편을 해결했는지 봐 주세요. 지금 가진 도구로 고객 한 사람에게 보여 줄 수 있는 결과를 하나 고르세요.');
+      apply(7,'첫 3년, 언제 시작하고 무엇을 확인할까요?','아래 연도별 풀이를 읽을 때 첫 유료 주문, 두 번째 주문, 혼자 감당하기 힘든 주문량을 차례로 떠올려 보세요. 실제 수요가 생겼는지 확인한 뒤에 고정비를 늘리는 편이 좋습니다.');
+    } else {
+      answers['card-business']=v.calling+' 새 업종을 찾기 전에 기존 고객이 다시 맡긴 일부터 보세요. 지금 사업에서 '+job.role+'에 얼마나 시간을 쓰고 계신가요?';
+      answers['card-partner']=v.partner+' 지금 곁에 필요한 사람은 '+v.ally+'입니다. 먼저 한 가지 결정을 맡기고 언제 보고받을지 정해 보세요.';
+      apply(0,day+' 일주, 대표가 자리를 비운 날','지난달에 대표님 결재를 기다리느라 멈춘 일을 떠올려 보세요. '+job.role+'은 직접 하더라도 나머지 일은 직원이 판단할 조건을 한 줄씩 남겨 보세요.');
+      apply(1,'기존 거래처에서 어떤 일을 키울까요?',ownerAdvice(scene,'card-business').steps[1]);
+      apply(2,'바쁜 달에도 남는 돈이 적은 이유',scene.check);
+      apply(3,'규모를 키울 때와 현금을 지킬 때','새 주문을 받았던 달과 잔금이 실제로 들어온 달을 나눠 보세요. 다음 확장에 앞서 대금 회수가 늦어져도 직원 급여와 고정비를 지급할 수 있는지 확인하세요.');
+      apply(4,'추가 요청을 재계약 조건에 어떻게 담을까요?',ownerAdvice(scene,'card-contract').steps[1]);
+      apply(5,'어디까지 맡기고 언제 다시 나설까요?',delegationAdvice(r).steps[1]);
+      apply(6,'닮은 경영자의 방식과 내 회사의 차이','그 사업가가 직접 결정한 일 가운데 대표님 회사에서도 꼭 직접 해야 하는 일은 무엇인가요? 팀의 규모와 경험이 다르다면 작게 맡긴 뒤 결과를 확인하세요.');
+      apply(7,'앞으로 3년, 채용과 확장은 언제 검토할까요?','각 해의 기회 옆에 단골 매출, 미수금, 인건비를 나란히 놓아 보세요. 일회성 주문이 빠진 뒤에도 같은 인원이 필요한지 따져 보면 채용과 외주를 구별하기 쉬워요.');
+    }
+  }
   return {
     advice,
-    title:id==='card-money'?day+' 일주, 내 재물운이 움직이는 때':id==='card-contract'?'신뢰가 좋은 계약으로 이어지려면':id==='card-partner'?'내게 힘이 되는 인연의 조건':v.title,question,answer:specific?answers[id]:v.calling+' '+moneyLead,chapters,
-    closing:`${day} 일주인 대표님에게는 ‘${lens[seat]}’${josa(lens[seat],'이')} 오래 일할 힘이 됩니다. ${timing.next?timing.next.from.y+'년 '+timing.next.from.m+'월 무렵 '+timing.next.ganjiKo+' 대운으로 넘어갈 때에도, ':''}지금 하는 일 가운데 무엇을 내 이름으로 계속하고 싶은지 떠올려 보세요. ${timing.point?'앞서 짚은 '+timing.point.year+'년의 재물운도 그 일에 어떤 인연이 찾아오는지와 함께 읽어 보세요.':''}`,
+    title:stage ? day+' 일주, '+(starting?'내 강점으로 첫 주문을 만드는 법':'사업을 키우고 내 몫을 지키는 법') : id==='card-money'?day+' 일주, 내 재물운이 움직이는 때':id==='card-contract'?'신뢰가 좋은 계약으로 이어지려면':id==='card-partner'?'내게 힘이 되는 인연의 조건':v.title,question,answer:specific?answers[id]:v.calling+' '+moneyLead,chapters,
+    closing:`${day} 일주인 대표님에게는 ‘${lens[seat]}’${josa(lens[seat],'이')} 오래 일할 힘이 됩니다. ${timing.next?timing.next.from.y+'년 '+timing.next.from.m+'월 무렵 '+timing.next.ganjiKo+' 대운으로 넘어갈 때에도, ':''}${starting?'처음부터 큰돈을 들이기 전에 누구에게 어떤 도움을 줄 수 있을지 한 문장으로 써 보세요.':'지금 하는 일 가운데 무엇을 내 이름으로 계속하고 싶은지 떠올려 보세요.'} ${timing.point?'앞서 짚은 '+timing.point.year+'년의 재물운도 그 일에 어떤 인연이 찾아오는지와 함께 읽어 보세요.':''}`,
   };
 }
 export type OwnerBook=ReturnType<typeof ownerBook>;

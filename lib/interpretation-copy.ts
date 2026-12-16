@@ -1,4 +1,6 @@
 import 'server-only';
+import {firstJob, startAdvice} from './start-reading';
+import {stageQuestion,type OwnerStage} from './owner-stage';
 import {freeFortune} from './owner-fortune';
 import { ownerAdvice } from './owner-advice';
 import { judgeSajang } from './sajang';
@@ -11,7 +13,26 @@ import { GROUPS, elementName, interpretChart, periodReading, type Interpretation
 import type { PaidPreview } from './paid-preview';
 import { CEO_ROLE_FOCUS, ENTRY_QUESTIONS } from './reading-focus';
 
-export function cardPaidPreview(c: Chart, id?: string): PaidPreview | null {
+export function cardPaidPreview(c: Chart, id?: string, stage?:OwnerStage): PaidPreview | null {
+  const original=baseCardPreview(c,id);
+  if(!original || !stage || !original.fortune) return original;
+  const question=stageQuestion(stage,id,original.fortune.question);
+  const fortune={...original.fortune,question};
+  if(stage==='running') {
+    const next=id==='card-business' ? ['기존 거래처에서 다음 일감을 찾는 법','고객의 반응을 읽고 제안할 말','반복 업무를 나누는 기준'] : original.next;
+    return {...original,ownerStage:stage,fortune,next};
+  }
+  const scene=cardScene(interpretChart(c),judgeSajang(c).type.group);
+  const hint=startAdvice(scene.group,id);
+  const lead=id==='card-money'?'처음에는 주문보다 지출이 먼저 생길 수 있어요. '
+    :id==='card-contract'?'첫 거래를 놓치기 싫을 때일수록 평소 기질이 드러나요. '
+    :id==='card-partner'?'동업을 정하기 전에 작은 일 하나를 함께 해 본다고 생각해 보세요. '
+    :'지금까지 주변에서 어떤 부탁을 자주 받았는지 떠올려 보세요. ';
+  return {...original,ownerStage:stage,question,fortune:{...fortune,body:lead+fortune.body,detail:id==='card-money'?'첫 견적에 '+firstJob[scene.group].expense+'까지 넣어 보셨나요? 아직 손님이 없어도 미리 나갈 돈을 계산하면 첫 주문을 받을 때 지킬 기준이 생겨요.':fortune.detail,hook:hint.preview.question},
+    advice:hint.preview,next:hint.next,excerptTitle:'창업 전에 해볼 일',excerpt:hint.preview.first,action:'내 창업 준비 풀이 보기'};
+}
+
+function baseCardPreview(c: Chart, id?: string): PaidPreview | null {
   if (id !== 'card-contract' && id !== 'card-money' && id !== 'card-business' && id !== 'card-partner') return null;
   const a = interpretChart(c);
   const scene = cardScene(a, judgeSajang(c).type.group);
@@ -40,7 +61,7 @@ export function cardPaidPreview(c: Chart, id?: string): PaidPreview | null {
   const theme = a.themes.find(t => t.group === scene.group)!;
   return {
     ...base, sectionMk: '人', question: scene.partnerQuestion, excerptTitle: theme.label + ' · 어디까지 맡길까요?',
-    excerpt: roleExamples[scene.group].handoff,
+    excerpt: roleExamples[scene.group].keep,
     next: ['내 역할과 최종 결정권 구분하기', '동업자와 나눌 수 있는 합의 문장', '책임과 비용을 정할 때 확인할 조건'],
     action: '내 역할과 합의 예시 보기',
   };
@@ -112,8 +133,9 @@ function roleBasis(a: Interpretation) {
     : `${pillars}에서 ${groups}의 비중이 같습니다. 함께 나타난 성향을 각각 살펴볼 수 있습니다.`;
 }
 
-export function ceoRoleIntro(a: Interpretation) {
-  return { basis: roleBasis(a), scenes: a.themes.map(t => ({ label: t.label, text: roleExamples[t.group].scene })) };
+export function ceoRoleIntro(a: Interpretation,stage?:OwnerStage) {
+  return { ...(stage && {ownerStage:stage}),basis: roleBasis(a), scenes: a.themes.map(t => ({ label: t.label,
+    text:stage==='starting'?firstJob[t.group].idea:roleExamples[t.group].scene })) };
 }
 export type CeoRoleIntro = ReturnType<typeof ceoRoleIntro>;
 
@@ -125,12 +147,18 @@ export function delegationAdvice(a: Interpretation) {
   };
 }
 
-export function ceoRoleChapter(c: Chart): { preview: PaidPreview; html: string } {
+export function ceoRoleChapter(c: Chart,stage?:OwnerStage): { preview: PaidPreview; html: string } {
   const a = interpretChart(c);
   const first = a.themes[0];
   const focus = ENTRY_QUESTIONS[CEO_ROLE_FOCUS];
+  if(stage==='starting'){
+    const hint=startAdvice(first.group,CEO_ROLE_FOCUS);
+    return {preview:{cat:'daepyo',ownerStage:stage,sectionMk:focus.mk,question:stageQuestion(stage,CEO_ROLE_FOCUS,focus.question),
+      reason:roleBasis(a),advice:hint.preview,excerptTitle:'창업할 때 직접 맡을 일',excerpt:hint.preview.first,next:hint.next},
+      html:hint.steps.map(step=>p(step)).join('')};
+  }
   const preview: PaidPreview = {
-    cat: 'daepyo', sectionMk: focus.mk, question: focus.question, reason: roleBasis(a),
+    cat: 'daepyo', ownerStage:stage, sectionMk: focus.mk, question: stageQuestion(stage,CEO_ROLE_FOCUS,focus.question), reason: roleBasis(a),
     advice: delegationAdvice(a).preview,
     excerptTitle: first.label + ' · 대표님이 직접 정할 일', excerpt: roleExamples[first.group].keep,
     next: ['담당자에게 일을 넘길 기준과 실제로 건넬 말', '대표님이 다시 나서서 결정할 상황'],
@@ -199,7 +227,7 @@ export function representativeSections(c: Chart, s: Sajeong, seun?: Seun, year?:
       (a.tensions.length ? p('원국에서 함께 나타난 성향이 계약을 검토할 때 어떤 영향을 줄지 살펴보세요.') : '') +
       a.tensions.map(t => `<div class="interpretation-card"><h3>${escape(t.title)}</h3>${p(t.body)}${note(`근거: ${t.evidence}`)}${p(`적용 방법: ${t.action}`)}</div>`).join('') },
     { mk: '人', tier: 'full', t: '협업 · 성향을 역할로 나누는 방법', teaser: '주도권·표현·책임이 협업에서 어떻게 드러나는지, 역할을 나눌 때 확인할 항목을 살핍니다.', html:
-      cards(a.themes.map(t => ({ title: t.label + ' · 어디까지 맡길까요?', body: roleExamples[t.group].handoff }))) +
+      cards(a.themes.flatMap(t => [{ title: t.label + ' · 직접 챙길 일', body: roleExamples[t.group].keep }, { title: t.label + ' · 어디까지 맡길까요?', body: roleExamples[t.group].handoff }])) +
       cards(scenes.map(r => ({ title: '동업자에게 이렇게 제안해 보세요', body: ownerGuide[r.group].agreement }))) +
       cards([
         { title: '주도권과 협력', body: a.counts[0] >= 2 ? '비겁이 여러 자리에 있어 자기 기준과 동료 관계를 함께 살피는 구성입니다. 의견을 제시하는 역할과 최종 결정권을 나누면 기준의 충돌을 줄이는 데 도움이 됩니다.' : '비겁이 표면에서 두드러지지 않습니다. 독립성이나 협업 능력이 부족하다는 뜻은 아니며, 실제로 편한 역할을 대화로 확인합니다.' },

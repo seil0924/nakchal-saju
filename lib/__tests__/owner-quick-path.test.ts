@@ -37,6 +37,39 @@ describe('50대 사업자 · 첫 결과에서 바로 여는 대표 사주',()=>{
     }
     expect(seen.size).toBe(5);
   });
+  it('같은 생일이라도 사업 상황별로 네 가지 질문과 조언, 유료 여덟 장을 분리한다',async()=>{
+    const input=samples[0];
+    const reports=[];
+    for(const ownerStage of ['starting','running'] as const){
+      const result=await (await card(request({...input,ownerStage}))).json();
+      const ceo=await (await twin(request({...input,ownerStage}))).json();
+      for(const focusId of [...ownerTopics.map(([topic])=>topicFocus(topic)),'ceo-role']){
+        const data={...input,cat:'daepyo',ownerStage,focusId};
+        const free=computeReport(data,0);
+        const paid=computeReport({...data,focus:free.focus},2);
+        const preview=focusId==='ceo-role'?ceo.leadership.examples[focusId]:result.examples[focusId];
+        expect(free.purchasePreview).toEqual(preview);
+        expect(paid.book?.question).toEqual(free.focus?.question);
+        expect(paid.book?.advice.preview).toEqual(preview.advice);
+        expect(free.book).toBeUndefined();
+        for(const step of paid.book!.advice.steps){
+          expect(JSON.stringify(free)).not.toContain(step);
+          expect(JSON.stringify(result)).not.toContain(step);
+        }
+        expect(JSON.stringify(paid.book)).not.toContain(ownerStage==='starting'?'이미 사업을 운영 중이라면':'창업을 준비 중이라면');
+      }
+      reports.push({result,book:computeReport({...input,cat:'daepyo',ownerStage},2).book!});
+    }
+    const [a,b]=reports;
+    expect(a.result.insights.pillars).toEqual(b.result.insights.pillars);
+    for(const [topic] of ownerTopics){
+      const key=topicFocus(topic);
+      expect(a.result.examples[key].advice.first).not.toEqual(b.result.examples[key].advice.first);
+      expect(a.result.examples[key].fortune.question).not.toEqual(b.result.examples[key].fortune.question);
+    }
+    expect(a.book.chapters).toHaveLength(8);
+    a.book.chapters.forEach((ch,i)=>expect(ch.paragraphs).not.toEqual(b.book.chapters[i].paragraphs));
+  });
   for (const input of samples) {
     it(input.birth+' · 주제별 발췌와 구매 첫 장이 실제 사주 풀이와 일치한다',async()=>{
       const result=await (await card(request(input))).json();

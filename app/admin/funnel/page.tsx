@@ -1,3 +1,4 @@
+import {stageNames} from '@/lib/owner-stage';
 import { getFunnelStats } from '@/lib/admin-funnel';
 import { kstStamp } from '@/lib/admin-format';
 export const dynamic = 'force-dynamic';
@@ -24,6 +25,18 @@ export default async function FunnelPage({searchParams}:{searchParams:{days?:str
         {!s.ready && <p role="alert">전환 기록을 읽지 못했습니다. 데이터 연결 상태를 확인해주세요.</p>}
         {!s.paidReady && s.ready && <p role="alert">결제 원장을 읽지 못해 완료 수를 표시하지 않습니다. 0건을 뜻하지 않습니다.</p>}
       </div>
+      {s.ready && <section className="acard" style={{overflowX:'auto',padding:16}}>
+        <h2>대표 사주 · 사업 상황별 결제 전환율</h2>
+        <p>최근 {days}일 무료 결과를 본 여정 중 같은 기간에 결제가 확인된 비율입니다. 같은 여정의 반복 조회와 결제는 한 번만 셉니다.</p>
+        <table><thead><tr><th>사업 상황</th><th>무료 결과</th><th>주문 확인</th><th>결제 시도</th><th>결제 완료</th><th>전환율</th></tr></thead>
+          <tbody>{s.cohorts.map(c=><tr key={c.stage??'legacy'}>
+            <th scope="row">{c.stage?stageNames[c.stage]:'선택 기록 없음'}</th>
+            <td>{c.free}</td><td>{c.checkout}</td><td>{c.attempt}</td>
+            <td>{s.paidReady?c.paid:'확인 불가'}</td><td><b>{percent(s.paidReady?c.paid:null,c.free)}</b></td>
+          </tr>)}</tbody>
+        </table>
+        <p>선택 기능 도입 전 기록과 상황이 없는 여정은 별도로 표시합니다. 모수가 적으면 한 건으로도 비율이 크게 달라집니다.</p>
+      </section>}
       {s.ready && <Review rows={s.rows} paidReady={s.paidReady} />}
       {s.ready && <p>같은 기간에 같은 여정으로 기록된 단계만 연결합니다. 전체 매출과 결제 건수는 결제 관리에서 확인하세요.</p>}
       {s.ready && s.rows.map(row => <details className="funnel-details" key={row.source+row.cat}>

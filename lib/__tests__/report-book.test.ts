@@ -96,6 +96,18 @@ describe('PDF 파일과 열람 권한',()=>{
     expect(free.data?.book).toBeUndefined();
     expect(free.data?.level).toBe(0);
   });
+  it.each(['starting','running'] as const)('저장된 %s 상황으로 보관함과 한글 PDF를 다시 연다',async ownerStage=>{
+    const input={...sample,ownerStage};
+    vi.mocked(getReport).mockResolvedValueOnce(input).mockResolvedValueOnce(input).mockResolvedValueOnce(input);
+    const saved=await reportDocument('sample','access');
+    const pdf=await reportDocument('sample','access',undefined,'paid');
+    expect(pdf.data?.book).toEqual(saved.data?.book);
+    expect(pdf.data?.title).toContain(ownerStage==='starting'?'예비창업자':'현직 대표');
+    expect(pdf.data?.book?.chapters[1].paragraphs.join(' ')).toContain(ownerStage==='starting'?'창업을 준비 중이라면':'이미 사업을 운영 중이라면');
+    const response=await request({id:'sample',t:'access',edition:'paid'});
+    expect(response.status).toBe(200);
+    expect(Buffer.from(await response.arrayBuffer()).subarray(0,5).toString()).toBe('%PDF-');
+  },15000);
   it('구매자에게 실제 한글 PDF를 내려주고 파일을 캐시하지 않는다',async()=>{
     const response=await request({id:'sample',t:'access',edition:'paid'});
     expect(response.status).toBe(200);

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import {stageNames,stageQuestion,type OwnerStage} from '@/lib/owner-stage';
 import Checkout from './Checkout';
 import type { BuyerState } from './BuyerFields';
 import type { Journey } from '@/lib/funnel';
@@ -12,7 +13,7 @@ import { recordReport } from '@/lib/vault';
 import { requestJSON, startPurchase, PurchaseError } from '@/lib/purchase-client';
 import { gaEvent } from '@/lib/ga';
 
-export type OrderInput = { birth:string; cal:'solar'|'lunar'; leap:boolean; time?:string; gender?:'M'|'F'; city?:string };
+export type OrderInput = { ownerStage?:OwnerStage; birth:string; cal:'solar'|'lunar'; leap:boolean; time?:string; gender?:'M'|'F'; city?:string };
 type Order = { reportId: string; token: string; label: string; key: string };
 type Props = {
   cat: 'daepyo'|'annual'|'duo'|'calendar'; input: OrderInput; partner?:string; boss?:boolean;
@@ -32,7 +33,7 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
   const submitting = useRef(false);
   const saved = useRef<Order|null>(null);
   const question = focusId && ENTRY_QUESTIONS[focusId];
-  const subject = [boss ? '우리 대표님' : '', displayBirth(input.birth,input.cal,input.leap),input.time,input.city,
+  const subject = [input.ownerStage && stageNames[input.ownerStage],boss ? '우리 대표님' : '', displayBirth(input.birth,input.cal,input.leap),input.time,input.city,
     input.gender==='M'?'남성':input.gender==='F'?'여성':''].filter(Boolean).join(' · ') + (partner ? ' / 동업 상대 '+displayBirth(partner,'solar',false) : '');
   useEffect(()=>{ trackFunnel(journey,'free_result'); },[journey]);
   useEffect(()=>{
@@ -90,7 +91,7 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
   return <>
     {children(openOrder,pending)}
       {open && <Checkout journey={journey} adviceQuestion={adviceQuestion} name={product.name} price={product.price} subject={subject} details={product.gives}
-        focus={question && focusId ? {...question,id:focusId,open:false} : null} buyer={buyer} setBuyer={v=>setBuyer(b=>({...b,...v}))}
+        focus={question && focusId ? {...question,question:stageQuestion(input.ownerStage,focusId,question.question),id:focusId,open:false} : null} buyer={buyer} setBuyer={v=>setBuyer(b=>({...b,...v}))}
         consent={consent} setConsent={setConsent} busy={busy} error={error} recovery={pending} reportId={saved.current?.reportId}
         onPay={pay} onClose={()=>setOpen(false)} onCheck={()=>{if(saved.current)view(saved.current);}}
         onEdit={pending ? undefined : onEdit}/>}

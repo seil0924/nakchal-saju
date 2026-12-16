@@ -1,3 +1,4 @@
+import {stageNames} from '@/lib/owner-stage';
 import type { PaidPreview } from '@/lib/paid-preview';
 import type { Focus } from '@/lib/reading-focus';
 import { LuckyCoin } from './TigerMotion';
@@ -12,7 +13,7 @@ export function firstAnswer(preview?: PaidPreview | null, focus?: Focus | null) 
 
 export default function OwnerAnswer({ preview, focus }: { preview: PaidPreview; focus?: Focus | null }) {
   return <section className="owner-answer no-print" id="owner-answer" aria-labelledby="owner-answer-title">
-    <span><LuckyCoin /> 내 풀이 한 대목 · 무료</span>
+    <span><LuckyCoin /> {preview.ownerStage?stageNames[preview.ownerStage]:'내 풀이 한 대목'} · 무료</span>
     <h2 id="owner-answer-title">{focus?.question ?? preview.question}</h2>
     {preview.fortune ? <><p>{preview.fortune.body}</p><p>{preview.fortune.detail}</p></> :
       <p><b>{preview.excerptTitle}</b>{preview.excerpt}</p>}

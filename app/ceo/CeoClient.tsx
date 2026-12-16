@@ -5,6 +5,7 @@ import Link from 'next/link';
 import SiteTop from '@/app/_components/SiteTop';
 import { TigerScene, TigerLoader, LuckyCoin } from '@/app/_components/TigerMotion';
 import CeoRoleReading, { type CeoBirth } from '@/app/_components/CeoRoleReading';
+import {useOwnerStage} from '@/app/_components/OwnerStagePicker';
 import SavedBirth, { RememberChoice } from '@/app/_components/SavedBirth';
 import { rememberBirth } from '@/lib/recent-birth';
 import { readBirthPass } from '@/lib/birth-pass';
@@ -76,6 +77,7 @@ export default function CeoTwin({ directory,invite }: { directory:FounderDirecto
   const [digits, setDigits] = useState('');
   const [lunar, setLunar] = useState(false);
   const [leap, setLeap] = useState(false);
+  const mode=useOwnerStage();
   const [data, setData] = useState<Twin | null>(null);
   const [pool, setPool] = useState<Pool>('all');
   const [choice, setChoice] = useState(0);
@@ -89,12 +91,14 @@ export default function CeoTwin({ directory,invite }: { directory:FounderDirecto
   const selected = list?.[choice];
   const res = data && selected && { ...data, ...selected, tyEl: selected.el, tyPills: selected.pills };
   const total = Object.keys(directory).length;
-  const journey = useEntryJourney('ceo', data ? [data.input.birth, data.input.cal, data.input.leap, data.input.time, data.input.city].join('|') : null);
+  const journey = useEntryJourney('ceo', data ? [data.input.birth, data.input.cal, data.input.leap, data.input.time, data.input.city].join('|') : null,data?.input.ownerStage);
   const related = habit === null ? null : questions[habit];
   const purchaseFocus = related && related[3]!=='partner' ? topicFocus(related[3]) : 'ceo-role';
   const purchaseTopic = purchaseFocus==='ceo-role' ? '역할 분담' : ownerTopics.find(t=>t[0]===related?.[3])![1];
 
   async function run(input: CeoBirth, target = challenge) {
+    if(!input.ownerStage && !mode.requireStage()) return;
+    const ownerStage=input.ownerStage ?? mode.stage;
     const invalid = birthDateError(input.birth, input.cal, input.leap);
     if (invalid || relatedSolarDate(input.birth, input.cal, input.leap) > kstYmd()) {
       setErr(!input.birth ? '생년월일을 숫자 8자리로 입력해 주세요.' : invalid || '오늘까지의 생년월일을 입력해 주세요.');
@@ -104,11 +108,11 @@ export default function CeoTwin({ directory,invite }: { directory:FounderDirecto
     try {
       const { birth, cal, leap, city, time } = input;
       const r = await fetch('/api/twin', { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ birth, cal, leap, time, city, target }) });
+        body: JSON.stringify({ birth, cal, leap, time, city, target, ownerStage }) });
       if (!r.ok) throw new Error();
       const response = await r.json();
       setChoice(0); setHabit(null); setPool(response.picks.challenge ? 'challenge' : 'all');
-      setData({ ...response, input });
+      setData({ ...response, input:{...input,ownerStage} });
       if (!data) rememberBirth(input, true);
       gaEvent('founder_result', { entry: invite && target===invite.slug ? 'invitation' : response.picks.challenge ? 'challenge' : 'test' });
     } catch { setErr('비교 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); }
@@ -127,7 +131,7 @@ export default function CeoTwin({ directory,invite }: { directory:FounderDirecto
       setDigits(readNumericBirth(input.birth).digits); setLunar(input.cal === 'lunar'); setLeap(input.leap);
       setRemember(!input.skipSave);
       window.history.replaceState(window.history.state, '', '/ceo');
-      void run(input);
+      if(input.ownerStage) { mode.select(input.ownerStage); void run(input); }
     }
   }, []);
   useEffect(() => {
@@ -246,7 +250,7 @@ export default function CeoTwin({ directory,invite }: { directory:FounderDirecto
   }
 
   function reset() {
-    setManual(true); setData(null); setDigits(''); setLunar(false); setLeap(false); setChallenge(''); setErr('');
+    mode.select(); setManual(true); setData(null); setDigits(''); setLunar(false); setLeap(false); setChallenge(''); setErr('');
     window.history.replaceState(window.history.state,'','/ceo');
     window.scrollTo(0,0);
   }
@@ -267,8 +271,9 @@ export default function CeoTwin({ directory,invite }: { directory:FounderDirecto
             </> : <p>정주영, 샤넬, 스티브 잡스…<br/>국내외 {total}명 중 나와 닮은 <b>세 명</b>을 찾아봐요.<br/>내 사업가 유형과 비교 카드까지 무료예요.</p>}
           </header>
           <form onSubmit={e => { e.preventDefault(); void run({ skipSave: remember ? undefined : true, birth: readNumericBirth(digits).date, cal: lunar ? 'lunar' : 'solar', leap: lunar && leap }); }}>
+            {mode.picker()}
             <SavedBirth skip={manual || !!digits} action="이 정보로 비교"
-              onUse={p => { setDigits(readNumericBirth(p.birth).digits); setLunar(p.cal === 'lunar'); setLeap(p.leap); void run(p); }}
+              onUse={p => { if(!mode.requireStage())return; setDigits(readNumericBirth(p.birth).digits); setLunar(p.cal === 'lunar'); setLeap(p.leap); void run(p); }}
               onNew={() => { setManual(true); requestAnimationFrame(() => document.getElementById('twin-birth')?.focus()); }}>
             <label htmlFor="twin-birth">생년월일</label>
             <div className="tw-toggle">{['양력','음력'].map((x,i) => <button type="button" key={x} disabled={!ready} aria-pressed={lunar === !!i} onClick={() => {setLunar(!!i); setLeap(false); setErr('');}}>{x}</button>)}</div>
@@ -339,7 +344,7 @@ export default function CeoTwin({ directory,invite }: { directory:FounderDirecto
             commonSign={res.matched.find(s => s.endsWith(' 주도')) ?? res.matched[0]} />
           <HomePurchase key={res.input.birth} id="ceo-offer" journey={journey} boss={!!res.input.other}
             topic={purchaseTopic} focusId={purchaseFocus} preview={res.leadership.examples[purchaseFocus]}
-            input={{birth:res.input.birth,time:res.input.time,city:res.input.city,cal:res.input.cal,leap:res.input.leap,
+            input={{ownerStage:res.input.ownerStage,birth:res.input.birth,time:res.input.time,city:res.input.city,cal:res.input.cal,leap:res.input.leap,
               gender:res.input.gender==='M'||res.input.gender==='F'?res.input.gender:undefined}}
             onReturn={()=>{result.current?.focus({preventScroll:true});result.current?.scrollIntoView({block:'start'});}} />
           <button className="tw-retry" onClick={reset}>다른 생년월일로 다시 찾기</button>

@@ -22,7 +22,10 @@ import { kstYmd, dateFromYmd } from './kst';
 import { bigyoFreeHtml, bigyoPaidHtml, bigyoTeaser, bigyoTitle, rankCands } from './bigyo';
 import { parseCands, isPurpose, BIGYO_LABEL } from './bigyo-input';
 
+import {ownerStageOf, stageQuestion, stageTitle, type OwnerStage} from './owner-stage';
+
 export type ReportInput = {
+  ownerStage?:OwnerStage;
   focusId?: string;
   focus?: Focus | null; // 서버가 생성한 질문. 최초 생성 API는 클라이언트 값을 버린다.
   journey?: Journey | null;
@@ -139,8 +142,9 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const fullSecs = filt(buildTiered(c, today, s, worry, cli, legal, partner, ally, names, daeunMeta, nowYMD, 2, selYear, seunSelf, cc, true));
   if (taek) fullSecs.push({ mk: '宅', free: false, tier: 'full', t: taek.t, html: taek.html, teaser: taek.teaser });
   fullSecs.push(...bigyoSecs(2));
-  const focusId = input.focus?.id ?? input.focusId;
-  const role = input.cat === 'daepyo' && focusId === CEO_ROLE_FOCUS ? ceoRoleChapter(c) : null;
+  const stage=input.cat==='daepyo'?ownerStageOf(input.ownerStage):undefined;
+  const focusId = input.focus?.id ?? (stage && (!input.focusId || input.focusId==='preview')?'card-business':input.focusId);
+  const role = input.cat === 'daepyo' && focusId === CEO_ROLE_FOCUS ? ceoRoleChapter(c,stage) : null;
   const bid = input.cat === 'sajeong' && focusId === BID_CHECK.id ? bidCheckReading(c, sit) : null;
   const focusedChapter = bid ?? role;
   if (focusedChapter) {
@@ -195,18 +199,19 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
       sub: ch ? '대표님 일지와 충하는 날 ' + ch + '개' : '대표님 일지와 충하는 날 없음', up: ch === 0 };
   }
   if(plan) hero=plan.hero;
-  const title = `${input.name ? input.name + ' 대표님' : '대표님'}의 사주 리포트`;
+  const title = (stage?stageTitle(stage)+' · ':'')+`${input.name ? input.name + ' 대표님' : '대표님'}의 사주 리포트`;
   // 미리보기는 해당 상품이 실제로 잠긴 경우에만 제공한다. 구매 후에는 null로 지워진다.
   const locked = (mk:string) => sections.some(sec => sec.mk===mk && !sec.html && !sec.free);
-  const purchasePreview = input.cat==='daepyo' && locked(growthFocus?.sectionMk ?? role?.preview.sectionMk ?? '決') ? (growthFocus ?? role?.preview ?? cardPaidPreview(c, focusId) ?? representativePaidPreview(c))
+  const purchasePreview = input.cat==='daepyo' && locked(growthFocus?.sectionMk ?? role?.preview.sectionMk ?? '決') ? (growthFocus ?? role?.preview ?? cardPaidPreview(c, focusId,stage) ?? (stage?cardPaidPreview(c,'card-business',stage):representativePaidPreview(c)))
     : (!input.cat || input.cat==='sajeong') && locked('擇') ? (bid?.preview ?? taekilPaidPreview(c,ky,km,kd)) : null;
-  const requested = entryQuestion(input.focusId, input.cat, !!input.ally && !input.partner);
+  const requested = entryQuestion(focusId, input.cat, !!input.ally && !input.partner);
   const fallback = input.focusId !== 'preview' ? null : input.cat === 'daepyo' ? representativePaidPreview(c) : input.cat === 'sajeong' ? taekilPaidPreview(c,ky,km,kd) : null;
   const saved = input.focus && sections.some(sec => sec.mk === input.focus!.mk) ? input.focus : null;
-  const focusBase = saved ?? (requested ? { id: input.focusId!, question: requested.question, mk: requested.mk } : fallback ? { id: 'preview', question: fallback.question, mk: fallback.sectionMk } : null);
+  const focusBase = saved ?? (requested ? { id: focusId!, question: stageQuestion(stage,focusId,requested.question), mk: requested.mk } : fallback ? { id: 'preview', question: fallback.question, mk: fallback.sectionMk } : null);
   const focus = focusBase ? { ...focusBase, ...(bid && { answer: bid.answer }), open: sections.some(sec => sec.mk === focusBase.mk && !!sec.html) } : null;
+  if(stage && focus) hero={...hero,headline:focus.question};
   const quote = personal && level >= 2 && sections.some(sec => sec.mk === '財' && sec.html)
     ? quoteExample(c) : undefined;
-  return {invite:reportInvite(c,input.cat), ...(quote && { quote, months:decisionMonths(c,now), book:ownerBook(c,rhythm!,focus) }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
+  return {invite:reportInvite(c,input.cat), ...(quote && { quote, months:decisionMonths(c,now), book:ownerBook(c,rhythm!,focus,stage) }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
     selYear, seun: { hanja: seunSelf.hanja, rel: seunSelf.rel, tilt: seunSelf.tilt } };
 }

@@ -3,6 +3,8 @@
 import { TigerBusy, TigerLoader, TigerScene } from '@/app/_components/TigerMotion';
 import OwnerRhythm from '@/app/_components/OwnerRhythm';
 import type { OwnerCycle } from '@/lib/owner-cycle';
+import { useOwnerStage } from './OwnerStagePicker';
+import { stageNames, type OwnerStage } from '@/lib/owner-stage';
 import BirthCity from '@/app/_components/BirthCity';
 import SavedBirth, { RememberChoice } from './SavedBirth';
 import { rememberBirth } from '@/lib/recent-birth';
@@ -134,6 +136,8 @@ function Pillars({ values }: { values: string[] }) {
 }
 
 export default function BossCard({ total, place = 'home', head }: { total: number; place?: string; head?: { eye: string; title: string; sub: string } }) {
+  const mode = useOwnerStage();
+  const [resultStage,setResultStage] = useState<OwnerStage>();
   const embed = !!head;
   const STEPS = steps(total);
   const [f, setF] = useState<Input>({ birth: '', cal: 'solar', leap: false });
@@ -168,6 +172,8 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
 
   async function run(input: Input, example = false) {
     setExampleError(''); setErr('');
+    if(!example && !mode.requireStage()) return;
+    const ownerStage=example?'running':mode.stage;
     const bad = !pickDate && input.birth.length < 10
       ? '생년월일을 숫자 8자리로 입력해 주세요.'
       : birthDateError(input.birth, input.cal, input.leap);
@@ -179,13 +185,13 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
     setBusy(true); setStep(0);
     const tick = setInterval(() => setStep(s => Math.min(s + 1, STEPS.length - 1)), 600);
     try {
-      const r = await fetch('/api/card', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
+      const r = await fetch('/api/card', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({...input,ownerStage}) });
       if (!r.ok) throw new Error();
       const j = await r.json() as Card;
       if (id !== request.current) return;
       entry.current?.close();
       setEditing(null);
-      setExpanded(false); setSample(example); setResultId(id); setRes(j);
+      setResultStage(ownerStage); setExpanded(false); setSample(example); setResultId(id); setRes(j);
       if (example) return;
       gaEvent('card_generate', { place, who, boss_type: j.boss.name, twin_level: j.twin.level });
       if (!remember) return;
@@ -210,7 +216,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
       ++request.current;
       setRes(null); setSample(false); setExpanded(false);
       setBusy(false); setErr(''); setExampleError(''); setChoice('');
-      setWho('me'); setPickDate(false); setF({ birth: '', cal: 'solar', leap: false });
+      mode.select(); setWho('me'); setPickDate(false); setF({ birth: '', cal: 'solar', leap: false });
       window.history.replaceState(window.history.state, '', '/');
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -219,8 +225,8 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
     return () => window.removeEventListener('hashchange', showHome);
   }, [embed]);
 
-  const journey = useEntryJourney('home', res && !sample ? [submitted.birth, submitted.cal, submitted.leap, submitted.time, submitted.gender, submitted.city].join('|') : null);
-  const carry = () => passBirth({ ...f, skipSave: remember ? undefined : true, other: who === 'boss' ? true : undefined });
+  const journey = useEntryJourney('home', res && !sample ? [submitted.birth, submitted.cal, submitted.leap, submitted.time, submitted.gender, submitted.city,resultId].join('|') : null,resultStage);
+  const carry = () => passBirth({ ...f, ownerStage:resultStage, skipSave: remember ? undefined : true, other: who === 'boss' ? true : undefined });
   const enc = encodeURIComponent;
   const boss = who === 'boss';
   const birthLabel = boss ? '대표님 생년월일' : '내 생년월일';
@@ -236,6 +242,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
     setBusy(false); setErr(''); setExampleError(''); entry.current?.showModal();
   }
   function editResult(clear: boolean) {
+    mode.select(clear?undefined:resultStage);
     setEditing({ input: f, remember, who });
     setManual(true); setPickDate(false);
     if (clear) setF({ birth: '', cal: 'solar', leap: false });
@@ -244,7 +251,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
   function cancelEntry() {
     ++request.current;
     if (editing) {
-      setF(editing.input); setRemember(editing.remember); setWho(editing.who); setEditing(null);
+      mode.select(resultStage); setF(editing.input); setRemember(editing.remember); setWho(editing.who); setEditing(null);
     }
     setBusy(false); setErr(''); entry.current?.close();
   }
@@ -266,7 +273,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
 
   function switchPerson(next: Who) {
     if (next === who) return;
-    setManual(false); setWho(next); setErr(''); setPickDate(false);
+    mode.select(next==='boss'?'running':undefined); setManual(false); setWho(next); setErr(''); setPickDate(false);
     setF({ birth: '', cal: 'solar', leap: false });
   }
   function changeBirth(birth: string) {
@@ -292,6 +299,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           </div>}
           {head && <p className="bc-head"><b>{head.eye}</b><strong>{head.title}</strong><span>{head.sub}</span></p>}
           {busy ? <TigerLoader label={STEPS[step]} /> : <>
+          {mode.picker()}
           <fieldset className="bc-form-controls" disabled={busy} aria-label="사주 정보">
             <div className="bc-who" role="group" aria-label="누구의 카드인지">
               <button type="button" className={!boss ? 'on' : undefined} aria-pressed={!boss} onClick={() => switchPerson('me')}>내 생일로</button>
@@ -305,6 +313,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
               requestAnimationFrame(() => document.getElementById(birthId)?.focus());
             }}
             onUse={({ birth, time, city, cal, leap, gender }) => {
+              if(!mode.requireStage()) return;
               const input = { birth, time, city, cal, leap, gender };
               setF(input); void run(input);
             }}>
@@ -395,7 +404,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           <div className="tiger-result">
             <div className="tiger-portrait">
               <div className="tiger-identity">
-                <p className="tiger-heading">{sample ? '예시 · 나의 대표 유형' : boss ? '우리 대표님의 유형' : '나의 대표 유형'}</p>
+                <p className="tiger-heading">{sample ? '예시 · 현직 대표' : boss ? '우리 대표님의 유형' : '나의 대표 유형'}</p>
                 <h2>{res.boss.name}</h2>
                 <img src="/tiger/result.webp" width="382" height="177" alt="" />
                 <p className="easy-verdict">{res.boss.one}</p>
@@ -408,7 +417,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 <div className="tiger-tabs" role="group" aria-label="궁금한 주제">
                   {subjects.map((t,i) => <button type="button" key={t.focus} aria-pressed={topic === i} onClick={() => {setChoice(String(i)); setExpanded(false);}}>{t.title}</button>)}
                 </div>
-                <div className="tiger-flower">✿　{sample ? '예시' : '무료 기본 풀이'}</div>
+                <div className="tiger-flower">✿　{sample ? '현직 대표 예시' : (resultStage?stageNames[resultStage]+' · ':'')+'무료 기본 풀이'}</div>
                 <div aria-live="polite"><h3 key={topic}>{current.question}</h3><p>{current.body}</p></div>
                 <h4>✿　내 사주를 들여다보면</h4>
                 <p>{current.detail}</p>
@@ -445,12 +454,12 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
             </div>
           </div>
           {!sample && <HomePurchase key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
-            input={submitted} journey={journey} boss={boss} focusId={subjects[topic].focus}
+            input={{...submitted,ownerStage:resultStage}} journey={journey} boss={boss} focusId={subjects[topic].focus}
             preview={res.examples[subjects[topic].focus]}
             onEdit={embed ? undefined : ()=>editResult(false)}
             onReturn={()=>{out.current?.focus({preventScroll:true});out.current?.scrollIntoView({block:'start'});}}/>}
           {!sample && <div className="tiger-actions">
-                {!embed && <button type="button" className="tiger-link" onClick={() => editResult(false)}>입력 정보 수정</button>}
+                {!embed && <button type="button" className="tiger-link" onClick={() => editResult(false)}>사업 상황·입력 정보 수정</button>}
                 <button type="button" className="tiger-link" onClick={restart}>다른 생일로 보기</button>
           </div>}
           <h2 className="easy-more">더 볼 수 있는 무료 운세</h2>

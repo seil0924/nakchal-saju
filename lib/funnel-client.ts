@@ -3,9 +3,9 @@ import { cleanJourney, encodeEvent, type Journey, type FunnelEvent } from './fun
 import { SKIP_KEY } from './track';
 import { gaEvent } from './ga';
 const sent = new Set<string>();
-export function newJourney(source: Journey['source'], cat: string): Journey | null {
+export function newJourney(source: Journey['source'], cat: string, ownerStage?:Journey['ownerStage']): Journey | null {
   if (typeof window === 'undefined' || !['daepyo', 'sajeong'].includes(cat)) return null;
-  return { id: crypto.randomUUID().replace(/-/g, ''), source, cat };
+  return { id: crypto.randomUUID().replace(/-/g, ''), source, cat, ...(cat==='daepyo' && ownerStage && {ownerStage}) };
 }
 export function trackFunnel(j: Journey | null | undefined, event: FunnelEvent, admin = false) {
   if (!j || admin || typeof window === 'undefined' || !cleanJourney(j)) return;

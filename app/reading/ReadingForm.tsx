@@ -25,6 +25,8 @@ import { businessTopicOfFocus } from '@/lib/business-reading';
 import { readBusinessBirth } from '@/lib/business-device';
 import { readBirthPass, withoutBirthParams } from '@/lib/birth-pass';
 import { gaEvent } from '@/lib/ga';
+import {useOwnerStage} from '@/app/_components/OwnerStagePicker';
+import {stageNames,stageQuestion} from '@/lib/owner-stage';
 import { cleanJourney, type Journey } from '@/lib/funnel';
 import { newJourney, trackFunnel } from '@/lib/funnel-client';
 import PaidReadingPreview from '@/app/_components/PaidReadingPreview';
@@ -141,6 +143,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   // 실제로 버튼 한 번에 /api/payment/prepare 가 두 번 나갔다. ref 는 즉시 바뀐다.
   const paying = useRef(false);
   const [err, setErr] = useState('');
+  const mode=useOwnerStage();
   const [journey, setJourney] = useState<Journey | null>(null);
   const [focusId, setFocusId] = useState<string | undefined>(undefined);
   const [entrySource, setEntrySource] = useState<'home' | 'ceo' | 'sajang' | ''>('');
@@ -167,7 +170,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const catInfo = isCatKey(cat) ? CAT_INFO[cat] : null;
   const startsBidCheck = cat === 'sajeong' && focusId !== 'preview';
   const entryPrompt = startsBidCheck ? BID_CHECK.question :
-    entrySource === 'home' || focusId?.startsWith('card-') || focusId === CEO_ROLE_FOCUS || businessTopicOfFocus(focusId) ? entryQuestion(focusId, cat)?.question : null;
+    entrySource === 'home' || focusId?.startsWith('card-') || focusId === CEO_ROLE_FOCUS || businessTopicOfFocus(focusId) ? stageQuestion(cat==='daepyo'?mode.stage:undefined,focusId,entryQuestion(focusId, cat)?.question ?? '') : null;
   const bidCheck = res?.focus?.id === BID_CHECK.id;
   const ui = catUI(cat);   // 카테고리별 UI 스키마(단일 소스)
   // 카테고리 개별 결제가 (카테고리 모드면 단일가, 아니면 sku 기준가)
@@ -225,6 +228,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       const fromBusiness = p.get('from') === 'business';
       // 생년월일·성함은 주소로 받지 않는다(lib/birth-pass). 옛 링크의 b·n 은 한 번 읽고 주소에서 지운다.
       const pass = fromBusiness ? null : readBirthPass(window.location.search);
+      if(p.get('cat')==='daepyo' && pass?.ownerStage) mode.select(pass.ownerStage);
       setRemember(!pass?.skipSave);
       setOtherPerson(fromBusiness || !!pass?.other);
       const transfer = fromBusiness ? readBusinessBirth(p.get('h')) : pass;
@@ -254,7 +258,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       const storageKey = 'nf:input:' + source + ':' + ct;
       let incoming = cleanJourney({ id: p.get('j'), source, cat: ct });
       try { if (!incoming) incoming = cleanJourney(JSON.parse(sessionStorage.getItem(storageKey) || 'null')); } catch {}
-      const nextJourney = incoming ?? newJourney(source, ct || '');
+      const nextJourney = ct==='daepyo' && !p.get('j') ? newJourney(source,ct) : incoming ?? newJourney(source, ct || '');
       try { sessionStorage.setItem(storageKey, JSON.stringify(nextJourney)); } catch {}
       setJourney(nextJourney); trackFunnel(nextJourney, 'input_view');
       if (isCatKey(ct)) { setCat(ct); if (ct === 'gunghap'||ct==='duo'||ct==='strategy') setAddKind('partner'); }
@@ -366,6 +370,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   async function submit() {
     if (busy || generating.current) return;
     setErr('');
+    if(cat==='daepyo' && !mode.requireStage()) return;
     const errors = {
       name: f.name.trim() ? '' : '성함을 입력해주세요. 리포트 제목에 사용합니다.',
       birth: !pickBirth && !f.birth ? '생년월일을 숫자 8자리로 입력해주세요.' : birthDateError(f.birth, f.cal, f.leap),
@@ -410,7 +415,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         client: tg('client')?.date || null, clientName: tg('client')?.name, clientCore: isCoreClient(tg('client')?.name),
         partner: tg('partner')?.date || null, partnerName: tg('partner')?.name,
         ally: tg('ally')?.date || null, allyName: tg('ally')?.name,
-        situation, worry: f.worry, cat: cat || undefined, focusId, journey,
+        situation, worry: f.worry, cat: cat || undefined, focusId, journey, ownerStage:cat==='daepyo'?mode.stage:undefined,
         jari: jari || undefined,
         cands: bigyo?.cands, purpose: bigyo?.purpose,
       };
@@ -443,6 +448,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   // 개별 상품(묶음 없음): 잠긴 섹션 → 그 섹션을 파는 카테고리 상품으로 리포트를 좁혀 다시 뽑는다.
   async function openProduct(catKey: string, productFocus = focusId) {
     if (busy) return;
+    if(catKey==='daepyo' && !mode.stage) {setCat('daepyo');setFocusId(productFocus);setRes(null);setJourney(newJourney('direct','daepyo'));window.scrollTo(0,0);return;}
     setPurchased(false); setRecovery(false); setErr(''); setBusy(true);
     try {
       const tg = (k: RelKind) => targets.find(t => t.kind === k);
@@ -453,7 +459,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         client: tg('client')?.date || null, clientName: tg('client')?.name, clientCore: isCoreClient(tg('client')?.name),
         partner: tg('partner')?.date || null, partnerName: tg('partner')?.name,
         ally: tg('ally')?.date || null, allyName: tg('ally')?.name,
-        situation, worry: f.worry, cat: catKey, focusId: productFocus, journey: journey ? { ...journey, cat: catKey } : newJourney('direct', catKey),
+        situation, worry: f.worry, cat: catKey, focusId: productFocus, ownerStage:catKey==='daepyo'?mode.stage:undefined, journey: journey ? { ...journey, cat: catKey } : newJourney('direct', catKey),
       };
       const resp = await fetch('/api/report', { method: 'POST', body: JSON.stringify(body) });
       if (!resp.ok) throw new Error();
@@ -634,6 +640,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         </section>}
         {err && !modal && <div id="rd-request-error" className="errbox" role="alert" tabIndex={-1}>{err}</div>}
         {!res && !confirm && !prog && (<>
+        {cat==='daepyo' && mode.picker()}
         {/* 0. 컨셉 훅: 카테고리별 몰입 배너 */}
         {entrySource && !entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entrySource === 'ceo' ? '대표로서 내 강점과 일을 나누는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '기본 사주' : entrySource === 'sajang' ? '‘나의 대표 유형’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 기본 성향과 풀이 한 대목까지 결제 없이 읽을 수 있습니다.</span></div>}
         {entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entryPrompt}</b><span>{startsBidCheck
@@ -885,6 +892,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <h2 id="rd-review-title" tabIndex={-1}>이 정보로 무료 풀이를 볼까요?</h2>
           <p className="rd-help">특히 양력·음력과 생년월일이 맞는지 확인해주세요.</p>
           <dl className="rd-summary">
+            {cat==='daepyo' && mode.stage && <div><dt>사업 상황</dt><dd>{stageNames[mode.stage]}</dd></div>}
             {entryPrompt && <div><dt>이어서 볼 질문</dt><dd>{entryPrompt}</dd></div>}
             <div><dt>성함</dt><dd>{f.name}</dd></div>
             <div><dt>생년월일</dt><dd className="rd-summary-editable">

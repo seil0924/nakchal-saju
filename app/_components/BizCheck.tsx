@@ -1,4 +1,5 @@
 'use client';
+import {useOwnerStage} from './OwnerStagePicker';
 import SavedBirth, { useSolarBirth } from '@/app/_components/SavedBirth';
 import { rememberBirth } from '@/lib/recent-birth';
 // "내 사업 감각은 어디에서 빛날까요?" — 거장 사주 페이지 끝의 입구(2026-10-21).
@@ -36,13 +37,15 @@ export default function BizCheck({ name, tycoon }: { name: string; tycoon: strin
   const { date: birth, selected, choose, change: setBirth } = useSolarBirth();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const mode=useOwnerStage();
   const [res, setRes] = useState<Res | null>(null);
 
   async function go() {
+    if(!mode.requireStage()) return;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(birth)) { setErr('생년월일을 골라주세요.'); return; }
     setErr(''); setBusy(true);
     try {
-      const r = await fetch('/api/biz-check', { method: 'POST', body: JSON.stringify({ birth, tycoon }) });
+      const r = await fetch('/api/biz-check', { method: 'POST', body: JSON.stringify({ birth, tycoon, ownerStage:mode.stage }) });
       if (!r.ok) throw new Error();
       setRes({ ...await r.json(), birth });
       if (!selected) rememberBirth({ birth, cal: 'solar', leap: false }, true);
@@ -52,12 +55,13 @@ export default function BizCheck({ name, tycoon }: { name: string; tycoon: strin
   }
 
   const v = res?.verdict;
-  const journey=useEntryJourney('ceo',res?.birth ?? null);
+  const journey=useEntryJourney('ceo',res?.birth ?? null,mode.stage);
   return (
     <section className="tw" aria-labelledby="bz-h">
       <p className="tw-kick">{name}의 명식을 보셨다면, 이제 대표님 차례입니다</p>
       <h2 id="bz-h" className="tw-h">내 사업 감각은 어디에서 빛날까요?</h2>
       <p className="tw-sub">생년월일만 넣으면 버는 방식과 사업 그릇 점수, {name}{josa(name, '와')} 닮은 정도가 바로 나옵니다. 가입 없이 무료예요. 내 생일은 이 브라우저에 저장해요.</p>
+      {mode.picker(()=>setRes(null),busy)}
       <SavedBirth solarOnly skip={!!birth} onUse={p => { choose(p); setErr(''); }} />
       <fieldset className="tw-form" aria-label="CEO와 내 사주 비교" disabled={busy}>
         <DateSelect value={birth} onChange={value => { setBirth(value); setRes(null); setErr(''); }} />
@@ -101,7 +105,7 @@ export default function BizCheck({ name, tycoon }: { name: string; tycoon: strin
           <p className="tw-note">대표님 일주는 <b>{res.myPills}</b>, 대표 유형은 <b>{res.type}</b>입니다.</p>
           <CeoRoleReading intro={res.delegation} ceo={name} />
           <HomePurchase key={res.birth} id="bz-offer" journey={journey} boss={false} topic="역할 분담"
-            focusId="ceo-role" preview={res.example} input={{birth:res.birth,cal:'solar',leap:false}}
+            focusId="ceo-role" preview={res.example} input={{ownerStage:mode.stage,birth:res.birth,cal:'solar',leap:false}}
             onReturn={()=>document.getElementById('bz-res')?.scrollIntoView({block:'start'})}/>
         </div>
       )}

@@ -2,16 +2,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { newJourney, trackFunnel } from '@/lib/funnel-client';
 import type { Journey, FunnelEvent } from '@/lib/funnel';
-export function useEntryJourney(source: 'home' | 'ceo' | 'sajang', readyKey: string | null) {
+export function useEntryJourney(source: 'home' | 'ceo' | 'sajang', readyKey: string | null, ownerStage?:Journey['ownerStage']) {
   const [journey, setJourney] = useState<Journey | null>(null);
   const current = useRef<{ key: string; journey: Journey | null } | null>(null);
   useEffect(() => {
-    const key = source + ':' + readyKey;
-    const j = !readyKey ? null : current.current?.key === key ? current.current.journey : newJourney(source, 'daepyo');
+    const key = source + ':' + readyKey + ':' + (ownerStage ?? '');
+    const j = !readyKey ? null : current.current?.key === key ? current.current.journey : newJourney(source, 'daepyo', ownerStage);
     current.current = { key, journey: j };
     setJourney(j); trackFunnel(j, 'entry_result');
-  }, [source, readyKey]);
-  return journey;
+  }, [source, readyKey, ownerStage]);
+  return readyKey && current.current?.key===source+':'+readyKey+':'+(ownerStage??'') ? journey : null;
 }
 export default function FunnelObserver({ journey, event, children, admin = false }: {
   journey?: Journey | null; event: FunnelEvent; children: React.ReactNode; admin?: boolean;

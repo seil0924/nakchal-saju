@@ -1,5 +1,6 @@
 // POST /api/report — 명식 입력 → 무료 리포트 + reportId 발급
 // 유료 섹션 텍스트/정밀값은 여기서 응답하지 않습니다(게이팅).
+import {ownerStageOf, stageNames} from '@/lib/owner-stage';
 import { cleanJourney } from '@/lib/funnel';
 import { BID_CHECK, entryQuestion } from '@/lib/reading-focus';
 import { NextResponse } from 'next/server';
@@ -38,11 +39,14 @@ export async function POST(req: Request) {
   if (input.cands !== undefined) input.cands = parseCands(input.cands);
   if (input.purpose !== undefined && !isPurpose(input.purpose)) delete input.purpose;
   delete input.focus;
+  if(input.cat==='daepyo' && ownerStageOf(input.ownerStage)) {
+    if(!input.focusId || input.focusId==='preview') input.focusId='card-business';
+  } else delete input.ownerStage;
   if (!entryQuestion(input.focusId, input.cat)) {
     if (input.cat === 'sajeong' && input.focusId !== 'preview') input.focusId = BID_CHECK.id;
     else input.focusId = input.cat === 'daepyo' || input.cat === 'sajeong' ? 'preview' : undefined;
   }
-  input.journey = cleanJourney(input.journey);
+  input.journey = cleanJourney({...input.journey,ownerStage:input.ownerStage});
   if (input.journey?.cat !== input.cat) input.journey = null;
   const user = await requireUser();                        // 데모면 null
   // 관리자는 무료 리포트 단계에서부터 잠금 없이 본다 — 매번 결제를 태우고 점검할 수는 없다.
@@ -51,7 +55,7 @@ export async function POST(req: Request) {
   if (admin) input.journey = null;
   const free = computeReport(input, admin ? 2 : false, undefined, bpass);
   input.focus = free.focus;
-  const label = `${input.name ? input.name + ' 대표님' : '대표님'} · ${free.hero.label}${input.legalName ? ' · ' + input.legalName : ''}`;
+  const label = `${input.name ? input.name + ' 대표님' : '대표님'} · ${input.ownerStage?stageNames[input.ownerStage]+' · ':''}${free.hero.label}${input.legalName ? ' · ' + input.legalName : ''}`;
   const { id: reportId, token } = await saveReport(input, user?.id, label); // 원장 보관(+소유자+라벨+접근토큰)
   // level 을 같이 내려보낸다. 안 보내면 화면이 0 으로 계산해서,
   // 관리자에게 만들어 준 본문은 다 그려지는데 배지만 자물쇠로 뜬다(표시가 서로 어긋남).

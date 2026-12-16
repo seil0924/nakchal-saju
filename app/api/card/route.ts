@@ -1,3 +1,4 @@
+import {ownerStageOf} from '@/lib/owner-stage';
 import { cardPaidPreview } from '@/lib/interpretation-copy';
 // POST /api/card — 홈 '대표 카드'(2026-11-30).
 // 생년월일 하나로 네 가지를 한 번에 낸다: 닮은 거장, 대표 유형, 오늘의 흐름, 2027년 흐름.
@@ -24,7 +25,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
-    const { birth, cal, leap, time, gender, city } = await req.json();
+    const { birth, cal, leap, time, gender, city, ownerStage } = await req.json();
     if ((cal != null && cal !== 'solar' && cal !== 'lunar') ||
         (gender && gender !== 'M' && gender !== 'F') || (city && !koreaCity(city))) {
       return NextResponse.json({ error: 'invalid_birth' }, { status: 400 });
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       rhythm,brief:weekBrief(week),
       // 같은 주제의 무료 발췌만 보낸다. 유료 본문은 결제 승인 후에 제공한다.
-      examples: Object.fromEntries(['card-business','card-money','card-contract','card-partner'].map(id=>[id,cardPaidPreview(c,id)])),
+      examples: Object.fromEntries(['card-business','card-money','card-contract','card-partner'].map(id=>[id,cardPaidPreview(c,id,ownerStageOf(ownerStage))])),
       portrait:{title:portrait.title,story:portrait.story,bridge:portrait.bridge,month:portrait.month,basis:portrait.basis},
       ilgan: { slug: il.slug, name: il.ko + il.el, hanja: il.hanja, image: il.image },
       pills: pil(c.dGan, c.dZhi), el: c.dayMasterEl,

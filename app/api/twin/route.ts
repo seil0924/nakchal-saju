@@ -4,6 +4,7 @@
 // target 을 주면 그 거장 한 명과의 비교(여섯 부호 겹침/다름, 거장 전체 중 순위)를 같이 준다.
 // 거장 상세 페이지(/ceo/<이름>)가 검색으로 들어온 사람을 그 자리에서 견주게 하려고 붙였다(2026-10-21).
 import { interpretChart } from '@/lib/saju-interpretation';
+import {ownerStageOf} from '@/lib/owner-stage';
 import { ceoRoleIntro, ceoRoleChapter, cardPaidPreview } from '@/lib/interpretation-copy';
 import { NextResponse } from 'next/server';
 import { chartFromBirth, pil } from '@/lib/engine';
@@ -14,7 +15,8 @@ import { shortlist, threePillars, TYPE_NAME, TYPE_DESC, TYPE_GOOD, TYPE_RISK, TY
 
 export async function POST(req: Request) {
   try {
-    const { birth, time, cal = 'solar', leap = false, target, city } = await req.json();
+    const { birth, time, cal = 'solar', leap = false, target, city, ownerStage } = await req.json();
+    const stage=ownerStageOf(ownerStage);
     if ((cal !== 'solar' && cal !== 'lunar') || typeof leap !== 'boolean' || (cal === 'solar' && leap) ||
         birthDateError(birth, cal, leap) || relatedSolarDate(birth, cal, leap) > kstYmd() ||
         (time != null && time !== '' && !validBirthTime(time)) || (city && !koreaCity(city))) {
@@ -36,11 +38,11 @@ export async function POST(req: Request) {
         label: interpretation.label,
         themes: interpretation.themes.map(({ label, strength }) => ({ label, strength })),
         mixed: interpretation.leaders.length > 1,
-        delegation: ceoRoleIntro(interpretation),
+        delegation: ceoRoleIntro(interpretation,stage),
         // Only the same excerpts available before purchase on /reading.
         examples: {
-          'ceo-role': ceoRoleChapter(c).preview,
-          ...Object.fromEntries(['card-business','card-money','card-contract'].map(id=>[id,cardPaidPreview(c,id)])),
+          'ceo-role': ceoRoleChapter(c,stage).preview,
+          ...Object.fromEntries(['card-business','card-money','card-contract'].map(id=>[id,cardPaidPreview(c,id,stage)])),
         },
       },
       myPills: pil(c.dGan, c.dZhi),           // 내 일주(맛보기): 전체 원국은 리포트에서

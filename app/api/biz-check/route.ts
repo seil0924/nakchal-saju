@@ -6,17 +6,19 @@ import { chartFromBirth, pil } from '@/lib/engine';
 import { bizCheck } from '@/lib/biz-check';
 import { compareTycoon } from '@/lib/tycoon';
 import { interpretChart } from '@/lib/saju-interpretation';
+import {ownerStageOf} from '@/lib/owner-stage';
 import { ceoRoleIntro, ceoRoleChapter } from '@/lib/interpretation-copy';
 
 export async function POST(req: Request) {
   try {
-    const { birth, tycoon } = await req.json();
+    const { birth, tycoon, ownerStage } = await req.json();
+    const stage=ownerStageOf(ownerStage);
     if (!birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth)) {
       return NextResponse.json({ error: 'birth_required' }, { status: 400 });
     }
     const c = chartFromBirth(birth, null, 'solar', false);
     const vs = typeof tycoon === 'string' && tycoon.length <= 40 ? compareTycoon(c, tycoon) : null;
-    return NextResponse.json({ myPills: pil(c.dGan, c.dZhi), ...bizCheck(c), vs, delegation: ceoRoleIntro(interpretChart(c)), example: ceoRoleChapter(c).preview });
+    return NextResponse.json({ myPills: pil(c.dGan, c.dZhi), ...bizCheck(c), vs, delegation: ceoRoleIntro(interpretChart(c),stage), example: ceoRoleChapter(c,stage).preview });
   } catch {
     return NextResponse.json({ error: 'compute_failed' }, { status: 400 });
   }
