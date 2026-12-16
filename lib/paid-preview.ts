@@ -5,6 +5,7 @@ export type PaidPreview = {
   question: string;
   reason: string;
   fortune?: {question:string;body:string;detail:string;hook:string};
+  advice?: { first: string; question: string };
   excerptTitle: string;
   excerpt: string;
   next: string[];

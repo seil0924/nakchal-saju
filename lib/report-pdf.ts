@@ -131,6 +131,11 @@ export async function reportPdf(data:Source) {
   if(book){
     if(book.question)heading(book.question);
     print(book.answer,14,blue,16);
+    if(book.advice){
+      heading(book.advice.preview.question);
+      print(book.advice.preview.first,12,ink,10,44);
+      book.advice.steps.forEach(step=>print(step));
+    }
     book.chapters.forEach((c,i)=>{
       chapter(c.title,'0'+(i+1)+'    '+c.label);
       c.paragraphs.forEach(p=>print(p,12,p.startsWith('“')?blue:ink));

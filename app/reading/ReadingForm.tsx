@@ -1080,7 +1080,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         </div>
       , document.body)}
 
-      {modal && res && mounted && <Checkout journey={passMode ? null : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId}
+      {modal && res && mounted && <Checkout adviceQuestion={passMode ? undefined : res.purchasePreview?.advice?.question} journey={passMode ? null : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId}
         name={passMode ? '발주처 프리미엄 패스' : catInfo?.name ?? '선택한 풀이'}
         price={passMode ? PRICE_BALJU_PASS : unlockPrice} subject={res.title}
         details={passMode ? [`핵심 발주처 ${CORE_CLIENT_COUNT}곳의 상세 풀이`] : ((bidCheck || answer) && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}

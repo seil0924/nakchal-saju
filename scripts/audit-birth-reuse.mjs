@@ -80,10 +80,16 @@ async function exercise(width) {
     await page.waitForSelector('.bc-date-input');
     assert.equal(await page.locator('.saved-birth').count(), 0);
     await fill(born);
+    const tips = new Set(), questions = new Set();
     for (let i = 1; i <= 4; i++) {
       await page.click('.tiger-tabs button:nth-child(' + i + ')');
       assert(await page.isVisible('.tiger-panel h4 + p'));
-      assert(await page.isVisible('.simple-taste p'));
+      assert.match(await page.innerText('.simple-taste b'), /이렇게 해보세요/);
+      tips.add(await page.innerText('.simple-taste p'));
+      questions.add(await page.innerText('.simple-paid h2'));
+      assert.equal(tips.size, i, '주제를 바꿔도 첫 제안이 같음');
+      assert.equal(questions.size, i, '주제를 바꿔도 후속 질문이 같음');
+      assert(await page.locator('.simple-owner').evaluate(e=>e.scrollWidth <= e.clientWidth+1), '구매 안내가 잘림');
       assert(await page.locator('.simple-owner').evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('.bc-acts')) & Node.DOCUMENT_POSITION_FOLLOWING)));
       await page.click('.tiger-actions button[aria-controls]');
       assert.doesNotMatch(await page.innerText('.tiger-panel'), /[0-9]원|결제|구매/);
@@ -109,9 +115,11 @@ async function exercise(width) {
     await fill(boss);
     assert(await page.isVisible('.simple-taste p'));
     assert.equal(await page.locator('.checkout-panel').count(), 0);
+    const followUp = await page.innerText('.simple-paid h2');
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.click('.tiger-follow');
     await page.waitForSelector('.checkout-panel');
+    assert((await page.innerText('.checkout-panel')).includes(followUp));
     assert.equal(await page.locator('.checkout-panel').evaluate(el=>getComputedStyle(el).animationName),'none');
     await page.click('button.paygo');
     await page.waitForFunction(()=>document.activeElement?.id==='by-name');
@@ -142,6 +150,9 @@ async function exercise(width) {
     assert.equal(await page.locator('.checkout-panel').count(), 0);
     const offer=page.locator('#paid-reading-preview');
     assert.match(await offer.innerText(),/여기까지 무료/);
+    assert(tips.has(await offer.locator('.unlock-advice p').innerText()));
+    const moneyQuestion = await offer.locator('h3').innerText();
+    assert(questions.has(moneyQuestion));
     assert.equal(await offer.locator('.prp-open').count(),1);
     await offer.locator('summary').last().click();
     assert.deepEqual(await offer.locator('ol li').allTextContents(),['타고난 기질','사업운','금전운','대운과 재물의 시기','계약운','동업운','닮은 사업가','올해부터 3년']);
@@ -151,6 +162,7 @@ async function exercise(width) {
     await page.click('#paid-reading-preview .prp-open');
     await page.waitForSelector('.checkout-panel');
     assert.match(await page.innerText('.checkout-panel'), /3,900원/);
+    assert((await page.innerText('.checkout-panel')).includes(moneyQuestion));
     assert.equal(await page.inputValue('#by-name'), '대리입력');
     for (const check of await page.locator('.checkout-panel input[type=checkbox]').all()) await check.check();
     await page.keyboard.press('Escape');

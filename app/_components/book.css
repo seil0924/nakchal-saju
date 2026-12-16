@@ -19,6 +19,9 @@ html body:has(.paid-book) .shell,html body:has(.paid-book) .dmain{display:block;
 .bk-intro .bk-answer{border-left:4px solid var(--bk-red);padding-left:18px;margin-top:26px}
 .paid-book .bk-answer h2{margin:0 0 10px;font-size:20px}
 .paid-book .bk-answer p{font-size:18px;line-height:1.8;margin:0}
+.paid-book .bk-advice {margin-top:22px;padding:18px;background:#f2f6fb;border-radius:14px}
+.paid-book .bk-advice h3 {font-size:19px;margin:0 0 10px}
+.paid-book .bk-advice p + p {margin-top:12px}
 .paid-book .bk-chapter{padding:34px 0 36px;border-top:1px solid var(--bk-line)}
 .paid-book .bk-chapter>h2,.paid-book .bk-extra>h2,.paid-book .bk-closing h2{font-size:clamp(23px,4vw,28px);margin:9px 0 20px}
 .paid-book .bk-chapter>p,.paid-book .bk-closing p{margin:0 0 17px;line-height:1.85;font-size:18px}

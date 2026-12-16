@@ -107,6 +107,9 @@ it('확장과 채용은 현재 사주 연도부터 세 해를 읽고 별도 결�
     const paid = computeReport({...base,focus:free.focus},2);
     const chapter = paid.sections.find(s=>s.mk==='士')!;
     expect(free.purchasePreview?.sectionMk).toBe('士');
+    expect(paid.book?.advice.preview).toEqual(free.purchasePreview?.advice);
+    expect(paid.book?.advice.preview.first).toEqual(free.purchasePreview?.excerpt);
+    expect(paid.book?.advice.steps[1]).toContain(paid.rhythm!.years[1].year + '년');
     expect(free.hero.headline).toBe(free.focus?.question);
     expect(free.sections.find(s=>s.mk==='士')?.html).toBe('');
     expect(paid.focus?.open).toBe(true);

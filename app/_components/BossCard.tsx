@@ -412,6 +412,10 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
                 <div aria-live="polite"><h3 key={topic}>{current.question}</h3><p>{current.body}</p></div>
                 <h4>✿　내 사주를 들여다보면</h4>
                 <p>{current.detail}</p>
+                {sample && res.examples[subjects[topic].focus].advice && <>
+                  <h4>✿　이렇게 해보세요 · 예시</h4>
+                  <p>{res.examples[subjects[topic].focus].advice?.first}</p>
+                </>}
                 <div hidden={!expanded} id={birthId + '-detail'}>
                   <h4>✿　타고난 사주 구성</h4>
                   <Pillars values={res.insights.pillars} />

@@ -265,7 +265,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
         {!res && !err && <TigerLoader label="보관한 사주를 불러오고 있어요" />}
       </div>
 
-      {modal && <Checkout journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} name={orderProduct?.name ?? '선택한 풀이'}
+      {modal && <Checkout adviceQuestion={res?.purchasePreview?.advice?.question} journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} name={orderProduct?.name ?? '선택한 풀이'}
         price={orderProduct?.price ?? 0} subject={res?.title}
         details={((bidCheck || answer) && res?.purchasePreview ? res.purchasePreview.next : orderProduct?.gives) ?? ['선택한 상품의 유료 풀이가 열립니다']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent} busy={busy || checking}

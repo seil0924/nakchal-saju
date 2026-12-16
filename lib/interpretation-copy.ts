@@ -1,5 +1,6 @@
 import 'server-only';
 import {freeFortune} from './owner-fortune';
+import { ownerAdvice } from './owner-advice';
 import { judgeSajang } from './sajang';
 import { contracts, firstOffers, annualExample, cardScene, ownerGuide, moneyBasis, monthScenes, ownerScenes } from './owner-reading';
 import { GAN_KO, ZHI_KO } from './siksin';
@@ -17,7 +18,7 @@ export function cardPaidPreview(c: Chart, id?: string): PaidPreview | null {
   const guide = ownerGuide[scene.group];
   const reason = `${scene.group} ${a.counts[GROUPS.indexOf(scene.group)]}자리 · 월지 본기 ${a.monthStar} · ${a.hourKnown ? '시주 포함' : '시주 제외'}`;
   const fortune=freeFortune(c)[['card-business','card-money','card-contract','card-partner'].indexOf(id)];
-  const base = { cat: 'daepyo' as const, reason, fortune };
+  const base = { cat: 'daepyo' as const, reason, fortune, advice: ownerAdvice(scene, id).preview };
   if (id === 'card-contract') {
     const deal = contracts[scene.group];
     return {
@@ -58,6 +59,7 @@ export function representativePaidPreview(c: Chart): PaidPreview {
     cat: 'daepyo', sectionMk: '決',
     question: questions[t.title] ?? '내 사주의 강점은 어떤 상황에서 부담으로 바뀔까요?',
     reason: `${t.evidence}${a.hourKnown ? '' : ' · 생시 미상으로 시주 제외'}`,
+    advice: ownerAdvice(cardScene(a, judgeSajang(c).type.group)).preview,
     excerptTitle: t.title,
     excerpt: t.body, // 決 장의 동일 단락. 적용 방법과 나머지 장은 결제 후 전송한다.
     next: ['내게 맞는 사업과 돈이 들어오는 해', '올해부터 3년, 확장과 내실의 갈림길', '계약운과 동업운'],
@@ -115,12 +117,21 @@ export function ceoRoleIntro(a: Interpretation) {
 }
 export type CeoRoleIntro = ReturnType<typeof ceoRoleIntro>;
 
+export function delegationAdvice(a: Interpretation) {
+  const role = roleExamples[a.themes[0].group];
+  return {
+    preview: { first: role.keep, question: '직원에게 어떻게 맡기고, 언제 다시 나서야 할까요?' },
+    steps: [role.handoff, role.returnWhen],
+  };
+}
+
 export function ceoRoleChapter(c: Chart): { preview: PaidPreview; html: string } {
   const a = interpretChart(c);
   const first = a.themes[0];
   const focus = ENTRY_QUESTIONS[CEO_ROLE_FOCUS];
   const preview: PaidPreview = {
     cat: 'daepyo', sectionMk: focus.mk, question: focus.question, reason: roleBasis(a),
+    advice: delegationAdvice(a).preview,
     excerptTitle: first.label + ' · 대표님이 직접 정할 일', excerpt: roleExamples[first.group].keep,
     next: ['담당자에게 일을 넘길 기준과 실제로 건넬 말', '대표님이 다시 나서서 결정할 상황'],
   };
@@ -270,12 +281,27 @@ const growth: Record<import('./siksin').Star, GrowthCase> = {
   },
 };
 
+export function growthAdvice(rhythm: import('./owner-cycle').OwnerCycle) {
+  const [first, next] = rhythm.years;
+  return {
+    preview: {
+      first: growth[first.star].test,
+      question: first.year + '년에 일을 늘릴 때 어떤 부담을 살피고, 다음 해에는 무엇을 시험할까요?',
+    },
+    steps: [
+      first.year + '년에는 ' + growth[first.branchStar].risk,
+      next.year + '년 · ' + growth[next.star].ask + ' ' + growth[next.star].test,
+    ],
+  };
+}
+
 export function growthChapter(rhythm: import('./owner-cycle').OwnerCycle) {
   const years = rhythm.years.slice(0, 3);
   const first = years[0];
   const preview: PaidPreview = {
     cat: 'daepyo', sectionMk: '士', question: ENTRY_QUESTIONS['card-growth'].question,
     reason: `${first.year}년 ${first.name} · 천간 ${first.star} · 지지 본기 ${first.branchStar}`,
+    advice: growthAdvice(rhythm).preview,
     excerptTitle: growth[first.star].ask, excerpt: growth[first.star].test,
     next: [`${first.year}년 확장할 때 확인할 부담`, ...years.slice(1).map(y => `${y.year}년 · ${growth[y.star].ask}`)],
     action: '3년간 확장과 채용 사례 보기',

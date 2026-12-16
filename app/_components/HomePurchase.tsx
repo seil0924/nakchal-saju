@@ -16,20 +16,31 @@ type Props = {
   onReturn: () => void; onEdit?: () => void;
 };
 
+const continuations: Partial<Record<Props['focusId'], string>> = {
+  'card-business': '첫 고객에게 건넬 제안 한마디와, 그 답을 듣고 다음 일감을 가리는 법을 담았어요.',
+  'card-money': '내 몫이 줄어드는 거래를 예로 들어 다음 견적에서 무엇을 바꿀지 짚어 드려요.',
+  'card-contract': '거래처에 바로 건넬 질문과 일이 끝날 때까지 챙길 기록을 보여 드려요.',
+  'card-partner': '동업자에게 먼저 꺼낼 말과 의견이 다를 때 둘이 맞춰 볼 기준을 담았어요.',
+  'ceo-role': '담당자에게 일을 넘기는 방법과 대표님이 다시 나설 순간을 짚어 드려요.',
+};
+
 export default function HomePurchase({ id, journey, input, boss, topic, focusId, preview, onReturn, onEdit }: Props) {
   const question = ENTRY_QUESTIONS[focusId];
-  return <DirectOrder journey={journey} cat="daepyo" input={input} boss={boss} focusId={focusId} onEdit={onEdit}>
+  const continuation = continuations[focusId];
+  return <DirectOrder journey={journey} cat="daepyo" input={input} boss={boss} focusId={focusId} adviceQuestion={preview.advice?.question} onEdit={onEdit}>
     {(openOrder,pending) => <FunnelObserver journey={journey} event="preview_view">
     <section id={id} tabIndex={-1} className="simple-owner" aria-label="대표 사주 상세 풀이">
-      <div className="simple-taste">
-        <b>{preview.fortune ? '내 이야기와 닮았나요?' : preview.excerptTitle}</b>
-        <p>{preview.fortune?.hook ?? preview.excerpt}</p>
+      <div className="simple-taste" aria-live="polite" aria-atomic="true">
+        <b>{preview.advice ? topic + ' · 이렇게 해보세요' : preview.excerptTitle}</b>
+        <p>{preview.advice?.first ?? preview.excerpt}</p>
       </div>
       <p className="simple-stop">여기까지 무료 풀이입니다.</p>
       <div className="tiger-next simple-paid">
         <header><span>유료 · 대표 사주</span><strong>{price} 한 번만</strong></header>
-        <h2>{question.question}</h2>
-        <p className="simple-first"><b>{topic}</b> 질문에 먼저 답하고, 내 사주를 여덟 장으로 이어서 풀어드려요.</p>
+        <h2>{preview.advice?.question ?? question.question}</h2>
+        <p className="simple-first">{preview.advice && continuation
+          ? continuation
+          : <><b>{topic}</b> 질문에 먼저 답하고, 내 사주를 여덟 장으로 이어서 풀어드려요.</>}</p>
         <ul>
           <li>내게 맞는 업종과 돈이 움직이는 해</li>
           <li>{input.gender?'지난 대운부터 앞으로의 변화':'올해부터 3년의 사업 흐름'} · 확장과 내실의 시기</li>

@@ -73,6 +73,11 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         {book ? <div className="bk-answer">
           {book.question && <h2>{book.question}</h2>}
           <p>{book.answer}</p>
+          {book.advice && <section className="bk-advice">
+            <h3>{book.advice.preview.question}</h3>
+            <p>{book.advice.preview.first}</p>
+            {book.advice.steps.map(step => <p key={step}>{step}</p>)}
+          </section>}
         </div> : hero && cat!=='ijeon' && <div className="bk-answer">
           <h2 dangerouslySetInnerHTML={{__html:hero.headline}} />
           {cat!=='calendar' && <p><b>{hero.label} · {hero.big ?? hero.score}{hero.unit ?? '점'}</b></p>}

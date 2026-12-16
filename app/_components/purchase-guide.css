@@ -3,6 +3,9 @@
   scroll-margin-block-start:var(--krds-number-16); text-align:left; word-break:keep-all; overflow-wrap:anywhere;
   font:var(--krds-mobile-font-size-body-medium)/1.6 var(--sans);
 }
+.unlock-advice { padding:var(--krds-padding-5); margin-bottom:var(--krds-gap-4); background:#f4f7fb; border-radius:var(--krds-radius-large1); }
+.unlock-advice b { color:var(--tiger-blue); }
+.unlock-guide .unlock-advice p { margin:var(--krds-gap-2) 0 0; line-height:1.75; }
 .free-stop { border-block-start:1px solid var(--krds-color-light-gray-20); padding:var(--krds-padding-5) 0;
   display:flex; align-items:center; flex-wrap:wrap; gap:var(--krds-gap-2) var(--krds-gap-4); }
 .free-stop span,.unlock-guide .unlock-limit,.unlock-guide small { color:var(--krds-color-light-gray-70);font-size:var(--krds-mobile-font-size-body-small); }

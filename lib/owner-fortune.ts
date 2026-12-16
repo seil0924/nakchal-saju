@@ -90,7 +90,8 @@ export const path={
 };
 export function birthReading(c:Chart){
   const r=interpretChart(c), il=ILGAN[c.dGan], day=GAN_KO[c.dGan]+ZHI_KO[c.dZhi];
-  const group=cardScene(r,judgeSajang(c).type.group).group;
+  const scene=cardScene(r,judgeSajang(c).type.group);
+  const group=scene.group;
   const voice=path[group];
   const seat=stemStar(c.dGan,HIDDEN_STEMS[c.dZhi].at(-1)!);
   const seen=r.visible.filter(v=>v.group===2);
@@ -102,7 +103,7 @@ export function birthReading(c:Chart){
     r.counts[2]?'돈의 움직임을 뜻하는 재성이 겉에 보입니다. 이미 있는 물건이나 사람의 가치를 알아보고 그 쓰임을 찾는 감각도 재물복의 한 갈래예요.':
     hidden.length?'재물이 겉에 드러나지는 않지만 '+hidden.map(x=>x.position).join('·')+' 안에 숨어 있어요. 처음 만난 자리보다 오래 이어진 일에서 뒤늦게 대가를 발견하는 모습으로 풉니다.':
     '원국에서 재성이 뚜렷하지 않다고 재물복이 없다는 뜻은 아닙니다. 다른 기질로 먼저 자리를 잡고 운에서 재성이 들어올 때 그 힘이 거래로 이어지는 모습을 살펴요.';
-  return {r,il,day,group,voice,seat,seen,hidden,wealth,lead,pattern};
+  return {r,il,day,group,voice,seat,seen,hidden,wealth,lead,pattern,scene};
 }
 
 export const lens:Record<Star,string>={

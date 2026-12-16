@@ -5,7 +5,9 @@ import {GAN_KO,ZHI_KO} from './siksin';
 import {monthScenes} from './owner-reading';
 import type {OwnerCycle} from './owner-cycle';
 import type {Focus} from './reading-focus';
-import {ENTRY_QUESTIONS} from './reading-focus';
+import {CEO_ROLE_FOCUS, ENTRY_QUESTIONS} from './reading-focus';
+import {ownerAdvice} from './owner-advice';
+import {delegationAdvice, growthAdvice} from './interpretation-copy';
 import {shortlist} from './tycoon';
 import {founderLens} from './founder-lens';
 import {birthReading,element,lens,origin} from './owner-fortune';
@@ -28,7 +30,7 @@ function founder(c:Chart){
 }
 type Chapter={label:string;title:string;paragraphs:string[];years?:{title:string;body:string[]}[]};
 export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null){
-  const {r,il,day,voice:v,seat,seen,hidden,wealth,lead,pattern}=birthReading(c);
+  const {r,il,day,voice:v,seat,seen,hidden,wealth,lead,pattern,scene}=birthReading(c);
   const timing=readTiming(c,rhythm);
   const dayBranch=ZHI_KO[c.dZhi];
   const match=founder(c);
@@ -78,6 +80,8 @@ export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null){
     bi:peers+' '+v.partner,sik:v.calling+' '+v.partner,jae:v.income+' '+moneyLead,gwan:authority+' '+v.partner,in:v.fork,
   };
   const id=focus?.id??'';
+  const advice = id === CEO_ROLE_FOCUS ? delegationAdvice(r)
+    : id === 'card-growth' ? growthAdvice(rhythm) : ownerAdvice(scene, id);
   const specific=Object.prototype.hasOwnProperty.call(answers,id);
   const question=specific?ENTRY_QUESTIONS[id as keyof typeof ENTRY_QUESTIONS].question:'내가 사업으로 자리를 잡고 돈을 모으려면 어떤 때를 만나야 할까요?';
   const chapters:Chapter[]=[
@@ -115,6 +119,7 @@ export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null){
     ],years:timing.three},
   ];
   return {
+    advice,
     title:id==='card-money'?day+' 일주, 내 재물운이 움직이는 때':id==='card-contract'?'신뢰가 좋은 계약으로 이어지려면':id==='card-partner'?'내게 힘이 되는 인연의 조건':v.title,question,answer:specific?answers[id]:v.calling+' '+moneyLead,chapters,
     closing:`${day} 일주인 대표님에게는 ‘${lens[seat]}’${josa(lens[seat],'이')} 오래 일할 힘이 됩니다. ${timing.next?timing.next.from.y+'년 '+timing.next.from.m+'월 무렵 '+timing.next.ganjiKo+' 대운으로 넘어갈 때에도, ':''}지금 하는 일 가운데 무엇을 내 이름으로 계속하고 싶은지 떠올려 보세요. ${timing.point?'앞서 짚은 '+timing.point.year+'년의 재물운도 그 일에 어떤 인연이 찾아오는지와 함께 읽어 보세요.':''}`,
   };

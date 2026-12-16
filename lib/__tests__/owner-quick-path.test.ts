@@ -27,6 +27,14 @@ describe('50대 사업자 · 첫 결과에서 바로 여는 대표 사주',()=>{
         const after=computeReport(data,2);
         const preview=result.examples[focusId];
         expect(preview).toEqual(before.purchasePreview);
+        expect(preview.advice.first.length).toBeGreaterThan(20);
+        expect(preview.advice.question).toMatch(/\?$/);
+        expect(after.book?.advice?.preview).toEqual(preview.advice);
+        expect(after.book?.advice?.steps).toHaveLength(2);
+        for (const step of after.book!.advice!.steps) {
+          expect(JSON.stringify(result)).not.toContain(step);
+          expect(JSON.stringify(before)).not.toContain(step);
+        }
         expect(before.sections.filter(s=>!s.free).every(s=>!s.html)).toBe(true);
         expect(after.sections[purchasedSection(after.sections,after.focus)].mk).toBe(preview.sectionMk);
         expect(after.focus?.question).toBe(before.focus?.question);
@@ -42,6 +50,8 @@ describe('50대 사업자 · 첫 결과에서 바로 여는 대표 사주',()=>{
       for(const focusId of Object.keys(examples)){
         const free=computeReport({...input,cat:'daepyo',focusId},0);
         expect(examples[focusId]).toEqual(free.purchasePreview);
+        const paid = computeReport({...input,cat:'daepyo',focus:free.focus},2);
+        expect(paid.book?.advice?.preview).toEqual(examples[focusId].advice);
         expect(examples[focusId]).not.toHaveProperty('html');
       }
       const other=await (await compare(request({birth:input.birth,tycoon:'엔초 페라리'}))).json();

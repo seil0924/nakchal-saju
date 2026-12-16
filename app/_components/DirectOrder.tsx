@@ -16,12 +16,12 @@ export type OrderInput = { birth:string; cal:'solar'|'lunar'; leap:boolean; time
 type Order = { reportId: string; token: string; label: string; key: string };
 type Props = {
   cat: 'daepyo'|'annual'|'duo'|'calendar'; input: OrderInput; partner?:string; boss?:boolean;
-  journey?: Journey | null; focusId?: keyof typeof ENTRY_QUESTIONS; onEdit?:()=>void;
+  journey?: Journey | null; focusId?: keyof typeof ENTRY_QUESTIONS; adviceQuestion?: string; onEdit?:()=>void;
   children:(openOrder:()=>void,pending:boolean)=>React.ReactNode;
 };
 
 // 무료 결과와 주문 확인은 기기 안에서 처리한다. 동의 후 결제창을 요청할 때만 리포트를 생성한다.
-export default function DirectOrder({journey=null,input,cat,partner,boss,focusId,onEdit,children}: Props) {
+export default function DirectOrder({journey=null,input,cat,partner,boss,focusId,adviceQuestion,onEdit,children}: Props) {
   const product = CAT_INFO[cat];
   const [buyer,setBuyer] = useState<BuyerState>({name:'',phone:'',agree:false});
   const [consent,setConsent] = useState(false);
@@ -89,7 +89,7 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
   }
   return <>
     {children(openOrder,pending)}
-      {open && <Checkout journey={journey} name={product.name} price={product.price} subject={subject} details={product.gives}
+      {open && <Checkout journey={journey} adviceQuestion={adviceQuestion} name={product.name} price={product.price} subject={subject} details={product.gives}
         focus={question && focusId ? {...question,id:focusId,open:false} : null} buyer={buyer} setBuyer={v=>setBuyer(b=>({...b,...v}))}
         consent={consent} setConsent={setConsent} busy={busy} error={error} recovery={pending} reportId={saved.current?.reportId}
         onPay={pay} onClose={()=>setOpen(false)} onCheck={()=>{if(saved.current)view(saved.current);}}

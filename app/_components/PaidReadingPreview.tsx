@@ -20,19 +20,23 @@ export default function PaidReadingPreview({ preview, question, cat, chapters=[]
   const product=CAT_INFO[key], guide=purchaseGuide[key], price=won(product.price);
   return <FunnelObserver journey={journey} event="preview_view" admin={admin}>
     <section id="paid-reading-preview" className="unlock-guide no-print" aria-labelledby={id}>
+      {preview?.advice && (!excerptShown || preview.fortune || preview.excerpt !== preview.advice.first) && <div className="unlock-advice">
+        <b>내 사주에 맞는 제안 · 무료 미리보기</b>
+        <p>{preview.advice.first}</p>
+      </div>}
       {hasFree && <div className="free-stop"><b>여기까지 무료</b><span>기본 풀이는 결제 없이 다시 볼 수 있어요.</span></div>}
       <div className="unlock-box">
         <div className="unlock-heading chapter-locked">
           <div><small>유료 상세 풀이 · 선택 구매</small><h2 id={id}>{product.name}</h2></div>
           <div><strong>{price}</strong><small>1회 결제</small></div>
         </div>
-        <h3>{question || preview?.question || guide.question}</h3>
-        {preview && key==='daepyo' && <ul className="unlock-points">{(preview.fortune?['돈이 움직이는 해와 나에게 맞는 업종','내 곁에 둘 사람과 닮은 사업가']:preview.next.slice(0,2)).map(x=><li key={x}>{x}</li>)}</ul>}
+        <h3>{preview?.advice?.question || question || preview?.question || guide.question}</h3>
+        {preview && key==='daepyo' && <ul className="unlock-points">{preview.next.slice(0,2).map(x=><li key={x}>{x}</li>)}</ul>}
         <p>{guide.benefit}</p>
-        {preview && !excerptShown && <blockquote><b>무료로 한 대목 읽기</b>{preview.excerpt}</blockquote>}
+        {preview && !excerptShown && preview.excerpt !== preview.advice?.first && <blockquote><b>무료로 한 대목 읽기</b>{preview.excerpt}</blockquote>}
         <details>
           <summary>{preview && excerptShown ? '내 풀이 예시와 추가 내용 보기' : '결제 전에 미리 보기'}</summary>
-          {preview && excerptShown && <blockquote><b>{preview.excerptTitle}</b>{preview.excerpt}</blockquote>}
+          {preview && excerptShown && preview.excerpt !== preview.advice?.first && <blockquote><b>{preview.excerptTitle}</b>{preview.excerpt}</blockquote>}
           <p><b>활용 예시</b> {guide.sample}</p>
           {preview && <p>{preview.reason}</p>}
         </details>

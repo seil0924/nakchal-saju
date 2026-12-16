@@ -16,7 +16,7 @@ import { PURCHASE_PENDING } from '@/lib/purchase-client';
 import './checkout.css';
 import { supportHref } from '@/lib/support';
 
-type Props = { onEdit?:()=>void;  journey?: Journey | null; focus?: Focus | null; admin?: boolean; reportId?: string; name: string; price: number; details: string[]; subject?: string; buyer: BuyerState; setBuyer: (p: Partial<BuyerState>) => void; consent: boolean; setConsent: (v: boolean) => void; busy: boolean; error: string; recovery: boolean; onPay: () => void; onClose: () => void; onCheck: () => void };
+type Props = { onEdit?:()=>void;  journey?: Journey | null; focus?: Focus | null; adviceQuestion?: string; admin?: boolean; reportId?: string; name: string; price: number; details: string[]; subject?: string; buyer: BuyerState; setBuyer: (p: Partial<BuyerState>) => void; consent: boolean; setConsent: (v: boolean) => void; busy: boolean; error: string; recovery: boolean; onPay: () => void; onClose: () => void; onCheck: () => void };
 
 export default function Checkout(p: Props) {
   const pushed = useRef(false);
@@ -103,6 +103,7 @@ export default function Checkout(p: Props) {
         }}>정보 수정</button>}</p>}
         {guide && <p className="checkout-bundle">{guide.benefit}</p>}
         {p.focus && <p className="checkout-question"><b>내 질문</b> {p.focus.question}</p>}
+        {p.adviceQuestion && <p className="checkout-question"><b>이어서 볼 질문</b> {p.adviceQuestion}</p>}
         {guide?.limit && <p className="checkout-limit">{guide.limit}</p>}
         {guide ? <details><summary>상세 구성 확인</summary>{includes}</details> : includes}
       </div>

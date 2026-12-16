@@ -14,8 +14,8 @@ export default function OwnerAnswer({ preview, focus }: { preview: PaidPreview; 
   return <section className="owner-answer no-print" id="owner-answer" aria-labelledby="owner-answer-title">
     <span><LuckyCoin /> 내 풀이 한 대목 · 무료</span>
     <h2 id="owner-answer-title">{focus?.question ?? preview.question}</h2>
-     {preview.fortune ? <><p>{preview.fortune.body}</p><p>{preview.fortune.detail}</p></> :
+    {preview.fortune ? <><p>{preview.fortune.body}</p><p>{preview.fortune.detail}</p></> :
       <p><b>{preview.excerptTitle}</b>{preview.excerpt}</p>}
-    <a href="#paid-reading-preview">유료 리포트에는 무엇이 더 있나요? ↓</a>
+    <a href="#paid-reading-preview">{preview.advice ? '내게 맞는 제안과 유료 풀이 보기 ↓' : '유료 리포트에는 무엇이 더 있나요? ↓'}</a>
   </section>;
 }
