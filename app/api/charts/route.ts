@@ -1,22 +1,12 @@
-// /api/charts — 저장된 사주/대상 (계정별). 비회원은 브라우저에서만 저장하고 서버 목록을 공유하지 않는다.
+// /api/charts — 저장된 사주/대상. 회원 로그인을 걷어낸 뒤(2026-12-09)에는 계정이 없으므로
+// 서버에 저장하지 않는다. 생년월일을 주인 없는 행으로 DB 에 쌓아 둘 이유가 없다.
+// 화면(ReadingForm)은 이 기기(localStorage)에 저장한 것을 그대로 쓴다.
 import { NextResponse } from 'next/server';
-import { saveChart, listCharts } from '@/lib/store';
-import { requireUser } from '@/lib/supabase/server';
 
 export async function GET() {
-  const user = await requireUser();
-  const charts = user?.id ? await listCharts(user.id) : [];
-  return NextResponse.json({ charts }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return NextResponse.json({ charts: [] });
 }
 
-export async function POST(req: Request) {
-  const user = await requireUser();
-  if (!user?.id) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-  const body = await req.json().catch(() => null);
-  if (!body?.kind || !body?.birth_date) return NextResponse.json({ error: 'invalid' }, { status: 400 });
-  await saveChart(user.id, {
-    kind: body.kind, name: body.name, birth_date: body.birth_date,
-    birth_time: body.birth_time ?? null, calendar: body.calendar ?? 'solar', is_leap: !!body.is_leap,
-  });
-  return NextResponse.json({ ok: true });
+export async function POST() {
+  return NextResponse.json({ ok: true, stored: false });
 }

@@ -1,7 +1,7 @@
-import 'server-only';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import PDFDocument from 'pdfkit';
+// 구매한 사주를 PDF 로 만든다. 브라우저에서 돈다 (app/_components/ReportDownload.tsx).
+// 2026-12-15: 서버(pdfkit)에서 만들던 것을 옮겼다. Cloudflare 무료 워커는 압축 3MB·요청당 CPU 10ms 라
+// 5MB 한글 글꼴을 펼쳐 수십 쪽을 그리는 일을 못 한다. pdfkit 과 글꼴은 받는 사람이 누를 때만 내려받는다.
+// 🔒 서버 모듈을 들이지 않는다. 글꼴·로고·PDFDocument 는 부르는 쪽이 넘긴다 (테스트는 node pdfkit 을 넘긴다).
 import { Parser } from 'htmlparser2';
 import { bookOrder } from './book-order';
 import { CAT_INFO, isCatKey } from './report-categories';
@@ -62,17 +62,23 @@ export function paragraphs(html:string) {
 }
 
 const ink='#18283E',red='#AE3D20',muted='#496077',blue='#174977';
-export async function reportPdf(data:Source) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PdfKit = new (options: any) => any;
+export type PdfAssets = { PDFDocument: PdfKit; font: ArrayBuffer | Uint8Array; tiger: ArrayBuffer | Uint8Array };
+
+export async function reportPdf(data:Source, {PDFDocument, font, tiger}:PdfAssets): Promise<Uint8Array> {
   const product=isCatKey(data.cat)?CAT_INFO[data.cat].name:'사주 리포트';
   const {book,rhythm,months,wonguk,hero,level}=data;
   const {chapters,more}=bookOrder(data.sections,level,!!book);
-  const font=join(process.cwd(),'public/fonts/report-kr.ttf');
-  const tiger=readFileSync(join(process.cwd(),'public/brand/pwa-192.png'));
   const doc=new PDFDocument({font,size:'A4',margin:0,autoFirstPage:false,info:{Title:'낙찰사주 · '+product,Author:'낙찰사주'}});
-  const pieces:Buffer[]=[];
-  const done=new Promise<Buffer>((resolve,reject)=>{
-    doc.on('data',(b:Buffer)=>pieces.push(b));
-    doc.on('end',()=>resolve(Buffer.concat(pieces)));
+  const pieces:Uint8Array[]=[];
+  const done=new Promise<Uint8Array>((resolve,reject)=>{
+    doc.on('data',(b:Uint8Array)=>pieces.push(b));
+    doc.on('end',()=>{
+      const out=new Uint8Array(pieces.reduce((n,p)=>n+p.length,0));
+      let at=0;for(const p of pieces){out.set(p,at);at+=p.length;}
+      resolve(out);
+    });
     doc.on('error',reject);
   });
   const left=48, width=499, bottom=773, date=kstYmd();

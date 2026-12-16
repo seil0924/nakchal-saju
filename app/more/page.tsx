@@ -1,8 +1,5 @@
-// 19 · 더보기 (서버 컴포넌트) — 쿠키로 로그인 상태를 먼저 읽어 첫 페인트에 버튼 표시
-import { authEnabled, currentUserRole } from '@/lib/supabase/server';
+// 19 · 더보기. 로그인을 걷어낸 뒤(2026-12-09) 사람마다 다를 것이 없어 정적으로 굳힌다
 import MoreClient from './MoreClient';
-
-export const dynamic = 'force-dynamic'; // 매 요청 쿠키를 읽어야 하므로 정적화 금지
 
 // 제목이 없어서 홈과 똑같이 나갔다 — 구글이 홈의 사본으로 볼 여지를 열어 둔 셈이다.
 export const metadata = {
@@ -11,13 +8,6 @@ export const metadata = {
   alternates: { canonical: '/more' },
 };
 
-export default async function More() {
-  let initial: { loggedIn: boolean; email?: string; name?: string } = { loggedIn: false };
-  if (authEnabled()) {
-    try {
-      const { user, profile } = (await currentUserRole()) as any;
-      if (user) initial = { loggedIn: true, email: profile?.email ?? user.email ?? '', name: profile?.name ?? '' };
-    } catch { /* 미인증 처리 */ }
-  }
-  return <MoreClient initial={initial} />;
+export default function More() {
+  return <MoreClient />;
 }
