@@ -58,7 +58,7 @@ const LEVEL = { twin: '닮은 사주', near: '가까운 사주', none: '결이 �
 // 투찰 화면(/today)과 같은 계산, 같은 말(lib/ilgan TONE_LABEL).
 const TODAY: Record<Tone, string> = { go: '넣기 편한 날', mid: '보통인 날', hold: '미루는 편이 나은 날' };
 const subjects = [
-  { title: '사업운', focus: 'card-business', next: '내 이름으로 자리 잡을 업종' },
+  { title: '사업운', focus: 'card-business', next: '내 강점을 살려 키울 일' },
   { title: '금전운', focus: 'card-money', next: '재물이 들어오는 해와 내 몫' },
   { title: '계약운', focus: 'card-contract', next: '내게 복이 되는 계약' },
   { title: '동업운', focus: 'card-partner', next: '내 곁에 둘 사람' },
@@ -373,7 +373,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
           <div className="tiger-intro">
             <span>✿　복호랑이의 사업 사주</span>
             <h2>어떤 운이 궁금하세요?</h2>
-            <p>내게 맞는 사업부터 계약 전에 확인할 조건까지.<br />네 가지 운의 기본 풀이를 무료로 읽어보세요.</p>
+            <p>지금 하는 사업, 더 키워도 될까요?<br />창업을 준비한다면 잘 맞는 일부터 살펴보세요.</p>
           </div>
           <div className="easy-topics" role="group" aria-label="먼저 볼 운세 선택">
             {subjects.map((x,i)=><button type="button" key={x.focus} aria-pressed={topic===i}

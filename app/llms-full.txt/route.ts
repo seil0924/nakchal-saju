@@ -51,7 +51,7 @@ export function GET() {
     parts.push('');
   }
 
-  parts.push('## 나는 대표가 될 사주일까 (다섯 갈래 대표)');
+  parts.push('## 나는 어떤 유형의 대표일까 (다섯 갈래 대표)');
   parts.push('재성, 식상, 비겁, 일간의 힘, 천간에 드러난 재성·식상 다섯 신호가 몇 개 서는지로 네 단계 판정을 내고, 원국 일곱 자리 십성 중 가장 많은 무리로 대표 유형을 나눈다. 사업의 성패를 정하지 않는다.');
   for (const t of Object.values(TYPES)) parts.push(`- ${t.name}: ${t.one} 잘 맞는 판은 ${t.fit}.`);
   parts.push(`(${BASE}/sajang)`);

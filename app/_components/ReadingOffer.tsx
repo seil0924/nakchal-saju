@@ -9,7 +9,7 @@ import './reading-offer.css';
 
 const offers = {
   owner: {
-    cat: 'daepyo', title: '내가 사업으로 자리 잡을 시기는 언제일까요?',
+    cat: 'daepyo', title: '내 사업에서 더 키울 일과 남에게 맡길 일은 뭘까요?',
     points: ['내 기질에 맞는 업종과 닮은 사업가', '돈이 움직이는 해와 3년의 사업 흐름', '계약과 동업에서 주의할 인연, 전체 풀이 PDF'],
   },
   annual: {

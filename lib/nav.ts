@@ -41,7 +41,7 @@ export const GROUPS: NavGroup[] = [
     FEATURED[1],
     { href: '/business', label: '대표님 사업운 한 장', sub: '사업 흐름·공동도급·계약 중 궁금한 질문으로 시작', d: IC.company },
     { href: '/ceo', label: '닮은 사업가 테스트', sub: '생년월일로 찾는 국내외 사업가 3인', d: IC.ceo },
-    { href: '/sajang', label: '대표가 될 사주일까', sub: '대표 신호 다섯 가지와 맞는 대표 유형', d: IC.boss },
+    { href: '/sajang', label: '나의 대표 유형', sub: '사업을 이끄는 강점과 조심할 점', d: IC.boss },
   ] },
   { key: 'day', title: '오늘·날짜 보기', sub: '오늘의 흐름이나 개업·계약 날짜가 궁금할 때', items: [
     FEATURED[0],

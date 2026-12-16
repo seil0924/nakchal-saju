@@ -22,7 +22,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const f = tycoonFacts(t);
   const title = `${t.name} 사주 · 명식: 일주 ${f.pills}, ${f.type} | 낙찰사주`;
   const card = { seal: '命', k: `${t.born} 출생 · ${t.co}`, t: `${t.name} 사주 · 명식`, s: `일주 ${f.pills} · 일간 ${f.elName} · ${f.type}` };
-  const description = `${t.name}(${t.en}, ${t.co}, ${t.born} 출생)의 명식: 일주 ${f.pills}, 일간 ${f.elName}(${ELKO[f.el]}), 대표 유형 ${f.type}. 생시 미상이라 삼주로 계산했습니다. 내 생년월일로 사업을 해도 되는 사주인지 30초 무료로 볼 수 있습니다.`;
+  const description = `${t.name}(${t.en}, ${t.co}, ${t.born} 출생)의 명식: 일주 ${f.pills}, 일간 ${f.elName}(${ELKO[f.el]}), 대표 유형 ${f.type}. 생시 미상이라 삼주로 계산했습니다. 내 생년월일로 사업 감각과 대표 유형을 무료로 비교해 볼 수 있습니다.`;
   return {
     title, description,
     alternates: { canonical: `/ceo/${tycoonSlug(t.name)}` },

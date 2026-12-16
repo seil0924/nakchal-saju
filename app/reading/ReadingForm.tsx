@@ -635,7 +635,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {err && !modal && <div id="rd-request-error" className="errbox" role="alert" tabIndex={-1}>{err}</div>}
         {!res && !confirm && !prog && (<>
         {/* 0. 컨셉 훅: 카테고리별 몰입 배너 */}
-        {entrySource && !entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entrySource === 'ceo' ? '내가 대표가 된다면, 나의 강점과 일하는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '기본 사주' : entrySource === 'sajang' ? '‘대표가 될 사주일까’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 기본 성향과 풀이 한 대목까지 결제 없이 읽을 수 있습니다.</span></div>}
+        {entrySource && !entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entrySource === 'ceo' ? '대표로서 내 강점과 일을 나누는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '기본 사주' : entrySource === 'sajang' ? '‘나의 대표 유형’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 기본 성향과 풀이 한 대목까지 결제 없이 읽을 수 있습니다.</span></div>}
         {entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entryPrompt}</b><span>{startsBidCheck
           ? '생년월일로 이번 입찰에서 먼저 살필 한 가지와 오늘부터 7일 흐름을 무료로 봅니다. 태어난 시간을 몰라도 괜찮습니다.'
           : showSavedBirth ? '생년월일을 가져왔어요. 리포트에 쓸 성함을 확인해 주세요. 기본 풀이는 결제 없이 읽을 수 있어요.'

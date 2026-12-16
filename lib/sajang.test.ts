@@ -22,6 +22,7 @@ describe('대표가 될 사주(sajang)', () => {
       expect(r.passed).toBeGreaterThanOrEqual(0);
       expect(r.passed).toBeLessThanOrEqual(5);
       expect(r.verdict.length).toBeGreaterThan(0);
+      expect(r.verdict+r.verdictBody).not.toMatch(/대표가 (될|되는|되신다면)|언제 시작/);
       seen.add(r.verdict); types.add(r.type.group);
     }
     // 네 단계 판정과 다섯 갈래가 모두 실제로 나온다(한쪽으로 쏠린 판정기가 아니다)

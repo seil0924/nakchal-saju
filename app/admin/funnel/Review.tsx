@@ -2,7 +2,7 @@ import { reviewFunnel } from '@/lib/funnel-review';
 import type { aggregateFunnel } from '@/lib/funnel';
 import './review.css';
 
-export const SOURCE = { home: '대표 카드', ceo: '닮은 사업가', sajang: '대표가 될 사주일까', direct: '직접 진입·기타' };
+export const SOURCE = { home: '대표 카드', ceo: '닮은 사업가', sajang: '나의 대표 유형', direct: '직접 진입·기타' };
 
 export function percent(value:number|null,total:number) {
   return value===null || !total ? '—' : (100*value/total).toFixed(1)+'%';

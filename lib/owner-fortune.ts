@@ -118,7 +118,7 @@ export function freeFortune(c:Chart){
   const branch=`태어난 날의 아래 글자 ‘${ZHI_KO[c.dZhi]}’ 안에는 ${seat}의 기운이 중심에 있어요. 가까운 사이가 될수록 ‘${lens[seat]}’에 마음이 기웁니다.`;
   const role=`태어난 달의 중심 기운은 ${r.monthStar}입니다. 일을 맡을 때 ‘${lens[r.monthStar]}’에 마음이 가다 보니, ${group}의 기질도 그 순간에 잘 드러나요.`;
   return [
-    {question:'내 이름으로 사업을 해도 잘 맞을까요?',body:voice.calling,detail:character,hook:voice.before},
+    {question:'내 사업에서 어떤 강점을 더 살리면 좋을까요?',body:voice.calling,detail:character,hook:voice.before},
     {question:'내 사주에서 돈은 어떤 길로 들어올까요?',body:money,detail:voice.income,hook:voice.calling},
     {question:'나는 어떤 약속 앞에서 마음이 약해질까요?',body:voice.terms,detail:role,hook:voice.before},
     {question:'혼자 할 때와 손잡을 때, 언제 힘이 날까요?',body:voice.partner,detail:branch,hook:voice.contrast},

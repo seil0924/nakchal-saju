@@ -46,7 +46,7 @@ const LABEL: Record<string, string> = {
   tool: '회사·자리 등 도구 화면',
   today: '오늘의 투찰 운세',
   saeobunse: '사업운',
-  sajang: '대표가 될 사주일까',
+  sajang: '나의 대표 유형',
 };
 
 const EMPTY: ViewStats = { ready: false, srcReady: false, kinds: [], srcs: [], columns: [], balju: [], ceo: [], products: [], tools: [], days: [], recent: [], pages7: [] };

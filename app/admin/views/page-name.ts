@@ -8,7 +8,7 @@ const KIND_NAME: Record<string, string> = {
   home: '홈', reading: '무료 입력 화면', report: '리포트 결과 화면', product: '상품 상세', ceo: '닮은 CEO',
   column: '칼럼', balju: '발주처', glossary: '용어', why: '고민별 안내', saju: '일간·오행 안내',
   region: '지역별 안내', industry: '업종별 안내', taekil: '택일', tool: '도구·안내',
-  today: '오늘의 투찰 운세', saeobunse: '사업운', sajang: '대표가 될 사주일까',
+  today: '오늘의 투찰 운세', saeobunse: '사업운', sajang: '나의 대표 유형',
 };
 
 let colTitle: Map<string, string> | null = null;

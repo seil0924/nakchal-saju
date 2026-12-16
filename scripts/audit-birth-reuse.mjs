@@ -70,6 +70,7 @@ async function exercise(width) {
       await enlarged.evaluate(el => el.remove());
       await page.setViewportSize({ width, height: 800 });
     }
+    assert.match(await page.innerText('.tiger-intro'), /지금 하는 사업[\s\S]*창업을 준비/);
     assert.equal(await page.locator('.easy-topics button').count(),4);
     await page.click('.easy-topics button:nth-child(2)');
     assert.equal(await page.locator('.easy-topics [aria-pressed=true]').count(),1);

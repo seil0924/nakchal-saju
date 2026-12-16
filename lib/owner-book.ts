@@ -6,7 +6,7 @@ import {monthScenes} from './owner-reading';
 import type {OwnerCycle} from './owner-cycle';
 import type {Focus} from './reading-focus';
 import {CEO_ROLE_FOCUS, ENTRY_QUESTIONS} from './reading-focus';
-import {ownerAdvice} from './owner-advice';
+import {businessExamples, ownerAdvice} from './owner-advice';
 import {delegationAdvice, growthAdvice} from './interpretation-copy';
 import {shortlist} from './tycoon';
 import {founderLens} from './founder-lens';
@@ -31,6 +31,7 @@ function founder(c:Chart){
 type Chapter={label:string;title:string;paragraphs:string[];years?:{title:string;body:string[]}[]};
 export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null){
   const {r,il,day,voice:v,seat,seen,hidden,wealth,lead,pattern,scene}=birthReading(c);
+  const examples=businessExamples[scene.group];
   const timing=readTiming(c,rhythm);
   const dayBranch=ZHI_KO[c.dZhi];
   const match=founder(c);
@@ -83,7 +84,7 @@ export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null){
   const advice = id === CEO_ROLE_FOCUS ? delegationAdvice(r)
     : id === 'card-growth' ? growthAdvice(rhythm) : ownerAdvice(scene, id);
   const specific=Object.prototype.hasOwnProperty.call(answers,id);
-  const question=specific?ENTRY_QUESTIONS[id as keyof typeof ENTRY_QUESTIONS].question:'내가 사업으로 자리를 잡고 돈을 모으려면 어떤 때를 만나야 할까요?';
+  const question=specific?ENTRY_QUESTIONS[id as keyof typeof ENTRY_QUESTIONS].question:'내 사업을 키우고 돈을 모으려면 어떤 때를 눈여겨볼까요?';
   const chapters:Chapter[]=[
     {label:'타고난 기질',title:day+' 일주, 남들이 보는 나와 속마음',paragraphs:[
       v.before,
@@ -92,8 +93,10 @@ export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null){
       flow,
       `나를 뜻하는 일간을 빼고 ${r.hourKnown?'일곱':'다섯'} 자리를 세면 가장 많이 나타나는 기질은 ${lead}입니다. ${v.nature}`,
     ]},
-    {label:'사업운',title:'직접 사업을 한다면 어디에서 빛날까요?',paragraphs:[
+    {label:'사업운',title:'어떤 일을 내 손에 남기고 키울까요?',paragraphs:[
       v.fork,`${id==='card-business'?'어떤 업종이든 대표님이 맡을 자리가 그 일의 중심에 있는지가 중요합니다. 사람을 많이 뽑아 그 자리에서 물러나야만 커지는 사업이라면, 규모가 커질수록 오히려 내 강점을 쓰기 어려워질 수 있어요.':v.calling+' 이런 기질이 잘 살아나는 분야는 '+v.field+'입니다.'}`,
+      '이미 사업을 운영 중이라면 · '+examples.running,
+      '창업을 준비 중이라면 · '+examples.starting,
       strength,`그래서 대표님의 사업을 읽을 때는 ‘${lens[seat]}’${josa(lens[seat],'을')} 내 손에 남길 수 있는지가 중요해요. 그걸 얻기 위해 시작한 일이 오히려 그것을 빼앗아 간다면, 매출이 늘어도 마음이 편치 않을 수 있습니다.`,
     ]},
     {label:'금전운',title:'돈을 버는 복과 모으는 복은 어떻게 다를까요?',paragraphs:[

@@ -52,7 +52,7 @@ export default function SajangCheck() {
 
       {r && (
         <div className="sj-out">
-          <div className="sj-q">대표가 될 사주일까</div>
+          <div className="sj-q">사업을 이끄는 힘</div>
           <h2 className="sj-verdict">{r.verdict}</h2>
           <p className="sj-count">신호 5개 중 <b>{r.passed}개</b>가 섰습니다</p>
           <p className="sj-body">{r.verdictBody}</p>
@@ -62,7 +62,7 @@ export default function SajangCheck() {
             ))}
           </ul>
 
-          <div className="sj-q second">대표가 된다면</div>
+          <div className="sj-q second">나의 대표 유형</div>
           <h2 className="sj-type">{r.type.name}</h2>
           <p className="sj-body">{r.type.one}</p>
           <div className="sj-cols">

@@ -3,6 +3,9 @@ import { POST as card } from '@/app/api/card/route';
 import { POST as twin } from '@/app/api/twin/route';
 import { POST as compare } from '@/app/api/biz-check/route';
 import { computeReport } from '../report';
+import { businessExamples } from '../owner-advice';
+import { birthReading } from '../owner-fortune';
+import { chartFromBirth } from '../engine';
 import { purchasedSection } from '../reading-focus';
 import { ownerTopics, topicFocus } from '../owner-topics';
 
@@ -14,6 +17,26 @@ const samples = [
 const request=(body:unknown)=>new Request('http://localhost/',{method:'POST',body:JSON.stringify(body)});
 
 describe('50대 사업자 · 첫 결과에서 바로 여는 대표 사주',()=>{
+  it('사업운은 다섯 기질별로 운영 중인 대표와 예비 창업자의 사례를 구분하고 구매 후에만 보인다',()=>{
+    const seen = new Set<string>();
+    for (let d=1;d<=28;d++) {
+      const birth='1980-05-'+String(d).padStart(2,'0');
+      const group=birthReading(chartFromBirth(birth,null)).group;
+      if(seen.has(group)) continue;
+      seen.add(group);
+      const data={birth,cat:'daepyo',focusId:'card-business'};
+      const free=computeReport(data,0);
+      const paid=computeReport({...data,focus:free.focus},2);
+      const chapter=paid.book!.chapters.find(c=>c.label==='사업운')!.paragraphs;
+      const {running,starting}=businessExamples[group];
+      expect(chapter).toContain('이미 사업을 운영 중이라면 · '+running);
+      expect(chapter).toContain('창업을 준비 중이라면 · '+starting);
+      expect(JSON.stringify(free)).not.toContain(running);
+      expect(JSON.stringify(free)).not.toContain(starting);
+      expect(paid.book?.question).toBe(free.focus?.question);
+    }
+    expect(seen.size).toBe(5);
+  });
   for (const input of samples) {
     it(input.birth+' · 주제별 발췌와 구매 첫 장이 실제 사주 풀이와 일치한다',async()=>{
       const result=await (await card(request(input))).json();

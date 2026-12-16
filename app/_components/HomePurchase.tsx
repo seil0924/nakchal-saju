@@ -17,7 +17,7 @@ type Props = {
 };
 
 const continuations: Partial<Record<Props['focusId'], string>> = {
-  'card-business': '첫 고객에게 건넬 제안 한마디와, 그 답을 듣고 다음 일감을 가리는 법을 담았어요.',
+  'card-business': '거래처에 건넬 제안 한마디와 다음 일감으로 이어질 신호를 짚어요. 창업 전이라면 작게 시험해 볼 일도 알려 드려요.',
   'card-money': '내 몫이 줄어드는 거래를 예로 들어 다음 견적에서 무엇을 바꿀지 짚어 드려요.',
   'card-contract': '거래처에 바로 건넬 질문과 일이 끝날 때까지 챙길 기록을 보여 드려요.',
   'card-partner': '동업자에게 먼저 꺼낼 말과 의견이 다를 때 둘이 맞춰 볼 기준을 담았어요.',
@@ -42,7 +42,7 @@ export default function HomePurchase({ id, journey, input, boss, topic, focusId,
           ? continuation
           : <><b>{topic}</b> 질문에 먼저 답하고, 내 사주를 여덟 장으로 이어서 풀어드려요.</>}</p>
         <ul>
-          <li>내게 맞는 업종과 돈이 움직이는 해</li>
+          <li>사업을 키울 때 살릴 강점과 돈이 움직이는 해</li>
           <li>{input.gender?'지난 대운부터 앞으로의 변화':'올해부터 3년의 사업 흐름'} · 확장과 내실의 시기</li>
           <li>계약운과 동업운, 나와 닮은 사업가</li>
           <li>12개월 사업 수첩과 전체 풀이 PDF</li>

@@ -33,9 +33,9 @@ export function cardPaidPreview(c: Chart, id?: string): PaidPreview | null {
     action: '내 금전운과 정산 예시 보기',
   };
   if (id === 'card-business') return {
-    ...base, sectionMk: '方', question: '이 강점을 어떤 사업으로 시작할까요?', excerptTitle: '처음 값을 매길 일', excerpt: guide.offer,
-    next: ['나와 맞는 업종 예시', '첫 고객에게 건넬 제안 문장과 반응을 읽는 법', '시작할 때 부담이 될 수 있는 비용과 조건'],
-    action: '내 업종과 첫 시도 살펴보기',
+    ...base, sectionMk: '方', question: '내 강점을 어떻게 다음 일감으로 이어갈까요?', excerptTitle: '내가 값을 받을 만한 일', excerpt: guide.offer,
+    next: ['기존 거래처에서 다음 일감을 찾는 법', '고객에게 건넬 말과 반응을 읽는 법', '창업 전에 작게 시험할 일'],
+    action: '내 강점을 살려 키울 일 찾기',
   };
   const theme = a.themes.find(t => t.group === scene.group)!;
   return {
@@ -209,13 +209,13 @@ export function representativeSections(c: Chart, s: Sajeong, seun?: Seun, year?:
     { mk: '財', tier: 'full', t: '금전운 · 일한 만큼 남기려면', teaser: scenes.map(r => r.money).join(' '), html:
       scenes.map(r => cards([{ title: '돈이 새기 쉬운 순간', body: ownerGuide[r.group].margin }, { title: r.money, body: r.example }, { title: '다음 견적을 내기 전에', body: r.check }])).join('') +
       note('실제 수익은 계약 조건과 원가, 대금 회수 내역으로 확인하세요.') },
-    { mk: '方', tier: 'full', t: '사업운 · 내 강점을 어떤 일로 팔 수 있을까?', teaser: '내 기질에 맞는 업종 예시와 첫 고객의 반응을 확인할 방법을 살펴봅니다.', html:
+    { mk: '方', tier: 'full', t: '사업운 · 내 강점을 어떤 일로 팔 수 있을까?', teaser: '내게 맞는 업종과 거래처의 반응에서 다음 일감을 찾는 방법을 살펴봅니다.', html:
       scenes.map(r => cards([
-        { title: '처음 값을 매길 일', body: ownerGuide[r.group].offer },
+        { title: '내가 값을 받을 만한 일', body: ownerGuide[r.group].offer },
         { title: r.business, body: r.trial },
-        { title: '첫 제안 · ' + firstOffers[r.group].name, body: firstOffers[r.group].pitch },
+        { title: '고객에게 건넬 제안 · ' + firstOffers[r.group].name, body: firstOffers[r.group].pitch },
         { title: '제안 후 눈여겨볼 반응', body: firstOffers[r.group].evidence },
-        { title: '시작 전 따져 볼 부담', body: ownerGuide[r.group].limit },
+        { title: '일을 늘리기 전 따져 볼 부담', body: ownerGuide[r.group].limit },
       ])).join('') +
       (a.leaders.includes(4) ? p('검토를 마칠 기준도 필요해요. 고객의 결정이 달라질 질문을 먼저 적고, 답이 모이면 첫 결과물을 전달해 보세요.') : '') +
       note('업종을 고를 때는 보유 자격과 경험, 실제 수요와 비용도 함께 확인하세요.') },

@@ -3,7 +3,7 @@ import type { CatKey } from './report-categories';
 // 상품을 고르거나 결제하는 모든 화면에서 같은 범위로 설명한다.
 export const purchaseGuide: Record<CatKey,{ question:string; benefit:string; sample:string; limit?:string }>={
   daepyo:{
-    question:'내 사업이 자리를 잡고 돈이 움직이는 시기는 언제일까요?',
+    question:'내 강점을 살려 사업을 키우려면 어떤 때를 눈여겨볼까요?',
     benefit:'사업·금전·계약·동업운, 닮은 사업가와 올해부터 3년의 흐름을 담은 여덟 장의 풀이와 PDF',
     sample:'무토 일간의 한 예입니다. 2032년 임자년에는 하늘의 임수도, 땅의 자수도 재물의 기운입니다. 새 거래를 부르는 편재와 꾸준히 쌓이는 정재가 함께 오는 해로 읽습니다.',
     limit:'대표 한 분 기준입니다. 개인 대운은 성별을 선택할 때 계산합니다.',
