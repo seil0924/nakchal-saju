@@ -84,6 +84,7 @@ html body .shell .app .twincard .tface:not([data-ink]) {
   .home6 .h6-day .h6-tools a:is(:hover,:focus-visible) span {text-decoration:underline;text-underline-offset:4px}
 }
 @media screen and (max-width:360px) {
+  .home6 .h6-day>div:first-child {background-size:auto,310px auto}
   html body .home6 .h6-day .dplate {gap:15px 10px}
   html body .home6 .h6-day .dplate-x strong {font-size:20px}
   html body .home6 .h6-day .dplate-x em {font-size:15px}
@@ -92,7 +93,7 @@ html body .shell .app .twincard .tface:not([data-ink]) {
 /* 별빛은 길찾기와 표지에만 두고, 긴 풀이와 가격표는 흰 종이 위에 둔다. */
 @media screen {
   html body .shell .app :is(.site-top,.u-top,.topbar) {
-    background:linear-gradient(90deg,#101938 30%,#10193833),var(--night-stars) right 35%/400px auto,var(--night-ink)!important;
+    background:linear-gradient(90deg,#101938 30%,#10193833 65%,#101938 88%),var(--night-stars) right 35%/400px auto,var(--night-ink)!important;
     color:var(--night-light);border-color:transparent;
   }
   html body .shell .app :is(.st-brand,.st-menu,.u-top h1,.u-back,.topbar .logo) {color:var(--night-light)!important}
@@ -124,7 +125,7 @@ html body .shell .app .twincard .tface:not([data-ink]) {
   html body .shell .dmain .app :is(.hero,.hero5,.colhead,.sj-hero,.br-intro,.menu-heading,.il-hero:not([data-glyph]),.moon-cover,.gosa-head,header.h6-sec:has(h1))
     :is(h1,p,.sub,b,div:not(.kick)) {color:var(--night-light)!important}
   html body .shell .dmain .app :is(.hero,.hero5,.colhead,.sj-hero,.br-intro,.menu-heading,.il-hero,.moon-cover,.gosa-head,header.h6-sec:has(h1))
-    :is(.kick,.sj-eye,.il-eye,.product-kicker,.br-text,a) {color:var(--night-gold)!important}
+    :is(.kick,.sj-eye,.il-eye,.product-kicker,.br-text,a:not(.h6-cta)) {color:var(--night-gold)!important}
   html body .shell .dmain .app :is(.hero,.br-intro,.il-hero,.moon-cover) :focus-visible {outline-color:var(--night-gold)}
   html body .shell .dmain .app>.hero {margin:var(--krds-gap-4);width:auto}
   html body .shell .dmain .app .moon-cover {margin-bottom:var(--krds-gap-5)}
