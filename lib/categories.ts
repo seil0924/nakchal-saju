@@ -1,3 +1,6 @@
+import { CAT_INFO } from './report-categories';
+import { PRODUCT_PAGES } from './product-pages';
+import { PRODUCT_GUIDES } from './product-guide';
 // lib/categories.ts — 오행 색 시스템 + 상품 세일즈 페이지 데이터
 // 각 카테고리에 전통 오방색을 입혀 '남색 일변도'를 없애고 정체성을 준다.
 
@@ -18,77 +21,17 @@ export type Product = {
   href: string; cta: string;                            // 실제 기능 진입
 };
 
-export const PRODUCTS: Product[] = [
-  {
-    slug: 'balju', oh: 'mok', hanja: '宮', name: '발주처 궁합',
-    kicker: '發注處 宮合',
-    title: '이 발주처와 일한다면 {b}무엇부터 볼까요?{/b}',
-    lead: '발주처 설립일과 대표님의 생일을 견줘 거래 전에 먼저 확인할 조건을 짚어요.',
-    pains: [
-      '발주처와 내 사주는 어떤 관계인지 궁금하다',
-      '견적에 빠뜨리기 쉬운 비용부터 알고 싶다',
-      '공고에 적힌 조건을 어떻게 물어볼지 고민이다',
-    ],
-    gives: [
-      ['무료 궁합', '두 날짜에서 읽은 관계와 먼저 볼 조건 한 가지'],
-      ['가상 거래 사례', '상성에 따른 금액 계산과 서류, 공식 질의 문장'],
-      ['두 해의 흐름', '대표님이 해마다 점검할 일'],
-    ],
-    href: '/reading?cat=balju', cta: '발주처 골라 궁합 보기',
-  },
-  {
-    slug: 'dongup', oh: 'hwa', hanja: '同', name: '동업·협정 궁합',
-    kicker: '同業 · 協定 宮合',
-    title: '손잡기 전에, {b}깨질 궁합인지{/b}부터',
-    lead: '좋은 사람과 좋은 동업은 다릅니다. 인성이 아니라 명식이 가릅니다.',
-    pains: [
-      '분명 좋은 사람이었는데, 같이 일하니 사사건건 어긋났다',
-      '지분·결정권을 두루뭉술 넘겼다가 뒤가 시끄러웠다',
-      '이번 컨소시엄, 사람은 좋은데 어딘가 자꾸 찜찜하다',
-    ],
-    gives: [
-      ['대표 × 대표 동업 궁합', '누가 앞에 서고 누가 받칠지: 역할·신뢰의 상성'],
-      ['지분·결정권 나누는 법', '어떻게 나눠야 위기에 안 깨지는지'],
-      ['협정(회사×회사) 관재수', '공동도급 주관사·지분·정산까지 계약 전 진단'],
-    ],
-    href: '/reading?cat=gunghap', cta: '동업 궁합 보기',
-  },
-  {
-    slug: 'beopin', oh: 'to', hanja: '法', name: '법인 운세',
-    kicker: '法人 運勢',
-    title: '회사가 대표님을 {b}밀어주는가, 누르는가{/b}',
-    lead: '법인 설립일 사주로 회사의 그릇과 10년 흐름을 읽습니다.',
-    pains: [
-      '대표는 잘하는데, 이상하게 회사 일만 오면 답답하고 눌린다',
-      '지금이 회사를 키울 때인지 지킬 때인지 감이 안 잡힌다',
-      '설립일 하나가 회사 운을 좌우한다는 걸 몰랐다',
-    ],
-    gives: [
-      ['법인의 그릇 · 대표와의 궁합', '회사가 대표님을 받치는 구조인지 조이는 구조인지'],
-      ['회사의 대운 10년 흐름', '지금이 도는 구간인지 눌리는 구간인지, 전환점은 언제인지'],
-      ['상호·로고 개운 방위', '부족한 기운을 상호 색·사무실 방위로 채우는 법'],
-    ],
-    href: '/reading?cat=daeun', cta: '법인 운세 보기',
-  },
-  {
-    slug: 'jari', oh: 'to', hanja: '宅', name: '자리 사주',
-    kicker: '事務室 移轉 方位',
-    title: '사무실을 옮기기 전에, {b}어느 쪽인지부터{/b}',
-    lead: '지금 자리의 문·책상 배치와 옮길 곳의 방위·거리, 이사에 좋은 날까지 함께 봅니다.',
-    pains: [
-      '임대료와 평수만 보고 옮겼다가, 옮긴 뒤로 이상하게 일이 안 풀렸다',
-      '대장군방이니 삼살방이니 말은 들었는데 우리 사무실이 어느 쪽인지 모른다',
-      '이삿날을 부동산이 잡아주는 대로 받았다: 무슨 날인지도 모르고',
-    ],
-    gives: [
-      ['지금 자리 진단', '출입문과 대표 자리가 한 사택인지, 문과 정면으로 부딪히지는 않는지'],
-      ['옮길 자리 방위', '지금 자리에서 몇 도 어느 쪽인지, 올해 조심하라 본 방면인지, 언제 풀리는지'],
-      ['이사 택일과 시진', '앞으로 석 달 중 만·정·성·개에 드는 날과, 짐을 마칠 시간대까지'],
-    ],
-    href: '/jari', cta: '주소 넣고 방위 보기',
-  },
-];
-
+// Keep the original landing aliases, but use the same name and scope as the order page.
+export const PRODUCTS: Product[] = PRODUCT_PAGES.flatMap(page => {
+  const item = CAT_INFO[page.key];
+  const guide = PRODUCT_GUIDES[page.key];
+  return [page.slug, ...(page.old ?? [])].map((slug):Product => ({
+    slug, oh:item.oh, hanja:item.hanja, name:item.name,
+    kicker:page.kicker, title:page.hook, lead:page.sub, pains:page.pains,
+    gives:[['무료로 보는 내용',page.free.join(' · ')], ['구매 후 이어지는 내용',page.paid.join(' · ')]],
+    href:page.href, cta:guide.startLabel,
+  }));
+});
 export const productBySlug = (s: string) => PRODUCTS.find(p => p.slug === s) || null;
 
 // 통점 랜딩(/why) 카테고리별 오행색

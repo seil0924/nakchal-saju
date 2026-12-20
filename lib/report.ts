@@ -1,3 +1,7 @@
+import {ownerConsult,includedConsults} from './owner-consult';
+import {concernOf, concernQuestion, type OwnerConcern, type Consultation} from './owner-concern';
+import {decadeReading} from './decade-reading';
+import {newYearReading} from './newyear-reading';
 import {GAN_KO, ZHI_KO} from './siksin';
 import { appointmentLine, purposes, type Appointment } from './contract-calendar';
 import {nextExcerpt} from './next-excerpt';
@@ -34,6 +38,7 @@ export type ReportInput = {
   continuedFrom?:import('./report-categories').CatKey;
   ownerStage?:OwnerStage;
   focusId?: string;
+  concern?: OwnerConcern;
   focus?: Focus | null; // 서버가 생성한 질문. 최초 생성 API는 클라이언트 값을 버린다.
   journey?: Journey | null;
   name?: string;
@@ -71,6 +76,8 @@ export type ReportResult = {
   calendarQuestion?:string;
   invite?:Invitation; nextTip?:NextTip;
   book?: OwnerBook;
+  consultation?: Consultation;
+  included?: Consultation['others'];
   rhythm?: OwnerCycle;
   quote?: QuoteExample;
   months?: DecisionMonths;
@@ -174,6 +181,15 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const personal=input.cat==='daepyo' || input.cat==='strategy';
   const rhythm = personal ? ownerCycle(input, c, now) : undefined;
   const plan=isDeep(input.cat)?businessPlan(input.cat,c,rhythm??ownerCycle(input,c,now),input.partner,now,level>=2):null;
+  const periodReading=input.cat==='decade'?decadeReading:input.cat==='newyear'?newYearReading:undefined;
+  const throughYear=input.cat==='newyear'?2027:sajuYearOf(ky,km,kd)+10;
+  const periodCycle=periodReading?ownerCycle(input,c,now,throughYear):undefined;
+  const dated=periodReading && periodCycle && periodReading(c,periodCycle,level>=2);
+  if(dated && periodReading && periodCycle) {
+    sections.splice(0,sections.length,...dated.sections);
+    const all=level>=2?dated:periodReading(c,periodCycle,true);
+    fullSecs.splice(0,fullSecs.length,...all.sections);
+  }
   if(plan){
     fullSecs.push(...plan.chapters);
     sections.push(...plan.chapters.map(ch=>({...ch,html:ch.free||level>=2?ch.html:''})));
@@ -213,6 +229,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
       sub: ch ? '대표님 일지와 충하는 날 ' + ch + '개' : '대표님 일지와 충하는 날 없음', up: ch === 0 };
   }
   if(plan) hero=plan.hero;
+  if(dated) hero=dated.hero;
   let appointments:Appointment[]|undefined;
   let calendarQuestion:string|undefined;
   if (input.cat==='calendar' && level<2) {
@@ -245,10 +262,15 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const saved = input.focus && sections.some(sec => sec.mk === input.focus!.mk) ? input.focus : null;
   const focusBase = saved ?? (requested ? { id: focusId!, question: stageQuestion(stage,focusId,requested.question), mk: requested.mk } : fallback ? { id: 'preview', question: fallback.question, mk: fallback.sectionMk } : null);
   const focus = focusBase ? { ...focusBase, ...(bid && { answer: bid.answer }), open: sections.some(sec => sec.mk === focusBase.mk && !!sec.html) } : null;
-  if(stage && focus) hero={...hero,headline:focus.question};
+  const selected=input.cat==='daepyo'?concernOf(input.concern):undefined;
+  const consultation=selected && rhythm ? ownerConsult(c,rhythm,now,stage,selected.id,level>=2) : undefined;
+  if(selected && focus) focus.question=concernQuestion(selected.id,stage);
+  if((stage || selected) && focus) hero={...hero,headline:focus.question};
   const quote = personal && level >= 2 && sections.some(sec => sec.mk === '財' && sec.html)
     ? quoteExample(c) : undefined;
-  const nextTip=level>0 && isCatKey(input.cat)?nextExcerpt(input.cat,c,now,focusId):undefined;
-  return {asOf:now,...(calendarQuestion && {calendarQuestion}),...(appointments && {appointments}), invite:reportInvite(c,input.cat), ...(nextTip && {nextTip}), ...(quote && { quote, months:decisionMonths(c,now), book:ownerBook(c,rhythm!,focus,stage) }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
+  const included=level>=2 && !consultation && personal && rhythm
+    ?includedConsults(c,rhythm,now,stage):undefined;
+  const nextTip=level>0 && isCatKey(input.cat)?nextExcerpt(input.cat,c,now,focusId,selected?.id,input.gender,rhythm):undefined;
+  return {asOf:now,...(included && {included}),...(consultation && {consultation}),...(calendarQuestion && {calendarQuestion}),...(appointments && {appointments}), invite:reportInvite(c,input.cat), ...(nextTip && {nextTip}), ...(quote && { quote, months:decisionMonths(c,now), book:ownerBook(c,rhythm!,focus,stage) }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
     selYear, seun: { hanja: seunSelf.hanja, rel: seunSelf.rel, tilt: seunSelf.tilt } };
 }

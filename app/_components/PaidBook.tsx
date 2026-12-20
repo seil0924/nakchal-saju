@@ -1,4 +1,7 @@
 'use client';
+import {consultChapters} from '@/lib/consult-chapters';
+import type {Consultation} from '@/lib/owner-concern';
+import BookContents,{BookReturn} from './BookContents';
 import ContinueBook from './ContinueBook';
 import NextReading from './NextReading';
 import type {NextTip} from '@/lib/next-reading';
@@ -9,7 +12,7 @@ import {useState} from 'react';
 import {tokParam} from '@/lib/rtok';
 import ReportDownload from './ReportDownload';
 import {bookOrder} from '@/lib/book-order';
-import {CAT_INFO, catUI, isCatKey} from '@/lib/report-categories';
+import {CAT_INFO, catUI, isCatKey,type CatKey} from '@/lib/report-categories';
 import type {OwnerBook} from '@/lib/owner-book';
 import type {OwnerCycle} from '@/lib/owner-cycle';
 import type {DecisionMonths} from '@/lib/decision-months';
@@ -27,6 +30,7 @@ import {appointmentLine,saveContractCalendar,type Appointment} from '@/lib/contr
 import './book.css';
 
 type Report = {
+  continuedFrom?:CatKey; consultation?:Consultation; included?:Consultation['others'];
   asOf?:string; appointments?:Appointment[];
   invite?:Invitation; nextTip?:NextTip;
   reportId:string;title:string; book?:OwnerBook; rhythm?:OwnerCycle; months?:DecisionMonths; quote?:QuoteExample;
@@ -34,16 +38,26 @@ type Report = {
   seun?:{hanja:string}; token?:string;
 };
 
+function ConsultationText({id,lines}:{id:Consultation['current']['id'];lines:string[]}) {
+  return consultChapters(id,lines).map(({title,paragraphs},part)=>
+    <div className="bk-part" key={part}>
+      {title && <h3>{title}</h3>}
+      {paragraphs.map((p,i)=><p key={i}>{p}</p>)}
+    </div>);
+}
+
 export default function PaidBook({data,cat,level,justPaid,busy,switchYear,noticeId}:{
   data:Report; cat?:string|null; level:number; justPaid?:boolean; busy:boolean;
   switchYear:(year:number)=>void; noticeId:'purchase-status'|'purchase-success';
 }) {
   const {reportId:id,hero,quote,months,wonguk,appointments}=data;
-  const [chosen,setChosen]=useState<{id:string;gender:'M'|'F';book:OwnerBook;rhythm:OwnerCycle;sections:Section[]}>();
+  const [chosen,setChosen]=useState<{id:string;gender:'M'|'F';book:OwnerBook;rhythm:OwnerCycle;sections:Section[];consultation?:Consultation;included?:Consultation['others']}>();
   const [downloadHelp,setDownloadHelp]=useState<string>();
   const [calculating,setCalculating]=useState(false);
   const [error,setError]=useState(false);
   const active=chosen?.id===id?chosen:undefined;
+  const consultation=active?.consultation??data.consultation;
+  const included=consultation?.others??active?.included??data.included;
   const book=active?.book??data.book, rhythm=active?.rhythm??data.rhythm;
   async function calculate(gender:'M'|'F'){
     if(calculating)return;
@@ -54,12 +68,19 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
       if(!response.ok) throw new Error();
       const result=await response.json();
       if(!result.book || !result.rhythm?.cycle || !Array.isArray(result.sections)) throw new Error();
-      setChosen({id,gender,book:result.book,rhythm:result.rhythm,sections:result.sections});
+      setChosen({id,gender,book:result.book,rhythm:result.rhythm,sections:result.sections,consultation:result.consultation,included:result.included});
     }catch{setError(true);}
     finally{setCalculating(false);}
   }
   const product=isCatKey(cat) ? CAT_INFO[cat].name : '사주 리포트';
   const {chapters,more}=bookOrder(active?.sections ?? data.sections,level,!!book);
+  const chapterNames=[...(book?.chapters.map(c=>c.label)??[]),...chapters.map(s=>s.t)];
+  const hasMenu=chapterNames.length>=4 || !!included?.length;
+  const extras:Record<string,string>={};
+  if(consultation)extras['bk-first']='처음 읽은 기본 풀이';
+  if(months)extras['bk-months']='12개월 사업 수첩과 두 달 비교';
+  if(rhythm)extras['bk-cycle']='대운과 연도별 사업운';
+  if(wonguk?.length)extras['bk-chart']='내 사주 원국';
   const pdf={id,asOf:data.asOf,year:data.selYear,token:data.token,gender:active?.gender};
   const status=data.admin?'관리자 열람':justPaid?'결제 완료':'구매한 풀이';
   const label=(i:number)=>String(i+1).padStart(2,'0');
@@ -83,10 +104,14 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
           <p className="bk-status" role="status">{status}{book?' · '+product:''}</p>
           <InviteShare place="paid" compact invite={data.invite}/>
         </div>
-        <h1>{book?.title || product}</h1>
-        <p className="bk-by">{book ? data.title.replace(/ · [가-힣]{2} 일주$/, '') : data.title}</p>
+        <h1>{consultation?.current.question || book?.title || product}</h1>
+        <p className="bk-by">{book && !consultation ? data.title.replace(/ · [가-힣]{2} 일주$/, '') : data.title}</p>
         {!data.admin && <ContinueBook id={id} firstVisit={justPaid}/>}
-        {book ? <div className="bk-answer">
+        <BookContents key={id} questions={included} chapters={chapterNames} extras={extras}/>
+        {consultation?.answer ? <div className="bk-answer bk-consult">
+          <h2>{consultation.current.paidTitle}</h2>
+          <ConsultationText id={consultation.current.id} lines={consultation.answer}/>
+        </div> : book ? <div className="bk-answer">
           {book.question && <h2>{book.question}</h2>}
           <p>{book.answer}</p>
           {book.advice && <section className="bk-advice">
@@ -107,8 +132,8 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         </div>}
       </header>
       {catUI(cat ?? undefined).yearBar && data.selYear && <YearBar year={data.selYear} hanja={data.seun?.hanja} busy={busy} onChange={switchYear} />}
-      {book?.chapters.map((chapter,i)=><section className="bk-chapter" key={chapter.label}>
-        <div className="bk-index">{label(i)}　{chapter.label}</div>
+      {book?.chapters.map((chapter,i)=><section className="bk-chapter" key={chapter.label} id={'bk-section-'+i}>
+        <div className="bk-index"><span>{label(i)}　{chapter.label}</span>{hasMenu && <BookReturn/>}</div>
         <h2>{chapter.title}</h2>
         {chapter.label==='대운과 재물의 시기' && !data.rhythm?.cycle && <div className="bk-gender no-print" role="group" aria-label="개인 대운 계산">
           <b>대운을 보려면 성별을 선택하세요</b>
@@ -121,8 +146,8 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         {chapter.years?.map(y=><section className="bk-year" key={y.title}><h3>{y.title}</h3>
           {y.body.map((p,j)=><p key={j}>{p}</p>)}</section>)}
       </section>)}
-      {chapters.map((s,i)=><section key={i} className="bk-chapter">
-        <div className="bk-index">{s.free && ['伴序','年序','曆'].includes(s.mk)?(s.mk==='曆'?'참고 · 날짜별 달력':'참고 · 기본 풀이'):label((book?.chapters.length??0)+i)}</div>
+      {chapters.map((s,i)=><section key={i} className="bk-chapter" id={'bk-section-'+((book?.chapters.length??0)+i)}>
+        <div className="bk-index"><span>{s.free && ['伴序','年序','曆'].includes(s.mk)?(s.mk==='曆'?'참고 · 날짜별 달력':'참고 · 기본 풀이'):label((book?.chapters.length??0)+i)}</span>{hasMenu && <BookReturn/>}</div>
         <h2>{s.t}</h2>
         <div className="bk-original" dangerouslySetInnerHTML={{__html:s.html}} />
       </section>)}
@@ -130,9 +155,25 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         <h2>대표님 사주에 오래 남는 힘</h2>
         <p>{book.closing}</p>
       </section>}
-      {!!book?.extraAnswers?.length && <section className="bk-questions" aria-label="구매에 포함된 다른 질문">
-        <h2>같은 사주로 다른 질문도 읽어보세요</h2>
+      {!!included?.length && <section className="bk-questions bk-included" aria-label="함께 읽는 고민">
+        <h2>{consultation?'나머지 여섯 고민':'일곱 가지 사업 고민'}</h2>
+        <p>대표님 사주로 풀었습니다. 모두 이번 구매에 포함돼요.</p>
+        {included.map(row=><details key={row.id} id={'bk-topic-'+row.id}>
+          <summary>{row.question}</summary>
+          {[row.opening,row.basis,row.past,row.now,row.clue].map((line,i)=><p key={i}>{line}</p>)}
+          <h3>{row.paidTitle}</h3>
+          <ConsultationText id={row.id} lines={row.answer}/>
+          <BookReturn/>
+        </details>)}
+      </section>}
+      {!!book?.extraAnswers?.length && <section className="bk-questions bk-cases" aria-label="구매에 포함된 실전 사례">
+        <h2>내 일에 대입해 보는 사례</h2>
         <p>이미 구매하신 풀이에 포함돼요. PDF에도 함께 담았습니다.</p>
+        {consultation && book.advice && <details>
+          <summary>{book.advice.preview.question}</summary>
+          <p>{book.answer}</p>
+          {book.advice.steps.map((line,i)=><p key={i}>{line}</p>)}
+        </details>}
         {book.extraAnswers.map(q=><details key={q.topic}>
           <summary><b>{q.topic}</b>{q.question}</summary>
           <p>{q.answer}</p>
@@ -150,13 +191,17 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
           <p>받은 파일을 달력 앱에서 열면 견적·서명·수금 일정을 한 건씩 추가할 수 있어요. 이름과 생년월일은 들어가지 않아요.</p>
         </>}
       </div>
-      {(quote || months || rhythm || more.length>0 || wonguk?.length || chapters.some(s=>s.mk==='策')) && <section className="bk-extra app">
+      {(consultation || quote || months || rhythm || more.length>0 || wonguk?.length || chapters.some(s=>s.mk==='策')) && <section className="bk-extra app">
         <h2>부록</h2>
+        {consultation && <details id="bk-first"><summary>{extras['bk-first']}</summary>
+          <h3>{consultation.current.question}</h3>
+          {(['opening','basis','past','now','clue'] as const).map(k=><p key={k}>{consultation.current[k]}</p>)}
+        </details>}
         {quote && <details><summary>내 금액으로 견적 계산하기</summary><QuotePractice key={id} example={quote}/></details>}
-        {months && <details><summary>12개월 사업 수첩과 두 달 비교</summary><DecisionCalendar key={id} months={months} focus={data.focus?.id} /></details>}
+        {months && <details id="bk-months"><summary>{extras['bk-months']}</summary><DecisionCalendar key={id} months={months} focus={data.focus?.id} /></details>}
         {chapters.some(s=>s.mk==='策') && <details><summary>운영 자금 계산하기</summary><CashRunway key={id}/></details>}
-        {rhythm && <details><summary>대운과 연도별 사업운</summary><OwnerRhythm rhythm={rhythm} focus={data.focus?.id}/></details>}
-        {!!wonguk?.length && <details><summary>내 사주 원국</summary><WonGuk p={wonguk}/></details>}
+        {rhythm && <details id="bk-cycle"><summary>{extras['bk-cycle']}</summary><OwnerRhythm rhythm={rhythm} focus={data.focus?.id}/></details>}
+        {!!wonguk?.length && <details id="bk-chart"><summary>{extras['bk-chart']}</summary><WonGuk p={wonguk}/></details>}
         {more.length>0 && <details><summary>주제별 원문과 명리 해설</summary>
           <p>본문에서 읽은 사례도 함께 실었어요. 궁금한 부분만 골라 보세요.</p>
           {more.map(s=><details key={s.mk} className="bk-source">
@@ -164,9 +209,10 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
             <div className="bk-original" dangerouslySetInnerHTML={{__html:s.html}}/>
           </details>)}
         </details>}
+        {hasMenu && <BookReturn/>}
       </section>}
       {!data.admin && level>0 && isCatKey(cat) &&
-        <NextReading key={id} id={id} source={cat} token={data.token} focus={data.focus?.id} tip={data.nextTip}/>}
+        <NextReading key={id} id={id} source={cat} continuedFrom={data.continuedFrom} token={data.token} focus={data.focus?.id} tip={data.nextTip} concern={consultation?.current.id}/>}
       <footer className="bk-end">
         <p>전통 명리로 풀어 본 참고 자료입니다. 계약과 투자 전에는 실제 조건과 비용을 확인하세요.</p>
         <Link href="/vault">내 사주 보관함</Link>

@@ -1,6 +1,6 @@
 // lib/report-categories.ts — 카테고리별 개별 상품(사주아이식)
 // 각 카테고리는 자기 섹션(mk)만 보여주고, 자기 가격으로 개별 결제된다.
-import { PRICE_OWNER, PRICE_FULL } from './constants';
+import { PRICE_OWNER, PRICE_FULL, PRICE_DUO, PRICE_DECADE, PRICE_NEWYEAR, PRICE_ANNUAL, PRICE_STRATEGY } from './constants';
 import { parseCands, BIGYO_MIN } from './bigyo-input';
 import { relatedDateError } from './reading-input';
 import { kstYmd } from './kst';
@@ -8,13 +8,13 @@ import type { JariInput } from './taek-report';
 export const deepKeys = ['duo','annual','strategy'] as const;
 export type DeepKey=typeof deepKeys[number];
 export function isDeep(key:unknown):key is DeepKey {return deepKeys.some(k=>key===k);}
-export type CatKey = DeepKey | 'daepyo' | 'sajeong' | 'balju' | 'gunghap' | 'daeun' | 'calendar' | 'calendar_year' | 'ijeon' | 'bigyo';
+export type CatKey = DeepKey | 'decade' | 'newyear' | 'daepyo' | 'sajeong' | 'balju' | 'gunghap' | 'daeun' | 'calendar' | 'calendar_year' | 'ijeon' | 'bigyo';
 
 export type CatInfo = {
   name: string; hanja: string; oh: 'mok' | 'hwa' | 'to' | 'geum' | 'su';
   mks: string[];            // 이 카테고리에 포함되는 섹션 부호
   price: number;            // 개별 결제가
-  needs: ('legal' | 'client' | 'partner' | 'ally' | 'cands')[]; // 추가 입력(cands: 후보 날짜 2개 이상)
+  needs: ('gender' | 'legal' | 'client' | 'partner' | 'ally' | 'cands')[]; // 추가 입력(cands: 후보 날짜 2개 이상)
   kicker: string; lead: string;
   // 결제하면 뭘 알게 되는지. 분량("5장·수십항목")이 아니라 내용을 적는다 —
   // 랜딩과 결제 벽에서 같이 쓴다. 전부 실제 섹션(mks)이 내놓는 것만 적을 것.
@@ -26,15 +26,28 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     name: '대표 사주', hanja: '代', oh: 'mok',
     mks: ['核', '器', '鏡', '診', '軸', '符', '五', '決', '人', '財', '方', '士'],
     price: PRICE_OWNER, needs: [],
-    kicker: '代表 四柱', lead: '지금 하는 사업에서 더 키울 일은 뭘까요? 창업을 준비한다면 내게 맞는 업종과 돈이 움직이는 때를 살펴보세요.',
+    kicker: '代表 四柱', lead: '내 사업이 풀리는 때와 그 이유를 살펴보세요. 고른 고민의 답을 먼저 읽고 사업운·금전운·계약운·동업운을 한 권에서 이어 봅니다.',
     gives: [
+      '선택한 고민의 답과 연도별 근거, 나머지 여섯 고민의 풀이',
       '사업운 · 내 강점을 살릴 업종과 운영 방법',
       '금전운 · 재물이 들어오는 길과 머무는 조건',
       '계약운과 동업운 · 내게 맞는 약속과 사람',
-      '개인 대운의 전환점과 올해부터 3년의 세운',
+      '올해부터 3년의 흐름과 성별 선택 시 개인 대운',
       '닮은 사업가와 나의 공통점과 차이',
       '열두 달 사업 수첩과 견적 계산기, 한글 PDF',
     ],
+  },
+  decade: {
+    name:'10년 재물운과 사업 대운', hanja:'財', oh:'su', price:PRICE_DECADE, needs:['gender'],
+    mks:['財序','財今','財一','財二','財三','財四','財五','財六','財七','財八','財九','財轉','財結'],
+    kicker:'財運 大運', lead:'새 거래가 늘어나는 해와 번 돈이 내 몫으로 남는 해는 어떻게 다를까요? 입춘을 기준으로 올해부터 10년을 한 해씩 읽습니다.',
+    gives:['무료로 본 올해에 이어 다음 9년의 재물운과 사업운','해마다 천간과 지지를 개인 대운과 함께 읽은 근거','대운이 바뀌는 달 전후에 살필 일','새 거래가 들어올 때와 내 몫이 남는 조건 비교'],
+  },
+  newyear: {
+    name:'2027년 신년 사업운', hanja:'丁', oh:'hwa', price:PRICE_NEWYEAR, needs:[],
+    mks:['丁序','丁命','丁春','丁夏','丁秋','丁冬','丁結'],
+    kicker:'丁未年', lead:'2027년 정미년이 내 사주에 주는 영향과 양력 1월부터 12월까지의 사업 흐름을 살펴봐요.',
+    gives:['정미년과 내 사주 원국의 관계, 성별 선택 시 계산 가능한 개인 대운','무료 1~2월에 이어 양력 3~12월의 월별 사업운','네 분기의 흐름과 신규 거래·재계약 비교','계약서에 서명할 때와 대금을 받을 때 살필 점'],
   },
   sajeong: {
     name: '투찰 택일 사주', hanja: '擇', oh: 'su',
@@ -44,7 +57,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     gives: [
       '무료 7일에 나머지 23일을 더한 30일 전체 명리 흐름',
       '30일 안의 명리 기준 길일 날짜',
-      '길일마다 참고할 시진: 날짜별 시간대',
+      '길일마다 참고할 시간대와 시진',
     ],
   },
   balju: {
@@ -62,29 +75,29 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     name: '협정·궁합 사주', hanja: '合', oh: 'hwa',
     mks: ['同點', '同', '協點', '協'],
     price: PRICE_FULL, needs: ['partner', 'ally'],
-    kicker: '同業 · 協定 宮合', lead: '손잡기 전에, 깨질 궁합인지부터: 대표×대표, 회사×회사.',
+    kicker: '同業 · 協定 宮合', lead: '동업할 두 사람 또는 협정할 두 회사가 역할과 책임을 어떻게 나눌지 살펴보세요.',
     gives: [
-      '동업 궁합: 지분·역할·최종 결정권을 어떻게 나눠야 깨지지 않는지',
-      '협정(공동도급) 궁합: 주관사·지분·관재수까지',
-      '도장 찍기 전에 반드시 짚어야 할 점',
+      '두 사람이 지분·역할·최종 결정권을 나눌 때 살필 점',
+      '협정할 두 회사의 궁합과 공동도급에서 살필 점',
+      '도장 찍기 전에 함께 확인할 조건',
     ],
   },
   daeun: {
     name: '회사 대운', hanja: '運', oh: 'to',
     mks: ['今', '法', '運'],
     price: PRICE_FULL, needs: ['legal'],
-    kicker: '會社 大運', lead: '회사가 대표님을 밀어주는가: 법인의 그릇과 년도별 큰 흐름.',
+    kicker: '會社 大運', lead: '회사 설립일로 본 장기 흐름을 대표님의 사주와 견줘 봅니다.',
     gives: [
-      '법인 설립일 사주로 본 회사의 그릇: 회사가 대표님을 받치는지 누르는지',
+      '법인 설립일 사주로 본 회사의 성향과 대표님과의 관계',
       '회사가 지금 대운의 어느 길목에 서 있는지',
-      '다음 10년, 확장할 때와 정비할 때가 언제로 갈리는지',
+      '앞으로 8년 동안 확장과 정비를 살필 시기',
     ],
   },
   calendar: {
-    name: '사업운 캘린더 · 이달', hanja: '曆', oh: 'hwa',
+    name: '사업운 캘린더 · 30일', hanja: '曆', oh: 'hwa',
     mks: ['曆', '曆詳'],
     price: PRICE_FULL, needs: [],
-    kicker: '事業運 月曆', lead: '오늘부터 30일 동안 견적을 보내고, 계약서에 서명하고, 잔금을 확인할 날을 비교합니다.',
+    kicker: '事業運 月曆', lead: '오늘부터 30일의 계약운을 읽고 견적을 보낼 날, 계약서에 서명할 날, 잔금을 확인할 날을 비교해요.',
     gives: [
       '30일 안의 후보 6일에서 고른 핵심 3일과 그 이유',
       '견적·서명·수금별 대체 후보와 거래처에 건넬 말',
@@ -95,10 +108,10 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     name: '자리 사주', hanja: '宅', oh: 'to',
     mks: ['宅'],
     price: PRICE_FULL, needs: [],
-    kicker: '事務室 移轉 方位', lead: '사무실을 옮기기 전에: 지금 자리의 문·책상 배치와, 옮길 곳의 방위·거리·이사 택일까지.',
+    kicker: '事務室 移轉 方位', lead: '사무실을 옮기기 전에 지금 자리의 문·책상 배치와, 옮길 곳의 방위·거리·이사 택일까지.',
     gives: [
       '지금 자리의 문·책상 배치에서 고칠 곳',
-      '옮길 곳의 방위와 거리: 어느 쪽이 대표님을 받치는지',
+      '옮길 곳의 방위와 거리, 어느 쪽이 대표님을 받치는지',
       '이사에 좋은 날',
     ],
   },
@@ -107,9 +120,9 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     name: '후보 날짜 비교', hanja: '較', oh: 'su',
     mks: ['較', '較詳'],
     price: PRICE_FULL, needs: ['cands'],
-    kicker: '候補日 比較', lead: '대표님이 고른 날 2~3개 중 어느 날이 대표님께 맞는지: 순위와 근거, 날마다 맞는 시간까지.',
+    kicker: '候補日 比較', lead: '대표님이 고른 날 2~3개 중 어느 날이 대표님께 맞는지 순위와 근거, 날마다 맞는 시간까지 살펴봅니다.',
     gives: [
-      '고른 날짜들의 순위: 대표님 일간을 살리는 날인지, 일지와 충하는 날인지까지 따진 결과',
+      '고른 날짜들의 순위와 대표님 일간을 살리는 날인지, 일지와 충하는 날인지까지 따진 결과',
       '날마다 통과한 조건과 걸린 조건을 그대로',
       '그날 안에서 맞는 시간과 피할 시간(오전 7시~오후 5시)',
     ],
@@ -126,22 +139,22 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     ],
   },
   duo: {
-    name:'동업자 심층 궁합',hanja:'伴',oh:'mok',price:5900,needs:['partner'],
+    name:'동업자 심층 궁합',hanja:'伴',oh:'mok',price:PRICE_DUO,needs:['partner'],
     mks:['伴序','伴役','伴財','伴決','伴時'],
     kicker:'同業',lead:'두 사람의 생년월일로 역할과 돈, 결정권을 어떻게 나눌지 살펴봐요.',
     gives:['두 명식의 십성 비교와 역할 교대 실험','비용·보수·적자 분담 계산 예시','계약 변경과 결별 전 합의 문안','두 사람의 세운을 대조한 3년 점검표'],
   },
   annual: {
-    name:'연간 사업운 분석',hanja:'年',oh:'su',price:9900,needs:[],
+    name:'연간 사업운 분석',hanja:'年',oh:'su',price:PRICE_ANNUAL,needs:[],
     mks:['年序','年一','年二','年三','年四','年策'],
-    kicker:'一年',lead:'조회한 절기월부터 열두 달, 네 가지 운세를 한 번에 읽고 분기별로 계획을 점검해요.',
+    kicker:'一年',lead:'지금 속한 절기월부터 열두 달을 읽고, 거래 사례와 질문 48개로 분기별 계획을 점검해요.',
     gives:['열두 절기월별 사업·금전·계약·동업 질문 48개','세 달 단위의 실험과 중단 기준 네 가지','세운과 월운의 연결 및 지지 관계','연간 현금흐름·재계약 점검표'],
   },
   strategy: {
-    name:'종합 사업가 사주',hanja:'策',oh:'to',price:19900,needs:['partner'],
+    name:'종합 사업가 사주',hanja:'策',oh:'to',price:PRICE_STRATEGY,needs:['partner'],
     mks:['核','器','鏡','診','軸','符','五','決','人','財','方','士','伴序','伴役','伴財','伴決','伴時','年序','年一','年二','年三','年四','年策','策'],
     kicker:'事業',lead:'대표 한 명과 동업자 한 명을 기준으로 세 풀이를 합쳐 90일 실행 계획까지 세워요.',
-    gives:['대표 사주 여덟 장과 열두 달 사업 수첩','동업자 심층 궁합과 연간 사업운 분석 포함','두 사람의 역할을 나눈 30·60·90일 실행안','90일 자금 계산표와 입금 지연 비교','기존 구매 금액 차감 없음 · 별도 단건 상품'],
+    gives:['일곱 고민의 답과 대표 사주 여덟 장, 열두 달 사업 수첩','동업자 심층 궁합과 연간 사업운 분석 포함','두 사람의 역할을 나눈 30·60·90일 실행안','90일 자금 계산표와 입금 지연 비교','기존 구매 금액 차감 없음 · 별도 단건 상품'],
   },
 };
 
@@ -177,7 +190,7 @@ export type CatUI = {
   relation: CatRelKind[];    // 관계·궁합 카드 대상(빈 배열이면 카드 숨김)
   yearBar: boolean;          // 결과: 연도(세운) 전환 바
   gauge: boolean;            // 결과: 소수점 정밀 사정률 노출
-  requires: 'legal' | 'client' | 'partnerOrAlly' | null; // 제출 필수 조건
+  requires: 'gender' | 'legal' | 'client' | 'partnerOrAlly' | null; // 제출 필수 조건
 };
 
 const CAT_UI_DEFAULT: CatUI = {
@@ -187,6 +200,8 @@ const CAT_UI_DEFAULT: CatUI = {
 };
 
 export const CAT_UI: Record<string, CatUI> = {
+  decade: {calToggle:false,situation:false,selfImmediate:true,legal:'hidden',baljuCard:false,relation:[],yearBar:false,gauge:false,requires:'gender'},
+  newyear: {calToggle:false,situation:false,selfImmediate:true,legal:'hidden',baljuCard:false,relation:[],yearBar:false,gauge:false,requires:null},
   duo: {calToggle:false,situation:false,selfImmediate:true,legal:'hidden',baljuCard:false,relation:['partner'],yearBar:false,gauge:false,requires:'partnerOrAlly'},
   strategy: {calToggle:false,situation:false,selfImmediate:true,legal:'hidden',baljuCard:false,relation:['partner'],yearBar:false,gauge:false,requires:'partnerOrAlly'},
   annual: {calToggle:false,situation:false,selfImmediate:true,legal:'hidden',baljuCard:false,relation:[],yearBar:false,gauge:false,requires:null},
@@ -205,6 +220,7 @@ export const CAT_UI: Record<string, CatUI> = {
 export const catUI = (cat?: string): CatUI => CAT_UI[cat ?? ''] ?? CAT_UI_DEFAULT;
 
 type ProductInput = {
+  gender?: string | null;
   legal?: string | null; client?: string | null; partner?: string | null; ally?: string | null;
   cands?: unknown; jari?: JariInput | null;
 };
@@ -222,6 +238,7 @@ export function hasProductInputs(cat: CatKey, input: ProductInput): boolean {
     return (Number.isFinite(deg) && deg >= 0 && deg <= 360) || (direction(door) && direction(desk));
   }
   return CAT_INFO[cat].needs.every(field => {
+    if (field === 'gender') return input?.gender === 'M' || input?.gender === 'F';
     if (field === 'cands') return parseCands(input?.cands).length >= BIGYO_MIN;
     const date = input?.[field];
     return !relatedDateError(date) && (field !== 'partner' || date <= kstYmd());
@@ -246,5 +263,6 @@ export function sellableCats(input: ProductInput): (CatInfo & { key: CatKey })[]
 
 /** 그 리포트에 이 카테고리를 붙여 팔아도 되는가. 결제 직전 서버 검증용. */
 export function canSellCat(cat: unknown, input: ProductInput): cat is CatKey {
-  return isCatKey(cat) && !isDeep(cat) && hasProductInputs(cat, input);
+  // 신규 연도별 풀이와 심층 상품은 전용 리포트에서만 본문을 구성한다.
+  return isCatKey(cat) && !isDeep(cat) && cat !== 'decade' && cat !== 'newyear' && hasProductInputs(cat, input);
 }

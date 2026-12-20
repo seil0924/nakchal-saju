@@ -8,7 +8,7 @@ import { buyerKey } from '../buyer';
 import { CAT_INFO } from '../report-categories';
 import { paymentReturnState } from '../payment-status';
 import {
-  BALJU_PASS_BUYER_KEY, confirmOrder, failOrder, getOrder, getReport, paymentBlock, recordTno, reportHasPayment, saveReport, unlockLevel,
+  BALJU_PASS_BUYER_KEY, confirmOrder, createOrder, failOrder, getOrder, getReport, paymentBlock, recordTno, reportHasPayment, saveReport, unlockLevel,
 } from '../store';
 
 // 외부 승인·메시지·DB 호출 없이 결제 준비부터 서버 콜백까지 검사한다.
@@ -51,7 +51,7 @@ afterEach(() => {
 });
 
 describe('저장된 무료 풀이에서 상품 선택', () => {
-  it.each(['balju', 'daeun', 'gunghap', 'duo', 'strategy', 'bigyo', 'ijeon'])(
+  it.each(['balju', 'daeun', 'decade', 'gunghap', 'duo', 'strategy', 'bigyo', 'ijeon'])(
     '%s에 필요한 입력이 없는 예전 기록으로는 주문을 만들지 않는다', async cat => {
       const { id } = await saveReport({ birth: '1980-02-12', cat });
       const result = await order(id);
@@ -62,7 +62,7 @@ describe('저장된 무료 풀이에서 상품 선택', () => {
 
   it.each(Object.keys(CAT_INFO))('%s의 주문 금액과 상품명은 보관된 상품 기준이다', async cat => {
     const { id } = await saveReport({
-      birth: '1980-02-12', cat, legal: '2001-12-10', partner: '1979-07-08', client: '1980-06-11',
+      birth: '1980-02-12', cat, gender: 'M', legal: '2001-12-10', partner: '1979-07-08', client: '1980-06-11',
       jari: { door: 0, desk: 7 }, cands: ['2027-02-15', '2027-02-21'],
     });
     const result = await order(id);
@@ -84,6 +84,25 @@ describe('저장된 무료 풀이에서 상품 선택', () => {
 });
 
 describe('카드 승인 이후 주문 복구', () => {
+  it('기존 5,900원 동업자 주문은 원래 금액으로 승인하고, 새 3,900원 주문 및 대운 상품과 구분한다', async () => {
+    const input = { birth: '1980-02-12', partner: '1979-07-08', cat: 'duo' };
+    const { id } = await saveReport(input);
+    const old = await createOrder(id, 5900, 2, null, '동업자 심층 궁합');
+    vi.mocked(kcpApprove).mockResolvedValueOnce({ ...accepted, amount: 5900 });
+    expect(await kcpReturnUrl(origin, fields(old.paymentId))).toContain('paid=1');
+    expect(kcpApprove).toHaveBeenCalledWith(expect.objectContaining({ ordr_mony: 5900 }));
+    expect(await getOrder(old.paymentId)).toMatchObject({ amount: 5900, status: 'paid' });
+    expect(await getReport(id)).toMatchObject(input);
+    expect(await unlockLevel(id)).toBe(2);
+    expect(await (await order(id)).json()).toEqual({ error: 'already_paid' });
+    expect(await kcpReturnUrl(origin, fields(old.paymentId))).toContain('paid=1');
+    expect(kcpApprove).toHaveBeenCalledOnce();
+    const other = await saveReport({ ...input, partner: '1979-07-09' });
+    expect(await (await order(other.id)).json()).toMatchObject({ amount: 3900, orderName: '낙찰사주 동업자 심층 궁합' });
+    const decade = await saveReport({ birth: input.birth, gender: 'F', cat: 'decade' });
+    expect(await (await order(decade.id)).json()).toMatchObject({ amount: 5900, orderName: '낙찰사주 10년 재물운과 사업 대운' });
+  });
+
   it('저장 결과가 없거나 오류가 나면 승인 요청 없이 주문 저장만 재시도한다', async () => {
     const { id, paymentId } = await sample();
     vi.useFakeTimers();

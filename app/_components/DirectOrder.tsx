@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import {concernQuestion,type OwnerConcern} from '@/lib/owner-concern';
 import {stageNames,stageQuestion,type OwnerStage} from '@/lib/owner-stage';
 import Checkout from './Checkout';
 import type { BuyerState } from './BuyerFields';
@@ -13,10 +14,10 @@ import { recordReport } from '@/lib/vault';
 import { requestJSON, startPurchase, PurchaseError } from '@/lib/purchase-client';
 import { gaEvent } from '@/lib/ga';
 
-export type OrderInput = { ownerStage?:OwnerStage; birth:string; cal:'solar'|'lunar'; leap:boolean; time?:string; gender?:'M'|'F'; city?:string };
+export type OrderInput = { concern?:OwnerConcern; ownerStage?:OwnerStage; birth:string; cal:'solar'|'lunar'; leap:boolean; time?:string; gender?:'M'|'F'; city?:string };
 type Order = { reportId: string; token: string; label: string; key: string };
 type Props = {
-  cat: 'daepyo'|'annual'|'duo'|'calendar'; input: OrderInput; partner?:string; boss?:boolean;
+  cat: 'daepyo'|'newyear'|'annual'|'duo'|'calendar'; input: OrderInput; partner?:string; boss?:boolean;
   journey?: Journey | null; focusId?: keyof typeof ENTRY_QUESTIONS; adviceQuestion?: string; onEdit?:()=>void;
   children:(openOrder:()=>void,pending:boolean)=>React.ReactNode;
 };
@@ -51,7 +52,7 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
     const fallback = getTok(reportId) === token ? '' : '&t='+encodeURIComponent(token);
     location.replace('/report/'+encodeURIComponent(reportId)+'?paid=1'+fallback);
   }
-  async function pay() {
+  async function pay(differentSubject: boolean) {
     if(submitting.current || pending || !buyer.agree || !consent) return;
     submitting.current=true; setBusy(true); setError('');
     let navigating=false;
@@ -68,7 +69,7 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
         recordReport({cat,id:order.reportId,label:order.label,when:Date.now(),unlocked:!!data.level});
         if(data.level>=2) {view(order); navigating=true; return;}
       }
-      const result=await startPurchase({reportId:order.reportId,t:order.token,sku:'full',buyerName:buyer.name,buyerPhone:buyer.phone,agree:buyer.agree},journey,product.price);
+      const result=await startPurchase({reportId:order.reportId,t:order.token,sku:'full',buyerName:buyer.name,buyerPhone:buyer.phone,agree:buyer.agree,differentSubject},journey,product.price);
       if(result==='cancelled') {setError('카드 결제창을 닫았습니다. 무료 풀이는 그대로 볼 수 있습니다.');return;}
       if(result==='confirmed') {
         setPending(true);
@@ -91,7 +92,7 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
   return <>
     {children(openOrder,pending)}
       {open && <Checkout journey={journey} adviceQuestion={adviceQuestion} name={product.name} price={product.price} subject={subject} details={product.gives}
-        focus={question && focusId ? {...question,question:stageQuestion(input.ownerStage,focusId,question.question),id:focusId,open:false} : null} buyer={buyer} setBuyer={v=>setBuyer(b=>({...b,...v}))}
+        focus={question && focusId ? {...question,question:input.concern?concernQuestion(input.concern,input.ownerStage):stageQuestion(input.ownerStage,focusId,question.question),id:focusId,open:false} : null} buyer={buyer} setBuyer={v=>setBuyer(b=>({...b,...v}))}
         consent={consent} setConsent={setConsent} busy={busy} error={error} recovery={pending} reportId={saved.current?.reportId}
         onPay={pay} onClose={()=>setOpen(false)} onCheck={()=>{if(saved.current)view(saved.current);}}
         onEdit={pending ? undefined : onEdit}/>}

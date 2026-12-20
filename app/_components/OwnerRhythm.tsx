@@ -20,7 +20,7 @@ export default function OwnerRhythm({ rhythm, topic, focus, onEdit, birthLabel }
   return <section className="owner-rhythm" aria-label="개인 대운과 해마다 보는 사업운">
     <header>
       <img src="/tiger/timing.webp" alt="" width="116" height="77" />
-      <h3>10년 운세와 올해 사업운</h3>
+      <h3>나의 대운표와 올해 사업운</h3>
       {birthLabel && <p>{birthLabel}</p>}
       <p>{timeNote}</p>
     </header>
@@ -38,7 +38,7 @@ export default function OwnerRhythm({ rhythm, topic, focus, onEdit, birthLabel }
         <small>월 단위로 표시한 시작 시점은 절입 계산과 반올림 방식에 따라 달라질 수 있어요.{cycle.estimated && ' 생시를 몰라 정오를 썼어요. 실제 시작 시점과 약 두 달 차이가 날 수 있어요.'}</small>
       </details>
     </> : <p>성별을 선택하면 첫 대운이 언제 시작되는지, 지금과 다음 10년의 주제도 함께 볼 수 있어요.</p>}
-    {!cycle && onEdit && <button type="button" className="tiger-link" onClick={onEdit}>성별 입력하고 10년 운세 보기 →</button>}
+    {!cycle && onEdit && <button type="button" className="tiger-link" onClick={onEdit}>성별 입력하고 대운표 보기 →</button>}
     <OwnerCalendar key={entry} rhythm={rhythm} start={entry} />
     <details>
       <summary>금전운 · 정재와 편재를 살필 해</summary>

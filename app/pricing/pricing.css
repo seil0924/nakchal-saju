@@ -1,0 +1,56 @@
+.help-page #prices {
+  container-type:inline-size;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+.help-page #prices :is(.guide-desc,.guide-desc p,.guide-groups span,.guide-price-meta) {
+  color:var(--krds-color-light-gray-70);
+  font-size:var(--krds-mobile-font-size-body-medium);
+  line-height:1.65;
+}
+.help-page #prices :is(.guide-groups b,.guide-price-row dt,.guide-price-row .guide-price,.guide-group h3) {
+  font-size:var(--krds-mobile-font-size-body-large);
+  line-height:1.5;
+}
+.help-page #prices .guide-price-links {display:flex;flex-wrap:wrap;column-gap:var(--krds-gap-6);}
+.help-page #prices :is(.guide-group p,.guide-price-links) a {
+  display:inline-flex; align-items:center;
+  min-height:var(--krds-size-height-7);
+  margin:0; white-space:normal;
+  text-underline-offset:3px;
+}
+.help-page #prices .guide-desc p {margin:var(--krds-gap-2) 0 0;}
+@container (max-width:30rem) {
+  .help-page #prices .guide-price-row {grid-template-columns:minmax(0,1fr);gap:var(--krds-gap-2);}
+  .help-page #prices .guide-price-row .guide-price {display:flex;flex-wrap:wrap;align-items:center;gap:var(--krds-gap-3);text-align:start;}
+}
+.help-page.pricing-page :is(.support-tabs,.help-jumps,.guide-reopen-links,.support-inline) a,
+.help-page.pricing-page .support-card > a {
+  min-height:var(--krds-size-height-7); display:inline-flex; align-items:center;
+  font-size:var(--krds-mobile-font-size-body-medium);
+}
+.help-page.pricing-page :is(.support-card,.support-lead,.guide-price-row dt) {color:var(--tiger-ink);}
+.help-page.pricing-page :is(.support-caption,.guide-steps p,.guide-note,.guide-compare li,.guide-compare .guide-label) {
+  font-size:var(--krds-mobile-font-size-body-medium);
+  color:var(--krds-color-light-gray-70);
+}
+@media(max-width:375px) {
+  .help-page.pricing-page {padding-inline:var(--krds-padding-4);}
+  .help-page.pricing-page :is(.support-card,.service-shelf) {padding-inline:var(--krds-padding-3);}
+}
+
+.help-page.pricing-page :is(.guide-note,.support-fine) a {
+  display:inline-flex; align-items:center; min-height:var(--krds-size-height-7);
+  font-size:var(--krds-mobile-font-size-body-medium); text-underline-offset:3px;
+}
+.help-page.pricing-page {word-break:keep-all;overflow-wrap:anywhere;}
+.help-page.pricing-page :is(.guide-steps,.guide-compare,.support-quick) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,29rem),1fr));
+}
+.help-page.pricing-page .guide-groups {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));
+}
+.help-page.pricing-page .guide-compare article,.help-page.pricing-page .guide-steps li {min-width:0;}
+.help-page.pricing-page .support-caption a {
+  display:inline-flex;align-items:center;min-height:var(--krds-size-height-7);text-underline-offset:3px;
+}

@@ -13,6 +13,10 @@ const offers = {
     cat: 'daepyo', title: '내 사업에서 더 키울 일과 남에게 맡길 일은 뭘까요?',
     points: ['내 기질에 맞는 업종과 닮은 사업가', '돈이 움직이는 해와 3년의 사업 흐름', '계약과 동업에서 주의할 인연, 전체 풀이 PDF'],
   },
+  newyear: {
+    cat:'newyear', title:'2027년에 새 손님을 맞을 때와 단골을 챙길 때는 어떻게 다를까요?',
+    points:['정미년과 내 사주가 만나는 자리','양력 1~12월의 사업운과 분기별 흐름','새 계약·재계약, 약속과 입금을 따로 살피는 때'],
+  },
   annual: {
     cat: 'annual', title: '사업을 넓힐 때와 지출을 줄일 때를 어떻게 가릴까요?',
     points: ['조회한 절기월부터 12개월간 매달 사업·금전·계약·동업을 짚는 질문 4개씩', '3개월마다 새로 시도할 일과 멈출 기준', '자금 흐름과 재계약을 점검하는 표'],
@@ -29,7 +33,7 @@ const offers = {
 
 type Props = { focus?:'card-money'|'card-business'; title?: string; more?: { href: string; label: string }; onEdit?: () => void } & (
   { kind: 'pair'; input: OrderInput; partner: string } |
-  { kind: 'owner'|'annual'|'dates'; input?: OrderInput; partner?: never }
+  { kind: 'owner'|'newyear'|'annual'|'dates'; input?: OrderInput; partner?: never }
 );
 
 export default function ReadingOffer({kind, focus, input, partner, title, more, onEdit}: Props) {
@@ -47,6 +51,7 @@ export default function ReadingOffer({kind, focus, input, partner, title, more, 
       <div className="ro-price"><span>유료 · {product.name}</span><strong>{price} · 1회</strong></div>
       <h2>{title || (focus==='card-money'?'내게 재물운이 들어오는 해는 언제일까요?':offer.title)}</h2>
       <ul>{offer.points.map(p=><li key={p}>{p}</li>)}</ul>
+      {kind==='newyear' && <p>아래 일간별 월 운세는 열두 달 모두 무료예요. 유료 분석은 내 사주 원국과 절기별 변화를 함께 풉니다.</p>}
       {kind==='annual' && <p>다음 절기월에 다시 열면 분석 기간도 한 달 이동해요. 2027년 1~12월 기본 운세는 계속 무료입니다.</p>}
       {kind==='pair' && <p>동업에 관한 풀이입니다. 상대가 유료 풀이에 생년월일을 쓰는 데 동의한 경우에만 주문해 주세요.</p>}
       <ReadingHistory cat={offer.cat} />

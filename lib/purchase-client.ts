@@ -2,10 +2,11 @@ import { trackFunnel } from './funnel-client';
 import { type Continuation, gaPurchaseStart, gaPurchaseDone, gaPurchaseClear } from './ga';
 import type { Journey } from './funnel';
 import { openKcpPay, KCP_CLIENT_ENABLED } from '@/app/_components/kcpPay';
-import { PURCHASE_PENDING } from './payment-status';
+import { PaymentWindowError, PURCHASE_PENDING } from './payment-status';
 export { PURCHASE_PENDING } from './payment-status';
 
 export const MATCHING_PURCHASE='같은 정보로 이미 구매한 풀이가 있어요. 이번 주문은 결제되지 않았습니다. 보관함에서 기존 풀이를 열어 주세요.';
+export const POSSIBLE_PURCHASE='구매한 풀이와 정보가 비슷해요. 아직 결제되지 않았습니다. 같은 분의 같은 풀이인지 먼저 확인해 주세요.';
 
 export class PurchaseError extends Error {
   constructor(message: string, public recover = false) { super(message); }
@@ -28,6 +29,7 @@ export async function startPurchase(body: unknown, journey?: Journey | null, dis
   try {
     const { ok, data: prep } = await requestJSON('/api/payment/prepare', body);
     if (prep?.error === 'matching_purchase') throw new PurchaseError(MATCHING_PURCHASE,true);
+    if (prep?.error === 'possible_purchase') throw new PurchaseError(POSSIBLE_PURCHASE);
     if (prep?.error === 'payment_pending') throw new PurchaseError(PURCHASE_PENDING, true);
     if (!ok || !prep.paymentId) throw new PurchaseError(prep.error === 'already_paid'
       ? '이미 구매한 항목입니다. 결제 상태 확인 또는 구매 기록 찾기로 열어주세요.'
@@ -39,7 +41,12 @@ export async function startPurchase(body: unknown, journey?: Journey | null, dis
     if (KCP_CLIENT_ENABLED) {
       mayHaveCharged = true;
       gaPurchaseStart(prep.paymentId, prep.amount, prep.orderName ?? '낙찰사주 리포트',via);
-      const auth = await openKcpPay({ paymentId: prep.paymentId, amount: prep.amount, goodName: prep.orderName ?? '낙찰사주 리포트' });
+      const auth = await openKcpPay({ paymentId: prep.paymentId, amount: prep.amount, goodName: prep.orderName ?? '낙찰사주 리포트' }).catch(error => {
+        // 준비 단계에서 멈춘 경우만 다시 시도할 수 있다. 다른 예외는 기존 승인 확인 절차를 유지한다.
+        if (!(error instanceof PaymentWindowError)) throw error;
+        gaPurchaseClear();
+        throw new PurchaseError(error.message);
+      });
       if (auth === 'redirect') return 'redirect';
       if (!auth) { gaPurchaseClear(); trackFunnel(journey, 'payment_cancel'); return 'cancelled'; }
       const approval = await requestJSON('/api/payment/kcp/approve', { paymentId: prep.paymentId, ...auth });

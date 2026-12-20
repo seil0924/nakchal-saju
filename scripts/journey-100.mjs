@@ -24,7 +24,7 @@ const routes = [
   {name:'지역 페이지 → 무료 풀이',pages:['/region/서울'],cat:'sajeong',generic:true},
   {name:'업종 페이지 → 무료 풀이',pages:['/industry/전기공사'],cat:'sajeong',generic:true},
   {name:'사주 설명 → 무료 풀이',pages:['/saju/갑목-일간'],cat:'daepyo',generic:true},
-  {name:'이달 캘린더 상품',pages:['/product/calendar'],cat:'calendar'},
+  {name:'30일 캘린더 상품',pages:['/product/calendar'],cat:'calendar'},
   {name:'연간 캘린더 상품',pages:['/product/calendar-year'],cat:'calendar_year'},
   {name:'회사 대운 상품',pages:['/product/daeun'],cat:'daeun',extra:{legal:'2016-02-05',legalName:'점검법인'}},
   {name:'동업·협정 궁합 상품',pages:['/product/gunghap'],cat:'gunghap'},
@@ -32,6 +32,18 @@ const routes = [
   {name:'사무실 자리 → 방위 전달',pages:['/jari'],cat:'ijeon',dynamic:true,extra:{jari:{deg:90,km:10,door:2,desk:4}}},
   {name:'계약 택일 → 후보 날짜 비교',pages:['/taekil/계약일'],cat:'bigyo',dynamic:true,extra:{cands:['2027-01-12','2027-01-15','2027-01-18'],purpose:'계약일'}},
 ];
+// --owner-catalog adds 60 scenarios to the original 100. Each purchaser is synthetic.
+if(process.argv.includes('--owner-catalog')){
+  for(const concern of ['contracts','income','continue','trust','expand','relief','start']){
+    routes.push({name:'대표 고민 '+concern,pages:['/'],cat:'daepyo',source:'home',dynamic:true,concern});
+  }
+  for(const cat of ['decade','newyear','duo','annual','strategy']){
+    routes.push({name:'상세 상품 '+cat,pages:['/product/'+cat],cat,extra:{
+      ...(cat==='decade'?{gender:'F'}:{}),
+      ...(['strategy','duo'].includes(cat)?{partner:'1970-01-15',partnerName:'가상동업자'}:{}),
+    }});
+  }
+}
 const modes=withPayments?['무료 확인·새로 열기','입력 수정·구매·재열람','취소·재시도·구매','구매·모바일 복귀·다른 기기 찾기','잘못된 입력 수정·결제 확인 중']:['시간 모름·무료 재열람','음력 입력·생일 수정','자정 전 출생·무료 재열람','자정 후 출생·무료 재열람','잘못된 날짜 수정·무료 재열람'];
 const results=[]; const htmlCache=new Map(); const started=new Date().toISOString();
 function hrefs(html) { return [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&')); }
@@ -71,6 +83,13 @@ async function scenario(route,mode,index) {
     const input={name:`경로점검${index+1}`,birth:`${1960+index%45}-${String(1+index%12).padStart(2,'0')}-${String(1+index%27).padStart(2,'0')}`,
       cal:mode===1?'lunar':'solar',time:[null,'09:20','23:30','00:15','12:00'][mode],cat:route.cat,
       focusId:route.q||(source==='sajang'?['bi','sik','jae','gwan','in'][mode]:undefined),journey:j,...route.extra};
+    if(route.concern) {
+      input.concern=route.concern;
+      input.ownerStage=j.ownerStage=mode%2?'starting':'running';
+      const card=(await request('/api/card',input)).data;
+      const basic=card.concerns[input.concern];
+      check('홈의 기본 풀이에는 상세 답변이 없음',()=>{assert(basic.basis && basic.clue);assert(!basic.answer);});
+    }
     if(route.cat==='gunghap') Object.assign(input,mode%2?{ally:'2010-03-12',allyName:'점검협정사'}:{partner:'1980-03-12',partnerName:'점검동업자'});
     if(route.cat==='balju' && mode%2) Object.assign(input,{client:'1896-08-04',clientName:'충청북도',clientCore:false});
     if(mode===4) {
@@ -91,6 +110,10 @@ async function scenario(route,mode,index) {
       free=(await request('/api/report',input)).data;
       check('입력 수정 후 새 결과',()=>assert.notEqual(free.reportId,firstId));
     }
+    if(route.concern)check('첫 질문과 기본 다섯 문단만 공개',()=>{
+      assert.equal(free.consultation.current.id,route.concern);
+      assert.deepEqual(Object.keys(free.consultation),['current']);
+    });
     result.reportId=free.reportId;result.question=free.focus?.question||null;
     const suffix=`?id=${free.reportId}&t=${free.token}`;
     await request('/api/report/paid'+suffix,undefined,402);
@@ -101,7 +124,7 @@ async function scenario(route,mode,index) {
     const prepare=()=>request('/api/payment/prepare',{reportId:free.reportId,sku:'full',amount:1,...buyer});
     if(mode===4) await request('/api/payment/prepare',{reportId:free.reportId,sku:'full',...buyer,agree:false},400);
     let order=(await prepare()).data;
-    check('금액은 서버 상품가로 확정',()=>assert.equal(order.amount,route.cat==='daepyo'?3900:990));
+    check('금액은 서버 상품가로 확정',()=>assert.equal(order.amount,({daepyo:3900,decade:5900,newyear:9900,duo:3900,annual:9900,strategy:19900})[route.cat]??990));
     if(mode===2||mode===4) {
       const callback=await request('/api/payment/kcp/mobile-return',{ordr_idxx:order.paymentId,...(mode===2?{res_cd:'3001'}:{})},303,true);
       const dest=new URL(callback.location);
@@ -117,7 +140,13 @@ async function scenario(route,mode,index) {
     await request('/api/payment/mock-confirm',{paymentId:order.paymentId});
     const paid=(await request('/api/report/paid'+suffix)).data;
     check('대표 사주 구매자에게만 열두 달과 네 가지 주제 제공',()=>{
-      if(route.cat!=='daepyo') return assert.equal(paid.months,undefined);
+      if(!['daepyo','strategy'].includes(route.cat))return assert.equal(paid.months,undefined);
+      if(route.concern){
+        assert.deepEqual(paid.consultation.current,free.consultation.current);
+        assert.equal(paid.consultation.answer.length,route.concern==='contracts'?8:7);
+        assert.equal(paid.consultation.others.length,6);
+        assert.equal(new Set([route.concern,...paid.consultation.others.map(q=>q.id)]).size,7);
+      }
       assert.equal(paid.months.length,12);
       assert.equal(new Set(paid.months.map(m=>m.term)).size,12);
       for(const month of paid.months) {
@@ -161,6 +190,7 @@ async function scenario(route,mode,index) {
       assert(common.length>=11);
       for(const month of common) assert.deepEqual(month,paid.months.find(p=>p.from===month.from));
     });
+    if(route.concern) check('다른 고민을 포함한 일곱 가지 답변 재열람',()=>assert.deepEqual(restored.consultation,paid.consultation));
     check('재열람 시 구매 권한·질문 유지',()=>{assert.equal(restored.level,2);assert.deepEqual(restored.focus,paid.focus);});
     await page(`/report/${free.reportId}`);
   } catch(e) {result.status='fail';result.error=e.message;}
@@ -171,6 +201,6 @@ for(const route of routes) for(const p of route.pages) { try {await page(p);}cat
 const tasks=routes.flatMap((route,r)=>modes.map((_,mode)=>()=>scenario(route,mode,r*5+mode)));
 let cursor=0;await Promise.all(Array.from({length:5},async()=>{while(cursor<tasks.length){const i=cursor++;await tasks[i]();}}));
 results.sort((a,b)=>a.id-b.id);
-const summary={started,finished:new Date().toISOString(),base,scope:'100 isolated HTTP journeys, five concurrent; browser UI coverage documented separately; local memory store; payments disabled by default',total:results.length,passed:results.filter(r=>r.status==='pass').length,failed:results.filter(r=>r.status==='fail').length,checks:results.reduce((n,r)=>n+r.checks.length,0),requests:results.reduce((n,r)=>n+r.requests.length,0),results};
+const summary={started,finished:new Date().toISOString(),base,scope:results.length+' isolated HTTP journeys, five concurrent; browser UI coverage documented separately; local memory store; payments disabled by default',total:results.length,passed:results.filter(r=>r.status==='pass').length,failed:results.filter(r=>r.status==='fail').length,checks:results.reduce((n,r)=>n+r.checks.length,0),requests:results.reduce((n,r)=>n+r.requests.length,0),results};
 await writeFile(output,JSON.stringify(summary,null,2));
 console.log(JSON.stringify({...summary,results:undefined}));process.exitCode=summary.failed?1:0;

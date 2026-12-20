@@ -104,7 +104,7 @@ export default function DecisionCalendar({ months, focus }: { months:DecisionMon
           <span>{m.from.slice(0,4)}년 {short(m.from)}부터</span>
           <strong>{m.title}</strong><span>{m.star} · 본기 {m.branch}</span>
         </div>)}
-        {current.star===other.star && <p>천간의 십성이 같아 주제와 제안은 같아요. 지지 본기에서 읽은 확인 항목을 비교해 보세요.</p>}
+        {current.star===other.star && <p>두 달은 월간의 십성이 같아요. 달마다 다른 지지와 거래 사례를 나란히 살펴보세요.</p>}
       </div>}
       <MonthCard key={current.from} month={current} topic={topic} />
       {other && <MonthCard key={other.from} month={other} topic={topic} />}

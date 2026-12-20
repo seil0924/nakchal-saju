@@ -39,12 +39,12 @@ export type Daeun = {
   su: number;                // 대운수: 날수 ÷ 3 을 반올림한 1~10. 다른 만세력이 흔히 적는 값이라 견줘 볼 수 있게 같이 낸다
   start: { y: number; m: number };
   jeol: { y: number; m: number; d: number };   // 기준이 된 절기가 든 날(한국 날짜)
-  blocks: DaeunBlock[];      // 여덟 기둥, 여든 해
+  blocks: DaeunBlock[];      // 기본 여덟 기둥. 정해진 기간을 보는 상품은 그 기간까지 연장한다.
 };
 
 export type DaeunInput = { jd: number; yGan: number; mGan: number; mZhi: number; dGan: number; male: boolean };
 
-export function daeunOf(i: DaeunInput): Daeun {
+export function daeunOf(i: DaeunInput, throughYear?:number): Daeun {
   const yangYear = i.yGan % 2 === 0;
   const forward = yangYear === i.male;
   const t = nearestJeol(i.jd, forward ? 1 : -1);
@@ -54,7 +54,12 @@ export function daeunOf(i: DaeunInput): Daeun {
   let mi = 0;
   for (let k = 0; k < 60; k++) if (k % 10 === i.mGan && k % 12 === i.mZhi) { mi = k; break; }
   const meEl = GAN_EL[i.dGan], meYang = i.dGan % 2 === 0;
-  const blocks: DaeunBlock[] = Array.from({ length: 8 }, (_, k) => {
+  // 조회 기간의 마지막 해까지 10년 단위로 연장한다. 교운 월은 기존과 같은 율리우스일 기준이다.
+  let count=8;
+  if (throughYear && Number.isInteger(throughYear) && throughYear<=2200) {
+    while(kstYm(startJd + count*10*YEAR_DAYS).y<=throughYear) count++;
+  }
+  const blocks: DaeunBlock[] = Array.from({ length: count }, (_, k) => {
     const idx = (((mi + (forward ? k + 1 : -(k + 1))) % 60) + 60) % 60;
     const g = idx % 10, z = idx % 12;
     const star = starOf(meEl, meYang, GAN_EL[g], g % 2 === 0);

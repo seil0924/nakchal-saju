@@ -1,5 +1,7 @@
 // POST /api/report — 명식 입력 → 무료 리포트 + reportId 발급
 // 유료 섹션 텍스트/정밀값은 여기서 응답하지 않습니다(게이팅).
+import {concernOf} from '@/lib/owner-concern';
+import {topicFocus} from '@/lib/owner-topics';
 import {ownerStageOf, stageNames} from '@/lib/owner-stage';
 import { cleanJourney } from '@/lib/funnel';
 import { BID_CHECK, entryQuestion } from '@/lib/reading-focus';
@@ -40,6 +42,11 @@ export async function POST(req: Request) {
   if (input.cands !== undefined) input.cands = parseCands(input.cands);
   if (input.purpose !== undefined && !isPurpose(input.purpose)) delete input.purpose;
   delete input.focus;
+  if(input.cat==='decade' && input.gender!=='M' && input.gender!=='F')
+    return NextResponse.json({error:'gender_required'}, {status:400});
+  const concern=input.cat==='daepyo'?concernOf(input.concern):undefined;
+  if (concern) input.focusId=topicFocus(concern.topic);
+  else delete input.concern;
   if(input.cat==='daepyo' && ownerStageOf(input.ownerStage)) {
     if(!input.focusId || input.focusId==='preview') input.focusId='card-business';
   } else delete input.ownerStage;

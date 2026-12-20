@@ -37,10 +37,11 @@ async function exercise(width) {
   }
   async function fill(date) {
     await page.fill('.bc-date-input', date.replaceAll('-', ''));
+    if(!await page.isVisible('.tiger-time input')) await page.click('.birth-extras');
     await page.fill('.tiger-time input', '09:15');
     await page.selectOption('.birth-city select', { label: '수원' });
     await page.click('button.bc-go[type=submit]');
-    await page.waitForSelector('.tiger-tabs');
+    await page.waitForSelector('.concern-change select');
   }
   const open = () => page.click('.tiger-controls .tiger-go');
   const use = () => page.click('.saved-birth-actions button:first-child');
@@ -70,12 +71,13 @@ async function exercise(width) {
       await enlarged.evaluate(el => el.remove());
       await page.setViewportSize({ width, height: 800 });
     }
-    assert.match(await page.innerText('.tiger-intro'), /지금 하는 사업[\s\S]*창업을 준비/);
-    assert.equal(await page.locator('.easy-topics button').count(),4);
-    await page.click('.easy-topics button:nth-child(2)');
-    assert.equal(await page.locator('.easy-topics [aria-pressed=true]').count(),1);
+    assert.match(await page.innerText('.concern-list'), /올해 계약[\s\S]*새 사업을 시작/);
+    assert.equal(await page.locator('.concern-list button').count(),7);
+    await page.click('[data-concern=income]');
+    assert.match(await page.innerText('.concern-prompt'), /돈이 안 남아요/);
+    await page.click('.tiger-form-title button');
     await page.click('.tiger-controls .tiger-link');
-    await page.waitForSelector('.tiger-tabs');
+    await page.waitForSelector('.concern-change select');
     await visit('/');
     await open();
     await page.waitForSelector('.bc-date-input');
@@ -85,14 +87,16 @@ async function exercise(width) {
     assert(await page.isVisible('.owner-stage [role=alert]'));
     await page.click('[data-stage=starting]');
     assert(await page.locator('.owner-stage').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    const cardResult=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/card' && r.ok());
     await fill(born);
+    const original=(await (await cardResult).json()).examples['card-money'].advice;
     assert.match(await page.innerText('.tiger-flower'),/예비창업자/);
     const tips = new Set(), questions = new Set();
-    for (let i = 1; i <= 4; i++) {
-      await page.click('.tiger-tabs button:nth-child(' + i + ')');
+    for (let i = 1; i <= 7; i++) {
+      await page.selectOption('.concern-change select',{index:i-1});
       assert(await page.isVisible('.tiger-panel h4 + p'));
-      assert.match(await page.innerText('.simple-taste b'), /이렇게 해보세요/);
-      tips.add(await page.innerText('.simple-taste p'));
+      assert.match(await page.innerText('.concern-clue strong'), /절기/);
+      tips.add(await page.innerText('.concern-clue p'));
       questions.add(await page.innerText('.simple-paid h2'));
       assert.equal(tips.size, i, '주제를 바꿔도 첫 제안이 같음');
       assert.equal(questions.size, i, '주제를 바꿔도 후속 질문이 같음');
@@ -122,7 +126,7 @@ async function exercise(width) {
     assert.equal(await page.getAttribute('[data-stage=running]','aria-pressed'),'true');
     await fill(boss);
     assert.match(await page.innerText('.tiger-flower'),/현직 대표/);
-    assert(await page.isVisible('.simple-taste p'));
+    assert(await page.isVisible('.concern-clue p'));
     assert.equal(await page.locator('.checkout-panel').count(), 0);
     const followUp = await page.innerText('.simple-paid h2');
     await page.emulateMedia({reducedMotion:'no-preference'});
@@ -140,14 +144,14 @@ async function exercise(width) {
     assert(!posts.includes('/api/report'), '미리보기만으로 리포트 생성');
     await page.goBack();
     await page.waitForSelector('.checkout-panel',{state:'detached'});
-    assert(await page.isVisible('.tiger-tabs'));
+    assert(await page.isVisible('.concern-change select'));
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.click('.tiger-follow');
     await page.click('.order-subject button');
     await page.waitForSelector('.bc-date-input');
     assert.equal(await page.inputValue('.bc-date-input'), boss.replaceAll('-', ''));
     await page.click('.tiger-form-title button');
-    assert(await page.isVisible('.tiger-tabs'));
+    assert(await page.isVisible('.concern-change select'));
     // 상품 페이지에서 직접 시작하는 사용자 경로도 유지한다.
     await visit('/reading?cat=daepyo&q=card-money');
     await page.click('[data-stage=starting]');
@@ -161,9 +165,9 @@ async function exercise(width) {
     assert.equal(await page.locator('.checkout-panel').count(), 0);
     const offer=page.locator('#paid-reading-preview');
     assert.match(await offer.innerText(),/여기까지 무료/);
-    assert(tips.has(await offer.locator('.unlock-advice p').innerText()));
+    assert.equal(await offer.locator('.unlock-advice p').innerText(),original.first);
     const moneyQuestion = await offer.locator('h3').innerText();
-    assert(questions.has(moneyQuestion));
+    assert.equal(moneyQuestion,original.question);
     assert.equal(await offer.locator('.prp-open').count(),1);
     await offer.locator('summary').last().click();
     assert.deepEqual(await offer.locator('ol li').allTextContents(),['타고난 기질','사업운','금전운','대운과 재물의 시기','계약운','동업운','닮은 사업가','올해부터 3년']);
@@ -205,6 +209,17 @@ async function exercise(width) {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     assert.equal(await page.locator('.stickycta').count(),0);
     await page.setViewportSize({ width, height: 800 });
+    // 대표 사주에서 직접 고른 고민도 같은 생일과 상황이면 홈에서 읽은 질문으로 이어진다.
+    await visit('/reading?cat=daepyo');
+    await page.click('[data-stage=starting]');
+    await page.selectOption('.rd-concern select','income');
+    await use();
+    await page.fill('#rd-name','대리입력');
+    await page.press('#rd-name', 'Enter');
+    await page.getByText('무료 결과 확인하기 →',{exact:true}).click();
+    await page.waitForSelector('.basic-reading .concern-answer');
+    assert(tips.has(await page.innerText('.basic-reading .concern-clue p')));
+    assert(questions.has(await page.innerText('#paid-reading-preview h3')));
     await visit('/ceo');
     await page.click('[data-stage=running]');
     assert.match(await suggestion(), /1988년/);

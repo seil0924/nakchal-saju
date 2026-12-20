@@ -7,6 +7,8 @@ import type {OwnerCycle} from '@/lib/owner-cycle';
 import type {Journey} from '@/lib/funnel';
 import type {PaidPreview} from '@/lib/paid-preview';
 import {CAT_INFO,isCatKey,type CatKey} from '@/lib/report-categories';
+import ConcernAnswer from './ConcernAnswer';
+import {insideConcern,type Consultation} from '@/lib/owner-concern';
 import InviteShare from './InviteShare';
 import WonGuk, {type Pillar} from './WonGuk';
 import OwnerRhythm from './OwnerRhythm';
@@ -15,12 +17,12 @@ import PaidReadingPreview from './PaidReadingPreview';
 import ReportDownload from './ReportDownload';
 import './basic-reading.css';
 
-type BasicKey = 'daepyo'|'calendar'|'calendar_year'|'annual'|'duo'|'strategy';
+type BasicKey = 'daepyo'|'calendar'|'calendar_year'|'decade'|'newyear'|'annual'|'duo'|'strategy';
 export function hasBasicReading(cat:unknown):cat is BasicKey {
-  return cat==='daepyo'||cat==='calendar'||cat==='calendar_year'||cat==='annual'||cat==='duo'||cat==='strategy';
+  return cat==='daepyo'||cat==='calendar'||cat==='calendar_year'||cat==='decade'||cat==='newyear'||cat==='annual'||cat==='duo'||cat==='strategy';
 }
 type Result = {
-  asOf?:string; calendarQuestion?:string;invite?:Invitation; hero?:Hero; sections:Section[]; reportId:string;token?:string; wonguk?:Pillar[]; rhythm?:OwnerCycle;
+  consultation?:Consultation; asOf?:string; calendarQuestion?:string;invite?:Invitation; hero?:Hero; sections:Section[]; reportId:string;token?:string; wonguk?:Pillar[]; rhythm?:OwnerCycle;
   focus?:Focus|null; purchasePreview?:PaidPreview|null; journey?:Journey|null; admin?:boolean;selYear?:number;continuedFrom?:CatKey;
 };
 
@@ -28,6 +30,7 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other}
   subject?:string;onEdit?:()=>void;onOpen:()=>void;busy:boolean;other?:boolean}) {
   const {invite,hero,sections,focus,purchasePreview:preview}=data;
   const free=sections.filter(s=>s.free&&s.html);
+  const reading=data.consultation?.current;
   const answer=firstAnswer(preview,focus);
   const from=isCatKey(data.continuedFrom)?CAT_INFO[data.continuedFrom].name:'';
   return <article className="basic-reading" id="rep">
@@ -37,7 +40,7 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other}
     </header>
     {subject && <p className="basic-by">{subject} {onEdit && <button className="no-print" type="button" onClick={onEdit}>입력 내용 수정</button>}</p>}
     {from && <p className="basic-by">{from}에서 사용한 대표님의 출생 정보로 봤어요.</p>}
-    {answer?<OwnerAnswer preview={answer} focus={focus}/>:hero && <div className="basic-lead rhero-text">
+    {reading?<ConcernAnswer reading={reading}/>:answer?<OwnerAnswer preview={answer} focus={focus}/>:hero && <div className="basic-lead rhero-text">
       <h2 dangerouslySetInnerHTML={{__html:hero.headline}}/>
       <p>{hero.sub}</p>
     </div>}
@@ -52,9 +55,9 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other}
       <OwnerRhythm rhythm={data.rhythm} focus={focus?.id}/>
     </details>}
     {sections.some(s=>!s.free && !s.html) && <PaidReadingPreview cat={cat} excerptShown={!!answer}
-      question={data.calendarQuestion ?? (focus?.open ? undefined : focus?.question)} hasFree={free.length>0 || !!answer}
+      benefit={reading?insideConcern[reading.id]:undefined} question={reading?.paidTitle ?? data.calendarQuestion ?? (focus?.open ? undefined : focus?.question)} hasFree={free.length>0 || !!answer}
       chapters={sections.filter(s=>!s.free && !s.html).map(s=>s.t)}
-      journey={data.journey} admin={data.admin} preview={preview} busy={busy} onOpen={onOpen}/>}
+      journey={data.journey} admin={data.admin} preview={reading?null:preview} busy={busy} onOpen={onOpen}/>}
     <footer className="basic-save">
       <ReportDownload asOf={data.asOf} id={data.reportId} token={data.token} year={data.selYear} paid={false}/>
       <p>전통 명리에 따른 참고 풀이입니다. 계약과 투자 전에는 실제 조건을 확인하세요.</p>

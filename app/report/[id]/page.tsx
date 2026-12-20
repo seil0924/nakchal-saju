@@ -49,7 +49,7 @@ import { startPurchase, requestJSON, PurchaseError, PURCHASE_PENDING, MATCHING_P
 import { paymentReturnState, PAYMENT_RETURN_COPY } from '@/lib/payment-status';
 
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
-type Result = { asOf?:string; continuedFrom?:import('@/lib/report-categories').CatKey; invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
+type Result = { consultation?:import('@/lib/owner-concern').Consultation; asOf?:string; continuedFrom?:import('@/lib/report-categories').CatKey; invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
 
 export default function ReportView({ params }: { params: { id: string } }) {
   useEffect(() => { preloadKcp(); }, []);
@@ -116,17 +116,17 @@ export default function ReportView({ params }: { params: { id: string } }) {
     } finally { setBusy(false); }
   }
 
-  // pickCat: 카테고리 없이 만들어진 리포트를 결제할 때 손님이 고른 상품.
+  // pending은 카테고리 없이 만들어진 리포트를 결제할 때 손님이 고른 상품.
   // 서버가 needs 를 검증하고 금액도 서버가 정한다 — 여기서 보낸 값은 '무엇을 살지'일 뿐이다.
   const orderProduct=catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null);
   usePaymentReturn(paying,setBusy,setRecovery);
   const via=isCatKey(res?.continuedFrom)&&isCatKey(res?.cat)?{source_product:res.continuedFrom,next_product:res.cat}:undefined;
-  async function pay(chosen: 'taekil' | 'full', pickCat?: string) {
+  async function pay(chosen: 'taekil' | 'full', differentSubject: boolean) {
     if (paying.current || recovery || res?.mine===false) return;
     paying.current = true; setBusy(true); setErr('');
     let confirmed = false, leaving = false;
     try {
-      const outcome = await startPurchase({ reportId:id, t:tokParam(id,new URLSearchParams(location.search).get('t')), sku: chosen, cat: pickCat ?? pending, buyerName: buyer.name, buyerPhone: buyer.phone, agree: buyer.agree }, res?.journey, orderProduct?.price ?? 0,via);
+      const outcome = await startPurchase({ reportId:id, t:tokParam(id,new URLSearchParams(location.search).get('t')), sku: chosen, cat: pending, buyerName: buyer.name, buyerPhone: buyer.phone, agree: buyer.agree, differentSubject }, res?.journey, orderProduct?.price ?? 0,via);
       if (outcome === 'redirect') { leaving=true; return; }
       if (outcome === 'cancelled') { setErr('결제창을 닫았습니다. 무료 결과는 그대로 볼 수 있습니다.'); return; }
       confirmed = true;
@@ -290,11 +290,11 @@ export default function ReportView({ params }: { params: { id: string } }) {
         {!res && !err && !payNote && <TigerLoader label="보관한 사주를 불러오고 있어요" />}
       </div>
 
-      {modal && <Checkout adviceQuestion={res?.purchasePreview?.advice?.question} journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} name={orderProduct?.name ?? '선택한 풀이'}
+      {modal && <Checkout adviceQuestion={res?.consultation?.current.paidTitle ?? res?.purchasePreview?.advice?.question} journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} name={orderProduct?.name ?? '선택한 풀이'}
         price={orderProduct?.price ?? 0} subject={via ? CAT_INFO[via.source_product].name+'와 같은 대표님의 출생 정보' : res?.title}
         details={((bidCheck || answer) && res?.purchasePreview ? res.purchasePreview.next : orderProduct?.gives) ?? ['선택한 상품의 유료 풀이가 열립니다']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent} busy={busy || checking}
-        error={err} recovery={recovery} onPay={() => pay(sku)} onClose={() => setModal(false)} onCheck={() => load()} />}
+        error={err} recovery={recovery} onPay={different => pay(sku,different)} onClose={() => setModal(false)} onCheck={() => load()} />}
 
     </div>
   );

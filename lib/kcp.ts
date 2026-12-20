@@ -23,10 +23,20 @@ export async function kcpRegister(p: { ordr_idxx: string; good_mny: number; good
     currency: '410',
     shop_name: '낙찰사주',
   };
-  const res = await fetch(URL_REGISTER, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(body) });
-  const data = await res.json();
-  // 성공 시 approvalKey, PayUrl 반환
-  return { ok: data?.Code === '0000' || !!data?.approvalKey, approvalKey: data?.approvalKey, PayUrl: data?.PayUrl, raw: data };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15_000);
+  try {
+    const res = await fetch(URL_REGISTER, { method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (controller.signal.aborted) return { ok: false, timedOut: true };
+    // 등록 실패 응답 원문과 거래 키를 브라우저로 전달하지 않는다.
+    if (res.ok === false || (data?.Code && data.Code !== '0000') || !data?.approvalKey || !data?.PayUrl) {
+      return { ok: false, timedOut: false };
+    }
+    return { ok: true, approvalKey: data.approvalKey, PayUrl: data.PayUrl };
+  } catch {
+    return { ok: false, timedOut: controller.signal.aborted };
+  } finally { clearTimeout(timer); }
 }
 
 // 승인: 결제창 인증결과(enc_data, enc_info) → 실제 결제 승인 + 금액/수단 검증

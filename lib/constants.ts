@@ -3,6 +3,12 @@
 export const PRICE_TAEKIL = 990;     // 택일팩: 정밀 사정률 + 오늘부터 30일 투찰 길일 캘린더
 export const PRICE_FULL = 990;     // 전체 리포트: 모든 심층 섹션 + 궁합 + 택일 + 정밀값
 export const PRICE_OWNER = 3900;
+export const PRICE_DUO = 3900;
+export const PRICE_DECADE = 5900;
+export const PRICE_NEWYEAR = 9900;
+export const PRICE_ANNUAL = 9900;
+export const PRICE_STRATEGY = 19900;
+export const STRATEGY_SEPARATE_TOTAL = PRICE_OWNER + PRICE_DUO + PRICE_ANNUAL;
 export const PRICE_BALJU_PASS = 9900; // 발주처 프리미엄 패스: 한 번 결제로 모든 발주처 상세 열람
 
 // 언락 레벨: 0 무료 · 1 택일팩 · 2 전체

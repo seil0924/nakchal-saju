@@ -29,6 +29,7 @@ import { readBusinessBirth } from '@/lib/business-device';
 import { readBirthPass, withoutBirthParams } from '@/lib/birth-pass';
 import { gaEvent } from '@/lib/ga';
 import {useOwnerStage} from '@/app/_components/OwnerStagePicker';
+import {ownerConcerns, concernQuestion,type OwnerConcern} from '@/lib/owner-concern';
 import {stageNames,stageQuestion} from '@/lib/owner-stage';
 import { cleanJourney, type Journey } from '@/lib/funnel';
 import { newJourney, trackFunnel } from '@/lib/funnel-client';
@@ -74,7 +75,7 @@ import type {Invitation} from '@/lib/invitation';
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
 type Gauge = { dir: string; band: [string, string]; pos: number; precise?: string };
 type Hero = { score: number; big?: string; unit?: string; label: string; headline: string; sub: string; up: boolean };
-type Result = { asOf?:string; invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
+type Result = { consultation?:import('@/lib/owner-concern').Consultation; asOf?:string; invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
 
 const BID_TYPES = ['관급 공사', '민간 공사', '용역', '물품·구매', '아직 미정'];
 const currentYear = Number(kstYmd().slice(0, 4));
@@ -94,6 +95,8 @@ const LS_KEY = 'nakchal_saved_targets_v1';
 // 카테고리별 '혹하게 하는' 컨셉 훅 — 입력 화면 상단에서 몰입을 잡는다.
 const HOOK: Record<string, { seal: string; t: string; d: string }> = {
   duo: { seal:'伴',t:'같은 거래를 두고 의견이 다르다면?',d:'대표와 동업자의 양력 환산 생일로 두 사람의 기본 성향을 무료로 대조해요. 동업자의 동의를 받고 양력 생일을 추가해 주세요.' },
+  decade: {seal:'財',t:'매출이 늘 때와 돈이 모일 때가 다를까요?',d:'올해의 재물운과 대운을 무료로 읽습니다. 성별은 대운이 흐르는 방향을 정하는 데 필요합니다.'},
+  newyear: {seal:'丁',t:'2027년, 내 사업은 무엇이 달라질까요?',d:'정미년의 기운과 1~2월을 무료로 읽습니다. 상세 풀이는 2027년 양력 12월까지 이어집니다.'},
   annual: { seal:'年',t:'앞으로 열두 달, 무엇을 바꿀까요?',d:'지금 세운과 첫 질문은 무료예요. 상세 분석은 조회한 절기월부터 열두 달간 네 가지 운세와 세 달마다 확인할 기준을 담아요.' },
   strategy: { seal:'策',t:'두 사람이 함께할 첫 90일',d:'동업자의 동의를 받고 양력 생일을 추가해 주세요. 대표 사주·동업자 심층 궁합·연간 분석을 포함해요. 기존 구매 금액은 차감되지 않습니다.' },
   daepyo:  { seal: '鏡', t: '내 사업은 언제 운이 트일까요?', d: '사업운·금전운·계약운·동업운을 함께 읽어요. 기본 성향과 풀이 한 대목까지 무료예요. 개인 대운도 보려면 아래에서 성별을 선택하세요.' },
@@ -144,9 +147,10 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const [err, setErr] = useState('');
   const mode=useOwnerStage();
   const [journey, setJourney] = useState<Journey | null>(null);
+  const [concern,setConcern]=useState<OwnerConcern>();
   const [focusId, setFocusId] = useState<string | undefined>(undefined);
   const [entrySource, setEntrySource] = useState<'home' | 'ceo' | 'sajang' | ''>('');
-  const [fieldErrors, setFieldErrors] = useState<{ name?: string; birth?: string; time?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; birth?: string; time?: string; gender?:string }>({});
   const [dateNotice, setDateNotice] = useState('');
   const [pickBirth, setPickBirth] = useState(false);
   const [birthDraft, setBirthDraft] = useState<string | null>(null);
@@ -384,6 +388,10 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     if (targets.some(t => relatedDateError(t.date))) { setErr('상대방의 날짜를 다시 확인해주세요. 선택한 달에 있는 날짜여야 합니다.'); return; }
     // 카테고리별 필수 입력 안내
     const req = ui.requires;   // 카테고리 필수 입력(스키마 기반)
+    if (req==='gender' && !f.gender) {
+      setFieldErrors(x=>({...x,gender:'대운의 방향을 계산하려면 성별을 선택해 주세요.'}));
+      focusField('rd-required-gender');return;
+    }
     if (req === 'legal' && !f.legal) { setErr('회사 대운은 법인 설립일이 필요합니다. 아래 「회사 정보」에 설립일을 넣어주세요.'); document.getElementById('cocard')?.scrollIntoView({ behavior: readingScroll() }); return; }
     // 빠진 칸으로 화면을 옮긴다. 안내만 띄우면 아래 결제 막대에 가려 손님이 못 봤다(2026-10-23 협정·궁합에서 대표 지적).
     const toRel = () => setTimeout(() => document.getElementById('relcard')?.scrollIntoView({ behavior: readingScroll(), block: 'center' }), 50);
@@ -414,7 +422,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         client: tg('client')?.date || null, clientName: tg('client')?.name, clientCore: isCoreClient(tg('client')?.name),
         partner: tg('partner')?.date || null, partnerName: tg('partner')?.name,
         ally: tg('ally')?.date || null, allyName: tg('ally')?.name,
-        situation, worry: f.worry, cat: cat || undefined, focusId, journey, ownerStage:cat==='daepyo'?mode.stage:undefined,
+        situation, worry: f.worry, cat: cat || undefined, focusId, concern:cat==='daepyo'&&!focusId?concern:undefined, journey, ownerStage:cat==='daepyo'?mode.stage:undefined,
         jari: jari || undefined,
         cands: bigyo?.cands, purpose: bigyo?.purpose,
       };
@@ -520,12 +528,12 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const anyPass = !!res && res.sections.some(s => (s as any).passLock);   // 발주처 프리미엄 잠금 존재
 
   usePaymentReturn(paying,setBusy,setRecovery);
-  async function pay(chosen: 'taekil' | 'full' | 'baljuPass') {
+  async function pay(chosen: 'taekil' | 'full' | 'baljuPass', differentSubject = false) {
     if (!res || paying.current || recovery) return;
     paying.current = true; setErr(''); setBusy(true);
     let confirmed = false, leaving = false;
     try {
-      const outcome = await startPurchase({ reportId:res.reportId,t:tokParam(res.reportId,res.token),sku: chosen, ...buyerBody() }, res.journey, passMode ? PRICE_BALJU_PASS : unlockPrice);
+      const outcome = await startPurchase({ reportId:res.reportId,t:tokParam(res.reportId,res.token),sku: chosen, ...buyerBody(), differentSubject }, res.journey, passMode ? PRICE_BALJU_PASS : unlockPrice);
       if (outcome === 'redirect') { leaving=true; return; }
       if (outcome === 'cancelled') { setErr('결제창을 닫았습니다. 무료 결과는 그대로 볼 수 있습니다.'); return; }
       confirmed = true;
@@ -623,6 +631,13 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {err && !modal && <div id="rd-request-error" className="errbox" role="alert" tabIndex={-1}>{err}</div>}
         {!res && !confirm && !prog && (<>
         {cat==='daepyo' && mode.picker()}
+        {cat==='daepyo' && !focusId && <label className="rd-concern">
+          먼저 풀고 싶은 고민
+          <select value={concern??''} onChange={e=>setConcern(e.target.value as OwnerConcern || undefined)}>
+            <option value="">대표 사주 전체부터 볼게요</option>
+            {ownerConcerns.map(({id})=><option key={id} value={id}>{concernQuestion(id,mode.stage)}</option>)}
+          </select>
+        </label>}
         {/* 0. 컨셉 훅: 카테고리별 몰입 배너 */}
         {entrySource && !entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entrySource === 'ceo' ? '대표로서 내 강점과 일을 나누는 방식' : '내 강점을 살리고, 조심할 점을 이해하는 방법'}</b><span>{entrySource === 'home' ? '기본 사주' : entrySource === 'sajang' ? '‘나의 대표 유형’' : '닮은 CEO'}에서 입력한 정보를 가져왔습니다. 기본 성향과 풀이 한 대목까지 결제 없이 읽을 수 있습니다.</span></div>}
         {entryPrompt && <div className="rd-hook"><ReadingArt category={cat} /><b>{entryPrompt}</b><span>{startsBidCheck
@@ -728,7 +743,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           {dateError && <p id="rd-birth-error" className="rd-field-error" role="alert">{dateError}</p>}
           {dateNotice && !dateError && <p className="rd-help" role="status">{dateNotice}</p>}
           <button type="button" className="rd-more" aria-expanded={more} onClick={() => setMore(v => !v)}>
-            {more ? '시간·출생지·성별 접기' : '시간·출생지·성별 추가'}<span>선택</span>
+            {(cat==='decade'?'시간·출생지':'시간·출생지·성별')+(more?' 접기':' 추가')}<span>선택</span>
           </button>
           {!more && <p className="rd-help">{f.timeMode === 'N' ? '시간을 모르면 추가하지 않고 다음으로 넘어가세요.' : `태어난 시간: ${effTime || '선택 필요'}`}</p>}
           {more && (<div className="rd-fold">
@@ -754,13 +769,21 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             </div>
           )}
           {f.timeMode === 'Y' && <BirthCity city={f.city} onChange={value => set('city', value)} />}
-          <label>성별 <span className="opt">{cat === 'daepyo' ? '(선택 · 개인 대운 계산)' : '(선택)'}</span></label>
+          {cat!=='decade' && <><label>성별 <span className="opt">{cat === 'daepyo' ? '(선택 · 개인 대운 계산)' : '(선택)'}</span></label>
           <div className="seg">
             <button type="button" aria-pressed={f.gender === 'M'} className={seg(f.gender === 'M')} onClick={() => set('gender', f.gender === 'M' ? '' : 'M')}>남</button>
             <button type="button" aria-pressed={f.gender === 'F'} className={seg(f.gender === 'F')} onClick={() => set('gender', f.gender === 'F' ? '' : 'F')}>여</button>
-          </div>
+          </div></>}
           </div>)}
           </div>
+          {ui.requires==='gender' && <>
+            <label id="rd-gender-caption">성별 · 대운 계산에 필요합니다</label>
+            <div id="rd-required-gender" className="seg" tabIndex={-1} role="group" aria-labelledby="rd-gender-caption" aria-describedby={fieldErrors.gender?'rd-gender-error':undefined}>
+              {(['M','F'] as const).map(value=><button key={value} type="button" className={seg(f.gender===value)}
+                aria-pressed={f.gender===value} onClick={()=>{set('gender',value);setFieldErrors(x=>({...x,gender:''}));}}>{value==='M'?'남성':'여성'}</button>)}
+            </div>
+            {fieldErrors.gender && <p id="rd-gender-error" className="rd-field-error" role="alert">{fieldErrors.gender}</p>}
+          </>}
 
           {/* 실시간 만세력 미리보기: 생년월일이 들어온 뒤에만 */}
           {chart && <details className="prevbox rd-preview">
@@ -865,7 +888,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           )}
         </div>
 
-        <div className="note" style={{ textAlign: 'center' }}>{isDeep(cat)||cat==='daepyo'?'전통 명리 참고 풀이입니다. 실제 수익이나 계약 성사를 예측하지 않습니다.':'※ 재미로 보는 명리 기반 참고 정보. 투찰금액 산정 근거로 사용 불가.'}</div>
+        <div className="note" style={{ textAlign: 'center' }}>{isDeep(cat)||cat==='decade'||cat==='newyear'||cat==='daepyo'?'전통 명리 참고 풀이입니다. 실제 수익이나 계약 성사를 예측하지 않습니다.':'※ 재미로 보는 명리 기반 참고 정보. 투찰금액 산정 근거로 사용 불가.'}</div>
         {/* 아래 결제 막대(rd-bar, 고정) 높이만큼 비워 둔다. 바깥 .shell 여백은 화면 폭에 따라 안 먹었다. */}
         <div className="rd-spacer" aria-hidden="true" />
         </>)}
@@ -874,6 +897,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <h2 id="rd-review-title" tabIndex={-1}>이 정보로 무료 풀이를 볼까요?</h2>
           <p className="rd-help">특히 양력·음력과 생년월일이 맞는지 확인해주세요.</p>
           <dl className="rd-summary">
+            {cat==='daepyo' && !focusId && concern && <div><dt>첫 질문</dt><dd>{concernQuestion(concern,mode.stage)}</dd></div>}
             {cat==='daepyo' && mode.stage && <div><dt>사업 상황</dt><dd>{stageNames[mode.stage]}</dd></div>}
             {entryPrompt && <div><dt>이어서 볼 질문</dt><dd>{entryPrompt}</dd></div>}
             <div><dt>성함</dt><dd>{f.name}</dd></div>
@@ -1046,7 +1070,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             <ReportDownload asOf={res.asOf} id={res.reportId} token={res.token} year={res.selYear} paid={level>0} />
             <SupportLinks reportId={res.reportId} />
             <TrustStrip />
-            <div className="disc">{isDeep(cat) || cat === 'daepyo'
+            <div className="disc">{isDeep(cat) || cat==='decade' || cat==='newyear' || cat === 'daepyo'
               ? '명리 기반 참고 풀이입니다. 실제 사업 판단에는 계약 조건과 자금 사정을 함께 확인하세요.'
               : <>만세력·십성·오행 상성으로 산출한 명리 기반 참고 정보입니다.<br />실제 투찰금액 산정의 근거로 사용할 수 없습니다.</>}</div>
             </div>
@@ -1069,12 +1093,12 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         </div>
       , document.body)}
 
-      {modal && res && mounted && <Checkout adviceQuestion={passMode ? undefined : res.purchasePreview?.advice?.question} journey={passMode ? null : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId}
+      {modal && res && mounted && <Checkout adviceQuestion={passMode ? undefined : res.consultation?.current.paidTitle ?? res.purchasePreview?.advice?.question} journey={passMode ? null : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId}
         name={passMode ? '발주처 프리미엄 패스' : catInfo?.name ?? '선택한 풀이'}
         price={passMode ? PRICE_BALJU_PASS : unlockPrice} subject={res.title}
         details={passMode ? [`목록의 발주처 ${CLIENTS.length}곳 상세 풀이`, '한 곳씩 선택해 가상 거래 사례와 서류, 질문 예시 확인'] : ((bidCheck || answer) && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent}
-        busy={busy} error={err} recovery={recovery} onPay={() => passMode ? payPass() : pay(sku)}
+        busy={busy} error={err} recovery={recovery} onPay={different => passMode ? payPass() : pay(sku,different)}
         onClose={() => { setModal(false); setPassMode(false); }}
         onCheck={() => location.assign(passMode ? '/thanks?kind=pass' : '/report/' + res.reportId + '?paid=1' + (res.token && res.token!==getTok(res.reportId) ? '&t=' + encodeURIComponent(res.token) : ''))} />}
 

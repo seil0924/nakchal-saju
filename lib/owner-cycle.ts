@@ -27,7 +27,7 @@ const advice: Record<Star, [string, string]> = {
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
-export function ownerCycle(input: CycleInput, c: Chart, today: string) {
+export function ownerCycle(input: CycleInput, c: Chart, today: string, throughYear?:number) {
   const place = birthPlace(input.time ? input.city : undefined);
   const birth = resolveBirth(input.birth, input.time || null, input.cal, input.leap, place);
   const minute = birth.hf === null ? null : Math.round(birth.hf * 60);
@@ -45,7 +45,7 @@ export function ownerCycle(input: CycleInput, c: Chart, today: string) {
     return { year, hanja, branchStar, name: GAN_KO[g] + ZHI_KO[z], star, title: advice[star][0], tip: advice[star][1] };
   });
   if (input.gender !== 'M' && input.gender !== 'F') return { timeNote, years, cycle: null };
-  const v = daeunOf({ jd: birth.jd, yGan: c.yGan, mGan: c.mGan, mZhi: c.mZhi, dGan: c.dGan, male: input.gender === 'M' });
+  const v = daeunOf({ jd: birth.jd, yGan: c.yGan, mGan: c.mGan, mZhi: c.mZhi, dGan: c.dGan, male: input.gender === 'M' },throughYear);
   const blocks = v.blocks.map(({ from, ganji, ganjiKo, star }) => ({
     from, ganji, ganjiKo, star, title: advice[star][0], tip: advice[star][1],
   }));

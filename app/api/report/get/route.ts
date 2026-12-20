@@ -21,7 +21,7 @@ export async function POST(req:Request) {
     return new Response(null,{status:400,headers});
   const result=await reportDocument(id,t,Number(form.get('year'))||undefined,'paid',gender,form.get('asOf'));
   if(result.status!==200)return new Response(null,{status:result.status,headers});
-  const {book,rhythm,sections}=result.data;
+  const {book,rhythm,sections,consultation,included}=result.data;
   if(!book||!rhythm)return new Response(null,{status:400,headers});
-  return NextResponse.json({book,rhythm,sections},{headers});
+  return NextResponse.json({book,rhythm,sections,consultation,included},{headers});
 }

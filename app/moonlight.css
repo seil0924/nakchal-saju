@@ -57,7 +57,8 @@
   .home6 .bc .easy-topics button {border-radius:var(--krds-radius-large2)}
   .home6 .bc .easy-topics button[aria-pressed=true] {background:var(--night-deep);color:var(--night-light);border-color:var(--night-deep)}
   .home6 .bc .tiger-start .tiger-ceo {background:var(--night-deep);color:var(--night-light);border:1px solid #496385}
-  .home6 .bc .tiger-ceo:is(a) :is(small,strong) {color:var(--night-gold)}
+  .home6 .bc .tiger-start .tiger-ceo:is(a) :is(small,strong) {color:var(--night-gold)}
+  .home6 .bc .tiger-result .tiger-ceo:is(a) :is(small,strong) {color:#8c331d}
   .home6 .bc .tiger-start .tiger-ceo:hover {background:#233c68}
   .home6 .bc .tiger-start .tiger-ceo:focus-visible {outline-offset:2px}
   .home6 .bc .tiger-start .tiger-go {box-shadow:0 3px 0 #992f15}

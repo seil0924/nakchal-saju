@@ -1,5 +1,14 @@
 export type PaymentReturnState = 'cancelled' | 'failed' | 'pending';
 
+// 결제창을 호출하거나 카드사로 이동하기 전, 준비가 중단된 경우에만 사용한다.
+export class PaymentWindowError extends Error {
+  constructor(reason: 'script' | 'register' | 'timeout') {
+    const cause = reason === 'timeout' ? '결제창 준비가 길어져 중단했습니다.'
+      : reason === 'script' ? '카드 결제창을 불러오지 못했습니다.' : '카드 결제창을 준비하지 못했습니다.';
+    super(cause + ' 이번에는 카드 승인을 요청하지 않았습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+  }
+}
+
 // Return parameters guide the UI only. Paid access must still be verified by the server.
 // Unknown or incomplete callbacks must never be treated as a confirmed cancellation.
 export function paymentReturnState(paid: string | null | undefined, why: string | null | undefined): PaymentReturnState | null {

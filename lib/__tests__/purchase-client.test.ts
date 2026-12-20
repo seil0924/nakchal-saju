@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { startPurchase, requestJSON, PURCHASE_PENDING } from '../purchase-client';
+import { startPurchase, requestJSON, PURCHASE_PENDING, POSSIBLE_PURCHASE } from '../purchase-client';
 import { openKcpPay } from '@/app/_components/kcpPay';
 
 const flags = vi.hoisted(() => ({ enabled: true }));
@@ -45,6 +45,13 @@ describe('결제 취소·확인 지연·재결제 방지 안내', () => {
     vi.mocked(fetch).mockRejectedValue(new Error('offline'));
     await expect(startPurchase({})).rejects.toMatchObject({ recover: false }); expect(openKcpPay).not.toHaveBeenCalled();
   });
+  it('결제창 준비 이후 알 수 없는 오류에는 재결제를 허용하지 않는다',async()=>{
+    vi.mocked(fetch).mockResolvedValueOnce(prep());
+    vi.mocked(openKcpPay).mockRejectedValueOnce(new Error('unknown'));
+    await expect(startPurchase({})).rejects.toMatchObject({recover:true,message:PURCHASE_PENDING});
+    expect(openKcpPay).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
   it('운영 환경에서 모의 결제가 거절되면 성공으로 표시하지 않는다', async () => {
     flags.enabled = false; vi.mocked(fetch).mockResolvedValueOnce(prep()).mockResolvedValueOnce(json({ error: 'not_available' }, 403));
     await expect(startPurchase({})).rejects.toMatchObject({ recover: false });
@@ -80,4 +87,16 @@ it('같은 명식의 기존 구매가 발견되면 주문과 결제창을 더 �
   await expect(startPurchase({})).rejects.toMatchObject({recover:true,message:expect.stringContaining('보관함')});
   expect(openKcpPay).not.toHaveBeenCalled();
   expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('기존 구매와 일부 정보만 일치할 때는 카드창을 열지 않고 고객의 확인을 기다린다',async()=>{
+  vi.mocked(fetch).mockResolvedValueOnce(json({error:'possible_purchase'},409));
+  await expect(startPurchase({reportId:'example'})).rejects.toMatchObject({recover:false,message:POSSIBLE_PURCHASE});
+  expect(openKcpPay).not.toHaveBeenCalled();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  vi.mocked(fetch).mockResolvedValueOnce(prep());
+  vi.mocked(openKcpPay).mockResolvedValueOnce(null);
+  expect(await startPurchase({reportId:'example',differentSubject:true},null,990)).toBe('cancelled');
+  expect(openKcpPay).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(String(vi.mocked(fetch).mock.calls[1][1]?.body))).toEqual({reportId:'example',differentSubject:true});
 });

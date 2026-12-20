@@ -1,3 +1,4 @@
+import {publicPassages} from '@/lib/owner-consult';
 import ServiceShelf from '@/app/_components/ServiceShelf';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -13,6 +14,7 @@ import { tycoonFacts } from '@/lib/tycoon-facts';
 import { TYPES } from '@/lib/sajang';
 import BrandMark from '@/app/_components/BrandMark';
 import { CARD_START, FREE_START, GROUPS } from '@/lib/nav';
+import {PRICE_OWNER,won} from '@/lib/constants';
 import { BRAND } from '@/lib/brand';
 import DayPlate from '@/app/_components/DayPlate';
 import { kstYmd } from '@/lib/kst';
@@ -56,15 +58,15 @@ export default function Home() {
       </header>
       <main id="main-content" tabIndex={-1}>
       <section className="h6-intro" aria-labelledby="h6-title">
-        <h1 className="tiger-title" id="h6-title">사장님, 올해 사업은 어떨까요? 사업운·금전운·계약운·동업운 무료 풀이</h1>
-        <BossCard total={total} />
+        <h1 className="tiger-title" id="h6-title">사장님, 뭐가 마음에 걸리세요? 사업운·금전운·계약운·동업운 무료 풀이</h1>
+        <BossCard total={total} passages={publicPassages()} />
       </section>
       <nav className="home-index" aria-label="서비스별 바로가기">
         <a href="#h6-when">무료 풀이</a><a href="#h6-faces">사업가 비교</a><a href="#paid-services">상세 사주</a>
       </nav>
       <section className="h6-sec h6-gray h6-owner" aria-labelledby="h6-when">
         <span className="home-tag">무료 미리보기</span>
-        <div className="h6-section-head"><h2 id="h6-when" className="h6-h">요즘 어떤 결정이 어려우세요?</h2><Link href="/samples?product=daepyo#sample-report">리포트 예시 →</Link></div>
+        <div className="h6-section-head"><h2 id="h6-when" className="h6-h">네 가지 운으로 나눠 보기</h2><Link href="/samples?product=daepyo#sample-report">리포트 예시 →</Link></div>
         <ol className="h6-types h6-whens">
           {decisions.map(([label,q,desc,url]) => <li key={label}><Link href={url}><small>{label} →</small><b>{q}</b><p>{desc}</p></Link></li>)}
         </ol>
@@ -123,8 +125,8 @@ export default function Home() {
       <section className="h6-sec h6-faq" aria-labelledby="h6-faq">
         <h2 id="h6-faq" className="h6-h">시작 전에 궁금한 점</h2>
         <details><summary>낙찰사주는 어떤 서비스인가요?</summary><p>{BRAND.description} 나인굿즈가 운영하며, 이 홈페이지에서 무료 결과 확인과 리포트 구매·다시 보기를 이용할 수 있습니다. <Link href="/about">운영 정보와 공식 채널 보기</Link></p></details>
-        <details><summary>기본 사주 풀이는 무료인가요?</summary><p>네. 가입 없이 사업운·금전운·계약운·동업운 네 가지를 모두 볼 수 있어요. 오행 분포와 대표 유형, 나와 닮은 사업가, 투찰 일정도 무료예요. 지금 하는 사업과 창업 준비에 강점을 살리는 방법을 담은 대표 사주 리포트는 무료 결과를 본 뒤 구매를 선택할 수 있습니다. <Link href="/pricing">이용안내·요금 보기</Link></p></details>
-        <details><summary>입찰 담당 직원이 대표님 생일로 뽑아도 되나요?</summary><p>됩니다. ‘내 사주 무료로 보기’를 누른 뒤 ‘우리 대표님 생일로’를 고르면 현직 대표가 선택됩니다. 대표님 생년월일을 넣으세요. 결과는 ‘대표님께 보내기’로 전할 수 있습니다. 입력 전 대표님의 동의를 받아 주세요.</p></details>
+        <details><summary>기본 사주 풀이는 무료인가요?</summary><p>네. 홈에서 일곱 고민 중 하나를 고르면 기본 풀이를 무료로 읽을 수 있어요. 생년월일을 다시 입력하지 않고 다른 고민도 무료로 바꿔 볼 수 있습니다. 더 깊이 읽고 싶다면 대표 사주 한 권({won(PRICE_OWNER)})에 일곱 고민의 상세 풀이가 모두 들어 있습니다. <Link href="/pricing">이용안내·요금 보기</Link></p></details>
+        <details><summary>입찰 담당 직원이 대표님 생일로 뽑아도 되나요?</summary><p>대표님에게 동의를 받은 뒤 홈에서 고민을 누르고 ‘우리 대표님 생일로’를 고르세요. 현직 대표로 맞춰집니다. 공유 버튼으로는 무료 테스트 링크만 보내며, 대표님의 생년월일과 풀이 원문은 보내지 않습니다.</p></details>
         <details><summary>닮은 사업가는 어떻게 고르나요?</summary><p>일간 오행, 음양, 가장 강한 기운과 약한 기운, 주도하는 십성, 신살까지 여섯 가지를 거장 {total}인의 명식과 하나씩 견줍니다. 태어난 시간을 뺀 여섯 글자를 양쪽에 적용하고, 같은 수만큼 겹치면 오행 개수가 더 비슷한 사람을 먼저 보여 드립니다. 재미로 보는 유형 비교이며 같은 성과를 뜻하지 않습니다. <Link href="/ceo">닮은 사업가 찾기</Link></p></details>
         <details><summary>태어난 시간을 몰라도 되나요?</summary><p>생년월일만 입력해도 기본 풀이를 볼 수 있습니다. 시간을 아시면 시주까지 포함해서 풀이합니다. 리포트를 볼 때 시간을 모르면 입력 화면에서 ‘모름’을 선택하세요. 시간에 따라 달라지는 해석에는 제한이 있습니다.</p></details>
         <details><summary>사정률이나 낙찰을 예측하나요?</summary><p>사정률이나 낙찰 확률을 예측하지 않습니다. 생년월일과 날짜를 명리 기준으로 해석하는 참고 정보이며, 투찰금액 산정 근거가 아닙니다. 실제 입찰은 공고와 마감 시간을 우선해 판단하세요. <Link href="/method">계산 방법 보기</Link></p></details>

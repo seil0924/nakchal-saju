@@ -5,6 +5,7 @@ import { getReport, getReportAccess, saveReport, unlockLevel } from '@/lib/store
 import { CAT_INFO,isCatKey } from '@/lib/report-categories';
 import { nextFocus,suggestedReadings } from '@/lib/next-reading';
 import { ownerStageOf } from '@/lib/owner-stage';
+import { hasOwnedReading } from '@/lib/matching-purchase';
 import { birthDateError,relatedSolarDate } from '@/lib/reading-input';
 import { kstYmd } from '@/lib/kst';
 import { computeReport,type ReportInput } from '@/lib/report';
@@ -33,19 +34,32 @@ async function continueReading(req: Request) {
   const original=await getReport(id);
   if (!original || !isCatKey(original.cat)) return fail(403);
   if ((await unlockLevel(id)) < (original.cat==='sajeong'?1:2)) return fail(403);
-  const allowed=suggestedReadings(original.cat,original.focus?.id);
+  const allowed=suggestedReadings(original.cat,original.focus?.id??original.focusId,original.concern);
   if (!allowed.some(choice=>choice===cat)) return fail(400);
   if (cat==='duo' && (params.partnerAgrees!==true || birthDateError(partner) || partner>kstYmd())) return fail(400);
-  if (cat==='daepyo' && !ownerStageOf(stage)) return fail(400);
-  const {birth,cal='solar',leap=false,time,gender,city}=original;
+  const ownerStage=ownerStageOf(stage);
+  if (cat==='daepyo' && !ownerStage) return fail(400);
+  const {birth,cal='solar',leap=false,time,city}=original;
   if (birthDateError(birth,cal,leap) || relatedSolarDate(birth,cal,leap)>kstYmd()) return fail(400);
+  let gender=original.gender==='M'||original.gender==='F'?original.gender:undefined;
+  if (cat==='decade' && !gender) {
+    if (params.genderAgrees!==true || (params.gender!=='M' && params.gender!=='F')) {
+      return NextResponse.json({error:'gender_required'},{status:400,headers});
+    }
+    gender=params.gender;
+  }
   const input:ReportInput={
     birth,cal,leap,time,gender,city:time?city:undefined,cat,continuedFrom:original.cat,
     ...(cat==='duo'?{partner}:{}),
-    ...(cat==='daepyo'?{ownerStage:ownerStageOf(stage),focusId:nextFocus(original.cat)}:{}),
+    // 관심 분야만 이어 간다. 직접 고르지 않은 고민이나 어려움을 전제하지 않는다.
+    ...(cat==='daepyo'?{ownerStage,focusId:nextFocus(original.cat)}:{}),
   };
+  if (await hasOwnedReading(input,user?.id??null,original.name)) {
+    return NextResponse.json({error:'matching_purchase'},{status:409,headers});
+  }
   const free=computeReport(input,0);
   input.focus=free.focus;
+  // 보관함 제목에는 이미 새 상품명이 표시된다.
   const label=CAT_INFO[original.cat].name+'에서 이어 본 풀이';
   const {id:reportId,token:newToken}=await saveReport(input,user?.id,label);
   return NextResponse.json({reportId,token:newToken,label},{headers});

@@ -220,6 +220,7 @@ html body .shell .app .twincard .tface:not([data-ink]) {
   html body .shell .app .ms-grid .ms-col.day {box-shadow:inset 0 3px #ad3521}
 }
 @media screen and (max-width:549px), screen and (max-width:679px) and (min-height:751px) {
+  .home6 .bc .tiger-start .tiger-greeting {background-color:var(--night-ink)}
   .home6 .bc .tiger-start .tiger-greeting .moon-sky {
     background:linear-gradient(#101938 0%,#1c3351 80%,#223d53);
   }

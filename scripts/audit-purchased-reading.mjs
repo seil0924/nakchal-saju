@@ -13,7 +13,7 @@ assert.equal(testRes.status,400,'데모 서버만 사용하세요');
 assert.equal((await testRes.json()).error,'order_not_found');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 const birth='19740516';
-async function test(width,stage,topic,next) {
+async function test(width,stage,concern,next) {
   // 새 브라우저여도 두 번째 주문부터는 앞선 구매자 키를 받는다. 지난 실행과 충돌하지 않게 구분한다.
   const testBuyer='시연'+width+'회'+Date.now().toString(36);
   const context=await browser.newContext({viewport:{width,height:790},locale:'ko-KR',
@@ -64,22 +64,46 @@ async function test(width,stage,topic,next) {
       assert.equal(await page.locator('.chapter-locked,.checkout-panel,.bk-chapter .after-book,.bk-chapter .ro-go').count(),0);
     }
     await page.goto(base.href);
-    await page.click('.tiger-go');
+    await page.click('[data-concern='+concern+']');
     await page.click('[data-stage='+stage+']');
     await page.fill('.bc-date-input',birth);
     await page.click('.bc-go');
-    await page.waitForSelector('.tiger-tabs');
-    await page.locator('.tiger-tabs button').nth(topic).click();
+    await page.waitForSelector('.concern-answer');
+    assert.equal(await page.inputValue('.concern-change select'),concern);
     const question=await page.innerText('.simple-paid h2');
-    const first=await page.innerText('.simple-taste p');
-    const year=(await page.innerText('.reading-clue')).match(/\d{4}년/)[0];
+    const lead=await page.innerText('.concern-answer h3');
+    const first=await page.innerText('.concern-answer [aria-live] p');
+    const years=(await page.innerText('.concern-answer')).match(/\d{4}년/g);
+    assert(years?.length>=2);
     await page.click('.tiger-follow');
     assert.equal(posts.includes('/api/report'),false);
     await purchase(3900);
     assert.equal(await page.locator('.bk-chapter:visible').count(),8);
     const paid=await page.innerText('.bk-intro');
-    assert(paid.includes(question) && paid.includes(year) && !paid.includes(first));
-    assert.equal(await page.locator('.bk-questions details').count(),3);
+    assert(paid.includes(lead) && paid.includes(question) && years.some(year=>paid.includes(year)) && !paid.includes(first));
+    assert(await page.locator('.bk-consult p').count()>=5);
+    assert.equal(await page.locator('.bk-cases details').count(),4);
+    assert.equal(await page.locator('.bk-included details').count(),6);
+    await page.click('.bk-menu summary');
+    const direct=page.locator('.bk-menu nav section').first().locator('button').first();
+    const jumpQuestion=await direct.innerText();
+    await direct.click();
+    assert.equal(await page.innerText('.bk-included details[open] summary'),jumpQuestion);
+    assert.equal(await page.locator('.bk-menu[open]').count(),0);
+    await page.click('.bk-included details[open] .bk-return');
+    assert(await page.locator('.bk-menu summary').evaluate(e=>e===document.activeElement));
+    await page.getByRole('button',{name:'처음 읽은 기본 풀이',exact:true}).click();
+    assert((await page.innerText('#bk-first[open]')).includes(first));
+    await page.click('.bk-extra .bk-return');
+    await page.getByRole('button',{name:'12개월 사업 수첩과 두 달 비교',exact:true}).click();
+    assert(await page.locator('#bk-months[open] summary').first().evaluate(e=>e===document.activeElement));
+    await page.click('.bk-included details[open] summary');
+    await page.click('.bk-menu summary');
+    await page.locator('.bk-menu nav section').last().locator('button').nth(2).click();
+    assert(await page.locator('#bk-section-2 > h2').evaluate(e=>e===document.activeElement));
+    await page.click('#bk-section-2 .bk-return');
+    assert.equal(await page.locator('.bk-menu[open]').count(),1);
+    await page.click('.bk-menu summary');
     for(const summary of await page.locator('.bk-questions summary').all()) {
       await summary.click();await fit();
     }
@@ -87,6 +111,12 @@ async function test(width,stage,topic,next) {
     assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
     await page.waitForSelector('.after-book');
     if(next==='annual') await page.locator('.after-options button').filter({hasText:'한 해 계획'}).click();
+    if(next==='decade'){
+      await page.click('.after-go');
+      assert(await page.isVisible('.after-book [role=alert]'));
+      await page.check('#next-gender-M');
+      await page.check('.after-consent input');
+    }
     if(next==='duo'){
       await page.click('.after-go');
       assert(await page.isVisible('.after-book [role=alert]'));
@@ -103,7 +133,7 @@ async function test(width,stage,topic,next) {
     assert.equal(await page.locator('.checkout-panel').count(),0);
     assert.match(await page.innerText('.basic-reading'),/무료 기본 풀이/);
     await page.click('.prp-open');
-    const price=({calendar:990,annual:9900,duo:5900})[next];
+    const price=({calendar:990,annual:9900,duo:3900,decade:5900,newyear:9900})[next];
     await purchase(price);
     assert.deepEqual(orders,[3900,price]);
     await page.waitForSelector('.after-book');
@@ -130,14 +160,16 @@ async function test(width,stage,topic,next) {
     await page.locator('.li:has-text("결제 완료")').last().click();
     await page.waitForSelector('.bk-questions');
     await page.waitForSelector('.after-book');
-    const label=({calendar:'사업운 캘린더',duo:'동업자 심층 궁합',annual:'연간 사업운 분석'})[next];
+    const label=({calendar:'사업운 캘린더',duo:'동업자 심층 궁합',annual:'연간 사업운 분석',decade:'10년 재물운과 사업 대운',newyear:'2027년 신년 사업운'})[next];
     assert(!(await page.innerText('.after-book')).includes(label));
     assert.deepEqual(orders,[3900,price]);assert.deepEqual(errors,[]);
     console.log('PASS',width,stage,'대표 사주 →',label,'· 저장 및 재열람');
   }finally{await context.close();}
 }
 try{
-  await test(320,'running',1,'calendar');
-  await test(390,'starting',3,'duo');
-  await test(1366,'running',2,'annual');
+  await test(320,'running','income','calendar');
+  await test(390,'starting','trust','duo');
+  await test(1366,'running','contracts','annual');
+  await test(360,'running','continue','decade');
+  await test(768,'starting','start','newyear');
 }finally{await browser.close();}

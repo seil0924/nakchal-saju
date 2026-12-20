@@ -118,7 +118,7 @@ export default function FortuneMine(props: Props) {
           </p>
           <a className="ro-more" href="#my-months">내 1~12월 무료 풀이로 바로 가기 ↓</a>
         </section>
-        <ReadingOffer kind="annual" input={order} onEdit={editOrder} />
+        <ReadingOffer kind="newyear" input={order} onEdit={editOrder} />
         <h2 className="ft-h" id="my-months">2027년 월별 무료 풀이 · {il.slug}</h2>
         <p className="ft-sub">한국에서 절기가 드는 날짜를 표시했어요. 1월 1~4일은 지난달 경자월의 흐름이 이어져요.</p>
         <ol className="ny-months">
@@ -127,7 +127,7 @@ export default function FortuneMine(props: Props) {
             <h3>{m.title}</h3><p>{m.line} {m.action}</p>
           </li>)}
         </ol>
-        <a className="ny-jump" href="#reading-offer">연간 사업운 유료 분석 · {won(CAT_INFO.annual.price)} 구성 보기 ↑</a>
+        <a className="ny-jump" href="#reading-offer">2027년 신년 사업운 유료 분석 · {won(CAT_INFO.newyear.price)} 구성 보기 ↑</a>
         <p className="ft-cap">일간과 일지로 본 전통 명리 풀이입니다. 전체 사주표는 <Link href="/manse">무료 만세력</Link>에서 볼 수 있어요.</p>
       </div>
     );

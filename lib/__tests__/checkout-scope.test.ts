@@ -1,0 +1,91 @@
+import React, {createElement, type ComponentProps} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import Checkout from '../../app/_components/Checkout';
+import {CAT_INFO, type CatKey} from '../report-categories';
+import {purchaseGuide} from '../purchase-guide';
+import {MATCHING_PURCHASE, POSSIBLE_PURCHASE, PURCHASE_PENDING} from '../purchase-client';
+import {won} from '../constants';
+
+// 주문서의 정적 문구와 접근성만 확인한다. 브라우저 결제 모듈은 불러오지 않는다.
+vi.mock('../../app/_components/kcpPay', () => ({preloadKcp:vi.fn(),openKcpPay:vi.fn(),KCP_CLIENT_ENABLED:false}));
+vi.mock('react-dom', async importOriginal => ({
+  ...await importOriginal<typeof import('react-dom')>(),
+  createPortal:(node:React.ReactNode)=>node,
+}));
+vi.mock('react', async importOriginal => {
+  const react = await importOriginal<typeof import('react')>();
+  return {...react,useLayoutEffect:react.useEffect};
+});
+
+beforeEach(() => {
+  vi.stubGlobal('React', React);
+  vi.stubGlobal('document', {body:{}});
+});
+afterEach(() => { vi.unstubAllGlobals(); });
+
+function order(key:CatKey, overrides:Partial<ComponentProps<typeof Checkout>>={}) {
+  const {name,price,gives} = CAT_INFO[key];
+  const onPay = vi.fn();
+  const result = renderToStaticMarkup(createElement(Checkout,{
+    name,price,details:gives,subject:'신청한 사주',
+    buyer:{name:'',phone:'',agree:false},setBuyer:vi.fn(),consent:false,setConsent:vi.fn(),
+    busy:false,error:'',recovery:false,onPay,onClose:vi.fn(),onCheck:vi.fn(),...overrides,
+  }));
+  expect(onPay).not.toHaveBeenCalled();
+  return result;
+}
+
+describe('주문 확인과 재결제 방지 화면', () => {
+  it.each(['calendar','daepyo','decade','newyear','duo','annual','strategy'] as const)('%s의 무료 범위, 구매 후 추가 내용, 카드 결제 금액과 복구 경로', key => {
+    const html = order(key);
+    expect(html).toContain('<b>무료 범위</b> '+purchaseGuide[key].free);
+    expect(html).toContain('<b>구매 후 추가</b> '+purchaseGuide[key].benefit);
+    expect(html).toContain(purchaseGuide[key].limit);
+    expect(html).toContain('한 번만 결제 · 부가세 포함 · 자동 갱신 없음');
+    expect(html).toContain(won(CAT_INFO[key].price)+' 카드 결제창 열기');
+    expect(html).toContain('다음 화면에서 카드를 승인해야 결제됩니다.');
+    expect(html).toContain('승인 즉시 풀이가 열립니다.');
+    expect(html).toContain('내 사주 보관함');
+    for (const id of ['by-name','by-phone','by-agree','by-terms']) expect(html).toContain('id="'+id+'"');
+    expect(html.match(/\[필수\]/g)).toHaveLength(2);
+    expect(html).not.toContain('checked=""');
+  });
+
+  it('같은 입력의 기존 구매가 있으면 새 결제를 받지 않고 보관함과 구매 기록을 안내한다', () => {
+    const html = order('duo',{error:MATCHING_PURCHASE,recovery:true});
+    expect(html).toContain('href="/vault"');
+    expect(html).toContain('href="/find"');
+    expect(html).toContain(MATCHING_PURCHASE);
+    expect(html).not.toContain('결제 상태 다시 확인');
+    expect(html).not.toContain('카드 결제창 열기');
+    expect(html).not.toContain('<form');
+  });
+
+  it.each(['calendar','daepyo','strategy','duo'] as const)('%s의 유사 주문은 보관함을 먼저 안내하고 추가 확인 전 결제 버튼을 숨긴다', key => {
+    const html = order(key,{error:POSSIBLE_PURCHASE});
+    expect(html).toContain(POSSIBLE_PURCHASE);
+    expect(html).toContain('href="/vault"');
+    expect(html.match(/href="\/find"/g)).toHaveLength(1);
+    expect(html).toContain('id="by-other"');
+    expect(html).toContain('새로 구매합니다.');
+    expect(html).not.toContain('checked=""');
+    expect(html).not.toContain('카드 결제창 열기');
+    expect(html).not.toContain('결제 상태 다시 확인');
+    expect(html.includes('무료로 대운을 보세요.')).toBe(key==='daepyo'||key==='strategy');
+  });
+
+  it('승인 확인 중에는 이전 주문 금액을 그대로 보여주고, 상태만 다시 확인한다', () => {
+    const html = order('duo',{price:5900,recovery:true,error:PURCHASE_PENDING});
+    expect(html).toContain('5,900원');
+    expect(html).not.toContain('3,900원');
+    expect(html).toContain('결제 상태 다시 확인');
+    expect(html).not.toContain('카드 결제창 열기');
+  });
+
+  it.each([0,-1,NaN,Infinity])('잘못된 주문 금액 %s에서는 카드 결제를 표시하지 않는다',price => {
+    const html = order('decade',{price});
+    expect(html).toContain('결제 금액을 확인할 수 없습니다.');
+    expect(html).not.toContain('카드 결제창 열기');
+  });
+});

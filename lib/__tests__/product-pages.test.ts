@@ -3,8 +3,9 @@ import { PRODUCT_PAGES, productPageBySlug, productPageByKey } from '../product-p
 import { CAT_INFO, isCatKey } from '../report-categories';
 
 describe('상품 상세페이지 정의', () => {
-  it('상품 11종, 키는 모두 실제 카테고리', () => {
-    expect(PRODUCT_PAGES.length).toBe(11);
+  it('상품 13종, 키는 모두 실제 카테고리', () => {
+    expect(PRODUCT_PAGES.length).toBe(13);
+    expect(PRODUCT_PAGES.map(p=>p.key).sort()).toEqual(Object.keys(CAT_INFO).filter(k=>k!=='bigyo').sort());
     for (const p of PRODUCT_PAGES) {
       expect(isCatKey(p.key)).toBe(true);
       expect(CAT_INFO[p.key]).toBeTruthy();

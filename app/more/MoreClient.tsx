@@ -20,15 +20,17 @@ export default function MoreClient({ initial }: { initial: { loggedIn: boolean; 
   return (
     <div className="app menu-page">
       <SiteTop />
-      <div className="menu-content">
-        <header className="menu-heading"><h1>전체 메뉴</h1><p>궁금한 내용에 맞춰 골라보세요. 처음이라면 생년월일로 대표 카드부터 뽑아 보세요.</p></header>
+      <main className="menu-content" id="main-content" tabIndex={-1}>
+        <header className="menu-heading"><h1>전체 메뉴</h1><p>처음이라면 홈에서 지금 내 상황에 맞는 고민을 누르세요. 일곱 가지 기본 풀이를 모두 무료로 읽을 수 있어요.</p></header>
         <Link className="menu-start" href={CARD_START.href}>{CARD_START.label}<span aria-hidden="true">→</span></Link>
         <nav className="menu-jumps" aria-label="분야 바로가기">
           <a href="#paid-services">상세 사주</a>
+          <Link href="/pricing#prices">상품별 요금</Link>
+          <a href="#reports">내 사주 보관함</a>
+          <Link href="/find">구매 기록 찾기</Link>
           {GROUPS.map(g => <a key={g.key} href={'#' + g.key}>{g.title}</a>)}
-          <a href="#reports">내 사주 보관함</a><a href="#help">이용안내·문의</a>
+          <a href="#help">이용안내·문의</a><Link href="/refund">환불 안내</Link>
         </nav>
-        <nav className="menu-jumps" aria-label="이용안내와 고객센터 바로가기"><Link href="/pricing">처음 이용안내·요금 →</Link><Link href="/faq">자주 묻는 질문 →</Link><Link href="/contact">문의하기 →</Link><Link href="/refund">환불 안내·요청 방법 →</Link></nav>
         <div className="menu-groups">
           {GROUPS.map(g => (
             <section id={g.key} key={g.key} className="menu-group" aria-labelledby={'menu-' + g.key}>
@@ -57,7 +59,7 @@ export default function MoreClient({ initial }: { initial: { loggedIn: boolean; 
         </div>
         <ServiceShelf />
         <footer className="menu-footer"><Link href="/terms">이용약관</Link><Link href="/privacy">개인정보처리방침</Link><Link href="/refund">청약철회·환불</Link><p>명리 기반 참고 정보입니다. 투찰금액 산정 근거가 아닙니다.</p></footer>
-      </div>
+      </main>
     </div>
   );
 }

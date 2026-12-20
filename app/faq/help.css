@@ -7,3 +7,20 @@
 /* 상황별 상품 묶음(2026-12-09) */
 .guide-groups{display:grid;gap:var(--krds-gap-3);margin:var(--krds-gap-5) 0 var(--krds-number-4)}.guide-groups a{display:grid;gap:var(--krds-gap-1);padding:var(--krds-padding-5) var(--krds-padding-6);border:1px solid var(--c-line);border-radius:var(--krds-radius-xlarge1);text-decoration:none;color:inherit}.guide-groups b{font-size:var(--krds-pc-font-size-body-small)}.guide-groups span{font-size:var(--krds-pc-font-size-body-xsmall);color:var(--krds-color-light-graphic-50)}.guide-group{scroll-margin-top:24px}.guide-group h3{margin:var(--krds-gap-7) 0 0;font-size:var(--krds-pc-font-size-body-medium);color:var(--c-accent)}.guide-group .guide-price-list{margin-top:var(--krds-number-4)}
 @media (min-width:720px){.guide-groups{grid-template-columns:repeat(3,1fr)}}
+
+.help-page.faq-page :is(.support-tabs,.help-jumps,.guide-reopen-links) a,
+.help-page.faq-page :is(.faq-next,.help-back) {
+  display:inline-flex; align-items:center; min-height:var(--krds-size-height-7);
+  font-size:var(--krds-mobile-font-size-body-medium);
+}
+.help-page.faq-page .support-quick {grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));}
+.help-page.faq-page :is(.support-quick span,.support-caption,.faq-group details p,.faq-group summary) {
+  font-size:var(--krds-mobile-font-size-body-medium); line-height:1.65;
+}
+.help-page.faq-page .faq-group summary {min-height:var(--krds-size-height-7);}
+.help-page.faq-page .faq-group details p {color:var(--krds-color-light-gray-70);}
+.help-page.faq-page {word-break:keep-all; overflow-wrap:anywhere;}
+@media(max-width:375px) {
+  .help-page.faq-page {padding-inline:var(--krds-padding-4);}
+  .help-page.faq-page .support-card {padding-inline:var(--krds-padding-3);}
+}

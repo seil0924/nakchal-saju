@@ -11,9 +11,9 @@ import { purchaseGuide } from '@/lib/purchase-guide';
 import { won } from '@/lib/constants';
 import './purchase-guide.css';
 
-export default function PaidReadingPreview({ preview, question, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
+export default function PaidReadingPreview({ preview, question, benefit, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
   journey?: Journey | null; admin?: boolean; excerptShown?: boolean; hasFree?: boolean;
-  question?:string; preview?: PaidPreview | null; cat?: CatKey; chapters?:string[]; onOpen:()=>void; busy?:boolean;
+  benefit?:string; question?:string; preview?: PaidPreview | null; cat?: CatKey; chapters?:string[]; onOpen:()=>void; busy?:boolean;
 }) {
   const id=useId();
   const key=cat ?? preview?.cat;
@@ -36,6 +36,7 @@ export default function PaidReadingPreview({ preview, question, cat, chapters=[]
         </div>
         <h3>{preview?.advice?.question || question || preview?.question || guide.question}</h3>
         {preview && key==='daepyo' && <ul className="unlock-points">{preview.next.slice(0,2).map(x=><li key={x}>{x}</li>)}</ul>}
+        {benefit && <p>{benefit} 다른 여섯 고민의 답도 이 한 권에서 읽을 수 있어요.</p>}
         <p>{guide.benefit}</p>
         {key!=='daepyo' && <details>
           <summary>활용 예시 보기</summary>

@@ -12,7 +12,7 @@ import { buyerInputError, normName } from '@/lib/buyer-input';
 import { purchaseGuide } from '@/lib/purchase-guide';
 import { CAT_INFO, type CatKey } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
-import { MATCHING_PURCHASE, PURCHASE_PENDING } from '@/lib/purchase-client';
+import { MATCHING_PURCHASE, POSSIBLE_PURCHASE, PURCHASE_PENDING } from '@/lib/purchase-client';
 import './checkout.css';
 import { supportHref } from '@/lib/support';
 
@@ -23,11 +23,13 @@ type Props = {
   buyer: BuyerState; setBuyer: (p: Partial<BuyerState>) => void;
   consent: boolean; setConsent: (v: boolean) => void;
   busy: boolean; error: string; recovery: boolean;
-  onPay: () => void; onClose: () => void; onCheck: () => void; onEdit?: () => void;
+  onPay: (differentSubject: boolean) => void; onClose: () => void; onCheck: () => void; onEdit?: () => void;
 };
 
 export default function Checkout(p: Props) {
   const matchingPurchase = p.error === MATCHING_PURCHASE;
+  const possiblePurchase = p.error === POSSIBLE_PURCHASE;
+  const [differentSubject, setDifferentSubject] = useState(false);
   const recovery = p.recovery || matchingPurchase;
   const hasPrice = Number.isSafeInteger(p.price) && p.price > 0;
   const pushed = useRef(false);
@@ -71,6 +73,9 @@ export default function Checkout(p: Props) {
     if (p.consent) p.setConsent(false);
     if (p.buyer.agree) p.setBuyer({ agree: false });
   }, [p.name, p.price]);
+  useLayoutEffect(() => {
+    setDifferentSubject(false);
+  }, [p.reportId, p.name, p.price, p.subject, possiblePurchase, p.buyer.name, p.buyer.phone]);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
@@ -119,7 +124,12 @@ export default function Checkout(p: Props) {
       return;
     }
     setValidation(null);
-    p.onPay();
+    if (possiblePurchase && !differentSubject) {
+      box.current?.querySelector<HTMLInputElement>('#by-other')?.focus();
+      return;
+    }
+    setDifferentSubject(false);
+    p.onPay(possiblePurchase && differentSubject);
   }
   useEffect(() => {
     if (!p.busy && (p.error || recovery)) {
@@ -174,7 +184,8 @@ export default function Checkout(p: Props) {
           }}>정보 수정</button>}
         </div>}
         {!recovery && hasPrice && <>
-          {guide ? <p className="checkout-bundle">{guide.benefit}</p> : includes}
+          {guide?.free && <p className="checkout-question"><b>무료 범위</b> {guide.free}</p>}
+          {guide ? <p className="checkout-bundle"><b>구매 후 추가</b> {guide.benefit}</p> : includes}
           {p.name === '발주처 프리미엄 패스' && <p className="checkout-limit">이미 패스가 있나요? 회원은 구매한 계정으로 로그인하고, 비회원은 <Link href="/find">구매 기록 찾기</Link>에서 확인해 주세요.</p>}
           {p.focus && <p className="checkout-question"><b>내 질문</b> {p.focus.question}</p>}
           {p.adviceQuestion && p.focus?.question !== p.adviceQuestion && <p className="checkout-question"><b>이어서 볼 질문</b> {p.adviceQuestion}</p>}
@@ -207,8 +218,22 @@ export default function Checkout(p: Props) {
           {termError && <div id="checkout-error" className="errbox" role="alert">{validation.text}</div>}
           <p className="checkout-policy" id="buyer-refund">(열람 후 청약철회 제한 · <Link href="/refund" className="legal-link" target="_blank" rel="noopener noreferrer">환불 기준·요청 방법</Link>)</p>
         </fieldset>
-        {p.error && !p.busy && !validation && <div className="checkout-notice" role="alert" tabIndex={-1} ref={notice}>{p.error}</div>}
-        <div className="checkout-payment">
+        {possiblePurchase && !p.busy ? <>
+          <div className="checkout-notice checkout-recovery" role="alert" tabIndex={-1} ref={notice} id="by-check">
+            <b>{POSSIBLE_PURCHASE}</b>
+            {(key === 'daepyo' || key === 'strategy') && <p className="checkout-question">지난번에 성별을 생략했다면 구매한 책의 ‘대운과 재물의 시기’에서 성별을 선택하고 무료로 대운을 보세요.</p>}
+          </div>
+          <div className="purchase-actions">
+            <Link href="/vault">내 사주 보관함 열기</Link>
+            <Link href="/find">구매 기록 찾기</Link>
+          </div>
+          <label className="consent">
+            <input id="by-other" type="checkbox" aria-describedby="by-check" checked={differentSubject}
+              onChange={e => setDifferentSubject(e.target.checked)} />
+            <span>{key === 'daepyo' ? '다른 분이거나 사업 상황이 달라 새로 구매합니다.' : '다른 분의 풀이를 새로 구매합니다.'}</span>
+          </label>
+        </> : p.error && !p.busy && !validation && <div className="checkout-notice" role="alert" tabIndex={-1} ref={notice}>{p.error}</div>}
+        {(!possiblePurchase || differentSubject || p.busy) && <div className="checkout-payment">
           <p className="checkout-help" id="checkout-help">
             <b>{p.name} · 한 번만 결제</b>
             다음 화면에서 카드를 승인해야 결제됩니다.
@@ -217,12 +242,12 @@ export default function Checkout(p: Props) {
             {p.busy ? <TigerBusy>결제 처리 중입니다…</TigerBusy> : `${won(p.price)} 카드 결제창 열기`}
           </button>
           <p className="checkout-access" id="checkout-access">{access}</p>
-        </div>
+        </div>}
       </form>}
       <button className="checkout-back" type="button" disabled={p.busy} onClick={() => close()}>
         {recovery || !guide ? '이전 화면으로 돌아가기' : '무료 풀이로 돌아가기'}
       </button>
-      {!recovery && !p.busy && <Link className="checkout-find" href="/find">이미 구매했다면 결제한 사주 다시 찾기</Link>}
+      {!recovery && !possiblePurchase && !p.busy && <Link className="checkout-find" href="/find">이미 구매했다면 결제한 사주 다시 찾기</Link>}
     </div>
   </div>, document.body);
 }

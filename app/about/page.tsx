@@ -28,12 +28,12 @@ export default function About() {
   return <div className="app home6">
     <SiteTop />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <header className="h6-sec">
         <p className="h6-eye">공식 서비스 소개</p>
         <h1 className="h6-h">낙찰사주는 어떤 서비스인가요?</h1>
         <p className="h6-lead">{BRAND.description}</p>
-        <Link className="h6-cta" href={CARD_START.href}>내 사주 무료로 보기 →</Link>
+        <Link className="h6-cta" href={CARD_START.href}>{CARD_START.label} →</Link>
       </header>
       <section className="h6-sec" aria-labelledby="about-services">
         <h2 id="about-services" className="h6-h">여기서 확인할 수 있는 내용</h2>
@@ -56,8 +56,8 @@ export default function About() {
       </section>
       <section className="h6-sec" aria-labelledby="about-channels">
         <h2 id="about-channels" className="h6-h">공식 홈페이지와 네이버 블로그</h2>
-        <p><Link href="/">낙찰사주 공식 홈페이지 · nakchalsaju.com</Link><br />무료 결과 확인, 상세 리포트 구매와 다시 보기, 고객센터를 제공합니다.</p>
-        <p><a href={BRAND.blog} rel="me">낙찰사주 공식 네이버 블로그 →</a><br />서비스 이용 안내와 입찰·사주 칼럼을 발행합니다.</p>
+        <div className="h6-help"><Link href="/">낙찰사주 공식 홈페이지 · nakchalsaju.com</Link></div><p>무료 결과 확인, 상세 리포트 구매와 다시 보기, 고객센터를 제공합니다.</p>
+        <div className="h6-help"><a href={BRAND.blog} rel="me">낙찰사주 공식 네이버 블로그 →</a></div><p>서비스 이용 안내와 입찰·사주 칼럼을 발행합니다.</p>
       </section>
       <section className="h6-sec" aria-labelledby="about-operator">
         <h2 id="about-operator" className="h6-h">운영 정보와 고객센터</h2>

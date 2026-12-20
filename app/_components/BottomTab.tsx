@@ -29,8 +29,12 @@ export default function BottomTab() {
         return (
           <Link key={it.href} href={it.href} aria-label={it.prefix ? it.prefix + it.label : undefined} onClick={event=>{
             if(it.href!==CARD_START.href || path!=='/' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            const start=document.querySelector<HTMLButtonElement>('#card .tiger-controls .tiger-go');
-            if(start){event.preventDefault();start.click();}
+            const choices=document.querySelector<HTMLElement>('#card .concern-choices, #card .concern-change');
+            if(choices){
+              event.preventDefault();
+              choices.querySelector<HTMLElement>('[data-concern],select')?.focus({preventScroll:true});
+              choices.scrollIntoView({block:'start'});
+            }
           }} className={on ? 'on' : undefined} aria-current={on ? 'page' : undefined}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {it.dots

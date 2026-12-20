@@ -2,7 +2,7 @@
 // 서버가 금액을 확정합니다. 카테고리 리포트면 카테고리 개별가, 아니면 sku(택일팩/전체).
 import { NextResponse } from 'next/server';
 import { checkoutReport, createOrder, paymentBlock, hasBaljuPass, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY } from '@/lib/store';
-import { hasMatchingPurchase } from '@/lib/matching-purchase';
+import { purchaseMatch } from '@/lib/matching-purchase';
 import { checkBuyer, buyerKeyFromCookie } from '@/lib/buyer';
 import { PRICE_BALJU_PASS } from '@/lib/constants';
 import { isCatKey, CAT_INFO, canSellCat, hasProductInputs } from '@/lib/report-categories';
@@ -10,7 +10,7 @@ import { requireUser } from '@/lib/supabase/server';
 
 export async function POST(req: Request) {
  try {
-  const { reportId, t, sku, bokchae, amount, cat: pickedCat, buyerName, buyerPhone, agree } = await req.json();
+  const { reportId, t, sku, bokchae, amount, cat: pickedCat, buyerName, buyerPhone, agree, differentSubject } = await req.json();
   // 로그인한 손님이면 결제에 회원을 붙인다(비회원 결제는 그대로 된다)
   const uid = (await requireUser().catch(() => null))?.id ?? null;
   // 복채(福債) — 리포트와 무관한 자율 감사·기원 결제. 서버가 금액 범위만 clamp.
@@ -45,20 +45,24 @@ export async function POST(req: Request) {
   const cat = fixed ?? (canSellCat(pickedCat, input) ? pickedCat : null);
   const [blocked, matching] = await Promise.all([
     paymentBlock({ reportId }),
-    cat && hasMatchingPurchase(report, cat, uid, t),
+    cat && purchaseMatch(report, cat, uid, t, buyer.key),
   ]);
   // 동일 주문의 미확정 승인이 다른 리포트의 재열람 안내보다 우선한다.
   if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
   if (!cat) return NextResponse.json({ error: 'category_required' }, { status: 400 });
   const c = CAT_INFO[cat];
   if (!hasProductInputs(cat, input)) {
+    if (cat === 'decade') return NextResponse.json({
+      error: 'gender_required',
+      message: '개인 대운에 필요한 성별을 확인하지 못해 결제하지 않았습니다. 성별을 선택한 뒤 기본 풀이부터 다시 확인해 주세요.',
+    }, { status: 400 });
     return NextResponse.json({
       error: 'related_date_invalid',
       message: `이 기록에는 ${c.name}에 필요한 정보가 부족해 결제하지 않았습니다. 입력 내용을 확인하고 다시 풀이해 주세요.`,
     }, { status: 400 });
   }
-  if (matching) {
-    return NextResponse.json({ error: 'matching_purchase' }, { status: 409, headers: { 'Cache-Control': 'private, no-store' } });
+  if (matching === 'matching_purchase' || (matching === 'possible_purchase' && differentSubject !== true)) {
+    return NextResponse.json({ error: matching }, { status: 409, headers: { 'Cache-Control': 'private, no-store' } });
   }
   const order = await createOrder(reportId, c.price, 2, uid, c.name, buyer);
   return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: `낙찰사주 ${c.name}`, sku: 'full', ...(!fixed && { cat }) });

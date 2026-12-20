@@ -48,3 +48,75 @@
 .product-heading .product-overview > div span { display:block; font:700 var(--krds-mobile-font-size-body-medium)/1.6 var(--sans); color:var(--tiger-blue); }
 .product-heading .product-overview > div b { color:var(--tiger-ink); line-height:1.55; }
 .product-heading .product-overview small { color:var(--krds-color-light-gray-70); line-height:1.6; }
+
+/* 상품과 비교 페이지에서 확대해도 가격과 추가되는 내용을 함께 읽는다. */
+.product-page {word-break:keep-all; overflow-wrap:anywhere;}
+.product-page :is(.product-section,.product-heading) {container-type:inline-size;}
+.product-page :is(.product-caption,.sample-notice,.sample-label,.product-overview small,.product-price span,.sample-choices a > span:nth-child(2)) {
+  font-size:var(--krds-mobile-font-size-body-medium);
+  color:var(--krds-color-light-gray-70);
+  line-height:1.65;
+}
+.product-page :is(.sample-excerpt p,.product-list,.product-scope ul,.sample-compare-form label,.sample-compare-card h4,.product-faq p,.product-jumps a,.product-text-link,.product-actions a) {
+  font-size:var(--krds-mobile-font-size-body-medium); line-height:1.7;
+}
+.product-page :is(.product-jumps a,.product-breadcrumb a,.product-help-links a) {
+  display:inline-flex; align-items:center; min-height:var(--krds-size-height-7);
+}
+.product-page .product-breadcrumb {align-items:center;}
+.product-page .sample-compare-form :is(select,button) {min-height:var(--krds-size-height-7);}
+.product-page .product-price {flex-wrap:wrap;gap:var(--krds-gap-2) var(--krds-gap-5);}
+.product-page .product-price > div {flex:1 1 16em;}
+.product-page :is(.sample-cost,.sample-excerpt.paid .sample-label) {
+  display:block; font-size:var(--krds-mobile-font-size-body-medium);
+  color:var(--c-accent); font-weight:700; margin-top:var(--krds-gap-2);
+}
+.product-page .sample-choices a > span:nth-child(2) {display:block;}
+.product-page .sample-difference {
+  margin-block:var(--krds-gap-6); padding-block:var(--krds-padding-5);
+  border-block:1px solid var(--tiger-rule);
+  color:var(--tiger-blue); font-size:var(--krds-mobile-font-size-body-large); line-height:1.7;
+}
+.product-page .product-section,.product-page .product-heading {scroll-margin-top:var(--krds-gap-6);}
+@container (max-width:60rem) {
+  .product-page :is(.product-overview,.sample-compare-form,.sample-compare-results,.product-scope-grid,.sample-excerpt-grid,.sample-choices) {grid-template-columns:minmax(0,1fr);}
+  .product-page .sample-compare-card {display:block;}
+}
+@container (max-width:32rem) {
+  .product-page .topic-choices {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .product-page .topic-demo > div {grid-template-columns:minmax(0,1fr);}
+  .product-page :is(.sample-excerpt,.sample-compare-card,.product-scope) {
+    padding:var(--krds-padding-5) 0; border-inline:none; border-radius:0; background:white;
+  }
+  .product-page .product-actions a {padding-inline:var(--krds-padding-3);}
+  .product-page .product-price {padding:var(--krds-padding-4);}
+  .product-page .sample-compare-form select {padding-inline:var(--krds-padding-2);}
+}
+.product-page :is(.product-section,.product-list,.sample-compare-form select) {color:var(--tiger-ink);}
+.product-page :is(.product-help-links a,.product-kicker,.product-breadcrumb) {font-size:var(--krds-mobile-font-size-body-medium);}
+html body .shell .dmain .app .product-page .moon-cover > p {font-size:var(--krds-mobile-font-size-body-medium)!important;}
+@media(max-width:375px) {
+  .product-page {padding-inline:var(--krds-padding-4);}
+  .product-page .product-section {padding-inline:var(--krds-padding-3);}
+}
+@container (max-width:24rem) {
+  html body .shell .app .product-page .moon-cover .tiger-art {float:none;display:block;margin:0 auto var(--krds-gap-2);}
+  .product-page .moon-cover h1 {text-wrap:balance;}
+}
+.product-page .sample-pair-prices {margin:0;}
+.product-page .sample-pair-prices > div {
+  display:flex; justify-content:space-between; gap:var(--krds-gap-2); flex-wrap:wrap;
+  font-size:var(--krds-mobile-font-size-body-large); font-weight:700;
+  margin-block:var(--krds-gap-3);
+}
+.product-page .sample-pair-prices dd {margin:0; color:var(--c-accent);}
+.product-page .sample-difference {margin-bottom:0;}
+.product-page .sample-compare-results {margin-bottom:var(--krds-gap-8);}
+.product-page #compare-change {scroll-margin-top:var(--krds-gap-6);}
+
+.product-page .product-overview > div > span {text-wrap:balance;}
+@container (max-width:27rem) {
+  .product-page .sample-compare-form select {font-size:max(16px,var(--krds-mobile-font-size-body-small));}
+}
+
+.product-page .product-faq summary {min-height:var(--krds-size-height-7);}

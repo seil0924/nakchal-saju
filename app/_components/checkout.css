@@ -98,7 +98,8 @@ html body .checkout-panel input[aria-invalid=true]:focus {
 }
 .checkout-panel .checkout-bundle {margin-top:var(--krds-gap-4); font-weight:700}
 .checkout-panel :is(.checkout-limit,.checkout-question) {margin-top:var(--krds-gap-3)}
-.checkout-panel .checkout-question b {color:var(--tiger-blue); margin-right:var(--krds-gap-2)}
+.checkout-panel :is(.checkout-question,.checkout-bundle) b {color:var(--tiger-blue); margin-right:var(--krds-gap-2)}
+.checkout-panel .checkout-bundle b {color:var(--c-accent)}
 .checkout-panel .checkout-order ul {padding-left:var(--krds-padding-7); margin:var(--krds-gap-3) 0}
 .checkout-panel .checkout-order summary {
   display:flex; align-items:center; gap:var(--krds-gap-4); list-style:none;
@@ -207,4 +208,8 @@ html body .checkout-overlay .checkout-panel .paygo:disabled {
 @media (max-height:420px) {
   .checkout-panel .checkout-top {position:static}
   html body .checkout-panel {scroll-padding-top:var(--krds-gap-4)}
+}
+.checkout-panel .legal-link {
+  display:inline-flex; align-items:center; vertical-align:middle;
+  min-height:var(--krds-size-height-7); text-underline-offset:3px;
 }

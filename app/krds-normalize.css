@@ -505,3 +505,11 @@ html body .home5 .filmband video{display:none!important}
 html body .home5 .filmband .fbin{position:static!important}
 html body .home5 .filmband .fbt,html body .home5 .filmband .fbt b{color:var(--krds-color-light-gray-90)!important;font-family:var(--sans)!important;text-shadow:none!important}
 .rd-spacer{height:calc(96px + env(safe-area-inset-bottom))}
+/* 확대해도 상품명을 다 읽을 수 있게 하고, 좁은 하단에는 다음 동작을 우선한다. */
+html body .reading-page .u-top h1 {white-space:normal;word-break:keep-all;overflow-wrap:anywhere;padding-block:var(--krds-padding-2)}
+.rd-bar {container:reading-action / inline-size}
+@container reading-action (max-width:30rem) {
+  .rd-bar .rd-bar-tx b {display:none}
+  .rd-bar .rd-bar-tx span {word-break:keep-all;overflow-wrap:anywhere}
+  html body .rd-bar .go {font-size:var(--krds-mobile-font-size-body-medium);line-height:1.35}
+}

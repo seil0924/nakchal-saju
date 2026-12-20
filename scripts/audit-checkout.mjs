@@ -85,7 +85,7 @@ async function exercise(width, height, outcome = 'already_paid') {
     await page.click('[data-stage=running]');
     await page.fill('.bc-date-input',card);
     await page.click('button.bc-go[type=submit]');
-    await page.waitForSelector('.tiger-tabs');
+    await page.waitForSelector('.concern-change select');
     await open();
     await active('.checkout-panel');
     assert(await page.locator('.shell').evaluate(el => el.inert));

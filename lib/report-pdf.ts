@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import PDFDocument from 'pdfkit';
 import { Parser } from 'htmlparser2';
+import { consultChapters } from './consult-chapters';
 import { bookOrder } from './book-order';
 import { CAT_INFO, isCatKey } from './report-categories';
 import { GAN_KO,ZHI_KO } from './siksin';
@@ -95,11 +96,12 @@ export function appendixForPrint(book:NonNullable<ReportResult['book']>,more:Rep
 const ink='#18283E',red='#AE3D20',muted='#496077',blue='#174977';
 export async function reportPdf(data:Source) {
   const product=isCatKey(data.cat)?CAT_INFO[data.cat].name:'사주 리포트';
-  const {book,rhythm,months,wonguk,hero,level}=data;
+  const {book,rhythm,months,wonguk,hero,level,consultation}=data;
   const {chapters,more}=bookOrder(data.sections,level,!!book);
   const font=join(process.cwd(),'public/fonts/report-kr.ttf');
   const tiger=readFileSync(join(process.cwd(),'public/brand/pwa-192.png'));
-  const doc=new PDFDocument({font,size:'A4',margin:0,autoFirstPage:false,info:{Title:'낙찰사주 · '+product,Author:'낙찰사주'}});
+  const indexed=!!book || data.cat==='decade' || data.cat==='newyear';
+  const doc=new PDFDocument({font,bufferPages:indexed,size:'A4',margin:0,autoFirstPage:false,info:{Title:'낙찰사주 · '+product,Author:'낙찰사주'}});
   const pieces:Buffer[]=[];
   const done=new Promise<Buffer>((resolve,reject)=>{
     doc.on('data',(b:Buffer)=>pieces.push(b));
@@ -107,7 +109,48 @@ export async function reportPdf(data:Source) {
     doc.on('error',reject);
   });
   const left=48, width=499, bottom=773, date=data.asOf || kstYmd();
-  let y=0,num=0;
+  let y=0,num=0,contents=0;
+  const entries:{group:string;title:string;dest:string;page:number}[]=[];
+  function entry(group:string,title:string){
+    if(!indexed)return;
+    const dest='part-'+String(entries.length+1).padStart(2,'0');
+    doc.addNamedDestination(dest,'XYZ',0,Math.max(0,y-24),null);
+    entries.push({group,title,dest,page:num});
+  }
+  // 첫 답이 먼저 나오게 한다. 본문을 다 그려 실제 쪽수가 정해진 다음 목차 한 장을 채운다.
+  function reserveContents(){
+    if(!indexed)return;
+    contents=num+1;
+    page();
+    doc.outline.addItem('목차');
+    doc.addNamedDestination('contents','XYZ',0,0,null);
+    page();
+  }
+  function fillContents(){
+    if(!contents)return;
+    doc.switchToPage(contents-1);
+    label('목차',left,78,22,ink);
+    label('제목을 누르면 해당 쪽으로 이동합니다.',left,116,11,muted);
+    label('쪽',left+width-18,116,11,muted);
+    // 한 페이지 안에 본문 여덟 장, 일곱 고민과 수첩까지 들어간다.
+    const groups=new Set(entries.map(e=>e.group)).size;
+    const step=Math.min(38,Math.floor((bottom-147-groups*27)/entries.length));
+    let top=143,previous='';
+    for(const {group,title,dest,page:target} of entries){
+      if(group!==previous){
+        previous=group;
+        label(group,left,top,11,red);
+        top+=27;
+      }
+      let size=13;
+      while(size>9 && doc.fontSize(size).widthOfString(title)>width-55)size--;
+      label(title,left,top,size,blue);
+      label(String(target),left+width-19,top,12,blue);
+      doc.rect(left,top+step-3,width,.5).fill('#DAE3EB');
+      doc.goTo(left,top-3,width,step,dest);
+      top+=step;
+    }
+  }
   function label(t:string,x:number,top:number,size:number,color:string){
     doc.fontSize(size).fillColor(color).text(t,x,top,{lineBreak:false});
   }
@@ -116,6 +159,10 @@ export async function reportPdf(data:Source) {
     doc.image(tiger,left,23,{width:26,height:26});
     label('낙찰사주    /    '+product,left+33,28,11,blue);
     label(date,483,28,10,muted);
+    if(indexed && num!==contents){
+      label('목차로',418,27,11,blue);
+      doc.goTo(408,19,54,33,'contents');
+    }
     doc.rect(left,59,width,1).fill('#C8D6E4');
     doc.rect(left,790,width,1).fill('#D2DAE4');
     label('전통 명리 참고용  ·  중요한 결정은 실제 거래 조건을 먼저 확인하세요.',left,800,9,muted);
@@ -150,26 +197,45 @@ export async function reportPdf(data:Source) {
     y+=h+gap;
   }
   function heading(text:string){ensure(87);y+=8;print(text,16,blue,11,46);}
-  function chapter(t:string,tag?:string){
+  function chapter(t:string,tag?:string,group?:string,indexTitle=t){
     ensure(134);
+    if(group)entry(group,indexTitle);
     doc.outline.addItem((tag?tag+'   ':'')+t);
     if(y>79)y+=14;
     if(tag)print(tag,11,red,4,96);
     print(t,19,ink,14,55);
   }
+  function printAnswer(id:NonNullable<ReportResult['consultation']>['current']['id'],lines:string[]) {
+    for(const part of consultChapters(id,lines)){
+      if(part.title)heading(part.title);
+      part.paragraphs.forEach(p=>print(p));
+    }
+  }
   page();
   doc.outline.addItem(product);
+  entry('첫 풀이',consultation?.current.question || book?.title || product);
   print(data.title,12,red,10,88);
-  print(book?.title || product,23,ink,18,76);
+  print(consultation?.current.question || book?.title || product,23,ink,18,76);
   if(book){
-    if(book.question)heading(book.question);
-    print(book.answer,14,blue,16);
-    if(book.advice){
-      heading(book.advice.preview.question);
-      book.advice.steps.forEach(step=>print(step));
+    if(consultation?.answer){
+      heading(consultation.current.paidTitle);
+      printAnswer(consultation.current.id,consultation.answer);
+      ensure(100);
+      entry('첫 풀이','처음 읽은 기본 풀이');
+      heading('처음 읽은 기본 풀이');
+      const {opening,basis,past,now,clue}=consultation.current;
+      [opening,basis,past,now,clue].forEach(p=>print(p));
+    }else{
+      if(book.question)heading(book.question);
+      print(book.answer,14,blue,16);
+      if(book.advice){
+        heading(book.advice.preview.question);
+        book.advice.steps.forEach(step=>print(step));
+      }
     }
+    reserveContents();
     book.chapters.forEach((c,i)=>{
-      chapter(c.title,'0'+(i+1)+'    '+c.label);
+      chapter(c.title,'0'+(i+1)+'    '+c.label,'본문',(i+1)+'장    '+c.label);
       c.paragraphs.forEach(p=>print(p,12,p.startsWith('“')?blue:ink));
       c.years?.forEach(y=>{heading(y.title);y.body.forEach(p=>print(p));});
     });
@@ -177,19 +243,51 @@ export async function reportPdf(data:Source) {
     print(paragraphs(hero.headline).map(x=>x.text).join(' '),16,blue);
     if(data.cat!=='calendar')print(hero.label+'  ·  '+(hero.big ?? hero.score)+(hero.unit ?? '점'));
     print(hero.sub);
+    if(consultation){
+      const {opening,basis,past,now,clue}=consultation.current;
+      [opening,basis,past,now,clue].forEach(p=>print(p));
+    }
   }
   function include(list:typeof chapters){
-    for(const s of list) {
-      chapter(s.t);
+    for(const [i,s] of list.entries()) {
+      chapter(s.t,undefined,book ? i===0?'본문':undefined : '본문',book ? '함께 담긴 상세 풀이' : s.t);
       paragraphs(s.html).forEach(p=>p.heading ? heading(p.text) : print(p.text));
     }
   }
+  function printChart(){
+    if(wonguk.length){
+      chapter('내 사주 원국','사주 구성',book?'부록':'첫 풀이');
+      print(wonguk.map((p,i)=>['년주','월주','일주','시주'][i]+' '+(GAN_KO[p.gan]??'')+(ZHI_KO[p.zhi]??'')+' '+p.sip).join('    /    '));
+    }
+  }
+  const chartFirst=data.cat==='newyear' || data.cat==='decade';
+  if(chartFirst)printChart();
+  if(!book)reserveContents();
   include(chapters);
   if(book){heading('대표님 사주에 오래 남는 힘');print(book.closing);}
+  const included=consultation?.others??data.included;
+  if(included?.length){
+    page();
+    const label=consultation?'나머지 여섯 고민':'일곱 가지 사업 고민';
+    doc.outline.addItem(label);
+    print(label,22,blue,12);
+    included.forEach(q=>{
+      chapter(q.question,undefined,label);
+      [q.opening,q.basis,q.past,q.now,q.clue].forEach(line=>print(line));
+      heading(q.paidTitle);
+      printAnswer(q.id,q.answer);
+    });
+  }
   if(book?.extraAnswers?.length){
     page();
+    entry('사례','내 일에 대입해 보는 사례');
     doc.outline.addItem('같은 사주로 읽는 다른 질문');
     print('같은 사주로 읽는 다른 질문',22,blue,12);
+    if(consultation && book.advice){
+      chapter(book.advice.preview.question);
+      print(book.answer);
+      book.advice.steps.forEach(line=>print(line));
+    }
     book.extraAnswers.forEach(q=>{
       chapter(q.question,q.topic);
       print(q.answer);
@@ -197,10 +295,7 @@ export async function reportPdf(data:Source) {
       q.steps.forEach(line=>print(line));
     });
   }
-  if(wonguk.length){
-    chapter('내 사주 원국','사주 구성');
-    print(wonguk.map((p,i)=>['년주','월주','일주','시주'][i]+' '+(GAN_KO[p.gan]??'')+(ZHI_KO[p.zhi]??'')+' '+p.sip).join('    /    '));
-  }
+  if(!chartFirst)printChart();
   if(rhythm){
     if(rhythm.cycle){
       heading('대운의 흐름');
@@ -212,7 +307,7 @@ export async function reportPdf(data:Source) {
   }
   if(months?.length){
     page();
-    chapter('12개월 사업 수첩','사업운  ·  금전운  ·  계약운  ·  동업운');
+    chapter('12개월 사업 수첩','사업운  ·  금전운  ·  계약운  ·  동업운','부록');
     months.forEach(m=>{
       ensure(267);
       heading(m.from+' ~ '+m.to+'   '+m.term+'  ·  '+m.title);
@@ -224,6 +319,7 @@ export async function reportPdf(data:Source) {
   const appendix=book ? appendixForPrint(book,more) : [];
   if(appendix.length){
     page();
+    entry('부록','명리 근거와 추가 사례');
     doc.outline.addItem('명리 근거와 추가 사례');
     print('명리 근거와 추가 사례',22,blue,12);
     for(const a of appendix){
@@ -231,6 +327,7 @@ export async function reportPdf(data:Source) {
       a.rows.forEach(p=>p.heading ? heading(p.text) : print(p.text));
     }
   }
+  fillContents();
   doc.end();
   return done;
 }

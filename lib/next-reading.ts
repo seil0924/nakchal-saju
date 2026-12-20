@@ -1,61 +1,115 @@
+import type {OwnerConcern} from './owner-concern';
+import {topicFocus} from './owner-topics';
 import type {CatKey} from './report-categories';
 import type {VaultItem} from './vault';
-import {purchaseFor} from './product-access';
+import {includedIn,itemProduct,samePeriod} from './product-access';
 
-export type NextProduct = 'daepyo'|'duo'|'calendar'|'annual';
-export type NextTip=Partial<Record<NextProduct,{label:string;body:string}>>;
+export type NextProduct = 'daepyo'|'duo'|'calendar'|'annual'|'decade'|'newyear';
+export type NextTip=Partial<Record<NextProduct,{label:string;body:string;needsGender?:boolean}>>;
 const partners = ['card-partner','ceo-role','bi','ceo'];
-export function suggestedReadings(cat:CatKey,focus?:string): NextProduct[] {
-  // 종합 상품에 이미 든 세 권은 다시 제안하지 않는다.
+
+// 같은 책에서 남은 고민을 읽을 수 있으므로 다른 조건이나 기간이 필요한 질문만 고른다.
+// 형편이 어려운 분에게는 당장 약속된 돈의 날짜부터 무료로 확인할 길만 둔다.
+const byConcern:Record<OwnerConcern, NextProduct[]> = {
+  contracts:['calendar','annual','duo'],
+  income:['calendar','decade','duo'],
+  continue:['decade','calendar','annual'],
+  trust:['duo','calendar'],
+  expand:['newyear','decade','calendar'],
+  relief:['calendar'],
+  start:['newyear','calendar','duo'],
+};
+export function suggestedReadings(cat:CatKey,focus?:string,concern?:OwnerConcern): NextProduct[] {
   switch(cat) {
-    case 'strategy':return ['calendar'];
-    case 'daepyo':return partners.includes(focus??'') ? ['duo','calendar','annual'] : ['calendar','duo','annual'];
+    case 'strategy':return ['calendar','decade'];
+    case 'daepyo':
+      if(concern && Object.prototype.hasOwnProperty.call(byConcern,concern)) return byConcern[concern];
+      if(partners.includes(focus??'')) return ['duo','calendar','annual'];
+      if(focus==='card-growth')return ['decade','newyear','calendar'];
+      if(focus==='card-contract')return byConcern.contracts;
+      if(focus==='card-money')return byConcern.income;
+      return ['calendar','duo','decade','newyear'];
     case 'calendar':return ['daepyo','annual','duo'];
     case 'annual':return ['calendar','duo','daepyo'];
+    case 'newyear':return ['calendar','decade','daepyo'];
+    case 'decade':return ['newyear','calendar','duo'];
     case 'duo':return ['calendar','daepyo','annual'];
     case 'gunghap':return ['duo','calendar','daepyo'];
     case 'calendar_year':return ['calendar','daepyo','duo'];
-    case 'daeun':return ['daepyo','calendar','duo'];
+    case 'daeun':return ['decade','daepyo','calendar'];
     case 'balju':case 'sajeong':case 'bigyo':case 'ijeon':return ['calendar','daepyo'];
   }
 }
-export function nextChoices(cat:CatKey,focus:string|undefined,items:VaultItem[]) {
-  return suggestedReadings(cat,focus).filter(c=>!purchaseFor(c,items));
+export function nextChoices(cat:CatKey,focus:string|undefined,items:VaultItem[],concern?:OwnerConcern,
+  {continuedFrom,today}:{continuedFrom?:CatKey;today?:string}={}) {
+  // 저장소가 막힌 브라우저도 직전에 읽은 상품을 다시 권하지 않는다.
+  // continuedFrom은 추천을 줄이는 데만 쓰며 구매 여부를 증명하지 않는다.
+  const history=[cat,continuedFrom,...items.filter(i=>i.unlocked).map(itemProduct)];
+  return suggestedReadings(cat,focus,concern).filter(c=>
+    !(c==='newyear' && today && today>'2027-12-31') &&
+    !history.some(previous=>includedIn(c,previous)||samePeriod(c,previous,today)));
+}
+function nextTopic(source:CatKey) {
+  return source==='duo'||source==='gunghap'?'partner':
+    source==='calendar'||source==='annual'||source==='newyear'?'money':'business';
 }
 export function nextFocus(source:CatKey) {
-  return source==='duo'||source==='gunghap'?'card-partner':source==='calendar'||source==='annual'?'card-money':'card-business';
+  return topicFocus(nextTopic(source));
 }
-export function nextOffer(source:CatKey,cat:NextProduct,focus?:string) {
+export function nextOffer(source:CatKey,cat:NextProduct,focus?:string,concern?:OwnerConcern) {
   const people=source==='duo'||source==='gunghap';
+  const owner=source==='daepyo'||source==='strategy';
   switch(cat) {
     case 'calendar':return {
-      option:'가까운 날짜', action:'오늘부터 7일 무료로 보기',
-      question: focus==='card-money'?'잔금 이야기는 언제 꺼내면 좋을까요?':
-        people?'둘이 합의한 조건을 언제 거래처에 전할까요?':
-        focus==='card-contract'?'견적을 보내는 날과 서명하는 날, 어떻게 나눌까요?':
+      option:'가까운 날짜', action:'기본 달력 무료로 보기',
+      question:concern==='relief'?'입금 약속을 언제 확인하면 좋을까요?':
+        concern==='trust'||people?'둘이 합의한 조건을 언제 거래처에 전할까요?':
+        concern==='income'||focus==='card-money'?'잔금 이야기는 언제 꺼내면 좋을까요?':
+        concern==='contracts'||focus==='card-contract'?'견적을 보내는 날과 서명하는 날, 어떻게 나눌까요?':
+        concern==='start'?'첫 제안은 언제 건네면 좋을까요?':
         '다음 견적은 언제 보내면 좋을까요?',
-      difference:source==='daepyo'||source==='strategy'||source==='annual'?
-        '월별 흐름에서 하루 단위로 좁혀 볼게요.':'대표님 사주로 가까운 일주일을 먼저 짚어 볼게요.',
+      difference:'오늘부터 7일간의 업무 요약과 30일 기본 달력을 무료로 봅니다. 정해진 마감과 입금일을 우선하세요.',
       extra:'30일 안에 견적·서명·수금에 쓸 날짜를 하나씩 고르고, 대체일과 거래처에 건넬 말까지 짚어요.',
     };
     case 'duo':return {
       option:'동업자와의 궁합',action:'두 사람의 기본 궁합 무료로 보기',
-      question:'일은 반반 했는데, 돈은 한 사람이 먼저 냈다면요?',
-      difference:source==='gunghap'?'기본 궁합과 겹치는 부분이 있어요. 두 분의 정산과 결정권을 따로 살펴봅니다.':
-        '동업 상대의 생일을 더해 두 분이 다르게 판단할 대목을 짚어 봐요.',
-      extra:'외주비를 먼저 뺄지 보수를 먼저 줄지, 실제 금액을 넣은 사례와 두 사람의 3년 흐름을 비교해요.',
+      question:concern==='trust'?'한 사람이 결정을 내린 뒤, 다른 쪽은 무슨 말부터 듣고 싶을까요?':
+        '일은 반반 했는데, 돈은 한 사람이 먼저 냈다면요?',
+      difference:source==='gunghap'?'기본 궁합과 겹치는 부분이 있어요. 두 분이 다르게 판단할 일을 한 가지 먼저 살펴봐요.':
+        '상대의 생일을 더해 두 사람이 다르게 판단할 일을 살펴봐요. 사주로 상대의 신뢰성을 단정할 수는 없어요.',
+      extra:'외주비와 보수를 나누는 금액 예시, 중요한 결정을 함께 내리는 방법과 두 사람의 3년 흐름을 읽어요.',
     };
     case 'annual':return {
-      option:'한 해 계획', action:'한 해의 기본 흐름 무료로 보기',
-      question:'사람을 더 쓰기 전에 어느 달 지출부터 살필까요?',
-      difference:source==='daepyo'?'열두 달의 큰 흐름은 이미 사업 수첩에 있어요. 월별 계획까지 세울 때만 이어 보세요.':'이번 절기월부터 12개월을 살펴봐요.',
-      extra:'사업·금전·계약·동업별 월간 질문 48개와 석 달마다 계획을 조정할 기준을 담았어요.',
+      option:'한 해 계획', action:'이번 절기월의 흐름 무료로 보기',
+      question:concern==='contracts'?'신규 제안과 재계약, 어느 달에 무엇부터 준비할까요?':
+        '사람을 더 쓰기 전에 어느 달 지출부터 살필까요?',
+      difference:owner?'열두 달의 큰 흐름은 방금 읽은 사업 수첩에 있어요. 월별 계획까지 필요하면 첫 달을 읽어 보세요.':
+        '이번 절기월의 기운과 먼저 점검할 일을 읽어 보세요.',
+      extra:'이번 절기월부터 12개월 동안 사업·금전·계약·동업별 질문 48개와 석 달마다 계획을 조정할 기준을 담았어요.',
+    };
+    case 'newyear':return {
+      option:'2027년 신년운',action:'2027년 1·2월 무료로 보기',
+      question:concern==='start'?'2027년에 첫 손님을 맞는다면 어디에 힘을 실을까요?':
+        concern==='expand'?'2027년에는 새 거래처를 늘릴까요, 단골을 더 챙길까요?':
+        '2026년과 2027년, 내게 들어오는 일은 어떻게 달라질까요?',
+      difference:'사주에서 한 해가 바뀌는 입춘을 사이에 두고 2027년 1월과 2월을 비교해요.',
+      extra:'정미년과 내 사주의 관계를 짚고 3월부터 12월까지 신규 거래와 재계약, 서명과 수금 시기를 살펴봐요.',
+    };
+    case 'decade':return {
+      option:'앞으로 10년',action:'올해의 재물운 무료로 보기',
+      question:concern==='continue'?'지금 하는 일로 오래 벌려면, 언제 힘을 덜어야 할까요?':
+        concern==='expand'?'규모를 키우는 해와 돈을 모으는 해가 다를까요?':
+        '돈이 많이 들어오는 해와 손에 남는 해는 어떻게 다를까요?',
+      difference:(owner?'대운의 전환점과 가까운 3년은 방금 읽은 책에도 있어요. ':
+        source==='daeun'?'회사의 설립일에서 대표님 개인의 사주로 옮겨 갈게요. ':'')+
+        '내 사주가 재물을 만나는 방식과 입춘 기준 올해의 흐름부터 살펴봐요.',
+      extra:'내년부터 아홉 해를 더해 10년을 한 해씩 읽고, 대운이 바뀌는 달 전후에 무엇을 달리할지 짚어요.',
     };
     case 'daepyo':return {
       option:'내 사업과 돈',action:'대표 사주 기본 풀이 무료로 보기',
-      question:people?'동업할 때 내가 끝까지 맡아야 할 일은 뭘까요?':nextFocus(source)==='card-money'?'왜 매출이 늘어도 손에 남는 돈은 비슷할까요?':'내가 잘하는 일 중 무엇을 사업으로 키울까요?',
+      question:people?'동업할 때 내가 끝까지 맡아야 할 일은 뭘까요?':nextFocus(source)==='card-money'?'일한 만큼 내 손에 돈이 남으려면 무엇부터 살필까요?':'내가 잘하는 일 중 무엇을 사업으로 키울까요?',
       difference:people?'이번에는 대표 한 분의 사주에서 출발해요.':'타고난 기질에서 사업의 강점과 돈이 새기 쉬운 곳을 살펴봐요.',
-      extra:'사업·금전·계약·동업운과 재물이 움직이는 시기, 닮은 사업가의 사례를 여덟 장에 담았어요.',
+      extra:'사업·금전·계약·동업운과 닮은 사업가를 한 권으로 읽어요. 일곱 가지 고민 중 어느 것을 골라도 나머지 여섯 답이 함께 열려요.',
     };
   }
 }

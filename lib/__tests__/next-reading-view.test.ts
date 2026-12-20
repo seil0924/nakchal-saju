@@ -1,0 +1,78 @@
+import React, {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import type {OwnerConcern} from '../owner-concern';
+import type {CatKey} from '../report-categories';
+import type {VaultItem} from '../vault';
+import {useReports} from '@/app/_components/ReadingHistory';
+import NextReading from '@/app/_components/NextReading';
+
+vi.mock('@/app/_components/ReadingHistory',()=>({useReports:vi.fn()}));
+
+function view(concern:OwnerConcern,needsGender=false) {
+  return renderToStaticMarkup(createElement(NextReading,{
+    source:'daepyo',id:'private-report-id',token:'private-token',concern,
+    tip:{decade:{label:'무신 일주',body:'내게 재물이 오는 경로',needsGender}},
+  }));
+}
+const paid=(cat:CatKey):VaultItem=>({id:'paid',cat,unlocked:true,when:1,label:'기존 구매'});
+
+beforeEach(()=>{
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-20T12:00:00Z'));
+  vi.stubGlobal('React',React);
+  vi.mocked(useReports).mockReturnValue([]);
+});
+afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();});
+
+describe('구매한 본문 뒤 다음 풀이의 첫 화면',()=>{
+  it.each([
+    ['contracts','기본 달력','990원'],
+    ['expand','2027년 1·2월','9,900원'],
+    ['trust','두 사람의 기본 궁합','3,900원'],
+    ['continue','올해의 재물운','5,900원'],
+  ] as const)('%s에서 기본 풀이와 선택 구매 영역을 분리한다',(concern,free,price)=>{
+    const markup=view(concern);
+    expect(markup).toContain(free+' 무료로 보기');
+    expect(markup).toContain('결제되는 금액은 0원');
+    expect(markup.indexOf('after-extra')).toBeGreaterThan(markup.indexOf('after-go'));
+    expect(markup).toContain('선택 구매 · 상세 풀이 '+price+' 1회');
+    expect(markup).not.toMatch(/private-report-id|private-token|결제창 열기|바로 결제|paygo/);
+  });
+  it('이미 알고 있는 성별은 다시 묻지 않고 저장한 성별이 없을 때만 동의를 받는다',()=>{
+    expect(view('continue')).not.toContain('next-gender');
+    const markup=view('continue',true);
+    expect(markup).toContain('next-gender-M');
+    expect(markup).toContain('next-gender-F');
+    expect(markup).toContain('새 대운 풀이에 저장');
+    expect(markup).not.toMatch(/checked|next-partner/);
+    expect(view('trust',true)).not.toMatch(/next-gender|checked/);
+    expect(view('trust',true)).toContain('동업자의 동의');
+  });
+  it('어려움을 호소하면 처음부터 추가 결제와 가격을 보이지 않는다',()=>{
+    const markup=view('relief');
+    expect(markup).toContain('받을 돈 한 건');
+    expect(markup).toContain('일주일 무료 풀이');
+    expect(markup).not.toMatch(/after-extra|선택 구매|[0-9]원|결제/);
+  });
+  it('보관함이 로드되기 전에 후속 구매를 먼저 권하지 않는다',()=>{
+    vi.mocked(useReports).mockReturnValue(undefined);
+    expect(view('contracts')).toBe('');
+  });
+  it('브라우저가 보관함을 저장하지 못해도 직전에 결제한 책을 다시 팔지 않는다',()=>{
+    const render=(continuedFrom:CatKey)=>renderToStaticMarkup(createElement(NextReading,{
+      source:'calendar',id:'id',continuedFrom,
+    }));
+    expect(render('daepyo')).not.toMatch(/대표 사주|내 사업과 돈/);
+    expect(render('strategy')).toBe('');
+    expect(render('newyear')).not.toContain('한 해 계획');
+  });
+  it('겹치는 기간과 구입한 상품을 제외하고 모두 샀으면 새 결제 안내도 없다',()=>{
+    vi.mocked(useReports).mockReturnValue([paid('strategy'),paid('calendar')]);
+    expect(view('trust')).toBe('');
+    expect(view('expand')).not.toContain('2027년 신년');
+    expect(view('expand')).toContain('10년 재물운');
+    vi.mocked(useReports).mockReturnValue([paid('strategy'),paid('calendar'),paid('decade')]);
+    expect(view('expand')).toBe('');
+  });
+});

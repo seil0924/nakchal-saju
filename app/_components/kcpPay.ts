@@ -1,4 +1,5 @@
 'use client';
+import { PaymentWindowError } from '@/lib/payment-status';
 // KCP 표준결제 클라이언트 — PC(팝업+콜백) / 모바일(거래등록+리다이렉트)
 const SITE_CD = process.env.NEXT_PUBLIC_KCP_SITE_CD || '';
 const TEST = process.env.NEXT_PUBLIC_KCP_TEST !== '0';
@@ -6,26 +7,45 @@ export const KCP_CLIENT_ENABLED = !!SITE_CD;
 const PC_JS = TEST ? 'https://testspay.kcp.co.kr/plugin/kcp_spay_hub.js' : 'https://spay.kcp.co.kr/plugin/kcp_spay_hub.js';
 const isMobile = () => typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
+const PREPARE_MS = 20_000;
+const scriptReady = () => typeof (window as any).KCP_Pay_Execute_Web === 'function';
 let scriptPromise: Promise<void> | null = null;
-function loadScript(src: string): Promise<void> {
-  return new Promise((res, rej) => {
-    if (document.querySelector(`script[src="${src}"]`)) return res();
-    const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => rej(new Error('script')); document.head.appendChild(s);
-  });
+function loadScript(): Promise<void> {
+  if (scriptReady()) return Promise.resolve();
+  if (scriptPromise) return scriptPromise;
+  scriptPromise = new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script');
+    const timer = setTimeout(() => finish('timeout'), PREPARE_MS);
+    function finish(error?: 'script' | 'timeout') {
+      clearTimeout(timer);
+      script.onload = script.onerror = null;
+      if (!error) return resolve();
+      script.remove();
+      reject(new PaymentWindowError(error));
+    }
+    script.onload = () => finish(scriptReady() ? undefined : 'script');
+    script.onerror = () => finish('script');
+    try {
+      script.src = PC_JS;
+      document.head.appendChild(script);
+    } catch { finish('script'); }
+  }).finally(() => { scriptPromise = null; });
+  return scriptPromise;
 }
 // ★페이지 로드 시 미리 호출 → 결제창 클릭 때 스크립트 대기(await) 없이 즉시 팝업 오픈(팝업 차단 방지)
 export function preloadKcp(): void {
   if (!KCP_CLIENT_ENABLED || typeof window === 'undefined' || isMobile()) return;
-  if (!scriptPromise) scriptPromise = loadScript(PC_JS).catch(() => { scriptPromise = null; });
+  // 미리 읽기 실패는 표시하지 않는다. 같은 요청을 기다리는 주문에는 오류가 그대로 전달된다.
+  void loadScript().catch(() => {});
 }
 
 type Auth = { enc_data: string; enc_info: string; tran_cd: string };
 
 async function payPC(p: { paymentId: string; amount: number; goodName: string }): Promise<Auth | null> {
   // 사전 로드돼 있으면 resolved 프라미스(마이크로태스크) → 사용자 클릭 활성 유지된 채 팝업 오픈
-  if (scriptPromise) { await scriptPromise; } else { await loadScript(PC_JS); }
+  await loadScript();
+  if (!scriptReady()) throw new PaymentWindowError('script');
   return new Promise((resolve) => {
-    if (typeof (window as any).KCP_Pay_Execute_Web !== 'function') { resolve(null); return; } // 스크립트 미준비 → 무한대기 방지
     const form = document.createElement('form'); form.setAttribute('name', 'order_info'); form.method = 'post'; form.style.display = 'none';
     const add = (n: string, v: string) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; form.appendChild(i); };
     add('site_cd', SITE_CD); add('site_name', '낙찰사주'); add('pay_method', '100000000000'); add('currency', 'WON'); // 카드만. 승인은 PACA(카드)로 고정이라 계좌이체를 열어 두면 고른 손님이 승인 실패를 본다
@@ -77,9 +97,39 @@ async function payPC(p: { paymentId: string; amount: number; goodName: string })
   });
 }
 
+type Registration = { PayUrl: string; approvalKey: string; siteCd?: string };
+async function registerMobile(paymentId: string, goodName: string): Promise<Registration | null> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout>;
+  const deadline = new Promise<never>((_,reject) => {
+    timer = setTimeout(() => {
+      reject(new PaymentWindowError('timeout'));
+      controller.abort();
+    }, PREPARE_MS);
+  });
+  async function register() {
+    const response = await fetch('/api/payment/kcp/register', {
+      method: 'POST', cache: 'no-store', signal: controller.signal,
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paymentId, goodName }),
+    });
+    if (response.status === 409) return null;
+    const data = await response.json();
+    if (data?.error === 'order_closed') return null;
+    if (data?.error === 'register_timeout') throw new PaymentWindowError('timeout');
+    if (!response.ok || typeof data?.PayUrl !== 'string' || !data.PayUrl || typeof data?.approvalKey !== 'string' || !data.approvalKey) {
+      throw new PaymentWindowError('register');
+    }
+    return data as Registration;
+  }
+  // 시간이 지나 도착한 등록 응답으로 결제창이 열리지 않게 폼 제출은 아래에서만 한다.
+  try { return await Promise.race([register(), deadline]); }
+  catch (error) { throw error instanceof PaymentWindowError ? error : new PaymentWindowError('register'); }
+  finally { clearTimeout(timer); }
+}
+
 async function payMobile(p: { paymentId: string; amount: number; goodName: string }) {
-  const reg = await fetch('/api/payment/kcp/register', { method: 'POST', body: JSON.stringify({ paymentId: p.paymentId, goodName: p.goodName }) }).then(r => r.json());
-  if (!reg?.PayUrl || !reg?.approvalKey) throw new Error('register_failed');
+  const reg = await registerMobile(p.paymentId, p.goodName);
+  if (!reg) throw new Error('order_closed');
   const form = document.createElement('form'); form.setAttribute('name', 'order_info'); form.method = 'post';
   form.action = reg.PayUrl.substring(0, reg.PayUrl.lastIndexOf('/')) + '/jsp/encodingFilter/encodingFilter.jsp';
   const add = (n: string, v: string) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; form.appendChild(i); };
