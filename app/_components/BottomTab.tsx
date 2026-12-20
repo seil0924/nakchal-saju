@@ -28,7 +28,7 @@ export default function BottomTab() {
         const on = it.match(path);
         return (
           <Link key={it.href} href={it.href} aria-label={it.prefix ? it.prefix + it.label : undefined} onClick={event=>{
-            if(it.href!==CARD_START.href || path!=='/' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if(it.href!==CARD_START.href || (path!=='/'&&!path.startsWith('/landing/')) || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             const choices=document.querySelector<HTMLElement>('#card .concern-choices, #card .concern-change');
             if(choices){
               event.preventDefault();

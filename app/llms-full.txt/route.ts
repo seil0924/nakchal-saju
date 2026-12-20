@@ -6,9 +6,12 @@ import { GLOSSARY } from '@/lib/glossary';
 import { getAllColumns } from '@/lib/column';
 import { TAEKIL } from '@/lib/taekil';
 import { TAEKIL_YEARS } from '@/lib/taekil-year';
+import { ILGAN } from '@/lib/ilgan';
+import { newYear2027 } from '@/lib/new-year-2027';
+import { yearRead } from '@/lib/fortune';
 import { TYPES } from '@/lib/sajang';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
 const BASE = 'https://nakchalsaju.com';
 
@@ -16,9 +19,17 @@ export function GET() {
   const parts: string[] = [];
   parts.push('# 낙찰사주 (nakchal-saju): 콘텐츠 요약·FAQ와 원문 링크');
   parts.push('');
-  parts.push('> 공공입찰·조달·경매·수주 사업 대표와 법인을 위한 사주명리(만세력) 기반 의사결정 참고 서비스. 낙찰 결과를 예측·보장하지 않으며 투찰금액 산정 근거가 아님. 아래는 공개 콘텐츠의 요약과 FAQ이다. 칼럼 전체 본문은 각 항목의 원문 링크에서 확인한다.');
+  parts.push('> 사장님과 예비 창업자를 위한 사주명리 기반 신년운세·사업운·금전운·계약운·동업운과 공공입찰 이야기. 낙찰 결과를 예측·보장하지 않으며 투찰금액 산정 근거가 아님. 아래는 공개 콘텐츠의 요약과 FAQ이다. 칼럼 전체 본문은 각 항목의 원문 링크에서 확인한다.');
   parts.push('');
 
+  parts.push('## 2027년 신년운세와 일간별 사업운');
+  parts.push('2027년 2월 4일 입춘부터 정미년입니다. 태어난 날의 천간인 일간과 정화·미토의 본기 기토를 비교한 전통 해석입니다. 일간별 1~12월의 기본 운세는 무료입니다.');
+  for(const {idx,slug} of ILGAN){
+    const row=newYear2027[idx], annual=yearRead(idx,2027);
+    parts.push(`### ${slug} 일간의 2027년 운세 (${annual.stemStar}·${annual.branchStar})`);
+    parts.push(row.work+' '+row.money+' '+row.contract);
+    parts.push(`${BASE}/fortune/2027#${slug}`,'');
+  }
   parts.push('## 자주 묻는 질문 (FAQ)');
   for (const x of FAQ_MAIN) { parts.push(`### ${x.q}`); parts.push(x.a); parts.push(''); }
 
@@ -75,9 +86,9 @@ export function GET() {
   parts.push('## 사주 칼럼 (연재)');
   for (const c of getAllColumns()) {
     parts.push(`### ${c.title}`);
+    parts.push(`발행 ${c.publishedAt}${c.updated ? ' · 수정 ' + c.updated : ''} · 원문 ${BASE}/column/${c.slug}`);
     parts.push(c.description);
     for (const f of c.faq ?? []) parts.push(`- Q. ${f.q} → ${f.a}`);
-    parts.push(`(${BASE}/column/${c.slug})`);
     parts.push('');
   }
 
@@ -85,6 +96,6 @@ export function GET() {
   parts.push('사주명리 이론에 기반한 참고·오락용 정보. 미래를 예측하거나 특정 결과(낙찰 등)를 보장하지 않으며, 실제 투찰금액 산정 근거로 사용할 수 없음.');
 
   return new Response(parts.join('\n'), {
-    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate' },
   });
 }

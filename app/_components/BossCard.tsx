@@ -19,7 +19,8 @@ import { GAN_KO, ZHI_KO } from '@/lib/siksin';
 import { kstYmd } from '@/lib/kst';
 import { sset } from '@/lib/scope';
 import InviteShare from './InviteShare';
-import MoonSky from './MoonSky';
+import TigerStory from './TigerStory';
+import {storyFor} from '@/lib/tiger-stories';
 import { gaEvent } from '@/lib/ga';
 import { CAT_INFO } from '@/lib/report-categories';
 import { passBirth } from '@/lib/birth-pass';
@@ -140,7 +141,7 @@ function Pillars({ values }: { values: string[] }) {
   })}</dl>;
 }
 
-export default function BossCard({ total, place = 'home', head, passages }: { total: number; passages?:DemoPassages; place?: string; head?: { eye: string; title: string; sub: string } }) {
+export default function BossCard({ total, place = 'home', head, passages,landing }: { landing?:OwnerConcern; total: number; passages?:DemoPassages; place?: string; head?: { eye: string; title: string; sub: string } }) {
   const mode = useOwnerStage();
   const [resultStage,setResultStage] = useState<OwnerStage>();
   const embed = !!head;
@@ -151,7 +152,11 @@ export default function BossCard({ total, place = 'home', head, passages }: { to
   const birthId = useId();
   const [who, setWho] = useState<Who>('me');
   const [res, setRes] = useState<Card | null>(null);
-  const [picked,setPicked]=useState<OwnerConcern>('contracts');
+  const [storyKey,setStoryKey]=useState(0);
+  const [storyTopic,setStoryTopic]=useState<OwnerConcern>(landing??'contracts');
+  const [picked,setPicked]=useState<OwnerConcern>(landing??'contracts');
+  const [entryOpen,setEntryOpen]=useState(false);
+  const story=landing&&storyFor(landing);
   const topic=subjects.findIndex(s=>s.focus===topicFocus(concernOf(picked)!.topic));
   const reading=res?.concerns?.[picked];
   const [sample, setSample] = useState(false);
@@ -225,7 +230,7 @@ export default function BossCard({ total, place = 'home', head, passages }: { to
       if (window.location.hash !== '#home') return;
       setManual(false); setEditing(null); entry.current?.close();
       ++request.current;
-      setRes(null); setSample(false); setExpanded(false);
+      setStoryKey(k=>k+1); setRes(null); setSample(false); setExpanded(false);
       setBusy(false); setErr(''); setExampleError(''); setPicked('contracts');
       mode.select(); setMoreBirth(false); setWho('me'); setPickDate(false); setF({ birth: '', cal: 'solar', leap: false });
       window.history.replaceState(window.history.state, '', '/');
@@ -250,7 +255,7 @@ export default function BossCard({ total, place = 'home', head, passages }: { to
   ][topic]);
   function openForm() {
     ++request.current;
-    setBusy(false); setErr(''); setExampleError(''); entry.current?.showModal();
+    setBusy(false); setErr(''); setExampleError(''); entry.current?.showModal(); setEntryOpen(true);
   }
   function editResult(clear: boolean) {
     setMoreBirth(!clear && !!(f.time || f.gender));
@@ -399,33 +404,44 @@ export default function BossCard({ total, place = 'home', head, passages }: { to
   );
   return (
     <div className={embed ? 'bc embed' : 'bc'} id={embed ? undefined : 'card'}>
-      {!embed && <dialog className="tiger-entry" aria-labelledby={birthId + '-title'} ref={entry} onCancel={cancelEntry}>
+      {!embed && <dialog className="tiger-entry" aria-labelledby={birthId + '-title'} ref={entry} onClose={()=>setEntryOpen(false)} onCancel={cancelEntry}>
         {(!res || editing) && form}
       </dialog>}
       {!res && (embed ? form : <div className="tiger-start">
-        <div className="tiger-greeting">
-          <MoonSky/>
-          <p>사장님, <br/><span>뭐가 마음에 걸리세요?</span></p>
-          <img className="tiger-poster" src="/tiger/smile.webp" alt="복호랑이와 까치" width="1536" height="1024" fetchPriority="high" />
-        </div>
+        <TigerStory key={storyKey} onStory={setStoryTopic} landing={landing} blocked={entryOpen||busy} onChoose={id=>{setPicked(id);openForm();}}/>
+        {story&&landing?<div className="tiger-controls concern-choices ts-offer">
+          <h2>{concernQuestion(landing)}</h2>
+          <p>{story.detail}</p>
+          <button type="button" data-concern={landing} className="tiger-go" onClick={()=>{setPicked(landing);openForm();}}>내 사주 무료로 보기 <span aria-hidden="true">→</span></button>
+          <small>기본 풀이 무료 · 가입이나 카드 등록 없이</small>
+          <button type="button" className="tiger-link" disabled={busy} onClick={()=>{setPicked(landing);void run(demoOwner,true);}}>
+            {busy?<TigerBusy>예시를 불러오는 중</TigerBusy>:'생년월일 없이 예시 읽기'}
+          </button>
+          {exampleError&&<p role="alert" className="bc-err">{exampleError}</p>}
+        </div>:
         <div className="tiger-controls concern-choices">
+          <Link className="h6-year-front" href="/fortune/2027">
+            <img src="/tiger/red-sheep.svg" alt="" width="78" height="63"/>
+            <span><small>정미년 · 붉은 양의 해</small><b>2027년 신년운세</b></span>
+            <strong>무료 <span aria-hidden="true">→</span></strong>
+          </Link>
           <div className="concern-head">
             <h2>고민별 무료 풀이</h2>
-            <button type="button" className="tiger-link" disabled={busy} onClick={() => void run(demoOwner, true)}>
+            <button type="button" className="tiger-link" disabled={busy} onClick={() => {setPicked(storyTopic);void run(demoOwner,true);}}>
               {busy ? <TigerBusy>예시를 불러오는 중</TigerBusy> : '생년월일 없이 예시 보기'}
             </button>
           </div>
           <div className="concern-list" role="group" aria-label="고민을 골라 내 사주 무료로 보기">
             {ownerConcerns.map(({id,label},i)=><button key={id} type="button" data-concern={id}
               id={i===0?birthId+'-start':undefined}
-              className={i===0?'concern-item tiger-go':'concern-item'}
+              className={id===storyTopic?'concern-item tiger-go':'concern-item'}
               onClick={()=>{setPicked(id); openForm();}}>
               {label}<span aria-hidden="true">→</span>
             </button>)}
           </div>
           <p className="easy-nojoin">가입 없이 일곱 가지 기본 풀이 모두 무료</p>
           {exampleError && <p role="alert" className="bc-err">{exampleError}</p>}
-        </div>
+        </div>}
         <Link className="tiger-ceo" href="/ceo" onClick={() => gaEvent('founder_test_start', { place: 'home' })}>
           <TigerScene mood="match"/><span><small>국내외 사업가 {total}명 · 무료 테스트</small><b>내 사주는 누구와 닮았을까?</b></span><strong>→</strong>
         </Link>

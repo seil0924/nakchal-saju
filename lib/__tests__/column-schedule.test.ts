@@ -3,9 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 
-// 칼럼 예약 발행(2026-10-21 ~ 2026-12-31, 매일 오전 9시).
-// 예약 글은 배포 때 날짜를 지난 것만 열린다(lib/column.ts isPublishedKST). 형식이 틀리면
-// 날짜를 못 읽어 바로 공개되거나, YAML 이 깨져 빌드가 멈춘다. 여기서 미리 잡는다.
 const DIR = path.resolve(__dirname, '../../content/column');
 const files = fs.readdirSync(DIR).filter(f => f.endsWith('.md'));
 const posts = files.map(f => ({ f, ...matter(fs.readFileSync(path.join(DIR, f), 'utf8')) }));
@@ -31,11 +28,17 @@ describe('칼럼 frontmatter', () => {
 
 describe('예약 칼럼', () => {
   const sched = posts.filter(p => String(p.data.date) >= '2026-10-21');
-  it('하루에 한 편, 오전 9시', () => {
-    const days = sched.map(p => String(p.data.date).slice(0, 10));
-    const dup = days.filter((d, i) => days.indexOf(d) !== i);
-    expect(dup, '같은 날 두 편').toEqual([]);
-    for (const p of sched) expect(String(p.data.date), p.f).toMatch(/ 09:00$/);
+  it('오전 9시와 오후 6시에 한 편씩, 같은 시각에 겹치거나 비는 글이 없다', () => {
+    const slots = sched.map(p => String(p.data.date)).sort();
+    expect(new Set(slots).size).toBe(slots.length);
+    const expected: string[] = [];
+    for (let t = Date.parse('2026-10-21T00:00:00Z'); t <= Date.parse('2027-01-25T00:00:00Z'); t += 86400000) {
+      const date = new Date(t).toISOString().slice(0, 10);
+      expected.push(date + ' 09:00');
+      if (date >= '2026-12-21' && date < '2027-01-25') expected.push(date + ' 18:00');
+    }
+    expect(slots.filter(t => t <= '2027-01-25 09:00')).toEqual(expected);
+    for (const p of sched) expect(String(p.data.date), p.f).toMatch(/ (09|18):00$/);
   });
   it('본문에 줄표(—)가 없다', () => {
     for (const p of sched) expect((p.content.match(/—/g) || []).length, p.f).toBe(0);

@@ -1,6 +1,6 @@
 import { describe,expect,it } from 'vitest';
 import { basicReading } from '../free-reading';
-import { months2027,newYear2027 } from '../new-year-2027';
+import { annualFocus,months2027,newYear2027,yearScenes } from '../new-year-2027';
 import { manseView } from '../manse-view';
 import { yearRead } from '../fortune';
 import { ILGAN } from '../ilgan';
@@ -41,5 +41,22 @@ describe('기본 풀이에서 읽을 수 있는 내용',()=>{
       for (const v of m)expect(v.action.length).toBeGreaterThan(12);
     }
     expect(yearRead(4,2027)).toMatchObject({stemStar:'정인',branchStar:'겁재'});
+  });
+});
+
+describe('2027년 주제별 절기',()=>{
+  it('입춘 이후 월간 십성으로 각 주제를 고르고 겹치는 달도 남긴다',()=>{
+    expect(new Set(yearScenes.map(row=>row[0])).size).toBe(10);
+    for(const {idx} of ILGAN){
+      const months=months2027(idx);
+      const rows=annualFocus(months);
+      expect(rows.map(r=>r.star)).toEqual(['식신','정재','정관']);
+      for(const r of rows){
+        expect(r.all.length).toBeGreaterThan(0);
+        expect(r.all.map(m=>m.from)).toEqual(yearRead(idx,2027).months.slice(0,11).filter(m=>m.star===r.star).map(m=>m.from));
+        for(const m of r.all)expect(months[m.month-1].star).toBe(r.star);
+      }
+    }
+    expect(annualFocus(months2027(4)).map(r=>r.all[0].month)).toEqual([10,3,5]);
   });
 });

@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 const FAQ = [
   ['회사에도 사주가 있나요?', '법인은 등기상 설립일을 기준으로 사주를 세웁니다. 사람과 똑같이 오행 균형과 10년 단위 대운이 생겨서, "예전엔 술술 됐는데 요즘 유독 더디다" 같은 흐름이 회사에도 나타납니다.'],
   ['설립 시각은 몰라도 되나요?', '괜찮습니다. 등기 시각을 아는 회사가 거의 없어 시주를 뺀 삼주(여섯 글자)로 봅니다. 회사의 결과 구간을 읽는 데는 충분합니다.'],
-  ['개인사업자도 되나요?', '사업자등록일을 넣으시면 됩니다. 법인 설립일과 같은 방식으로 봅니다.'],
+  ['개인사업자도 되나요?', '사업자등록증에 적힌 개업연월일을 넣으세요. 법인 설립일과 같은 방식으로 봅니다.'],
   ['확장·수확·수성 구간은 뭐가 다른가요?', '확장은 밖에서 밀어주는 때라 사람과 자금을 태워 벌일 때이고, 수확은 새로 벌이기보다 이미 벌여 둔 것을 거두고 굳힐 때이며, 수성은 내실·부채정리·핵심 집중의 때입니다. 계절을 거스르면 탈이 납니다. 겨울의 무리한 확장과 봄의 과한 몸사림 둘 다 손해입니다.'],
 ];
 
@@ -75,20 +75,20 @@ export default function Hoesa({ searchParams }: { searchParams: { d?: string; n?
 
       <div className="wrap">
         <div className="card">
-          <div className="st"><span className="b" />법인 설립일 · 사업자등록일</div>
+          <div className="st"><span className="b" />법인 설립등기일 · 개인사업자 개업일</div>
           <form className="hsform" method="get" action="/hoesa">
             <div>
               <label htmlFor="n">회사명 <span style={{ fontWeight: 'var(--krds-font-weight-regular)', color: 'var(--krds-color-light-gray-60)' }}>(선택)</span></label>
               <input id="n" name="n" type="text" maxLength={30} defaultValue={name} placeholder="○○건설" autoComplete="organization" />
             </div>
             <div>
-              <label htmlFor="d">설립일 (양력)</label>
+              <label htmlFor="d">설립일 또는 개업일 (양력)</label>
               <input id="d" name="d" type="date" required defaultValue={raw} min="1900-01-01" max="2100-12-31" />
             </div>
             <button className="hsgo" type="submit">회사 사주 보기 →</button>
           </form>
           {bad && <p className="note" style={{ color: 'var(--krds-color-light-primary-60)', fontWeight: 'var(--krds-font-weight-bold)' }}>날짜를 다시 확인해 주세요. 실제로 있는 날이어야 합니다.</p>}
-          <p className="note">사람에게 생년월일이 있듯, 회사에는 설립일이 있습니다. 그날의 여섯 글자가 회사의 타고난 결과 10년 흐름을 정합니다.</p>
+          <p className="note">법인은 등기부상 설립일, 개인사업자는 사업자등록증의 개업연월일을 기준으로 봅니다.</p>
         </div>
 
         {ch && <Result ch={ch} label={label} curYear={curYear} raw={raw} name={name} />}

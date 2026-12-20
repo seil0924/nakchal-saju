@@ -8,7 +8,7 @@ import { GLOSSARY } from '@/lib/glossary';
 import { BRAND } from '@/lib/brand';
 
 // 공개된 공유 데이터에서 생성한다. 예약 글·초안은 포함하지 않는다.
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 export function GET() {
   return new Response(`# 낙찰사주 (nakchal-saju)
 
@@ -20,6 +20,11 @@ export function GET() {
 - 서비스 소개·운영 정보: ${BRAND.url}/about
 - 공식 네이버 블로그: ${BRAND.blog}
 - 홈페이지에서는 무료 결과 확인과 리포트 구매·다시 보기를 제공하며, 블로그에서는 이용 안내와 칼럼을 발행한다.
+
+## 2027년 신년운세
+- 2027년 정미년 무료 신년운세와 열두 달 일간별 운세: ${BRAND.url}/fortune/2027
+- 병오년에서 정미년으로 바뀌는 열 가지 일간의 사업 이야기: ${BRAND.url}/column/2027-jeongminyeon-saeopun
+- 원국을 더한 2027년 개인 신년 사업운 보고서의 범위와 요금: ${BRAND.url}/product/newyear
 
 ## 무엇을 제공하나
 - 무료 사주 풀이에서 사업운·금전운·계약운·동업운, 오행 분포와 연도별 주제를 확인합니다. 성별을 선택하면 개인 대운도 볼 수 있습니다.
@@ -58,6 +63,8 @@ export function GET() {
 
 ## 콘텐츠
 - 사주 칼럼 ${getAllColumns().length}편: https://nakchalsaju.com/column
+- 칼럼별 발행일·출처·주요 질문과 답변: https://nakchalsaju.com/llms-full.txt
+- 최근 칼럼 원문 RSS: https://nakchalsaju.com/rss.xml
 - 입찰 대표 고민 ${PAINS.length}가지: https://nakchalsaju.com/why
 - 입찰 사주 가이드 ${GUIDES.length}편: https://nakchalsaju.com/guide/%EC%9E%85%EC%B0%B0-%EC%82%AC%EC%A3%BC
 - 명리 개념 ${CONCEPTS.length}개: https://nakchalsaju.com/saju/%EA%B0%91%EB%AA%A9-%EC%9D%BC%EA%B0%84
@@ -73,5 +80,5 @@ export function GET() {
 
 ## 고지
 사주명리 이론에 기반한 참고 정보입니다. 미래를 예측하거나 낙찰 같은 특정 결과를 보장하지 않으며, 실제 투찰금액 산정의 근거로 사용할 수 없습니다. 최종 판단은 대표님이 합니다.
-`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate' } });
 }

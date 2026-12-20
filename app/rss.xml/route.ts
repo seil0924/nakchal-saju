@@ -5,7 +5,7 @@
 // 본문이 크면 제출이 제한될 수 있어 최근 30편만 싣는다.
 import { getAllColumns, getColumn } from '@/lib/column';
 
-export const revalidate = 3600;   // 예약 글이 한 시간 안에 실리게
+export const dynamic = 'force-dynamic';
 
 const BASE = 'https://nakchalsaju.com';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -13,8 +13,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const absolutize = (html: string) => html.replace(/(src|href)="\/(?!\/)/g, `$1="${BASE}/`);
 // CDATA 안에서 ']]>' 가 나오면 끊긴다.
 const cdata = (s: string) => `<![CDATA[${s.replace(/\]\]>/g, ']]]]><![CDATA[>')}]]>`;
-// 'YYYY-MM-DD' 는 한국 날짜다. 그날 오전 9시(KST)로 찍는다.
-const rfc822 = (ymd: string) => new Date(`${ymd}T09:00:00+09:00`).toUTCString();
+const rfc822 = (iso: string) => new Date(iso).toUTCString();
 
 // 대표 이미지 + 본문 + 원문 링크. 본문을 못 읽으면 요약 링크만.
 function body(slug: string, cover?: string): string {
@@ -35,7 +34,7 @@ export async function GET() {
       <guid isPermaLink="true">${BASE}/column/${encodeURIComponent(c.slug)}</guid>
       <description>${esc(c.description || '')}</description>
       <content:encoded>${cdata(body(c.slug, c.cover))}</content:encoded>
-      <pubDate>${rfc822(c.date)}</pubDate>
+      <pubDate>${rfc822(c.publishedAt)}</pubDate>
 ${(c.tags || []).map(t => `      <category>${esc(t)}</category>`).join('\n')}
     </item>`).join('\n');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -52,9 +51,9 @@ ${(c.tags || []).map(t => `      <category>${esc(t)}</category>`).join('\n')}
     </image>
     <language>ko</language>
     <atom:link href="${BASE}/rss.xml" rel="self" type="application/rss+xml" />
-${cols[0] ? `    <lastBuildDate>${rfc822(cols[0].date)}</lastBuildDate>\n` : ''}${items}
+${cols[0] ? `    <lastBuildDate>${rfc822(cols[0].publishedAt)}</lastBuildDate>\n` : ''}${items}
   </channel>
 </rss>
 `;
-  return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=0, s-maxage=3600' } });
+  return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate' } });
 }

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 152" fill="none">
+  <title>붉은 양과 복주머니</title>
+  <circle cx="95" cy="74" r="68" fill="#ffdfa0"/>
+  <circle cx="95" cy="74" r="72" stroke="#f5c67c" stroke-width="1.4" stroke-dasharray="147 6 3 6"/>
+  <g stroke="#bd683c" stroke-width="1.7" stroke-linecap="round">
+    <path d="M37 49q16-3 18-17t20-15m-31 26q3-10 22-9m60-5q11 10 27 15m-21-10 7 11"/>
+    <path d="M30 90q11-15 20-2t-9 9q-7-3-1-6m99-13c24-15 15 11 0 9" />
+  </g>
+  <defs><g id="bloom" fill="#c8462b"><circle cx="0" cy="-5" r="4"/><circle cx="5" cy="-1" r="4"/><circle cx="3" cy="5" r="4"/><circle cx="-3" cy="5" r="4"/><circle cx="-5" cy="-1" r="4"/><circle r="2" fill="#ffc75c"/></g></defs>
+  <use href="#bloom" x="51" y="32"/><use href="#bloom" x="72" y="21"/><use href="#bloom" x="137" y="32"/>
+  <g stroke="#462327" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#fffbeb" d="M48 109q-2-14 12-14l54-14q21-4 16 13 17 7 8 20 6 13-9 15-6 17-25 10-7 7-18 2-14 8-22-3-16 3-16-12-13-10 0-17Z"/>
+    <path d="M56 66Q32 45 28 61q2 19 31 13m78-10q26-20 26-2-6 16-30 12" fill="#ffebc5"/>
+    <path d="M36 62l13 7m105-7-13 7" stroke="#df7955" stroke-width="5"/>
+    <g id="horn">
+      <path d="M74 45Q53 34 47 56C40 81 63 89 70 73Q74 63 62 62q-5 1-4 7" fill="#c64a27"/>
+      <path d="M65 45q-11 1-13 13m1 15q7 8 12-2" stroke="#ffb551"/>
+    </g>
+    <use href="#horn" transform="translate(190) scale(-1 1)"/>
+    <path fill="#fff8e2" d="M61 59q-3-13 11-14 2-15 16-12 13-10 19 0 16-3 16 12 13 3 7 18 18 13 5 27-12 13-37 13-30 2-43-14-10-15 6-30Z"/>
+    <path d="M65 59q11 8 16-1 8 8 15-1 6 9 14 1 5 6 14 0M85 47q-3-8 5-8t3 7" stroke="#af6a40" stroke-width="2"/>
+    <path d="M71 77q5-10 12-2m24 0q6-8 12 1m-29 3q5-3 10 0l-5 4Z" fill="#532327"/>
+    <path d="M95 83q-4 8-10 3m10-3q4 8 10 2" stroke-width="2"/>
+    <path d="M80 102l-6-11q20 9 42 0l-5 13q27 29-12 35-51-2-19-37Z" fill="#bf3924"/>
+    <path d="M78 101q17 6 35 0" stroke="#ffdb85" stroke-width="4"/>
+    <path d="M84 120l11-10 11 10-11 11Z" fill="#ffd477" stroke="#ffecaa" stroke-width="1.5"/>
+    <path d="M95 115v9m-5-5h10m-9 5h8" stroke="#aa321d" stroke-width="1.6"/>
+    <path d="M57 110q14-9 23 1-1 12-15 11-9 0-12-6m79-6q-16-9-23 1 1 13 15 11 9 0 12-6" fill="#fff8e2"/>
+  </g>
+  <g fill="#f4936f" opacity=".75"><ellipse cx="69" cy="84" rx="7" ry="4"/><ellipse cx="121" cy="84" rx="7" ry="4"/></g>
+  <g stroke="#efc27b" stroke-width="2" fill="#172849"><path d="M2 129q16-16 28-14-4-14 8-15 13-2 12 10 16-6 21 9-10-4-17 4-8 8-24 4t-28 2Z"/><path d="M122 125q15-15 28-13-1-14 10-15 15 0 13 13 10-1 15 12-10-4-21 2-10 7-23 1t-22 0Z"/><path d="M39 111q-6 3 1 6t12-1m103-6q2 9 9 4t-1-8"/></g>
+</svg>

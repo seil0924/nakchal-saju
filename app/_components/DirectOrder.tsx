@@ -91,7 +91,9 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
   }
   return <>
     {children(openOrder,pending)}
-      {open && <Checkout journey={journey} adviceQuestion={adviceQuestion} name={product.name} price={product.price} subject={subject} details={product.gives}
+      {open && <Checkout journey={journey} adviceQuestion={adviceQuestion} name={product.name} price={product.price} subject={subject} details={cat==='newyear'
+          ? ['2027년 내 원국과 정미년의 관계, 정보가 있으면 개인 대운', '양력 1~12월의 개인 사업운과 분기별 흐름', '새 거래·재계약과 서명·수금 시기 비교']
+          : product.gives}
         focus={question && focusId ? {...question,question:input.concern?concernQuestion(input.concern,input.ownerStage):stageQuestion(input.ownerStage,focusId,question.question),id:focusId,open:false} : null} buyer={buyer} setBuyer={v=>setBuyer(b=>({...b,...v}))}
         consent={consent} setConsent={setConsent} busy={busy} error={error} recovery={pending} reportId={saved.current?.reportId}
         onPay={pay} onClose={()=>setOpen(false)} onCheck={()=>{if(saved.current)view(saved.current);}}

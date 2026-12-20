@@ -3,6 +3,7 @@ import { PAINS } from '@/lib/pains';
 import { PRODUCT_PAGES } from '@/lib/product-pages';
 import { CONCEPTS } from '@/lib/seo-concepts';
 import { DEEP_TERMS } from '@/lib/glossary';
+import { stories } from '@/lib/tiger-stories';
 import { getAllColumns } from '@/lib/column';
 import { TYCOONS, tycoonSlug } from '@/lib/tycoon';
 import { TAEKIL } from '@/lib/taekil';
@@ -24,7 +25,7 @@ const BASE = 'https://nakchalsaju.com';
 // 색인률이 회복되면 단계적으로 다시 편입한다.
 // 후기가 0건인 동안 /review 는 사이트맵에서 뺀다. 빈 페이지가 색인되면
 // "후기 없는 서비스"가 검색결과에 박힌다 — 첫 후기가 승인되면 자동으로 들어온다.
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const hasReviews = (await listPublicReviews(1)).rows.length > 0;
@@ -48,10 +49,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${BASE}/product/${p.slug}`,
       changeFrequency: 'weekly' as const, priority: 0.9,
     })),
-    // 사람이 쓴 칼럼 — 색인 최우선 대상
+    ...stories.flatMap(s => s.topic ? [{url: BASE + '/landing/' + s.topic}] : []),
     ...getAllColumns().map(p => ({
       url: `${BASE}/column/${p.slug}`,
-      ...(p.updated || p.date ? { lastModified: p.updated || p.date } : {}),
+      lastModified: p.updated || p.publishedAt,
       changeFrequency: 'monthly' as const, priority: 0.8,
     })),
     // 닮은 CEO 상세 100장. 자동생성이라며 사이트맵에서 빼 뒀는데, 실측해 보니 이 페이지들의 CTR 이

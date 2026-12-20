@@ -114,3 +114,51 @@
 .zd-list .reading-offer .ro-box li {display:list-item;list-style:disc;padding:0;border:0;background:none}
 .zd-list>li:target {padding:14px}
 .zd-list .reading-offer .ro-box {padding:14px}
+
+/* 달력과 보고서가 시작하는 지점을 분리해 둔다. */
+.ny-page :is(#my-fortune,#ft-years-h,.ny-months li,.ft-year){scroll-margin-block-start:18px}
+.ft-app.ny-page .ny-hero{padding:0}
+.ny-page .ny-top{
+  position:relative;isolation:isolate;padding:12px clamp(16px,4vw,36px);
+  background:#111c39 url('/tiger/starlight.svg') center/cover;color:#fff9ee;border-radius:var(--krds-radius-xlarge1);
+  min-height:136px;overflow:hidden;
+}
+.ny-page .ny-top:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#111c39cc,#111c391a),url('/tiger/peaks.svg') bottom/100% 68% no-repeat}
+.ny-page .ny-top img{width:33%;max-width:178px;flex-shrink:0;animation:sheep-welcome 1.8s ease-out}
+@keyframes sheep-welcome{0%{opacity:0;transform:translateY(9px)}45%{opacity:1;transform:rotate(-4deg)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.ny-page .ny-top img{animation:none}}
+.ny-page .ny-top h1{font:clamp(2.5rem,6.6vw,4.4rem)/1.28 var(--tiger-type);color:#fff9ee;margin:6px 0 0}
+.ny-page .ny-top p{color:#ffdc96;font:var(--krds-mobile-font-size-body-medium)/1.5 var(--tiger-type);margin:0}
+.ny-start{padding:8px clamp(16px,4vw,32px)}
+.ny-page .ny-start p,.ny-page .ft-year p,.ny-page .ny-seasons dd,.ny-page .ft-sub{font-size:var(--krds-mobile-font-size-body-medium);line-height:1.82;margin:12px 0}
+.ny-start a{display:flex;min-height:48px;justify-content:center;align-items:center;text-underline-offset:4px;text-align:center;color:#183d67;font-weight:700}
+.ny-start a:first-of-type{margin-top:20px;font:var(--krds-mobile-font-size-heading-medium)/1.4 var(--tiger-type);background:#b33216;color:white;border-radius:var(--krds-radius-medium2);min-height:56px;text-decoration:none}
+.ny-reading .ny-compare{margin:18px 0;display:flex;align-items:center;justify-content:space-around;font-size:var(--krds-mobile-font-size-body-small);gap:6px;text-align:center;padding:14px 2px;border-block:1px solid #d5dce4}
+.ny-compare b{display:block;font:var(--krds-mobile-font-size-heading-small)/1.5 var(--tiger-type)}
+.ny-compare span:last-child{color:#9a331a}
+.ny-reading blockquote{margin:20px 0 16px;border-left:3px solid #ae391b;padding:0 0 0 16px;color:#172438;font-size:var(--krds-mobile-font-size-body-large);line-height:1.7}
+.ny-reading blockquote b{display:block;font:var(--krds-mobile-font-size-heading-small)/1.55 var(--tiger-type);color:#9a331a}
+.ny-page .ny-focus{border-top:1px solid #a7b7cc;margin:12px 0;padding-top:24px}
+.ny-page .ny-focus p,.ny-page .ny-months li p{font-size:var(--krds-mobile-font-size-body-medium);line-height:1.8;color:#243347}
+.ny-page .ny-focus div{border-bottom:1px solid #d5dce4;padding:16px 0 7px}
+.ny-focus h3{font:var(--krds-mobile-font-size-heading-medium)/1.6 var(--tiger-type);color:#963518;margin:0}
+.ny-page :is(.ny-focus,.ny-back) a{display:inline-flex;align-items:center;font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:4px;margin-right:16px;color:#133d6e}
+.ny-page .ny-months li:target{border-top:3px solid #af3418}
+.ny-page .ny-seasons dt,.ny-page .ny-months span{color:#943116}
+.ny-page .ny-months h3{font:var(--krds-mobile-font-size-heading-medium)/1.5 var(--tiger-type)}
+.ny-page .ft-mine{max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+.ny-page .ft-h{line-height:1.45}
+.ny-page .ft-mine :is(.reading-text,.ny-focus,.ny-back,.reading-offer){width:100%;max-width:700px;margin-inline:auto}
+.ny-page .ny-seasons{margin:0}
+.ny-page .ft-years .ft-year{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+@media(min-width:800px){.ny-page .ny-start{max-width:810px;margin:auto}}
+.ny-options{margin-top:8px;word-break:keep-all}
+.ny-options summary{font-size:var(--krds-mobile-font-size-body-medium);font-weight:700;min-height:44px;padding:10px 0;cursor:pointer;color:#143a65}
+.ny-options p,.ny-options small{font-size:var(--krds-mobile-font-size-body-small);line-height:1.65;color:#364860}
+.ny-options label{display:grid;margin:12px 0;gap:4px;font-size:var(--krds-mobile-font-size-body-medium);font-weight:600}
+.ny-options input,.ny-options select{min-height:48px;max-width:100%;border:1px solid #97a4b6;border-radius:var(--krds-radius-medium2);font:inherit;background:white;color:#17273f;box-sizing:border-box;width:100%;min-width:0;padding:6px}
+.ny-page .ft-mine .ft-h{font:var(--krds-mobile-font-size-heading-large)/1.45 var(--tiger-type)}
+.ny-page .ft-mine .ft-sub{margin:0}
+.ny-page .ny-top{padding-inline:clamp(16px,5vw,42px)}
+.ny-page .ny-top p{color:#ffdda3!important}
+.ny-page .ny-top h1{font-size:clamp(2.4rem,7.2vw,4.4rem)}

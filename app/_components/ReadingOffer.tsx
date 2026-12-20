@@ -15,7 +15,7 @@ const offers = {
   },
   newyear: {
     cat:'newyear', title:'2027년에 새 손님을 맞을 때와 단골을 챙길 때는 어떻게 다를까요?',
-    points:['정미년과 내 사주가 만나는 자리','양력 1~12월의 사업운과 분기별 흐름','새 계약·재계약, 약속과 입금을 따로 살피는 때'],
+    points:['태어난 연·월·일과 입력한 경우 출생 시각까지 반영','일간이 같아도 달라지는 내 월별 사업운과 네 분기 흐름','성별 등 대운 계산 정보가 있으면 현재 대운과 정미년 비교'],
   },
   annual: {
     cat: 'annual', title: '사업을 넓힐 때와 지출을 줄일 때를 어떻게 가릴까요?',
@@ -51,7 +51,7 @@ export default function ReadingOffer({kind, focus, input, partner, title, more, 
       <div className="ro-price"><span>유료 · {product.name}</span><strong>{price} · 1회</strong></div>
       <h2>{title || (focus==='card-money'?'내게 재물운이 들어오는 해는 언제일까요?':offer.title)}</h2>
       <ul>{offer.points.map(p=><li key={p}>{p}</li>)}</ul>
-      {kind==='newyear' && <p>아래 일간별 월 운세는 열두 달 모두 무료예요. 유료 분석은 내 사주 원국과 절기별 변화를 함께 풉니다.</p>}
+      {kind==='newyear' && <p>위의 일간별 운세는 12월까지 모두 무료예요. 개인 보고서는 원국을 바탕으로 새 계약과 재계약, 대금 흐름을 비교합니다.</p>}
       {kind==='annual' && <p>다음 절기월에 다시 열면 분석 기간도 한 달 이동해요. 2027년 1~12월 기본 운세는 계속 무료입니다.</p>}
       {kind==='pair' && <p>동업에 관한 풀이입니다. 상대가 유료 풀이에 생년월일을 쓰는 데 동의한 경우에만 주문해 주세요.</p>}
       <ReadingHistory cat={offer.cat} />

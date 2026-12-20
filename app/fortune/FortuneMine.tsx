@@ -1,6 +1,7 @@
 'use client';
 import ReadingOffer from '@/app/_components/ReadingOffer';
-import {months2027, newYear2027} from '@/lib/new-year-2027';
+import {annualFocus, months2027, newYear2027, yearScenes} from '@/lib/new-year-2027';
+import BirthCity from '@/app/_components/BirthCity';
 import SavedBirth from '@/app/_components/SavedBirth';
 import { rememberBirth } from '@/lib/recent-birth';
 // 내 생년월일로 보는 운세(2026-12-08, 기획서 11·12·13번). 공개 운세는 일간만 보고, 여기서는 내 일지와의 관계까지 본다.
@@ -9,14 +10,12 @@ import { rememberBirth } from '@/lib/recent-birth';
 import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { CAT_INFO } from '@/lib/report-categories';
-import { won } from '@/lib/constants';
 import DateSelect from '@/app/_components/DateSelect';
 import { chartFromInput } from '@/lib/preview';
 import { ILGAN } from '@/lib/ilgan';
 import { ZHI_KO } from '@/lib/siksin';
 import { dayRead, daysFrom, addDays, dayPillar, branchTie, monthRead, yearRead, AREA_KO } from '@/lib/fortune';
-import { birthDateError, type Calendar } from '@/lib/reading-input';
+import { relatedSolarDate, birthDateError, type Calendar } from '@/lib/reading-input';
 import { kstYmd } from '@/lib/kst';
 import { gaEvent } from '@/lib/ga';
 
@@ -27,7 +26,7 @@ export default function FortuneMine(props: Props) {
   const [save, setSave] = useState(false);
   const [manual, setManual] = useState(false);
   const [me, setMe] = useState<Me | null>(null);
-  const [f, setF] = useState<{ birth: string; cal: Calendar; leap: boolean }>({ birth: '', cal: 'solar', leap: false });
+  const [f, setF] = useState<{ birth: string; cal: Calendar; leap: boolean; gender?:Me["gender"];time?:string;city?:string }>({ birth: '', cal: 'solar', leap: false });
   const [err, setErr] = useState('');
   const [today, setToday] = useState(props.today);
   const [ready, setReady] = useState(false);
@@ -47,8 +46,9 @@ export default function FortuneMine(props: Props) {
     if (!started.current) { started.current = true; gaEvent('service_start', { service }); }
     const bad = birthDateError(f.birth, f.cal, f.cal === 'lunar' && f.leap);
     if (bad) { setErr(bad); return; }
-    if (save) rememberBirth(f, true);
-    setErr(''); setMe({ birth: f.birth, cal: f.cal, leap: f.cal === 'lunar' && f.leap, time: null, saved: false });
+    if(relatedSolarDate(f.birth,f.cal,f.leap)>today){setErr('태어난 날은 오늘까지 입력할 수 있어요.');return;}
+    if (save) rememberBirth(f, props.mode==='day');
+    setErr(''); setMe({ ...f, leap: f.cal === 'lunar' && f.leap, time: f.time||null, saved: false });
     gaEvent('service_complete', { service, calendar: f.cal, saved_profile: false });
   }
   useEffect(() => { if (me?.saved) gaEvent('service_complete', { service, calendar: me.cal, saved_profile: true }); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [me?.saved]);
@@ -68,17 +68,29 @@ export default function FortuneMine(props: Props) {
   if (!me || !chart) {
     return (
       <div className="ft-mine">
-        <h2 className="ft-h" ref={heading}>내 생년월일로 무료 풀이 보기</h2>
-        <p className="ft-sub">{props.mode === 'day' ? '오늘, 내일, 이번 주와 이번 달까지 풀어 드려요.' : '내 사업과 돈에 어떤 변화가 있을지, 1월부터 12월까지 무엇을 챙길지 알려 드려요.'}</p>
-        <SavedBirth skip={manual || !!f.birth} action="이 정보로 보기" onUse={p => setMe({ ...p, time: p.time || null, saved: true })}>
+        <h2 className="ft-h" ref={heading}>{props.mode==='year'?'내 2027년 운세 무료로 보기':'내 생년월일로 무료 풀이 보기'}</h2>
+        <p className="ft-sub">{props.mode === 'day' ? '오늘, 내일, 이번 주와 이번 달까지 풀어 드려요.' : '태어난 날의 일간과 일지를 찾아 한 해를 풉니다. 같은 일간끼리 보는 1~12월 운세도 모두 무료예요.'}</p>
+        <SavedBirth skip={manual || !!f.birth} action="이 정보로 보기"
+          onEdit={props.mode==='year'?({birth,cal,leap,time,city,gender})=>{
+            setF({birth,cal,leap,time,city,gender});setManual(true);
+          }:undefined} onUse={p => setMe({ ...p, time: p.time || null, saved: true })}>
         <div className="ft-seg" role="group" aria-label="달력">
           <button type="button" className={f.cal === 'solar' ? 'on' : undefined} aria-pressed={f.cal === 'solar'} onClick={() => setF(s => ({ ...s, cal: 'solar', leap: false }))}>양력</button>
           <button type="button" className={f.cal === 'lunar' && !f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && !f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: false }))}>음력</button>
           <button type="button" className={f.cal === 'lunar' && f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: true }))}>음력 윤달</button>
         </div>
         <DateSelect value={f.birth} onChange={b => { setErr(''); setF(s => ({ ...s, birth: b })); }} cal={f.cal} leap={f.leap} yearFrom={1920} yearTo={Number(today.slice(0, 4))} />
-        <label className="ft-cap"><input type="checkbox" checked={save} onChange={e => setSave(e.target.checked)} /> 다음에도 쓸 수 있게 내 생일 저장</label>
-        <button type="button" className="ft-go" onClick={run}>내 운세 보기</button>
+        {props.mode==='year'&&<details className="ny-options" open={f.time||f.gender?true:undefined}>
+          <summary>태어난 시간·성별 입력 (선택)</summary>
+          <p>모르면 건너뛰세요. 출생 시각과 지역에 따라 일주가 바뀔 수 있어요. 성별은 개인 보고서에서 대운을 계산할 때만 필요해요.</p>
+          <label>태어난 시간<input type="time" value={f.time||''} onChange={e=>setF({...f,time:e.target.value||undefined,city:e.target.value?f.city:undefined})}/></label>
+          {f.time&&<BirthCity city={f.city} onChange={city=>setF({...f,city})}/>}
+          <div className="ft-seg" role="group" aria-label="성별 선택">
+            {([undefined,'M','F'] as const).map((gender,i)=><button key={i} type="button" className={f.gender===gender?'on':undefined} aria-pressed={f.gender===gender} onClick={()=>setF({...f,gender})}>{['선택 안 함','남성','여성'][i]}</button>)}
+          </div>
+        </details>}
+        <label className="ft-cap"><input type="checkbox" checked={save} onChange={e => setSave(e.target.checked)} /> 다음에도 쓸 수 있게 이 기기에 입력 정보 저장</label>
+        <button type="button" className="ft-go" onClick={run}>{props.mode==='year'?'2027년 열두 달 무료로 보기':'내 운세 보기'}</button>
         {err && <p className="ft-err" role="alert">{err}</p>}
         </SavedBirth>
         <p className="ft-cap">무료 풀이는 이 기기에서 계산합니다. 유료 주문 시에만 입력 정보를 전송합니다.</p>
@@ -96,39 +108,58 @@ export default function FortuneMine(props: Props) {
 
   const order = {...me, time:me.time || undefined};
   const editOrder = () => {
-    setF({birth:me.birth,cal:me.cal,leap:me.leap});
+    setF({birth:me.birth,cal:me.cal,leap:me.leap,time:me.time||undefined,city:me.city,gender:me.gender});
     setManual(true);setMe(null);
   };
   if (props.mode === 'year') {
     const y = yearRead(chart.dGan, props.year);
     const tie = branchTie(chart.dZhi, 7, 'year');
     const story = newYear2027[chart.dGan];
+    const [scene,reason,question]=yearScenes[chart.dGan];
+    const months=months2027(chart.dGan,y);
+    const focus=annualFocus(months);
+    const previous=yearRead(chart.dGan,2026);
+    const terms=['소한','입춘','경칩','청명','입하','망종','소서','입추','백로','한로','입동','대설'];
     return (
       <div className="ft-mine">
         <h2 className="ft-h" ref={heading} tabIndex={-1}>내 {props.year}년 무료 풀이</h2>
         {who}
-        <section className="reading-text">
+        <section className="reading-text ny-reading">
           <p className="rt-key">{il.slug} 일간 · 정미년</p>
-          <h2>{story.title}</h2>
-          <p>{story.work}</p>
+          <h2>{scene}</h2>
+          <p>{reason}</p>
+          <div className="ny-compare">
+            <span>2026 병오년<b>{previous.stemStar} · {previous.branchStar}</b></span>
+            <span aria-hidden="true">→</span>
+            <span>2027 정미년<b>{y.stemStar} · {y.branchStar}</b></span>
+          </div>
+          <h3>사업운 · {story.title}</h3><p>{story.work}</p>
           <h3>금전운</h3><p>{story.money}</p>
           <h3>계약과 사람</h3><p>{story.contract}</p>
+          <blockquote><b>그 자리에서 이렇게 물어보세요</b>{question}</blockquote>
           <p className="rt-reason"><b>왜 이렇게 읽을까요?</b>
-            {il.slug} 일간에 올해의 불(丁)은 {y.stemStar}, 흙(未)의 중심 기운은 {y.branchStar}에 해당해요. {y.body} {tie?.line}
+            {il.slug} 일간이 정미년의 불인 정화(丁)를 만나면 {y.stemStar}, 미(未) 속 중심 기운인 기토(己)를 만나면 {y.branchStar}입니다. {tie?.line}
           </p>
-          <a className="ro-more" href="#my-months">내 1~12월 무료 풀이로 바로 가기 ↓</a>
         </section>
-        <ReadingOffer kind="newyear" input={order} onEdit={editOrder} />
+        <nav className="ny-focus" aria-label="관심 있는 달로 바로가기">
+          <h2 className="ft-h">2027년, 언제 무엇을 살필까요?</h2>
+          <p>입춘 뒤에 각 기운이 달의 윗글자로 나타나는 시기예요. 날짜를 누르면 그달의 풀이로 갑니다.</p>
+          {focus.map(f=><div key={f.star}>
+            <h3>{f.label} · {f.star}</h3><p>{f.meaning}</p>
+            {f.all.map(m=><a key={m.month} href={'#ny-month-'+m.month}>{m.from} {terms[m.month-1]}부터 ↓</a>)}
+          </div>)}
+        </nav>
         <h2 className="ft-h" id="my-months">2027년 월별 무료 풀이 · {il.slug}</h2>
-        <p className="ft-sub">한국에서 절기가 드는 날짜를 표시했어요. 1월 1~4일은 지난달 경자월의 흐름이 이어져요.</p>
+        <p className="ft-sub">같은 일간에 공통으로 적용되는 열두 달입니다. 한국 시간으로 절기가 드는 날부터 읽으세요. 1월 1~4일은 경자월입니다.</p>
         <ol className="ny-months">
-          {months2027(chart.dGan,y).map(m => <li key={m.from}>
-            <span>{m.from}부터 · {m.ganjiKo}월 · {m.star}</span>
+          {months.map((m,i) => <li key={m.from} id={'ny-month-'+(i+1)} tabIndex={-1}>
+            <span>{m.from} {terms[i]}부터 · {m.ganjiKo}월 · {m.star}</span>
             <h3>{m.title}</h3><p>{m.line} {m.action}</p>
           </li>)}
         </ol>
-        <a className="ny-jump" href="#reading-offer">2027년 신년 사업운 유료 분석 · {won(CAT_INFO.newyear.price)} 구성 보기 ↑</a>
-        <p className="ft-cap">일간과 일지로 본 전통 명리 풀이입니다. 전체 사주표는 <Link href="/manse">무료 만세력</Link>에서 볼 수 있어요.</p>
+        <p className="ft-cap">일간과 일지로 본 명리 해석입니다. 특정 날짜에 계약이나 입금이 이뤄진다는 예측은 아닙니다.</p>
+        <div className="ny-back"><a href="#my-fortune">내 신년운세 처음으로 ↑</a></div>
+        <ReadingOffer kind="newyear" input={order} onEdit={editOrder} />
       </div>
     );
   }

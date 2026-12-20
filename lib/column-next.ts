@@ -9,6 +9,8 @@ import { CLIENTS } from './clients';
 export type NextStep = { href: string; title: string; sub: string };
 
 const S = {
+  annual: { href: '/fortune/2027', title: '2027년 신년운세', sub: '정미년 내 사주에 들어오는 기운을 확인해 보세요.' },
+  founder: { href: '/ceo', title: '나와 닮은 사업가 찾기', sub: '생년월일로 비교하는 무료 테스트' },
   sajeong: { href: '/reading?cat=sajeong', title: '오늘의 투찰 택일 무료로 보기', sub: '오늘부터 7일 무료 · 30일 전체는 선택 구매' },
   balju: { href: '/balju', title: '발주처 궁합', sub: `공공기관 ${CLIENTS.length}곳의 설립일과 대표님 사주를 맞춰 봅니다` },
   gunghap: { href: '/reading?cat=gunghap', title: '동업·협정 궁합 점수 보기', sub: '궁합 점수와 요약은 무료 · 역할 분담은 선택 구매' },
@@ -31,7 +33,7 @@ export function nextSteps(title: string, tags: string[] = []): [NextStep, NextSt
   const tg = tags.filter(x => x !== '낙찰사주').join(' ');
   if (/사무실|이사 날|이사날|사옥|방위\(/.test(title)) return [S.jari, taekil('사무실이전', '사무실 이전')];
   // 2027 일간별 사업운은 '대표님 명식' 이야기다. 태그의 동업·파트너에 끌려가지 않게 먼저.
-  if (/2027|정미년|신년운|세운/.test(title) && !/입찰/.test(title)) return [S.daepyo, S.sajeong];
+  if (/2027|정미년|신년운|세운/.test(title) && !/입찰/.test(title)) return [S.daepyo, S.annual];
   if (/동업|공동수급협정|공동도급 실무|지분|파트너|공동대표|각자대표|사업 궁합/.test(title)) return [S.gunghap, S.balju];
   if (/착공|기공식|고사/.test(title)) return [S.gosa, S.calendar];
   if (/발주처/.test(title)) return [S.balju, S.sajeong];
@@ -46,5 +48,5 @@ export function nextSteps(title: string, tags: string[] = []): [NextStep, NextSt
   if (/교운기|대운|법인명|상호/.test(title)) return [S.daeun, S.daepyo];
   // 제목으로 못 가리면 태그로 한 번 더(입찰 실무 태그가 붙은 사주 글 등)
   if (/공공입찰|나라장터|예정가격|적격심사|사정률|투찰/.test(tg)) return [S.sajeong, S.daepyo];
-  return [S.daepyo, S.sajeong];
+  return [S.daepyo, S.founder];
 }

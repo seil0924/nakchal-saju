@@ -12,7 +12,15 @@ const nextConfig = {
   reactStrictMode: true,
   experimental: {
     serverComponentsExternalPackages: ['pdfkit'],
-    outputFileTracingIncludes: { '/api/report/pdf': ['./public/fonts/report-kr.ttf', './public/brand/pwa-192.png'] },
+    outputFileTracingIncludes: {
+      '/column': ['./content/column/*.md'],
+      '/fortune/*': ['./content/column/*.md'],
+      '/column/*': ['./content/column/*.md'],
+      '/rss.xml': ['./content/column/*.md'],
+      '/sitemap.xml': ['./content/column/*.md'],
+      '/llms*.txt': ['./content/column/*.md'],
+      '/api/recent': ['./content/column/*.md'],
+      '/api/report/pdf': ['./public/fonts/report-kr.ttf', './public/brand/pwa-192.png'] },
   },
   async redirects() {
     return [{ source: "/tiger.html", destination: "/", permanent: false }];

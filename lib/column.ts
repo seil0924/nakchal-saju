@@ -1,5 +1,5 @@
 // lib/column.ts — 자체 칼럼(블로그) 콘텐츠 로더
-// content/column/*.md 파일을 빌드 시점에 읽어 목록·본문으로 제공합니다.
+// content/column/*.md 파일을 한국 시각에 맞춰 목록·본문으로 제공합니다.
 // frontmatter(제목·요약·날짜·태그)는 gray-matter, 본문은 marked로 HTML 변환.
 import 'server-only';
 import fs from 'node:fs';
@@ -17,6 +17,7 @@ export type ColumnMeta = {
   title: string;
   description: string;    // 검색·미리보기 요약 (150자 이내 권장)
   date: string;           // 'YYYY-MM-DD'
+  publishedAt: string;    // ISO 8601, 한국 시간 기준
   updated?: string;       // 실제 내용 수정일. 없으면 발행일을 사용한다.
   tags: string[];
   cover?: string;         // 대표 이미지 경로 (선택)
@@ -46,25 +47,28 @@ function readFileNames(): string[] {
   return fs.readdirSync(COLUMN_DIR).filter(f => f.endsWith('.md'));
 }
 
-// frontmatter date(KST)가 현재 시각을 지났는지 판정. 'YYYY-MM-DD' 또는 'YYYY-MM-DD HH:mm'.
-// 예약발행: 지정 시각(한국시간)이 지나야 공개된다. 실제 반영은 그 시각 이후의 재빌드가 필요(크론이 처리).
-function isPublishedKST(dateStr: string): boolean {
-  const m = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
-  if (!m) return true;
-  const [, y, mo, d, hh, mi] = m;
-  const scheduledUtcMs =
-    Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(hh ?? 0), Number(mi ?? 0)) - 9 * 60 * 60 * 1000;
-  return Date.now() >= scheduledUtcMs;
+// 프로덕션의 원고는 배포 단위로 불변이다. 파일 읽기만 재사용하고 공개 여부는 매 요청마다 판단한다.
+const rawPosts = new Map<string, ReturnType<typeof readPost>>();
+function readPost(file: string) {
+  return matter(fs.readFileSync(path.join(COLUMN_DIR, file), 'utf8'));
+}
+
+function publishTime(date: string) {
+  if (!/^\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?$/.test(date)) return '';
+  const iso = date.slice(0, 10) + 'T' + (date.slice(11) || '00:00') + ':00+09:00';
+  return Date.parse(iso) <= Date.now() ? iso : '';
 }
 
 function parseFile(file: string): { meta: ColumnMeta; body: string } | null {
   const slug = file.replace(/\.md$/, '');
-  const raw = fs.readFileSync(path.join(COLUMN_DIR, file), 'utf8');
-  const { data, content } = matter(raw);
+  const post = rawPosts.get(file) ?? readPost(file);
+  if (process.env.NODE_ENV === 'production') rawPosts.set(file, post);
+  const { data, content } = post;
   if (data.draft === true) return null;                         // 초안 숨김
   const rawDate = String(data.date ?? '');
   // 예약발행: 지정 시각(KST)이 아직 안 됐으면 비공개
-  if (rawDate && !isPublishedKST(rawDate)) return null;
+  const publishedAt = publishTime(rawDate);
+  if (!publishedAt) return null;
   const date = rawDate.slice(0, 10);   // 표시·sitemap용 날짜(시간 제외)
   const enrichment = COLUMN_ENRICHMENTS[slug];
   const enrichedContent = enrichment ? `${content}${enrichment.body}` : content;
@@ -72,8 +76,8 @@ function parseFile(file: string): { meta: ColumnMeta; body: string } | null {
     slug,
     title: String(data.title ?? slug),
     description: String(data.description ?? ''),
-    date,
-    updated: typeof data.updated === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.updated) && isPublishedKST(data.updated) ? data.updated : undefined,
+    date, publishedAt,
+    updated: typeof data.updated === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.updated) && publishTime(data.updated) ? data.updated : undefined,
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
     cover: data.cover ? String(data.cover) : undefined,
     readingMin: estimateReadingMin(enrichedContent),
@@ -82,13 +86,20 @@ function parseFile(file: string): { meta: ColumnMeta; body: string } | null {
   return { meta, body: enrichedContent };
 }
 
-// 목록: 초안·예약글 제외, 최신순
+// 각 요청에서 본문·관련 글·RSS가 같은 목록을 여러 번 사용한다.
+// 예약 시각과 같은 분 단위까지만 재사용한다. 개발 중에는 원고 변경을 바로 반영한다.
+let publication: {minute: number; posts: ColumnMeta[]} | undefined;
+
 export function getAllColumns(): ColumnMeta[] {
-  return readFileNames()
+  const minute = Math.floor(Date.now()/60000);
+  if (publication?.minute === minute) return publication.posts;
+  const posts = readFileNames()
     .map(parseFile)
     .filter((x): x is { meta: ColumnMeta; body: string } => x !== null)
     .map(x => x.meta)
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug));
+  if(process.env.NODE_ENV === 'production') publication={minute,posts};
+  return posts;
 }
 
 export function getAllColumnSlugs(): string[] {
@@ -96,7 +107,7 @@ export function getAllColumnSlugs(): string[] {
 }
 
 // 아직 공개 전인 예약 칼럼으로 가는 링크는 글자만 남긴다. 링크를 그대로 두면 공개일까지 404 가 되고,
-// 검색엔진이 그 주소를 '찾을 수 없음'으로 적는다(2026-12-10 운영 링크 점검에서 6건). 공개되면 다음 빌드에서 링크가 살아난다.
+// 검색엔진이 그 주소를 '찾을 수 없음'으로 적는다(2026-12-10 운영 링크 점검에서 6건). 공개되면 다음 요청부터 링크가 살아난다.
 export function unlinkUnpublished(html: string, published: Set<string>): string {
   return html.replace(/<a href="\/column\/([^"#?\/]+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g,(m, slug: string, text: string) => {
     let s = slug; try { s = decodeURIComponent(slug); } catch { /* 그대로 */ }

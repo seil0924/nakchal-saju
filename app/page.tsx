@@ -1,3 +1,4 @@
+import TigerHeader from './_components/TigerHeader';
 import {publicPassages} from '@/lib/owner-consult';
 import ServiceShelf from '@/app/_components/ServiceShelf';
 import type { Metadata } from 'next';
@@ -23,6 +24,7 @@ import { kstYmd } from '@/lib/kst';
 const TOOL_GLYPH: Record<string, string> = { '/manse': '命', '/fortune/today': '日', '/fortune/zodiac': '支', '/fortune/2027': '年', '/calendar': '曆', '/compatibility': '合' };
 
 export const metadata: Metadata = {
+  keywords:['2027년 신년운세','2027년 운세','정미년 사업운','금전운','계약운','대표 사주','닮은 사업가','낙찰사주'],
   alternates: {
     canonical: '/',
     languages: { 'ko-KR': '/', 'en': '/en/bazi', 'zh-Hant': '/zh/bazi', 'x-default': '/en/bazi' },
@@ -49,21 +51,26 @@ export default function Home() {
   return (
     <div className="app home6" id="home">
       <LangNudge />
-      <header className="h6-top">
-        <a href="/#home" className="h6-brand" aria-label="낙찰사주 홈"><BrandMark size={40} /><span>낙찰사주</span></a>
-        <Link href="/ceo" className="h6-challenge">닮은 사업가 찾기</Link>
-        <Link href="/more" className="h6-menu" aria-label="전체 메뉴">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-        </Link>
-      </header>
+      <TigerHeader/>
       <main id="main-content" tabIndex={-1}>
       <section className="h6-intro" aria-labelledby="h6-title">
-        <h1 className="tiger-title" id="h6-title">사장님, 뭐가 마음에 걸리세요? 사업운·금전운·계약운·동업운 무료 풀이</h1>
+        <h1 className="tiger-title" id="h6-title">사장님, 뭐가 마음에 걸리세요? 2027년 신년운세와 사업운·금전운·계약운·동업운 무료 풀이</h1>
         <BossCard total={total} passages={publicPassages()} />
       </section>
       <nav className="home-index" aria-label="서비스별 바로가기">
-        <a href="#h6-when">무료 풀이</a><a href="#h6-faces">사업가 비교</a><a href="#paid-services">상세 사주</a>
+        <a href="#h6-year">2027년 운세</a><a href="#h6-faces">사업가 비교</a><a href="#paid-services">상세 사주</a>
       </nav>
+      <section className="h6-sec h6-year-story" aria-labelledby="h6-year">
+        <span className="home-tag">2027년 정미년</span>
+        <h2 id="h6-year" className="h6-h">2027년엔 일한 만큼 남을까요?</h2>
+        <p>병오년의 두 불 중 하나가 정미년에는 흙으로 바뀝니다. 똑같이 큰 주문을 받아도 누구는 내 기술에 값을 매기는 일이, 누구는 함께 일한 사람과 내 몫을 정하는 일이 먼저 떠오릅니다.</p>
+        <div>
+          <Link href="/column/2027-gapmok-daepyo"><b>갑목 · 계약운</b>제안은 내 걸 썼는데 계약은 다른 데 줬어요 <span aria-hidden="true">→</span></Link>
+          <Link href="/column/2027-muto-daepyo"><b>무토 · 금전운</b>내 실적으로 딴 일인데 내 몫부터 줄었어요 <span aria-hidden="true">→</span></Link>
+        </div>
+        <Link className="h6-cta" href="/fortune/2027#my-fortune">내 일간과 열두 달 무료로 보기 <span aria-hidden="true">→</span></Link>
+        <Link className="h6-year-essay" href="/column/2027-jeongminyeon-saeopun">생년월일 없이 열 가지 일간 이야기 읽기 →</Link>
+      </section>
       <section className="h6-sec h6-gray h6-owner" aria-labelledby="h6-when">
         <span className="home-tag">무료 미리보기</span>
         <div className="h6-section-head"><h2 id="h6-when" className="h6-h">네 가지 운으로 나눠 보기</h2><Link href="/samples?product=daepyo#sample-report">리포트 예시 →</Link></div>
