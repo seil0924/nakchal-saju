@@ -1,9 +1,11 @@
 import { trackFunnel } from './funnel-client';
-import { gaPurchaseStart, gaPurchaseDone, gaPurchaseClear } from './ga';
+import { type Continuation, gaPurchaseStart, gaPurchaseDone, gaPurchaseClear } from './ga';
 import type { Journey } from './funnel';
 import { openKcpPay, KCP_CLIENT_ENABLED } from '@/app/_components/kcpPay';
 import { PURCHASE_PENDING } from './payment-status';
 export { PURCHASE_PENDING } from './payment-status';
+
+export const MATCHING_PURCHASE='같은 정보로 이미 구매한 풀이가 있어요. 이번 주문은 결제되지 않았습니다. 보관함에서 기존 풀이를 열어 주세요.';
 
 export class PurchaseError extends Error {
   constructor(message: string, public recover = false) { super(message); }
@@ -20,11 +22,13 @@ export async function requestJSON(url: string, body?: unknown) {
 }
 
 // Never suggest another charge after authorization might have occurred.
-export async function startPurchase(body: unknown, journey?: Journey | null, displayedPrice?: number): Promise<'confirmed' | 'cancelled' | 'redirect'> {
+export async function startPurchase(body: unknown, journey?: Journey | null, displayedPrice?: number, via?:Continuation): Promise<'confirmed' | 'cancelled' | 'redirect'> {
   trackFunnel(journey, 'payment_start');
   let mayHaveCharged = false;
   try {
     const { ok, data: prep } = await requestJSON('/api/payment/prepare', body);
+    if (prep?.error === 'matching_purchase') throw new PurchaseError(MATCHING_PURCHASE,true);
+    if (prep?.error === 'payment_pending') throw new PurchaseError(PURCHASE_PENDING, true);
     if (!ok || !prep.paymentId) throw new PurchaseError(prep.error === 'already_paid'
       ? '이미 구매한 항목입니다. 결제 상태 확인 또는 구매 기록 찾기로 열어주세요.'
       : prep.message || '결제를 준비하지 못했습니다. 입력 내용을 확인하고 다시 시도해주세요.', prep.error === 'already_paid');
@@ -34,7 +38,7 @@ export async function startPurchase(body: unknown, journey?: Journey | null, dis
     }
     if (KCP_CLIENT_ENABLED) {
       mayHaveCharged = true;
-      gaPurchaseStart(prep.paymentId, prep.amount, prep.orderName ?? '낙찰사주 리포트');
+      gaPurchaseStart(prep.paymentId, prep.amount, prep.orderName ?? '낙찰사주 리포트',via);
       const auth = await openKcpPay({ paymentId: prep.paymentId, amount: prep.amount, goodName: prep.orderName ?? '낙찰사주 리포트' });
       if (auth === 'redirect') return 'redirect';
       if (!auth) { gaPurchaseClear(); trackFunnel(journey, 'payment_cancel'); return 'cancelled'; }

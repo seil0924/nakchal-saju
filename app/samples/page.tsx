@@ -12,7 +12,7 @@ import '../product/[slug]/product.css';
 
 export const metadata: Metadata = {
   title: '리포트 예시·상품 비교: 어떤 풀이를 볼 수 있나요?',
-  description: '8개 상품의 목적과 준비할 정보, 무료·유료 내용 예시를 비교하세요. 상품별 풀이를 읽고 원하는 무료 결과로 시작할 수 있습니다.',
+  description: '사업운과 금전운, 계약운, 동업운을 예시로 읽어보세요. 상품별 무료 범위와 가격, 구매 후 추가되는 풀이를 비교할 수 있습니다.',
   alternates: { canonical: '/samples' },
   openGraph: { title: '상품별 리포트 예시 | 낙찰사주', description: '무료·유료 내용 예시를 읽고 나에게 맞는 풀이 선택하기', type: 'website', siteName: '낙찰사주', images: ogCard({ seal: '例', k: '상품별 내용 예시', t: '어떤 풀이를 볼 수 있나요?', s: '목적 · 준비 정보 · 무료와 유료 비교' }) },
 };
@@ -38,34 +38,38 @@ function ComparisonCard({ item }: { item: ProductPage }) {
 }
 
 export default function SamplesPage({ searchParams }: { searchParams: { product?: string | string[]; compare?: string | string[] } }) {
-  const p = productPageBySlug(typeof searchParams.product === 'string' ? searchParams.product : 'taekil') || productPageBySlug('taekil')!;
+  const p = productPageBySlug(typeof searchParams.product === 'string' ? searchParams.product : 'daepyo') || productPageBySlug('daepyo')!;
   const guide = PRODUCT_GUIDES[p.key];
   const other = typeof searchParams.compare === 'string' ? productPageBySlug(searchParams.compare) : undefined;
-  const choices = [...PRODUCT_PAGES].sort((a, b) => Number(b.key === 'sajeong') - Number(a.key === 'sajeong'));
+  const choices = PRODUCT_PAGES;
   return <div className="app"><SiteTop /><main className="product-page sample-page" id="main-content" tabIndex={-1}>
     <nav id="sample-top" className="product-breadcrumb" aria-label="리포트 안내"><Link href="/more">전체 메뉴</Link><span aria-hidden="true">/</span><Link href="/pricing">이용안내·요금</Link><span aria-hidden="true">/</span><span aria-current="page">리포트 예시</span></nav>
     <header className="product-heading">
       <div className="moon-cover">
-      <ReadingArt category={'sample'} /><h1>풀이 예시를 먼저 보세요</h1><p className="product-lead">궁금한 풀이를 고르면 무료로 보는 내용과 구매 후 보는 내용을 확인할 수 있어요.</p><p className="product-caption">예시는 누구나 정보 입력 없이 무료로 볼 수 있어요.</p></div></header>
+      <ReadingArt category={'sample'} /><h1>기본 풀이와 상세 풀이</h1><p className="product-lead">같은 고민을 어디까지 풀어 드리는지 비교해 보세요.</p><p className="product-caption">생년월일을 입력하거나 결제할 필요 없이 예시를 읽을 수 있어요.</p></div></header>
     <nav className="product-jumps sample-jumps" aria-label="리포트 예시에서 이동"><a href="#choose">풀이 예시 고르기</a><a href="#sample-report">고른 예시 보기</a><a href="#compare-report">두 상품 비교하기</a></nav>
-    <section className="product-section" id="choose" aria-labelledby="choose-title"><h2 id="choose-title">어떤 풀이가 궁금하세요?</h2>
-      <nav className="sample-choices" aria-label="예시를 볼 상품 선택">{choices.map(item => <Link key={item.key} href={`/samples?product=${item.slug}${other ? `&compare=${other.slug}` : ''}#sample-report`} aria-current={p.key === item.key ? 'true' : undefined}><span className="sample-choice-name">{CAT_INFO[item.key].name}{p.key === item.key && <small>선택됨</small>}</span><span>{PRODUCT_GUIDES[item.key].purpose}</span></Link>)}</nav>
-      <details className="product-faq"><summary>투찰 택일·이달·연간 캘린더는 어떻게 다른가요?</summary><p><b>투찰 택일</b>은 오늘의 해석과 길일별 시간대를, <b>이달 캘린더</b>는 30일의 계약·채용·발표 등 용도별 날짜와 주차별 풀이를, <b>연간 캘린더</b>는 월별·분기별 큰 흐름을 살펴보는 상품입니다.</p></details>
-    </section>
     <section className="product-section sample-report" id="sample-report" aria-labelledby="sample-report-title">
       <span className="product-kicker">선택한 풀이 예시</span><h2 id="sample-report-title">{CAT_INFO[p.key].name}</h2><p className="product-lead">{guide.purpose}</p>
-      <div className="product-scope-grid"><div><h3>무료로 먼저 보는 내용</h3><ul className="product-list">{p.free.map(x => <li key={x}>{x}</li>)}</ul></div><div><h3>구매 후 추가되는 내용</h3><ul className="product-list">{p.paid.map(x => <li key={x}>{x}</li>)}</ul></div></div>
       <Preview k={p.key} />
+      <div className="product-scope-grid"><div><h3>무료로 먼저 보는 내용</h3><ul className="product-list">{p.free.map(x => <li key={x}>{x}</li>)}</ul></div><div><h3>구매 후 추가되는 내용</h3><ul className="product-list">{p.paid.map(x => <li key={x}>{x}</li>)}</ul></div></div>
       <p className="product-caption">실제 풀이는 입력한 정보와 기준일에 따라 달라요.</p>
       <p className="product-caption">{guide.scope}</p>
       <div className="sample-prepare"><h3>내 결과를 보려면 준비할 정보</h3><ul className="product-list">{guide.prepare.map(x => <li key={x}>{x}</li>)}</ul></div>
       <div className="product-price"><div><b>선택 구매 · {productPurchaseName(p.key)}</b><span>1회 결제 · 부가세 포함 · 자동 갱신 없음</span></div><strong>{won(productPrice(p.key))}</strong></div>
       <div className="product-actions"><Link className="product-primary" href={p.href}>{guide.startLabel} →</Link><Link className="product-secondary" href={`/product/${p.slug}`}>상품 소개 자세히 보기 →</Link></div>
-      <a className="product-text-link" href="#choose">다른 상품 예시 고르기 ↑</a>
+      <a className="product-text-link" href="#choose">다른 상품 예시 고르기 ↓</a>
+    </section>
+    <section className="product-section" id="choose" aria-labelledby="choose-title"><h2 id="choose-title">어떤 풀이가 궁금하세요?</h2>
+      <nav className="sample-choices" aria-label="예시를 볼 상품 선택">{choices.map(item => <Link key={item.key} href={`/samples?product=${item.slug}${other ? `&compare=${other.slug}` : ''}#sample-report`} aria-current={p.key === item.key ? 'true' : undefined}><span className="sample-choice-name">{CAT_INFO[item.key].name}{p.key === item.key && <small>선택됨</small>}</span><span>{PRODUCT_GUIDES[item.key].purpose}</span></Link>)}</nav>
+      <details className="product-faq">
+        <summary>계약할 날짜와 한 해 계획, 어떤 풀이를 볼까요?</summary>
+        <p><b>이달 캘린더</b>는 오늘부터 30일 중 견적·서명·수금 날짜를 하나씩 짚습니다. 입찰 공고를 앞두고 제출할 시각까지 궁금하다면 <b>투찰 택일</b>을 보세요.</p>
+        <p><b>연간 캘린더</b>는 이달부터 양력 열두 달의 일정과 석 달씩 나눈 네 구간의 조언을 담습니다. <b>연간 사업운 분석</b>은 절기가 바뀌는 날을 기준으로 열두 달을 나누고 거래 사례 12개와 질문 48개로 사업 계획을 점검합니다.</p>
+      </details>
     </section>
     <section className="product-section" id="compare-report" aria-labelledby="compare-report-title" tabIndex={-1}>
       <h2 id="compare-report-title">두 상품 비교</h2>
-      <form className="sample-compare-form" method="get" action="/samples#compare-report">
+      <form key={p.slug+'-'+(other?.slug??'')} className="sample-compare-form" method="get" action="/samples#compare-report">
         <label>첫 번째 상품
           <select name="product" defaultValue={p.slug}>
             {choices.map(item => <option key={item.slug} value={item.slug}>{CAT_INFO[item.key].name}</option>)}

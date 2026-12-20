@@ -19,13 +19,13 @@ export const metadata: Metadata = {
 export default async function ThanksPage({ searchParams }: { searchParams: { kind?: string; paid?: string; why?: string } }) {
   const isBokchae = searchParams?.kind === 'bokchae';
   const user = isBokchae ? null : await requireUser();
-  const passReady = !isBokchae && await hasBaljuPass(user?.id, buyerKeyFromCookie());
+  const passReady = !isBokchae && await hasBaljuPass(user?.id, buyerKeyFromCookie()).catch(() => false);
   const bokchaePending = isBokchae && (searchParams.paid !== '1' || !!searchParams.why);
   const needsCheck = isBokchae ? bokchaePending : !passReady;
   const title = needsCheck ? '결제 결과 확인이 필요합니다' : isBokchae ? '정성에 감사드립니다' : '발주처 패스가 열렸습니다';
   const sub = isBokchae
     ? bokchaePending ? BOKCHAE_PENDING : '정성으로 받았습니다. 대표님의 다음 입찰에 좋은 흐름이 함께하기를 빕니다.'
-    : passReady ? '핵심 발주처의 상세 풀이를 이용할 수 있습니다. 아래에서 발주처를 선택해주세요.' : PURCHASE_PENDING;
+    : passReady ? '목록에서 궁금한 발주처를 선택하세요. 한 곳씩 추가 결제 없이 상세 풀이를 볼 수 있어요.' : PURCHASE_PENDING;
 
   return (
     <div className="app home">

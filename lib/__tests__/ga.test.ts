@@ -47,3 +47,15 @@ describe('GA 이벤트', () => {
     expect(layer).toHaveLength(0);
   });
 });
+
+it('후속 구매는 두 상품명만 연결하고 주문에 붙은 원본 정보는 남기지 않는다',async()=>{
+  const {gaPurchaseStart,gaPurchaseDone}=await import('../ga');
+  const via = {source_product:'daepyo',next_product:'calendar',birth:'가상 출생일',reportId:'원본주소',name:'구매자'} as const;
+  gaPurchaseStart('purchase_2',990,'캘린더',via);
+  expect(localStorage.getItem('nv:ga:pay')).not.toMatch(/출생일|원본주소|구매자/);
+  gaPurchaseDone('purchase_2');
+  gaPurchaseDone('purchase_2');
+  expect(events()).toHaveLength(1);
+  expect(events()[0][1]).toMatchObject({source_product:'daepyo',next_product:'calendar',value:990});
+  expect(JSON.stringify(events())).not.toMatch(/출생일|원본주소|구매자/);
+});

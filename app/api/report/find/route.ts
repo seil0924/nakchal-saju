@@ -3,10 +3,32 @@
 // 같은 곳에서 한 시간에 10번까지 — 그 이상은 남의 번호를 두드려 보는 것이다(창업레이더와 같은 선).
 // 찾으면 이 브라우저에 구매자 열쇠를 심어, 패스가 있으면 이 기기에서도 열리게 한다.
 import { NextResponse } from 'next/server';
-import { purchasesOf, findTooMany, getReportAccess } from '@/lib/store';
+import { purchasesOf, findTooMany, getReportAccess, hasEntitlement, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY } from '@/lib/store';
 import { buyerKey, normName, normPhone, validPhone, ipHash, BUYER_COOKIE, BUYER_COOKIE_OPTS } from '@/lib/buyer';
+import { requireUser } from '@/lib/supabase/server';
+
+// 주문 이력이 있어도 회원 계정의 패스는 해당 계정으로 로그인해야 쓸 수 있다.
+async function passState(keys: string[], key: string) {
+  if (!keys.length) return 'none';
+  const guest = BALJU_PASS_BUYER_KEY(key);
+  if (keys.includes(guest) && await hasEntitlement(guest)) return 'device';
+  const memberKeys = keys.filter(k => !k.startsWith('pass:balju:b:'));
+  if (memberKeys.length) {
+    const user = await requireUser();
+    if (!user || !memberKeys.includes(BALJU_PASS_KEY(user.id))) return 'login';
+    if (await hasEntitlement(BALJU_PASS_KEY(user.id))) return 'account';
+  }
+  return 'review';
+}
 
 export async function POST(req: Request) {
+  return find(req).catch(() => NextResponse.json({
+    error: 'purchases_unavailable',
+    message: '지금은 구매 기록을 확인할 수 없습니다. 다시 결제하지 말고 잠시 후 조회해 주세요.',
+  }, { status: 503, headers: { 'Cache-Control': 'no-store' } }));
+}
+
+async function find(req: Request) {
   let name = '', phone = '';
   try { const b = await req.json(); name = normName(String(b?.name ?? '')); phone = normPhone(String(b?.phone ?? '')); }
   catch { return NextResponse.json({ error: 'bad_request', message: '요청을 읽지 못했습니다.' }, { status: 400 }); }
@@ -23,8 +45,10 @@ export async function POST(req: Request) {
     const { token } = await getReportAccess(id);
     return { id, item: x.item, paidAt: x.paidAt, token: token || id };
   }));
-  const pass = list.some(x => x.passKey);
-  const res = NextResponse.json({ reports, pass }, { headers: { 'Cache-Control': 'no-store' } });
-  if (reports.length || pass) res.cookies.set(BUYER_COOKIE, key, BUYER_COOKIE_OPTS);
+  const state = await passState(list.flatMap(x => x.passKey?.startsWith('pass:balju:') ? [x.passKey] : []), key);
+  const pass = state === 'account' || state === 'device';
+  const passAction = state === 'review' || state === 'login' ? state : undefined;
+  const res = NextResponse.json({ reports, pass, passAction }, { headers: { 'Cache-Control': 'no-store' } });
+  if (reports.length || state === 'device') res.cookies.set(BUYER_COOKIE, key, BUYER_COOKIE_OPTS);
   return res;
 }

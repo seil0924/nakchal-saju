@@ -16,5 +16,5 @@ export function stageQuestion(stage:OwnerStage|undefined, id:string|undefined, f
   return stage && id ? prompts[id]?.[stage] ?? fallback : fallback;
 }
 export function stageTitle(stage:OwnerStage) {
-  return stage==='starting' ? '예비창업자 · 창업 준비' : '현직 대표 · 사업 운영';
+  return stageNames[stage];
 }

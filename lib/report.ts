@@ -1,3 +1,9 @@
+import {GAN_KO, ZHI_KO} from './siksin';
+import { appointmentLine, purposes, type Appointment } from './contract-calendar';
+import {nextExcerpt} from './next-excerpt';
+import { contractPairs, calendarDays } from './business-window';
+import type {NextTip} from './next-reading';
+import {withTiming} from '@/lib/dated-preview';
 // lib/report.ts — 명식 입력 → 섹션 리포트 (서버 전용)
 import 'server-only';
 import {reportInvite} from './invite-server';
@@ -15,7 +21,7 @@ import { buildTiered, reportHeroFor, taekilPaidPreview, type Section, type Hero 
 import { growthChapter, cardPaidPreview, ceoRoleChapter, representativePaidPreview } from './interpretation-copy';
 import type { PaidPreview } from './paid-preview';
 import { businessPlan } from './business-plans';
-import { isDeep, catMks } from './report-categories';
+import { isDeep, catMks, isCatKey } from './report-categories';
 import { taekSection, type JariInput } from './taek-report';
 import { weakElOf } from './taek-house';
 import { kstYmd, dateFromYmd } from './kst';
@@ -25,6 +31,7 @@ import { parseCands, isPurpose, BIGYO_LABEL } from './bigyo-input';
 import {ownerStageOf, stageQuestion, stageTitle, type OwnerStage} from './owner-stage';
 
 export type ReportInput = {
+  continuedFrom?:import('./report-categories').CatKey;
   ownerStage?:OwnerStage;
   focusId?: string;
   focus?: Focus | null; // 서버가 생성한 질문. 최초 생성 API는 클라이언트 값을 버린다.
@@ -37,7 +44,7 @@ export type ReportInput = {
   gender?: 'M' | 'F';
   city?: string;
   client?: string | null;        // 발주처 설립일
-  clientCore?: boolean;          // 핵심 발주처(큰 판) 여부 · true면 발주처 궁합 유료
+  clientCore?: boolean;          // 목록의 핵심 발주처 표시. 상세 권한은 한 곳 구매 또는 패스로 확인
   legal?: string | null;         // 법인 설립일
   partner?: string | null;       // 동업 상대 생년월일
   ally?: string | null;          // 협정 상대 회사 설립일
@@ -59,7 +66,10 @@ function dateChart(v?: string | null): Chart | null {
 }
 
 export type ReportResult = {
-  invite?:Invitation;
+  asOf:string;
+  appointments?:Appointment[];
+  calendarQuestion?:string;
+  invite?:Invitation; nextTip?:NextTip;
   book?: OwnerBook;
   rhythm?: OwnerCycle;
   quote?: QuoteExample;
@@ -80,11 +90,15 @@ export type ReportResult = {
 
 // level: 0 무료 · 1 택일팩(정밀값+택일) · 2 전체. (boolean 하위호환: true→2, false→0)
 // year: 세운 기준 연도(대표·회사·궁합을 그 해 것으로) — 없으면 올해
-export function computeReport(input: ReportInput, unlockedFlag: boolean | number, year?: number, baljuPremium: boolean = false): ReportResult {
+export function computeReport(input: ReportInput, unlockedFlag: boolean | number, year?: number, baljuPremium: boolean = false, viewDay?:unknown): ReportResult {
   const level = typeof unlockedFlag === 'number' ? unlockedFlag : (unlockedFlag ? 2 : 0);
   const c = chartFromBirth(input.birth, input.time ?? null, input.cal ?? 'solar', input.leap ?? false, input.city);
   // 오늘은 한국 날짜로 잡는다. 서버(UTC)의 new Date() 로 잡으면 한국 새벽 0~9시에 전날 일진이 나온다.
-  const now = kstYmd();
+  // 자정을 지나 저장한 파일도 어제부터 읽던 화면과 같은 날짜로 계산한다.
+  // 임의 날짜를 조회하지 않도록 한국의 오늘과 어제만 받아들인다.
+  const clock=new Date();
+  const current=kstYmd(clock);
+  const now=typeof viewDay==='string' && viewDay===kstYmd(new Date(clock.getTime()-86400000))?viewDay:current;
   const [ky, km, kd] = now.split('-').map(Number);
   // 연도를 고르지 않았으면 입춘 기준 '사주의 올해' (1월 초~입춘 전은 아직 지난해다).
   const selYear = (year && year >= 1900 && year <= 2100) ? Math.floor(year) : sajuYearOf(ky, km, kd);
@@ -113,7 +127,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const mks = catMks(input.cat);
   const filt = (arr: Section[]) => mks ? arr.filter(x => mks.includes(x.mk)) : arr;
   const cc = !!input.clientCore;
-  // 발주처 사주(cat=balju)를 구매한 리포트는 그 발주처의 상세(3계·시나리오·주의신호·세운)를 연다(2026-10-23).
+  // 발주처 사주(cat=balju)를 구매한 리포트는 그 발주처의 상세(거래 사례·공식 질의·주의점·세운)를 연다(2026-10-23).
   // 예전엔 상세가 '프리미엄 패스'(로그인 필요)로만 열려서, 990원을 내고 발주처 사주를 사도 더 열리는 게 없었다.
   const premium = baljuPremium || (input.cat === 'balju' && level >= 2);
   const sections = filt(buildTiered(c, today, s, worry, cli, legal, partner, ally, names, daeunMeta, nowYMD, level, selYear, seunSelf, cc, premium));
@@ -121,7 +135,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   // 자리 사주는 report-copy 의 티어 빌더 바깥에서 만든다.
   // 방위·거리는 주소를 넣어야 생기는 값이라, 명식만으로 도는 빌더에 끼워 넣으면 자리가 어색하다.
   const taek = mks && mks.includes('宅')
-    ? taekSection(input.jari || {}, weakElOf(c), c.dZhi, selYear, dateFromYmd(kstYmd()))
+    ? taekSection(input.jari || {}, weakElOf(c), c.dZhi, selYear, dateFromYmd(now))
     : null;
   if (taek) {
     sections.push({ mk: '宅', free: false, tier: 'full', t: taek.t,
@@ -159,7 +173,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   }
   const personal=input.cat==='daepyo' || input.cat==='strategy';
   const rhythm = personal ? ownerCycle(input, c, now) : undefined;
-  const plan=isDeep(input.cat)?businessPlan(input.cat,c,rhythm??ownerCycle(input,c,now),input.partner,now):null;
+  const plan=isDeep(input.cat)?businessPlan(input.cat,c,rhythm??ownerCycle(input,c,now),input.partner,now,level>=2):null;
   if(plan){
     fullSecs.push(...plan.chapters);
     sections.push(...plan.chapters.map(ch=>({...ch,html:ch.free||level>=2?ch.html:''})));
@@ -189,7 +203,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
     ? { dir: s.dir, band: [s.bandLo, s.bandHi] as [string, string], pos: s.pos, precise: s.precise }
     : { dir: s.dir, band: [s.bandLo, s.bandHi] as [string, string], pos: s.pos };
 
-  let hero = reportHeroFor(input.cat, { c, s, focusId, nowYMD, cli, legal, partner, ally, seunSelf: seunSelf, selYear }); // 카테고리별 히어로
+  let hero = reportHeroFor(input.cat, { c, s, level, focusId, nowYMD, cli, legal, partner, ally, seunSelf: seunSelf, selYear }); // 카테고리별 히어로
   if (growthFocus) hero = { ...hero, headline: growthFocus.question };
   // 후보 날짜 비교: 순위는 잠긴 칸이라 1순위 날짜를 히어로에 쓰지 않는다. 충 걸린 날 수만.
   if (bigyo) {
@@ -199,11 +213,33 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
       sub: ch ? '대표님 일지와 충하는 날 ' + ch + '개' : '대표님 일지와 충하는 날 없음', up: ch === 0 };
   }
   if(plan) hero=plan.hero;
-  const title = (stage?stageTitle(stage)+' · ':'')+`${input.name ? input.name + ' 대표님' : '대표님'}의 사주 리포트`;
+  let appointments:Appointment[]|undefined;
+  let calendarQuestion:string|undefined;
+  if (input.cat==='calendar' && level<2) {
+    const candidates=calendarDays(c,nowYMD).slice(0,10).filter(day=>day.topic==='계약');
+    const [a,b]=candidates.map(day=>day.m+'월 '+day.d+'일');
+    if(a&&b) calendarQuestion=a+'과 '+b+' 중 언제 견적을 '+(candidates.every(day=>day.off)?'준비할까요?':'건넬까요?');
+  }
+  if (input.cat==='calendar' && level>=2) {
+    const days=calendarDays(c,nowYMD);
+    appointments=contractPairs(days).map(({pick},i)=>({
+      purpose:purposes[i],ymd:new Date(Date.UTC(pick.y,pick.m-1,pick.d)).toISOString().slice(0,10),off:pick.off,
+    }));
+    const dates=appointments.map(item=>{
+      const {action,when,note}=appointmentLine(item);
+      return action+' '+when.replace(ky+'년 ','')+(note?' ('+note+')':'');
+    });
+    hero={...hero,headline:dates.join(' · '),sub:'오늘부터 30일 안에서 비교한 세 날짜입니다. 거래처와 정한 약속과 실제 마감일을 먼저 지켜 주세요.'};
+  }
+  const who=input.name?.trim();
+  const name=who && !['대표님','대표','우리 회사'].includes(who) ? who : '';
+  const subject=stage?[name,stageTitle(stage)].filter(Boolean).join(' · '):
+    !name?'대표님':name.endsWith('님')?name:name.endsWith('대표')?name+'님':name+' 대표님';
+  const title=subject+' · '+GAN_KO[c.dGan]+ZHI_KO[c.dZhi]+' 일주';
   // 미리보기는 해당 상품이 실제로 잠긴 경우에만 제공한다. 구매 후에는 null로 지워진다.
   const locked = (mk:string) => sections.some(sec => sec.mk===mk && !sec.html && !sec.free);
-  const purchasePreview = input.cat==='daepyo' && locked(growthFocus?.sectionMk ?? role?.preview.sectionMk ?? '決') ? (growthFocus ?? role?.preview ?? cardPaidPreview(c, focusId,stage) ?? (stage?cardPaidPreview(c,'card-business',stage):representativePaidPreview(c)))
-    : (!input.cat || input.cat==='sajeong') && locked('擇') ? (bid?.preview ?? taekilPaidPreview(c,ky,km,kd)) : null;
+  const purchasePreview = withTiming(input.cat==='daepyo' && locked(growthFocus?.sectionMk ?? role?.preview.sectionMk ?? '決') ? (growthFocus ?? role?.preview ?? cardPaidPreview(c, focusId,stage) ?? (stage?cardPaidPreview(c,'card-business',stage):representativePaidPreview(c)))
+    : (!input.cat || input.cat==='sajeong') && locked('擇') ? (bid?.preview ?? taekilPaidPreview(c,ky,km,kd)) : null,rhythm,focusId,stage);
   const requested = entryQuestion(focusId, input.cat, !!input.ally && !input.partner);
   const fallback = input.focusId !== 'preview' ? null : input.cat === 'daepyo' ? representativePaidPreview(c) : input.cat === 'sajeong' ? taekilPaidPreview(c,ky,km,kd) : null;
   const saved = input.focus && sections.some(sec => sec.mk === input.focus!.mk) ? input.focus : null;
@@ -212,6 +248,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   if(stage && focus) hero={...hero,headline:focus.question};
   const quote = personal && level >= 2 && sections.some(sec => sec.mk === '財' && sec.html)
     ? quoteExample(c) : undefined;
-  return {invite:reportInvite(c,input.cat), ...(quote && { quote, months:decisionMonths(c,now), book:ownerBook(c,rhythm!,focus,stage) }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
+  const nextTip=level>0 && isCatKey(input.cat)?nextExcerpt(input.cat,c,now,focusId):undefined;
+  return {asOf:now,...(calendarQuestion && {calendarQuestion}),...(appointments && {appointments}), invite:reportInvite(c,input.cat), ...(nextTip && {nextTip}), ...(quote && { quote, months:decisionMonths(c,now), book:ownerBook(c,rhythm!,focus,stage) }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
     selYear, seun: { hanja: seunSelf.hanja, rel: seunSelf.rel, tilt: seunSelf.tilt } };
 }

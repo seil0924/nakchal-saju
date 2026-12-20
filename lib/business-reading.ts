@@ -3,9 +3,9 @@ import { isPartnerFocus, type Partnership } from './partnership-reading';
 
 export const BUSINESS_TOPICS = {
   annual: {
-    question: '올해 사업은 어디에 힘을 쓸까요?',
-    cat: 'calendar_year', mk: '曆年', product: '연간 사업운',
-    free: '이달과 다음 달의 흐름', paid: '월별로 할 일과 조심할 일, 분기별 사업 흐름',
+    question: '이달부터 사업 일정은 어떻게 잡을까요?',
+    cat: 'calendar_year', mk: '曆年', product: '사업운 캘린더 · 연간',
+    free: '이달과 다음 달의 월운과 일정', paid: '이후 10개월의 월별 일정과 석 달씩 나눈 네 구간의 조언',
   },
   partner: {
     question: '공동도급을 준비할 때 어떤 역할을 맡을까요?',

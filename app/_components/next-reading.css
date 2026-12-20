@@ -1,0 +1,24 @@
+.paid-book .after-book {
+  margin-block:var(--krds-gap-7); border-block:1px solid var(--bk-line);
+  padding-block:var(--krds-padding-6); font-size:18px; word-break:keep-all;
+  overflow-wrap:anywhere; line-height:1.7; color:var(--bk-ink); text-align:left;
+}
+.after-book .after-label,.after-book [role=alert] {color:var(--bk-red);font-weight:700;}
+.paid-book .after-book h2 {margin:10px 0;font-size:clamp(23px,4vw,29px);scroll-margin-top:24px;}
+.after-book p {margin:8px 0;}
+.after-book strong,.after-book label {display:block;font-weight:700;}
+.paid-book .after-book blockquote {border-left:3px solid var(--bk-line);margin:20px 0;padding:0 0 0 14px;color:#294566;}
+.after-book .after-extra {padding:16px 0;border-block:1px solid var(--bk-line);margin-block:24px 12px;font-size:17px;}
+.after-book .after-extra p:first-of-type {font-weight:700;}
+.after-book .after-extra strong {color:var(--bk-red);}
+.after-book .after-start {font-size:17px;font-weight:700;margin-top:20px;}
+.after-book .after-start small {display:block;font-weight:400;font-size:16px;color:#48576d;margin:10px auto;}
+.after-book button {font:inherit;cursor:pointer;min-height:48px;word-break:keep-all;overflow-wrap:anywhere;}
+.after-book button:disabled {cursor:wait;}
+.after-book .after-go {width:100%;font-size:18px;background:#193b61;color:white;padding:13px 9px;border-radius:12px;border:0;}
+.after-book .after-options {display:flex;flex-wrap:wrap;gap:0 16px;font-size:16px;align-items:center;margin-top:14px;}
+.after-book .after-options button,.after-book a {text-underline-offset:4px;text-decoration:underline;color:#1a4067;border:0;background:none;padding:0;}
+.after-book input[type=text]{box-sizing:border-box;display:block;width:100%;min-height:52px;background:white;border:1px solid #64758b;border-radius:8px;margin-block:8px;font:inherit;color:inherit;padding:8px 12px;}
+.after-book .after-consent {display:flex;align-items:flex-start;gap:10px;font-size:16px;font-weight:400;cursor:pointer;padding-block:6px;}
+.after-book input[type=checkbox] {flex-shrink:0;margin-top:3px;width:22px;height:22px;accent-color:#193b61;}
+@media print { .paid-book .after-book {display:none!important;} }

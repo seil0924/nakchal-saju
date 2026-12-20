@@ -6,7 +6,7 @@ import FindClient from './FindClient';
 
 export const metadata: Metadata = {
   title: '결제한 사주 다시 찾기',
-  description: '결제할 때 넣은 성함과 휴대폰 번호로, 다른 기기에서도 구매한 리포트와 발주처 프리미엄 패스를 다시 엽니다. 회원가입이나 로그인 없이 됩니다.',
+  description: '결제할 때 입력한 성함과 휴대폰 번호로 구매한 풀이를 다시 찾습니다. 계정으로 구매한 발주처 패스는 해당 계정으로 로그인해 주세요.',
   alternates: { canonical: '/find' },
   robots: { index: false, follow: true },
 };
@@ -19,7 +19,7 @@ export default function FindPage() {
         <div className="moon-cover">
           <Mascot className="article-tiger" art="think" width={135} decorative eager />
           <h1 className="ct-h">결제한 사주 다시 찾기</h1>
-          <p className="ct-lead">결제할 때 넣은 성함과 휴대폰 번호를 넣으면, 다른 기기에서도 구매한 리포트를 다시 열 수 있습니다. 회원가입은 없습니다.</p>
+          <p className="ct-lead">결제할 때 입력한 성함과 휴대폰 번호로 다른 기기에서도 구매한 풀이를 다시 열 수 있어요. 계정으로 산 발주처 패스는 구매한 계정으로 로그인해 주세요.</p>
         </div>
         <FindClient />
       </div>

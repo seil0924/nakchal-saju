@@ -20,13 +20,14 @@ export function compute(y:number,m:number,d:number,hourFloat:number|null,yaja=fa
   if(p.hGan!==null){dist[GAN_EL[p.hGan]]++;dist[ZHI_EL[p.hZhi!]]++;}
   return {...p, dist};
 }
-// 생일 → 명식 (서머타임·진태양시·야자시·음력 보정은 resolveBirth가 처리)
-// 사주의 해는 입춘에 바뀐다. 양력 1월 1일부터 입춘 전까지는 아직 지난해 간지다(2026-10-21).
-// 연도별 흐름(세운)의 '올해'를 이걸로 정한다. 날짜만 알면 되니 정오로 계산한다.
+// 날짜 단위 세운은 절기월 달력(monthsOf)과 같이 한국의 입춘일 전체를 새해로 본다.
+// 23:59:59 KST = 14:59:59 UTC. 오후에 입춘이 들어도 날짜 경계가 하루 밀리지 않는다.
 export function sajuYearOf(y:number,m:number,d:number):number{
-  const c=compute(y,m,d,null);
+  const endOfDayJd=2440587.5+Date.UTC(y,m-1,d,14,59,59)/86400000;
+  const c=corePillars(y,m,d,null,false,endOfDayJd);
   return c.yGan===((y-4)%10+10)%10 ? y : y-1;
 }
+// 생일 → 명식 (서머타임·진태양시·야자시·음력 보정은 resolveBirth가 처리)
 export function chartFromBirth(dateISO:string,timeHHMM:string|null,cal:'solar'|'lunar'='solar',isLeap=false,city?:string):Chart{
   const r=resolveBirth(dateISO,timeHHMM,cal,isLeap,birthPlace(city));
   return compute(r.y,r.m,r.d,r.hf,r.yaja,r.jd);

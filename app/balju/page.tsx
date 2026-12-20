@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CLIENTS, clientSlug } from '@/lib/clients';
+import { PRICE_BALJU_PASS, PRICE_FULL, won } from '@/lib/constants';
 import ScrollReveal from '@/app/_components/ScrollReveal';
 import PersonPicker from '@/app/_components/PersonPicker';
 import BaljuMap from '@/app/_components/BaljuMap';
@@ -43,8 +44,8 @@ export default function Balju() {
       <Mascot art="client" className="pageart" eager />
 
       <div className="hero">
-        <h1 style={{ fontSize: 'var(--krds-pc-font-size-body-medium)', marginTop: 8, lineHeight: 1.35 }}>어느 발주처와<br />붙어볼까요</h1>
-        <div style={{ color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', marginTop: 8, fontWeight: 'var(--krds-font-weight-regular)' }}>발주처 설립일 사주 × 대표님 사주로 궁합을 봅니다</div>
+        <h1 style={{ fontSize: 'var(--krds-pc-font-size-body-medium)', marginTop: 8, lineHeight: 1.35 }}>어느 발주처와<br />궁합을 볼까요?</h1>
+        <div style={{ color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', marginTop: 8, fontWeight: 'var(--krds-font-weight-regular)' }}>기본 궁합 무료 · 상세 한 곳 {won(PRICE_FULL)} · 전체 패스 {won(PRICE_BALJU_PASS)}</div>
       </div>
 
       {/* 관계지도: 목록만 있으면 훑고 나간다. 지도로 먼저 보여주고 목록은 아래 그대로 둔다. */}
@@ -71,11 +72,11 @@ export default function Balju() {
           <button key={i} data-reveal className="li" onClick={() => setPick({ name: c.name, date: c.date })}>
             <span className={'favstar' + (fav.includes(c.name) ? ' on' : '')} role="button" aria-label="즐겨찾기" onClick={(e) => toggleFav(c.name, e)}>{fav.includes(c.name) ? '★' : '☆'}</span>
             <div className="t"><b>{c.name} {c.core && <span className="corelock">핵심</span>}</b><span>{c.date.slice(0, 4)} 설립 · {c.cat}</span></div>
-            <div className="r" style={c.core ? undefined : { background: 'var(--krds-color-light-success-5)', color: 'var(--krds-color-light-success-60)' }}>{c.core ? '🔒 궁합 보기' : '무료 궁합'} ›</div>
+            <div className="r">기본 무료 ›</div>
           </button>
         ))}
       </div>
-      <div className="balnote"><b>핵심</b> 표시가 붙은 발주처(LH·조달청·도로공사 등 큰 판)의 궁합은 유료입니다. 일반 발주처 궁합은 무료로 열립니다.<br />설립일은 공개 연혁 기준의 자체 구축 DB이며, 더 많은 발주처가 계속 추가됩니다.</div>
+      <div className="balnote"><b>핵심</b> 표시와 관계없이 궁합 점수와 거래 전에 먼저 볼 조건은 무료입니다. 가상 사례와 금액 계산, 서류와 질문 예시는 상세 풀이에서 볼 수 있어요.<br />설립일은 공개 연혁을 바탕으로 정리했습니다.</div>
 
       <nav aria-label="발주처별 상세 분석" style={{ padding: '4px 15px 10px' }}>
         <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', color: 'var(--krds-color-light-gray-60)', margin: '6px 0 8px' }}>발주처별 상세 분석</div>

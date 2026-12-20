@@ -7,7 +7,10 @@ import { sget, sset } from '@/lib/scope';
 const KEY = 'nk_rtok_v1';
 
 function all(): Record<string, string> {
-  try { return JSON.parse(sget(KEY) || '{}') as Record<string, string>; } catch { return {}; }
+  try {
+    const stored=JSON.parse(sget(KEY) || '{}');
+    return stored && typeof stored==='object' && !Array.isArray(stored) ? stored : {};
+  } catch { return {}; }
 }
 
 export function setTok(id?: string | null, tok?: string | null): void {
@@ -18,7 +21,8 @@ export function setTok(id?: string | null, tok?: string | null): void {
 
 export function getTok(id?: string | null): string | null {
   if (!id) return null;
-  return all()[id] ?? null;
+  const value=all()[id];
+  return typeof value==='string' && value || null;
 }
 
 // API 호출/공유링크에 쓸 t 값. 우선순위: URL의 ?t= → 저장 토큰 → id(레거시 백필=id 대응).

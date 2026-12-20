@@ -136,7 +136,7 @@ export default function BaljuLanding({ params }: { params: { slug: string } }) {
         </Link>
 
         <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', textAlign: 'center', margin: '10px 0 20px', lineHeight: 1.6 }}>
-          {c.core ? '핵심 발주처 상세 궁합은 유료입니다. 먼저 무료로 방향을 보실 수 있어요.' : '이 발주처 궁합은 무료로 열립니다.'}
+          궁합 점수와 먼저 볼 조건은 무료입니다. 상세 풀이에서는 가상 거래의 금액 계산과 확인할 서류, 공식 질의 문장을 읽을 수 있어요.
         </div>
 
         <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', margin: '20px 0 10px' }}>자주 묻는 질문</div>

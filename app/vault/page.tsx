@@ -2,8 +2,8 @@
 import { TigerLoader } from '@/app/_components/TigerMotion';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { listVault, type VaultItem } from '@/lib/vault';
-import { requestJSON } from '@/lib/purchase-client';
+import { CAT_INFO } from '@/lib/report-categories';
+import { listVault, myReports, type VaultItem } from '@/lib/vault';
 import { sget } from '@/lib/scope';
 import { savedBusiness } from '@/lib/business-device';
 import SiteTop from '@/app/_components/SiteTop';
@@ -25,15 +25,11 @@ export default function Vault() {
     const local = listVault();
     setBusiness(!!savedBusiness());
     setItems(local);
-    requestJSON('/api/reports/mine').then(({ ok, data: d }) => {
-      if (!ok) return;
-      const server: VaultItem[] = (d.reports || []).map((r: any) => ({ id: r.id, label: r.label || '리포트', when: 0, unlocked: r.unlocked }));
-      const map = new Map<string, VaultItem>();
-      [...local, ...server].forEach(x => { const p = map.get(x.id); map.set(x.id, p ? { ...p, unlocked: p.unlocked || x.unlocked } : x); });
-      setItems([...map.values()].sort((a, b) => b.when - a.when));
-    }).catch(() => {}).finally(() => setLoading(false));
+    let active = true;
+    myReports().then(all => { if (active) { setItems(all); setLoading(false); } });
     // 저장된 대상
     try { const s = sget('nakchal_saved_targets_v1'); if (s) setSaved(JSON.parse(s)); } catch {}
+    return ()=>{ active=false; };
   }, []);
 
 
@@ -44,13 +40,22 @@ export default function Vault() {
         <div style={{ color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', marginTop: 8, fontWeight: 'var(--krds-font-weight-regular)' }}>이 기기에서 열어본 풀이를 다시 읽어보세요.</div>
       </div>
 
-      <div className="sechd"><span className="t"><span className="b" />보관된 풀이</span><span className="m">{items.length + Number(business)}건</span></div>
-      {[...items].sort((a,b)=>Number(!!b.unlocked)-Number(!!a.unlocked)).map(it => (
-        <Link key={it.id} className="li" href={`/report/${it.id}`}>
-          <div className="t"><b>{it.label}</b><span>{it.unlocked ? '결제 완료 · 추가 결제 없음' : '기본 풀이 · 열람 상태 확인'}</span></div>
-          <div className="r">다시 보기 ›</div>
-        </Link>
-      ))}
+      {[true,false].map(paid => {
+        const group = items.filter(i=>i.unlocked===paid);
+        if (!group.length) return null;
+        return <section key={String(paid)} aria-label={paid?'결제한 풀이':'무료 풀이'}>
+          <div className="sechd"><span className="t"><span className="b" />{paid?'결제한 풀이':'무료 풀이'}</span><span className="m">{group.length}건</span></div>
+          {group.map(it => (
+            <Link key={it.id} className="li" href={`/report/${encodeURIComponent(it.id)}`}>
+              <div className="t"><b>{it.cat ? CAT_INFO[it.cat].name : it.label}</b>
+                {it.cat && it.label!==CAT_INFO[it.cat].name && <span>{it.label}</span>}
+                <span>{paid ? '결제 완료 · 추가 결제 없음' : '기본 풀이 · 무료'}</span>
+              </div>
+              <div className="r">다시 보기 ›</div>
+            </Link>
+          ))}
+        </section>;
+      })}
 
       <div className="purchase-notice vault-recovery"><h2>결제한 사주가 안 보이나요?</h2><p>다른 기기에서 결제했거나 브라우저 기록을 지웠다면, 결제할 때 입력한 성함과 휴대폰 번호로 다시 찾을 수 있습니다.</p><div className="purchase-actions"><Link href="/find">결제한 사주 다시 찾기 →</Link></div></div>
       {business && <div className="purchase-notice"><h2>대표님 사업운 한 장</h2><div className="purchase-actions"><Link href="/business#saved">저장한 무료 사업운 다시 보기 →</Link></div></div>}

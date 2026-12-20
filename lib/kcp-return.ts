@@ -50,24 +50,36 @@ export async function kcpReturnUrl(origin: string, f: KcpFields): Promise<string
   };
 
   try {
-    if (f.res_cd && f.res_cd !== '0000') return await back(false, `auth:${f.res_cd}`);           // 인증 실패·취소
-    if (!f.enc_data || !f.enc_info || !f.tran_cd) return await back(false, 'missing_enc');
-    const order = await getOrder(paymentId);
+    const order = paymentId ? await getOrder(paymentId) : null;
     if (!order) return await back(false, 'order_not_found');
     reportId = order.reportId;
+    // 보류 주문의 콜백을 다시 받더라도 승인을 재요청하거나 보류 사유를 덮지 않는다.
+    if (order.needsReview || order.status === 'cancelled') {
+      return payReturnQuery(payReturnDest(origin, false, reportId), false,
+        order.needsReview ? 'payment_pending' : 'auth:3001');
+    }
+    if (f.res_cd && f.res_cd !== '0000') return await back(false, `auth:${f.res_cd}`);           // 인증 실패·취소
+    if (!f.enc_data || !f.enc_info || !f.tran_cd) return await back(false, 'missing_enc');
     if (order.status === 'paid') return await back(true);                                       // 이미 끝난 주문: 다시 승인하지 않는다
 
     const r = await kcpApprove({ enc_data: f.enc_data, enc_info: f.enc_info, tran_cd: f.tran_cd, ordr_mony: order.amount, ordr_no: paymentId });
-    if ((r as any).unknown) return await back(false, `approve_unknown:${r.res_msg || ''}`.slice(0, 80));
+    if (r.unknown) return await back(false, `approve_unknown:${r.res_msg || ''}`.slice(0, 80));
     if (!r.ok) { console.error('[kcp-return] approve fail', r.res_cd, r.res_msg); return await back(false, `approve:${r.res_cd || '?'}:${(r.res_msg || '').slice(0, 40)}`); }
-    if (r.amount !== order.amount) return await back(false, `amount:${r.amount}!=${order.amount}`);   // 승인은 났다 — 관리자가 KCP 에서 취소해야 한다
     await recordTno(paymentId, r.tno);
+    if (r.amount !== order.amount) return await back(false, `amount:${r.amount}!=${order.amount}`);   // 승인 거래번호를 남겨 관리자가 확인할 수 있게 한다
 
     // 승인 성공(돈 이동 완료). 저장이 실패하면 세 번까지 다시 한다. 그래도 안 되면 사유를 남기고 성공 쪽으로 돌려보낸다.
     let lastErr: any = null;
     for (let i = 0; i < 3; i++) {
-      try { await confirmOrder(paymentId, order.amount); lastErr = null; break; }
-      catch (e) { lastErr = e; await new Promise(res => setTimeout(res, 400 * (i + 1))); }
+      try {
+        const saved = await confirmOrder(paymentId, order.amount);
+        if (saved?.status !== 'paid') throw new Error('order_not_saved');
+        lastErr = null;
+        break;
+      } catch (e) {
+        lastErr = e || new Error('order_not_saved');
+        if (i < 2) await new Promise(res => setTimeout(res, 400 * (i + 1)));
+      }
     }
     if (lastErr) {
       console.error('[kcp-return] confirm fail', lastErr);

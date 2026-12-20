@@ -1,4 +1,5 @@
 'use client';
+import ReadingHistory from './ReadingHistory';
 import Link from 'next/link';
 import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
@@ -18,7 +19,7 @@ const offers = {
   },
   dates: {
     cat: 'calendar', title: '내 사주로 보면 언제 계약을 제안하면 좋을까요?',
-    points: ['오늘부터 30일 중 계약 후보일 3일', '채용·발표·영업에 어울리는 날과 주의할 날'],
+    points: ['오늘부터 30일, 견적·서명·수금에 쓸 세 날짜와 대안', '각 날짜를 고른 이유와 거래처에 건넬 말'],
   },
   pair: {
     cat: 'duo', title: '한 사람은 돈을, 한 사람은 시간을 더 쓴다면요?',
@@ -48,10 +49,11 @@ export default function ReadingOffer({kind, focus, input, partner, title, more, 
       <ul>{offer.points.map(p=><li key={p}>{p}</li>)}</ul>
       {kind==='annual' && <p>다음 절기월에 다시 열면 분석 기간도 한 달 이동해요. 2027년 1~12월 기본 운세는 계속 무료입니다.</p>}
       {kind==='pair' && <p>동업에 관한 풀이입니다. 상대가 유료 풀이에 생년월일을 쓰는 데 동의한 경우에만 주문해 주세요.</p>}
+      <ReadingHistory cat={offer.cat} />
       {order ? <DirectOrder key={JSON.stringify([order,partner,kind])} cat={offer.cat} input={order} partner={partner}
         focusId={kind==='owner'?(focus ?? 'card-business'):undefined} onEdit={onEdit}>
         {(open,pending)=><button className="ro-go" type="button" onClick={open}>{pending?'결제 상태 확인하기':price+' 결제 전 확인하기'} →</button>}
-      </DirectOrder> : <Link className="ro-go" href={'/reading?cat='+offer.cat}>생년월일 입력하고 상세 풀이 확인하기 →</Link>}
+      </DirectOrder> : <Link className="ro-go" href={'/reading?cat='+offer.cat}>생년월일 입력하고 기본 풀이 먼저 보기 →</Link>}
       <p className="ro-note">{order?'주문 내용을 먼저 확인해요. 바로 결제되지 않아요.':'다음 화면에서 생년월일을 입력해요.'} 카드 승인 후 전체 풀이가 열리고 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요. 자동 결제는 없습니다.</p>
       <Link className="ro-find" href="/find">이미 결제한 사주 찾기</Link>
     </div>

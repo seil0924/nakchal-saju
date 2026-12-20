@@ -3,6 +3,7 @@
 // 28일 동안 주요 이벤트 0, 수익 0 으로 찍힌 이유다. 태그는 GTM 으로 싣고 있어서 같은 dataLayer 에 gtag 명령을 넣는다.
 // 이름·생년월일 같은 개인 정보는 보내지 않는다. 어디서(place) 무엇을(event) 했는지만 보낸다.
 'use client';
+import {isCatKey, type CatKey} from './report-categories';
 import { SKIP_KEY, visitSrc } from './track';
 
 type Params = Record<string, unknown>;
@@ -32,8 +33,14 @@ export function gaEvent(name: string, params: Params = {}) {
 // 주문번호(transaction_id)가 같으면 GA 가 한 번만 센다. 여기서도 보낸 뒤 바로 지워 두 번 보내지 않는다.
 const PAY_KEY = 'nv:ga:pay';
 
-export function gaPurchaseStart(id: string, amount: number, name: string) {
-  try { localStorage.setItem(PAY_KEY, JSON.stringify({ id, amount, name, at: Date.now() })); } catch { /* 저장이 막히면 이번 결제는 GA 에 안 남는다 */ }
+export type Continuation={source_product:CatKey;next_product:CatKey};
+function continuation(value?:Continuation) {
+  // 승인 후에도 두 상품 종류만 연결한다. 원 리포트의 주소나 ID는 전송하지 않는다.
+  if (!value || !isCatKey(value.source_product) || !isCatKey(value.next_product)) return;
+  return {source_product:value.source_product,next_product:value.next_product};
+}
+export function gaPurchaseStart(id: string, amount: number, name: string, via?:Continuation) {
+  try { localStorage.setItem(PAY_KEY, JSON.stringify({ id, amount, name, at: Date.now(), via:continuation(via) })); } catch { /* 저장이 막히면 이번 결제는 GA 에 안 남는다 */ }
 }
 
 export function gaPurchaseClear() {
@@ -46,6 +53,6 @@ export function gaPurchaseDone(id?: string) {
     if (!p || typeof p.id !== 'string' || (id && p.id !== id)) return;
     localStorage.removeItem(PAY_KEY);
     if (Date.now() - Number(p.at) > 30 * 60 * 1000) return;   // 30분 넘은 주문은 끝내지 않고 떠난 결제일 수 있다
-    gaEvent('purchase', { transaction_id: p.id, value: Number(p.amount) || 0, currency: 'KRW', items: [{ item_name: String(p.name || '낙찰사주 리포트'), price: Number(p.amount) || 0, quantity: 1 }] });
+    gaEvent('purchase', { ...continuation(p.via), transaction_id: p.id, value: Number(p.amount) || 0, currency: 'KRW', items: [{ item_name: String(p.name || '낙찰사주 리포트'), price: Number(p.amount) || 0, quantity: 1 }] });
   } catch { /* 계측 실패는 결제 흐름에 영향을 주지 않는다 */ }
 }

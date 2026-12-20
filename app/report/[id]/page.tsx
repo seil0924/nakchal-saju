@@ -1,4 +1,8 @@
 'use client';
+import {gaEvent,gaPurchaseDone} from '@/lib/ga';
+import BasicReading, {hasBasicReading} from '@/app/_components/BasicReading';
+import { receiptPath, readingForYear, readingYearParam } from '@/lib/reading-session';
+import { usePaymentReturn } from '@/app/_components/usePaymentReturn';
 import PaidBook from '@/app/_components/PaidBook';
 import InviteShare from '@/app/_components/InviteShare';
 import type {Invitation} from '@/lib/invitation';
@@ -32,7 +36,7 @@ import { type BuyerState } from '@/app/_components/BuyerFields';
 import { preloadKcp } from '@/app/_components/kcpPay';
 import { won } from '@/lib/constants';
 import { recordReport } from '@/lib/vault';
-import { tokParam, setTok } from '@/lib/rtok';
+import { getTok, tokParam, setTok } from '@/lib/rtok';
 import { CAT_INFO, isCatKey, productOfMk, catUI } from '@/lib/report-categories';
 import WonGuk, { type Pillar } from '@/app/_components/WonGuk';
 import YearBar from '@/app/_components/YearBar';
@@ -41,11 +45,11 @@ import SiteTop from '@/app/_components/SiteTop';
 import Checkout from '@/app/_components/Checkout';
 import SupportLinks from '@/app/_components/SupportLinks';
 import { supportHref } from '@/lib/support';
-import { startPurchase, requestJSON, PurchaseError, PURCHASE_PENDING } from '@/lib/purchase-client';
+import { startPurchase, requestJSON, PurchaseError, PURCHASE_PENDING, MATCHING_PURCHASE } from '@/lib/purchase-client';
 import { paymentReturnState, PAYMENT_RETURN_COPY } from '@/lib/payment-status';
 
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
-type Result = { invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
+type Result = { asOf?:string; continuedFrom?:import('@/lib/report-categories').CatKey; invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
 
 export default function ReportView({ params }: { params: { id: string } }) {
   useEffect(() => { preloadKcp(); }, []);
@@ -81,45 +85,62 @@ export default function ReportView({ params }: { params: { id: string } }) {
     if (returned) setPayNote({ kind: uncertain ? 'stuck' : returned === 'cancelled' ? 'cancel' : 'failed', text: PAYMENT_RETURN_COPY[returned].text });
     try {
       const urlT = sp.get('t');
-      if (urlT) setTok(id, urlT);
-      const { ok, data } = await requestJSON('/api/report/get?id=' + encodeURIComponent(id) + '&t=' + encodeURIComponent(tokParam(id, urlT)));
-      if (!ok || !data.sections) throw new Error('리포트를 불러오지 못했습니다. 잠시 후 다시 확인해주세요.');
+      const { ok, data } = await requestJSON('/api/report/get?id=' + encodeURIComponent(id) + '&t=' + encodeURIComponent(tokParam(id, urlT)) + readingYearParam(id));
+      if (!ok || !data?.sections) throw new Error('report_unavailable');
       setRes(data); markResultSeen();
       if (returned && !data.unlocked) trackFunnel(data.journey, returned === 'cancelled' ? 'payment_cancel' : returned === 'pending' ? 'payment_pending' : 'payment_error', data.admin);
-      recordReport({ id, label: data.title, when: Date.now(), unlocked: !!data.unlocked });
+      if (data.mine && !data.admin) {
+        if (urlT) setTok(id, urlT);
+        try {
+          const path=receiptPath(new URL(location.href),id,getTok(id),!!data.unlocked);
+          if(path && path!==location.pathname+location.search+location.hash) history.replaceState(history.state,'',path);
+          if (urlT && !new URLSearchParams(location.search).has('t')) window.dispatchEvent(new Event('nk:report-url-clean'));
+        } catch { /* 브라우저 주소 변경이 차단돼도 본문을 연다. */ }
+        recordReport({ id, cat:isCatKey(data.cat)?data.cat:undefined, label:data.title, when:Date.now(), unlocked:!!data.unlocked });
+      }
+      if (data.unlocked && data.mine && !data.admin && sp.get('paid')==='1') gaPurchaseDone();
       if (data.unlocked && !data.admin) { setRecovery(false); setModal(false); setPayNote({ kind: 'ok', justPaid:sp.get('paid')==='1', text:'추가 결제 없이 내 사주 보관함에서 다시 읽을 수 있습니다.' }); }
       else if (uncertain) setPayNote({ kind: 'stuck', text: PURCHASE_PENDING });
       return data as Result;
-    } catch (e) { setErr(e instanceof Error ? e.message : '연결을 확인하고 다시 시도해주세요.'); if (uncertain) setPayNote({ kind: 'stuck', text: PURCHASE_PENDING }); return null; }
+    } catch (e) { setErr('보관한 풀이를 불러오지 못했어요. 결제하셨다면 다시 결제하지 말고 아래에서 내역을 확인해 주세요.'); if (uncertain) setPayNote({ kind: 'stuck', text: PURCHASE_PENDING }); return null; }
     finally { setChecking(false); }
   }
   useEffect(() => { setRes(null); setPayNote(null); setRecovery(false); load(); /* eslint-disable-next-line */ }, [id]);
 
   async function switchYear(y: number) {
-    if (busy) return; setBusy(true);
-    try { const t = tokParam(id, new URLSearchParams(location.search).get('t')); const r = await fetch(`/api/report/get?id=${id}&year=${y}&t=${encodeURIComponent(t)}`); if (r.ok) { const d = await r.json(); if (d?.sections) setRes(prev => (prev ? { ...prev, ...d } : d)); } }
-    catch {} finally { setBusy(false); }
+    if (!res || busy) return;
+    setBusy(true);
+    try {
+      const next=await readingForYear(id,y,tokParam(id,new URLSearchParams(location.search).get('t')),level);
+      setRes(prev => prev?.reportId===next.reportId ? {...prev,...next}:prev);
+    } finally { setBusy(false); }
   }
 
   // pickCat: 카테고리 없이 만들어진 리포트를 결제할 때 손님이 고른 상품.
   // 서버가 needs 를 검증하고 금액도 서버가 정한다 — 여기서 보낸 값은 '무엇을 살지'일 뿐이다.
   const orderProduct=catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null);
+  usePaymentReturn(paying,setBusy,setRecovery);
+  const via=isCatKey(res?.continuedFrom)&&isCatKey(res?.cat)?{source_product:res.continuedFrom,next_product:res.cat}:undefined;
   async function pay(chosen: 'taekil' | 'full', pickCat?: string) {
-    if (paying.current || recovery) return;
+    if (paying.current || recovery || res?.mine===false) return;
     paying.current = true; setBusy(true); setErr('');
-    let confirmed = false;
+    let confirmed = false, leaving = false;
     try {
-      const outcome = await startPurchase({ reportId: id, sku: chosen, cat: pickCat ?? pending, buyerName: buyer.name, buyerPhone: buyer.phone, agree: buyer.agree }, res?.journey, orderProduct?.price ?? 0);
-      if (outcome === 'redirect') return;
+      const outcome = await startPurchase({ reportId:id, t:tokParam(id,new URLSearchParams(location.search).get('t')), sku: chosen, cat: pickCat ?? pending, buyerName: buyer.name, buyerPhone: buyer.phone, agree: buyer.agree }, res?.journey, orderProduct?.price ?? 0,via);
+      if (outcome === 'redirect') { leaving=true; return; }
       if (outcome === 'cancelled') { setErr('결제창을 닫았습니다. 무료 결과는 그대로 볼 수 있습니다.'); return; }
       confirmed = true;
       const loaded = await load();
       if (!loaded || (loaded.level ?? 0) < (chosen === 'taekil' ? 1 : 2)) throw new PurchaseError(PURCHASE_PENDING, true);
-      setModal(false);
-    } catch (e) { const recover = confirmed || (e instanceof PurchaseError && e.recover); setErr(e instanceof Error ? e.message : PURCHASE_PENDING); setRecovery(recover); if (recover) setPayNote({ kind: 'stuck', text: PURCHASE_PENDING }); }
-    finally { setBusy(false); paying.current = false; }
+      setModal(false);setPayNote({kind:'ok',justPaid:true,text:'구매한 풀이가 열렸습니다.'});
+    } catch (e) { const recover = confirmed || (e instanceof PurchaseError && e.recover); setErr(e instanceof Error ? e.message : PURCHASE_PENDING); setRecovery(recover); if (recover && (!(e instanceof Error) || e.message!==MATCHING_PURCHASE)) setPayNote({ kind: 'stuck', text: PURCHASE_PENDING }); }
+    finally { if (!leaving) { setBusy(false); paying.current = false; } }
   }
-  function openModal(_e?: unknown) { setErr(''); setModal(true); }
+  function openModal(_e?: unknown) {
+    if(via && !res?.admin && !recovery) gaEvent('next_checkout_open',via);
+    if (!recovery) setErr('');
+    setModal(true);
+  }
 
   // 첫 장만 펼친다 — ReadingForm 과 같은 규칙
   const [expanded, setExpanded] = useState<number[]>([]);
@@ -132,6 +153,16 @@ export default function ReportView({ params }: { params: { id: string } }) {
   usePurchaseNotice(payNote?.kind==='ok' && !checking && !modal,'purchase-status');
   const toggleSec = (i: number) => setExpanded(ex => ex.includes(i) ? ex.filter(x => x !== i) : [...ex, i]);
 
+  if (res?.mine===false && !res.admin) {
+    return <div className="app home easy-vault"><SiteTop />
+      <div className="purchase-notice vault-recovery">
+        <h1>내 사주를 찾고 계신가요?</h1>
+        <p>이 기기에서 풀이 주인을 확인할 수 없어요. 결제하셨다면 구매할 때 쓴 성함과 휴대폰 번호로 다시 열 수 있습니다. 추가 결제는 필요 없어요.</p>
+        <div className="purchase-actions"><Link href="/find">결제한 사주 다시 찾기 →</Link></div>
+        <p><Link href="/#card">내 생년월일로 무료 풀이 시작하기</Link></p>
+      </div></div>;
+  }
+
   if (res && (level >= 2 || (level >= 1 && res.cat === 'sajeong') || (res.cat === 'balju' && res.sections.some(s=>s.mk==='處' && s.passLock===false))) && !res.sections.some(s=>s.passLock)) {
     return <PaidBook data={res} cat={res.cat} level={level} busy={busy} switchYear={switchYear}
       justPaid={payNote?.justPaid} noticeId="purchase-status" />;
@@ -143,8 +174,8 @@ export default function ReportView({ params }: { params: { id: string } }) {
       <div className="hero"><h1>{catInfo ? catInfo.name : '사주 리포트'}</h1>
         <p className="no-print"><Link href="/vault" style={{ color: 'var(--navy)', textDecoration: 'underline' }}>← 내 사주 보관함</Link></p></div>
       <div className="wrap">
-        {err && !modal && <div className="errbox" role="alert">{err}</div>}
-        {(payNote || (checking && !res)) && <div tabIndex={-1} id="purchase-status" className={'purchase-notice no-print ' + (payNote?.kind ?? '')} role="status">
+        {err && !modal && payNote?.kind!=='stuck' && <div className="errbox" role="alert">{err}</div>}
+        {payNote && <div tabIndex={-1} id="purchase-status" className={'purchase-notice no-print ' + (payNote?.kind ?? '')} role="status">
           {checking ? <TigerBusy>확인 중</TigerBusy> : payNote?.kind === 'ok' && <TigerScene mood="celebrate" />}
           <h2>{checking ? '결제 내역을 확인하고 있습니다' : payNote?.kind === 'ok' ? (payNote.justPaid ? '결제가 완료됐습니다' : '구매한 사주 다시 보기') : payNote?.kind === 'stuck' ? PAYMENT_RETURN_COPY.pending.title : payNote?.kind === 'cancel' ? PAYMENT_RETURN_COPY.cancelled.title : PAYMENT_RETURN_COPY.failed.title}</h2>
           {!checking && payNote && <><p>{payNote.text}</p>
@@ -159,9 +190,12 @@ export default function ReportView({ params }: { params: { id: string } }) {
             <Link href="/vault">내 사주 보관함</Link>{payNote?.kind !== 'ok' && <Link prefetch={false} href={supportHref('pay', id)}>결제 문의하기</Link>}
           </div></>}
         </div>}
-        {err && !res && <div className="purchase-notice"><h2>다시 여는 방법을 선택해주세요</h2><p>결제할 때 입력한 성함과 휴대폰 번호로 구매 기록을 찾을 수 있습니다.</p><div className="purchase-actions"><button disabled={checking} onClick={() => load()}>다시 불러오기</button><Link href="/find">결제한 사주 다시 찾기</Link><Link href="/vault">내 사주 보관함</Link></div></div>}
-        {res && answer && <OwnerAnswer preview={answer} focus={res.focus} />}
-        {res && (
+        {err && !res && !payNote && <div className="purchase-notice"><h2>다시 여는 방법을 선택해주세요</h2><p>결제할 때 입력한 성함과 휴대폰 번호로 구매 기록을 찾을 수 있습니다.</p><div className="purchase-actions"><button disabled={checking} onClick={() => load()}>다시 불러오기</button><Link href="/find">결제한 사주 다시 찾기</Link><Link href="/vault">내 사주 보관함</Link></div></div>}
+        {payNote?.kind!=='stuck' && <>
+        {res && level===0 && hasBasicReading(res.cat) && <BasicReading cat={res.cat} data={res}
+          onOpen={()=>openModal()} busy={busy || checking}/>}
+        {res && !hasBasicReading(res.cat) && answer && <OwnerAnswer preview={answer} focus={res.focus} />}
+        {res && !(level===0 && hasBasicReading(res.cat)) && (
           <div className="rcols" id="rep">
             {(res.months || res.sections.some(s=>!!s.html && (s.mk==="伴役" || s.mk==="年一"))) && <OwnerShortcuts sections={res.sections} setExpanded={setExpanded} />}
             {res.months && <DecisionCalendar key={res.reportId} months={res.months} focus={res.focus?.id} />}
@@ -207,19 +241,19 @@ export default function ReportView({ params }: { params: { id: string } }) {
                   return <PaidReadingPreview key={i} cat={res.cat} excerptShown={!!answer}
                     question={res.focus?.open ? undefined : res.focus?.question} hasFree={list.some(x=>x.access==='free')} chapters={list.filter(x=>x.access==='locked').map(x=>x.sec.t)}
                     journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy || checking}
-                    onOpen={()=>{ setErr(''); setModal(true); }} />;
+                    onOpen={()=>openModal()} />;
                 }
               const prod = productOfMk(sec.mk);
               const pPrice = catInfo ? catInfo.price : (prod?.price ?? 0);
               const pName = catInfo ? catInfo.name : (prod?.name ?? '개별 상품');
               // 예전엔 여기서 /reading?cat=... 으로 되돌려 보냈다. 생년월일을 이미 받아놓고
               // 폼을 처음부터 다시 시키는 셈이라, 그 자리에서 결제되게 바꿨다.
-              const openThis = (e?: any) => { setErr(''); if (!catInfo && prod) setPending(prod.key); openModal(e); };
+              const openThis = (e?: any) => { if (!catInfo && prod) setPending(prod.key); openModal(e); };
               return (
                 <Fragment key={i}>
                 {first && <ChapterHeading access={access} count={count} product={catInfo} />}
                 {res.purchasePreview && first && access === 'locked' && <PaidReadingPreview excerptShown={!!answer} journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy || checking} onOpen={() => {
-                  setErr(''); if (!catInfo) setPending(res.purchasePreview!.cat); openModal();
+                  if (!catInfo) setPending(res.purchasePreview!.cat); openModal();
                 }} />}
                 <div id={'report-section-' + i} className={'sec' + (open && expanded.includes(i) ? ' open' : '') + (locked ? ' locked' : '')} style={{ animationDelay: Math.min(i * 55, 440) + 'ms' }}>
                   <ReadingSectionTitle title={sec.t} index={i} access={access} expanded={expanded.includes(i)}
@@ -238,16 +272,6 @@ export default function ReportView({ params }: { params: { id: string } }) {
             {res.cat==='balju' && offerPurchase && res.sections.some(s=>s.passLock) &&
               <PaidReadingPreview cat="balju" busy={busy || checking} onOpen={()=>openModal()} />}
             {level >= 1 && res.sections?.some((s: any) => s.mk === "率") && <div className="unlocked-note">✓ 결제 확인됨 · 오늘부터 30일 투찰 길일과 유리한 시진이 전부 열렸습니다</div>}
-            {/* 나도 보기 / CEO 브리지: 공유받은 비소유자에게만 노출(본인 유료 리포트엔 숨김) */}
-            {!res.mine && (<>
-            <Link className="cta cta2 no-print" href="/reading" style={{ marginTop: 14 }}>
-              내 기본 풀이 보기<small>오늘의 흐름과 7일 투찰 택일은 무료입니다</small>
-            </Link>
-            <Link className="bridge no-print" href="/ceo" style={{ marginTop: 10 }}>
-              <div className="bt"><b>나도 30초 만에: 나와 닮은 세계적 CEO 찾기</b><span>잡스·록펠러·샤넬… 거장 111인 중 내 사주와 닮은 대표 · 무료</span></div>
-              <div className="ba">→</div>
-            </Link>
-            </>)}
             {/* 본인 리포트에서만 후기를 청한다: 공유받은 사람은 아직 써 본 게 아니다 */}
             {res.mine && (
               <p className="no-print" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.7, textAlign: 'center', margin: '16px 0 0' }}>
@@ -256,17 +280,18 @@ export default function ReportView({ params }: { params: { id: string } }) {
             )}
             <InviteShare place="report" invite={res.invite}/>
             <SupportLinks reportId={id} />
-            <ReportDownload id={res.reportId} token={res.token} year={res.selYear} paid={level>0} />
+            <ReportDownload asOf={res.asOf} id={res.reportId} token={res.token} year={res.selYear} paid={level>0} />
             <div className="print-only pfoot" style={{ display: 'none' }}>낙찰사주 · {catInfo?.name ?? '사주 리포트'} · 명리 기반 참고 정보</div>
             {offerPurchase && <div className="no-print" style={{ textAlign: 'center', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginTop: 6 }}>상품을 열면 잠긴 섹션까지 담아 PDF로 저장됩니다</div>}
             </div>
           </div>
         )}
-        {!res && !err && <TigerLoader label="보관한 사주를 불러오고 있어요" />}
+        </>}
+        {!res && !err && !payNote && <TigerLoader label="보관한 사주를 불러오고 있어요" />}
       </div>
 
       {modal && <Checkout adviceQuestion={res?.purchasePreview?.advice?.question} journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} name={orderProduct?.name ?? '선택한 풀이'}
-        price={orderProduct?.price ?? 0} subject={res?.title}
+        price={orderProduct?.price ?? 0} subject={via ? CAT_INFO[via.source_product].name+'와 같은 대표님의 출생 정보' : res?.title}
         details={((bidCheck || answer) && res?.purchasePreview ? res.purchasePreview.next : orderProduct?.gives) ?? ['선택한 상품의 유료 풀이가 열립니다']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent} busy={busy || checking}
         error={err} recovery={recovery} onPay={() => pay(sku)} onClose={() => setModal(false)} onCheck={() => load()} />}

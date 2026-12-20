@@ -2,6 +2,9 @@
 // 각 카테고리는 자기 섹션(mk)만 보여주고, 자기 가격으로 개별 결제된다.
 import { PRICE_OWNER, PRICE_FULL } from './constants';
 import { parseCands, BIGYO_MIN } from './bigyo-input';
+import { relatedDateError } from './reading-input';
+import { kstYmd } from './kst';
+import type { JariInput } from './taek-report';
 export const deepKeys = ['duo','annual','strategy'] as const;
 export type DeepKey=typeof deepKeys[number];
 export function isDeep(key:unknown):key is DeepKey {return deepKeys.some(k=>key===k);}
@@ -48,11 +51,11 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     name: '발주처 사주', hanja: '宮', oh: 'mok',
     mks: ['處'],
     price: PRICE_FULL, needs: ['client'],
-    kicker: '發注處 宮合', lead: '그 발주처, 나와 맞는 판인가: 설립일 사주로 상성을 봅니다.',
+    kicker: '發注處 宮合', lead: '발주처 설립일과 대표님 사주를 견줘 거래 전에 살필 조건을 짚어요.',
     gives: [
-      '그 발주처와의 삼계: 붙을 판인지 접을 판인지',
-      '실전 시나리오와 미리 잡아야 할 주의 신호',
-      '연도별 세운: 올해가 그 발주처와 열리는 해인지',
+      '두 날짜의 상성에 맞춘 가상 거래와 금액 계산 예시',
+      '확인할 서류와 공식 질의에 쓸 문장',
+      '두 해의 세운을 비교해 살펴보는 점검 사항',
     ],
   },
   gunghap: {
@@ -81,11 +84,11 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     name: '사업운 캘린더 · 이달', hanja: '曆', oh: 'hwa',
     mks: ['曆', '曆詳'],
     price: PRICE_FULL, needs: [],
-    kicker: '事業運 月曆', lead: '오늘부터 앞으로 한 달: 계약·채용·투자·발표에 좋은 날과, 갈등·지출을 조심할 날을 달력에 짚어 드립니다.',
+    kicker: '事業運 月曆', lead: '오늘부터 30일 동안 견적을 보내고, 계약서에 서명하고, 잔금을 확인할 날을 비교합니다.',
     gives: [
-      '오늘부터 30일 중 계약에 최적인 핵심 3일',
-      '계약·채용·발표·영업: 용도별로 갈라 놓은 정확한 날짜',
-      '주차별 4주 전략과 피해야 할 날',
+      '30일 안의 후보 6일에서 고른 핵심 3일과 그 이유',
+      '견적·서명·수금별 대체 후보와 거래처에 건넬 말',
+      '한 거래를 따라가는 4주 계획과 달력 앱에 넣을 파일',
     ],
   },
   ijeon: {
@@ -115,10 +118,11 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     name: '사업운 캘린더 · 연간', hanja: '曆', oh: 'hwa',
     mks: ['曆年要', '曆年'],
     price: PRICE_FULL, needs: [],
-    kicker: '事業運 年曆', lead: '올 한 해 12개월: 밀어주는 달과 조여지는 달을 미리 갈라, 큰 계약·발표·정비의 때를 한눈에 잡아 드립니다.',
+    kicker: '事業運 年曆', lead: '이달부터 양력 열두 달, 월운이 바뀌는 절기를 따라 견적·납기·수금 일정을 정리합니다.',
     gives: [
-      '올 한 해 12개월: 밀어주는 달과 조여지는 달',
-      '큰 계약·발표·정비의 때를 한 해 단위로 잡는 법',
+      '이달과 다음 달에 이어 볼 10개월의 일정',
+      '달마다 월운이 바뀌는 절기와 챙길 일 한 가지',
+      '열두 달을 세 달씩 나눈 네 구간의 조언',
     ],
   },
   duo: {
@@ -200,6 +204,30 @@ export const CAT_UI: Record<string, CatUI> = {
 
 export const catUI = (cat?: string): CatUI => CAT_UI[cat ?? ''] ?? CAT_UI_DEFAULT;
 
+type ProductInput = {
+  legal?: string | null; client?: string | null; partner?: string | null; ally?: string | null;
+  cands?: unknown; jari?: JariInput | null;
+};
+
+// 기존 통합 리포트와 상품별 리포트 모두 실제 본문을 만들 수 있을 때만 주문을 받는다.
+export function hasProductInputs(cat: CatKey, input: ProductInput): boolean {
+  if (cat === 'gunghap') {
+    // 동업자 생일과 협정 기업 설립일 중 한쪽만 있어도 각자 별도의 장이 생성된다.
+    const dates = [input?.partner, input?.ally].filter(Boolean);
+    return dates.length > 0 && dates.every(date => !relatedDateError(date));
+  }
+  if (cat === 'ijeon') {
+    const { deg, door, desk } = input?.jari ?? {};
+    const direction = (n?: number | null) => Number.isInteger(n) && n >= 0 && n <= 7;
+    return (Number.isFinite(deg) && deg >= 0 && deg <= 360) || (direction(door) && direction(desk));
+  }
+  return CAT_INFO[cat].needs.every(field => {
+    if (field === 'cands') return parseCands(input?.cands).length >= BIGYO_MIN;
+    const date = input?.[field];
+    return !relatedDateError(date) && (field !== 'partner' || date <= kstYmd());
+  });
+}
+
 /**
  * 이 리포트로 지금 팔 수 있는 상품 목록.
  *
@@ -209,20 +237,14 @@ export const catUI = (cat?: string): CatUI => CAT_UI[cat ?? ''] ?? CAT_UI_DEFAUL
  *
  * 그래서 needs 가 채워진 것만 돌려준다. 값이 있는 것만 파는 게 원칙이다.
  */
-export function sellableCats(input: {
-  legal?: string | null; client?: string | null; partner?: string | null; ally?: string | null; cands?: unknown;
-}): (CatInfo & { key: CatKey })[] {
-  const has = { legal: !!input?.legal, client: !!input?.client, partner: !!input?.partner, ally: !!input?.ally, cands: parseCands(input?.cands).length >= BIGYO_MIN };
+export function sellableCats(input: ProductInput): (CatInfo & { key: CatKey })[] {
   return (Object.keys(CAT_INFO) as CatKey[])
     // 전용 사전 풀이와 동업자 입력이 필요한 상품은 기존 통합 리포트에서 결제하지 않는다.
-    .filter(k => !isDeep(k) && CAT_INFO[k].needs.every(n => has[n]))
+    .filter(k => canSellCat(k, input))
     .map(k => ({ ...CAT_INFO[k], key: k }));
 }
 
 /** 그 리포트에 이 카테고리를 붙여 팔아도 되는가. 결제 직전 서버 검증용. */
-export function canSellCat(
-  cat: unknown,
-  input: { legal?: string | null; client?: string | null; partner?: string | null; ally?: string | null; cands?: unknown },
-): cat is CatKey {
-  return isCatKey(cat) && sellableCats(input).some(c => c.key === cat);
+export function canSellCat(cat: unknown, input: ProductInput): cat is CatKey {
+  return isCatKey(cat) && !isDeep(cat) && hasProductInputs(cat, input);
 }

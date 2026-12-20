@@ -454,7 +454,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
               </div>
             </div>
           </div>
-          {!sample && <HomePurchase key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
+          {!sample && <HomePurchase founderName={res.twin.name} key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
             input={{...submitted,ownerStage:resultStage}} journey={journey} boss={boss} focusId={subjects[topic].focus}
             preview={res.examples[subjects[topic].focus]}
             onEdit={embed ? undefined : ()=>editResult(false)}

@@ -1,4 +1,6 @@
 'use client';
+import ReadingHistory from './ReadingHistory';
+import ReadingClue from './ReadingClue';
 import Link from 'next/link';
 import FunnelObserver from './FunnelObserver';
 import type { Journey } from '@/lib/funnel';
@@ -10,7 +12,7 @@ import DirectOrder, { type OrderInput } from './DirectOrder';
 
 const price = won(CAT_INFO.daepyo.price);
 type Props = {
-  id: string; journey: Journey | null; boss: boolean; topic: string;
+  founderSample?:React.ReactNode; founderName?:string; id: string; journey: Journey | null; boss: boolean; topic: string;
   focusId: keyof typeof ENTRY_QUESTIONS; preview: PaidPreview;
   input: OrderInput;
   onReturn: () => void; onEdit?: () => void;
@@ -24,7 +26,7 @@ const continuations: Partial<Record<Props['focusId'], string>> = {
   'ceo-role': '담당자에게 일을 넘기는 방법과 대표님이 다시 나설 순간을 짚어 드려요.',
 };
 
-export default function HomePurchase({ id, journey, input, boss, topic, focusId, preview, onReturn, onEdit }: Props) {
+export default function HomePurchase({ founderSample,founderName,id, journey, input, boss, topic, focusId, preview, onReturn, onEdit }: Props) {
   const question = ENTRY_QUESTIONS[focusId];
   const starting=input.ownerStage==='starting';
   const continuation = starting ? preview.next.slice(0,2).join(' · ') : focusId==='card-business' && input.ownerStage==='running'
@@ -36,6 +38,8 @@ export default function HomePurchase({ id, journey, input, boss, topic, focusId,
         <b>{preview.advice ? topic + ' · 이렇게 해보세요' : preview.excerptTitle}</b>
         <p>{preview.advice?.first ?? preview.excerpt}</p>
       </div>
+      <ReadingClue timing={preview.timing} />
+      {founderSample}
       <p className="simple-stop">여기까지 무료 풀이입니다.</p>
       <div className="tiger-next simple-paid">
         <header><span>유료 · 대표 사주</span><strong>{price} 한 번만</strong></header>
@@ -43,16 +47,12 @@ export default function HomePurchase({ id, journey, input, boss, topic, focusId,
         <p className="simple-first">{preview.advice && continuation
           ? continuation
           : <><b>{topic}</b> 질문에 먼저 답하고, 내 사주를 여덟 장으로 이어서 풀어드려요.</>}</p>
-        <ul>
-          <li>{starting?'첫 상품을 시험하는 법과 창업 자금 계획':'사업을 키울 때 살릴 강점과 돈이 움직이는 해'}</li>
-          <li>{input.gender?'지난 대운부터 앞으로의 변화':'올해부터 3년의 사업 흐름'} · {starting?'준비와 첫 주문':'확장과 내실의 시기'}</li>
-          <li>{starting?'첫 계약과 동업자 선택':'재계약과 역할 분담'}, 나와 닮은 사업가</li>
-          <li>12개월 사업 수첩과 전체 풀이 PDF</li>
-        </ul>
-        <p>한 분의 사주입니다. {!input.gender && '성별을 선택해야 개인 대운을 계산할 수 있어요.'}</p>
-        <p className="simple-terms"><b>카드 승인 즉시 전체 풀이가 열립니다.</b><br/>자동 결제 없이 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요.</p>
+        <p><b>네 가지 질문을 한 번에</b><br/>
+          사업·금전·계약·동업운을 따로 살 필요 없어요. {founderName?'나와 닮은 '+founderName+'의 사업 사례':'닮은 사업가의 사례'}와 올해부터 3년의 흐름까지 여덟 장에 담았어요.</p>
+        <ReadingHistory cat="daepyo"/>
         <button type="button" className="tiger-follow" onClick={openOrder}>{pending?'결제 상태 확인하기':price+' 결제 전 확인하기'} →</button>
-        <small>누르면 주문 내용만 보여요. 바로 결제되지 않아요.</small>
+        <small>주문을 먼저 확인합니다. 자동 결제는 없어요.</small>
+        <p className="simple-terms">카드 승인 즉시 열려요. 12개월 사업 수첩과 PDF도 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요.{!input.gender && ' 개인 대운은 성별을 선택하면 추가 비용 없이 볼 수 있어요.'}</p>
         <Link className="simple-find" href="/find">이미 결제한 사주 다시 찾기</Link>
       </div>
       <button type="button" className="simple-return" onClick={onReturn}>무료 결과 계속 보기 ↑</button>

@@ -61,6 +61,37 @@ export function paragraphs(html:string) {
   return rows;
 }
 
+// 기본 기질과 사업가 비교는 1장·7장에서 이미 읽었다. 부록에서는 명리 근거와 새 사례를 고른다.
+// 제목과 본문을 함께 처리해 중복 문단을 뺀 뒤 제목만 덩그러니 남지 않게 한다.
+export function appendixForPrint(book:NonNullable<ReportResult['book']>,more:ReportResult['sections']) {
+  const seen=new Set<string>();
+  const key=(text:string)=>text.replace(/\s+/g,'');
+  const mark=(text:string)=>seen.add(key(text));
+  mark(book.answer);mark(book.closing);
+  book.advice.steps.forEach(mark);
+  for(const c of book.chapters){
+    c.paragraphs.forEach(mark);
+    c.years?.forEach(y=>y.body.forEach(mark));
+  }
+  for(const q of book.extraAnswers){mark(q.answer);q.steps.forEach(mark);}
+  const order=['五','軸','符','核','診','方','財','決','人','士'];
+  return order.flatMap(mk=>{
+    const source=more.find(x=>x.mk===mk);
+    if (!source) return [];
+    const rows:Paragraph[]=[];
+    let pending:Paragraph|undefined;
+    for (const row of paragraphs(source.html)){
+      if (row.heading){pending=row;continue;}
+      if (seen.has(key(row.text))){pending=undefined;continue;}
+      mark(row.text);
+      if(pending)rows.push(pending);
+      pending=undefined;
+      rows.push(row);
+    }
+    return rows.length?[{mk,title:source.t,rows}]:[];
+  });
+}
+
 const ink='#18283E',red='#AE3D20',muted='#496077',blue='#174977';
 export async function reportPdf(data:Source) {
   const product=isCatKey(data.cat)?CAT_INFO[data.cat].name:'사주 리포트';
@@ -75,7 +106,7 @@ export async function reportPdf(data:Source) {
     doc.on('end',()=>resolve(Buffer.concat(pieces)));
     doc.on('error',reject);
   });
-  const left=48, width=499, bottom=773, date=kstYmd();
+  const left=48, width=499, bottom=773, date=data.asOf || kstYmd();
   let y=0,num=0;
   function label(t:string,x:number,top:number,size:number,color:string){
     doc.fontSize(size).fillColor(color).text(t,x,top,{lineBreak:false});
@@ -121,11 +152,13 @@ export async function reportPdf(data:Source) {
   function heading(text:string){ensure(87);y+=8;print(text,16,blue,11,46);}
   function chapter(t:string,tag?:string){
     ensure(134);
+    doc.outline.addItem((tag?tag+'   ':'')+t);
     if(y>79)y+=14;
     if(tag)print(tag,11,red,4,96);
     print(t,19,ink,14,55);
   }
   page();
+  doc.outline.addItem(product);
   print(data.title,12,red,10,88);
   print(book?.title || product,23,ink,18,76);
   if(book){
@@ -133,7 +166,6 @@ export async function reportPdf(data:Source) {
     print(book.answer,14,blue,16);
     if(book.advice){
       heading(book.advice.preview.question);
-      print(book.advice.preview.first,12,ink,10,44);
       book.advice.steps.forEach(step=>print(step));
     }
     book.chapters.forEach((c,i)=>{
@@ -154,6 +186,17 @@ export async function reportPdf(data:Source) {
   }
   include(chapters);
   if(book){heading('대표님 사주에 오래 남는 힘');print(book.closing);}
+  if(book?.extraAnswers?.length){
+    page();
+    doc.outline.addItem('같은 사주로 읽는 다른 질문');
+    print('같은 사주로 읽는 다른 질문',22,blue,12);
+    book.extraAnswers.forEach(q=>{
+      chapter(q.question,q.topic);
+      print(q.answer);
+      heading(q.caseQuestion);
+      q.steps.forEach(line=>print(line));
+    });
+  }
   if(wonguk.length){
     chapter('내 사주 원국','사주 구성');
     print(wonguk.map((p,i)=>['년주','월주','일주','시주'][i]+' '+(GAN_KO[p.gan]??'')+(ZHI_KO[p.zhi]??'')+' '+p.sip).join('    /    '));
@@ -178,10 +221,15 @@ export async function reportPdf(data:Source) {
         print(name+'    '+m.actions[key],11,ink,7);
     });
   }
-  if(more.length){
+  const appendix=book ? appendixForPrint(book,more) : [];
+  if(appendix.length){
     page();
-    print('추가 사례와 명리 해설 전문',22,blue,12);
-    include(more);
+    doc.outline.addItem('명리 근거와 추가 사례');
+    print('명리 근거와 추가 사례',22,blue,12);
+    for(const a of appendix){
+      chapter(a.title);
+      a.rows.forEach(p=>p.heading ? heading(p.text) : print(p.text));
+    }
   }
   doc.end();
   return done;

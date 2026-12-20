@@ -25,7 +25,8 @@ export default function ScrollTop() {
   // 휴대폰 결제에서 돌아온 자리(?paid=1)에서 GA 에 결제 완료를 남긴다. 실패로 돌아오면(?paid=0) 적어 둔 주문을 지운다.
   useEffect(() => {
     const m = /[?&]paid=([01])/.exec(window.location.search);
-    if (m) (m[1] === '1' ? gaPurchaseDone : gaPurchaseClear)();
+    // 리포트 결제 완료는 서버가 실제 열람 권한까지 확인한 뒤 기록한다.
+    if (m && !(m[1]==='1' && pathname?.startsWith('/report/'))) (m[1] === '1' ? gaPurchaseDone : gaPurchaseClear)();
   }, [pathname]);
 
   useEffect(() => {

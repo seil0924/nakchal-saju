@@ -16,7 +16,7 @@ describe('yearGanji', () => {
   });
 });
 
-// 각 분야 버킷 + 기본값 + core/non-core 분기를 모두 실행
+// 각 분야와 기본값, 핵심·일반 발주처의 안내를 확인
 const samples: BaljuClient[] = [
   { name: '한국도로공사', date: '1969-02-15', cat: '도로·건설', core: true, tip: 'x' },
   { name: '한국토지주택공사', date: '2009-10-01', cat: '주택·토지', core: true },
@@ -51,13 +51,12 @@ describe('baljuContent', () => {
       }
     }
   });
-  it('differentiates core vs non-core CTA/FAQ copy', () => {
-    const core = baljuContent({ name: 'A', date: '2000-01-01', cat: '조달·구매', core: true });
-    const free = baljuContent({ name: 'B', date: '2000-01-01', cat: '지자체·관급' });
-    expect(core.intro).toContain('큰 판');
-    expect(free.intro).toContain('첫 낙찰');
-    expect(core.faqs[3][1]).toContain('유료');
-    expect(free.faqs[3][1]).toContain('무료');
+  it.each([true,false])('핵심 표시 유무와 관계없이 기본 궁합과 한 곳 상세·패스를 구분한다 (core=%s)',core=>{
+    const result=baljuContent({name:'가상기관',date:'2000-01-01',cat:'조달·구매',core});
+    expect(result.intro).toContain('공고의 원문과 정정 사항');
+    expect(result.faqs[3][1]).toContain('기본 궁합과 거래 전에 먼저 볼 조건은 무료');
+    expect(result.faqs[3][1]).toContain('한 곳 상세 풀이 또는 전체 패스');
+    expect(result.faqs[2][1]).toContain('낙찰 여부나 투찰금액을 결정할 수는 없습니다');
   });
   it('falls back to default tip when tip missing', () => {
     const ct = baljuContent({ name: '무팁기관', date: '1990-01-01', cat: '기타' });

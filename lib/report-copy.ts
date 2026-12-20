@@ -4,7 +4,7 @@ import 'server-only';
 import { GAN, ZHI, EL, EL_HEX, SIP, pil, sipsung, relation, todayPillar, sinsal, sajuYearOf, type Chart, type Sajeong } from './engine';
 import { threePillars, matchTycoon, TYPE_NAME, TYPE_DESC, TYPE_GOOD, TYPE_RISK, TYPE_WAY, TYPE_MYEONG, TYPE_USER, TYPE_BIZ, type TyMatch } from './tycoon';
 import { sealSvg } from './seal';
-import { clientTip } from './clients';
+import { baljuHero, baljuSection } from './balju-reading';
 import { josa } from './josa';
 import { kstYmd } from './kst';
 import { CAT_INFO } from './report-categories';
@@ -14,6 +14,8 @@ import { judgeSajang } from './sajang';
 import { interpretChart } from './saju-interpretation';
 import type { PaidPreview } from './paid-preview';
 import { PARTNER_EXCERPT } from './partnership-reading';
+import { calendarDays, calendarDetail, calendarOverview, calendarToday } from './business-window';
+import { bizYearHtml, bizYearIntro, yearHero, yearWindow } from './business-year-calendar';
 // 서버는 UTC 라 new Date() 의 날짜가 한국 새벽에 하루 늦다. 날짜는 한국 기준으로만 읽는다.
 const kstNow=()=>{const [y,m,d]=kstYmd().split('-').map(Number);return {y,m,d};};
 import { radarSvg, barsSvg, lineSvg, ringSvg } from './report-charts';
@@ -229,24 +231,6 @@ const SA_X=[
  '대표님이 묵묵히 짊어져 온 그 무게가, 실은 아무도 못 무너뜨린 신용이었습니다. 이제는 그 짐을 홀로 다 지지 마시고, 나눠 세우고 함께 기대는 기둥으로 바꾸실 때입니다.',
  '대표님이 홀로 벼려 온 그 날카로움이, 실은 위기마다 회사를 살린 칼이었습니다. 이제는 그 칼을 베는 데만 쓰지 마시고, 지킬 것을 지키는 방패로도 함께 쓰실 때입니다.',
  '대표님이 속을 감추며 읽어 온 그 형세가, 실은 남들이 못 본 길을 찾아낸 눈이었습니다. 이제는 그 지혜를 흘려보내지 마시고, 사람과 기회를 곁에 모으는 그릇으로 바꾸실 때입니다.'];
-// ===== 발주처 궁합 =====
-const CO={
- in:{g:'合',grade:'상생',cls:'el-mok',score:'매우 좋음',gc:'#177f5e',
-   t:'발주처가 대표님을 밀어주는 자리',
-   p:['발주처의 <b>{O}</b> 기운이 대표님의 <b>{M}</b> 기운을 살립니다. 명리로 <b>인성</b>의 관계입니다. 상대가 나를 키워주는, 궁합 중 가장 귀한 자리입니다.','이런 발주처와는 무리한 저가 없이도 흐름이 순하게 풀립니다. 대표님을 알아봐 주는 곳이니, 관계를 길게 보고 정성을 들이세요.','다만 기대어 안주하기 쉬우니, 받은 만큼 실력으로 갚는다는 자세면 오래갑니다.']},
- jae:{g:'財',grade:'재물',cls:'el-to',score:'좋음',gc:'#b58a2f',
-   t:'대표님이 결실을 가져오는 자리',
-   p:['대표님의 <b>{M}</b> 기운이 발주처의 <b>{O}</b> 기운을 다스립니다. 명리로 <b>재성</b>입니다. 내가 취하고 결실을 쥐는 관계로, 수주로 이어지기 좋은 궁합입니다.','실리가 분명한 자리이니 적극적으로 문을 두드릴 만합니다. 다만 급히 쥐려다 무리하면 탈이 나니, 페이스를 지키는 편이 낫습니다.','계약 조건은 대표님이 주도권을 쥐기 유리한 구도입니다.']},
- bi:{g:'比',grade:'대등',cls:'el-non',score:'보통',gc:'#6f6a5c',
-   t:'대등하게 맞서는 자리',
-   p:['발주처와 대표님이 같은 <b>{M}</b> 기운입니다. 명리로 <b>비겁</b>입니다. 결이 비슷한 자리라, 우리만의 뚜렷한 우위가 없어 <b>경쟁이 치열해지기 쉬운 판</b>입니다.','인연이나 관계로 풀리는 자리가 아닙니다. 자격·실적·가격·기술점수 같은 <b>객관적 조건</b>으로 승부해야 하는 발주처입니다.','경쟁 업체가 몰리는 건이 많으니, 투찰 조건과 정량 요소에서 남보다 한 끗을 앞서 두는 준비가 낙찰을 가릅니다.']},
- sik:{g:'食',grade:'베풂',cls:'el-hwa',score:'노력 필요',gc:'#b5402f',
-   t:'대표님이 공을 들이는 자리',
-   p:['대표님의 <b>{M}</b> 기운이 발주처의 <b>{O}</b> 기운으로 흘러 나갑니다. 명리로 <b>식상</b>입니다. 내가 베풀고 공을 들이는 관계라, 정성만큼 돌아오기까지 시간이 걸립니다.','당장의 수주보다 신뢰를 쌓는 자리로 보는 편이 낫습니다. 실적과 성의를 꾸준히 보이면 다음 건에서 열매를 맺습니다.','들인 공에 비해 회신이 더딜 수 있으니, 이 발주처 하나에 전부를 걸지는 마세요.']},
- gwan:{g:'官',grade:'압박',cls:'el-su',score:'까다로움',gc:'#22406b',
-   t:'발주처의 기준이 까다로운 자리',
-   p:['발주처의 <b>{O}</b> 기운이 대표님의 <b>{M}</b> 기운을 누릅니다. 명리로 <b>관성</b>입니다. 상대가 나를 통제하는 관계라, 기준이 엄격하고 절차가 까다롭게 느껴지는 자리입니다.','감정보다 서류와 원칙으로 다가가야 통합니다. 요구가 많더라도 정면으로 맞서기보다, 요건을 꼼꼼히 맞춰 신뢰를 얻는 편이 유리합니다.','한번 인정받으면 오래가는 곳이니, 초반의 깐깐함을 관문으로 여기고 넘으세요.']}
-};
 // 동업/협정 공용 궁합 카피 ({A}=우리측, {S}=상대측)
 // 동업 궁합 (대표×대표) — 사람 관계: 역할·신뢰·지분·의사결정
 const DONGUP={
@@ -285,24 +269,6 @@ const HYEOPJEONG={
    p:['상대 회사의 <b>{O}</b> 기운이 우리 법인의 <b>{M}</b> 기운을 누릅니다. 명리로 <b>관성</b>입니다. 규모·기준 면에서 상대가 우리를 압박하는 결합입니다.','상대가 주관사·주도권을 쥐기 쉬우니, 하도급으로 눌리지 않으려면 우리 역할·지분·책임 범위를 계약 초반에 분명히 못박아야 합니다.','공기 후반의 관재수를 조심하고, 정산·하자 책임 조건을 반드시 명문화해 두면 좋습니다.']}
 };
 // ── 궁합 심화(사주아이식 최대치) — 관계(rel)별 실전 시나리오·3계·주의신호
-// 발주처 심화
-const CO_X={
- in:['실전으로 그려 보겠습니다. 이 발주처는 대표님의 서류를 유독 곱게 봐주고, 애매한 대목에서 우리 쪽에 유리하게 해석해 주는 자리입니다. 억지로 접대하지 않아도 결이 맞아 흐름이 순합니다.',
-   ['<b>언제</b>: 이 발주처 건은 서두르지 말고 관계를 길게 보면 좋습니다. 한 건보다 다음 건, 그다음 건까지 이어지는 인연입니다.','<b>어떻게</b>: 저가로 승부하기보다 정성과 신뢰로 다가가면 오래갑니다. 받은 만큼 실력으로 갚는 태도가 이 인연을 지킵니다.','<b>무엇을</b>: 이 발주처의 발주 계획·사업 방향을 공식 공고·설명회로 미리 파악해 두면, 다음 건을 남보다 먼저 준비할 수 있습니다.'],
-   '다만 좋은 궁합일수록 안주하기 쉽습니다. “알아서 잘 봐주겠지” 하고 서류를 소홀히 하면 그 신뢰가 한 번에 무너지니, 기본은 늘 최상으로 갖추세요.'],
- jae:['실전으로 그려 보겠습니다. 이 발주처 앞에서 대표님은 주도권을 쥡니다. 조건을 우리 쪽으로 끌어오기 유리하고, 밀어붙이면 수주로 이어지는 자리입니다.',
-   ['<b>언제</b>: 망설이지 말고 적극적으로 문을 두드릴 때입니다. 실리가 분명한 자리이니 선점하는 쪽이 가져갑니다.','<b>어떻게</b>: 계약 조건·단가 협상에서 대표님이 페이스를 쥐되, 너무 급히 쥐려다 무리하지는 마세요.','<b>무엇을</b>: 이 발주처의 발주 주기를 파악해 두면, 다음 건도 선제적으로 준비할 수 있습니다.'],
-   '주의할 것은 “쉽게 딴다”는 방심입니다. 결실이 보이는 자리일수록 경쟁자도 노리니, 마지막 서류 한 장까지 빈틈을 두지 않는 편이 낫습니다.'],
- bi:['실전으로 그려 보겠습니다. 이 발주처 건은 우리와 체급·강점이 비슷한 업체가 몰려, 우위 없이 정면으로 붙는 <b>경쟁판</b>입니다. 관계로 앞서기 어려운 자리입니다.',
-   ['<b>언제</b>: 인연·관계를 기대하지 말고, 적격 요건과 정량 점수를 완벽히 갖췄을 때 들어가세요.','<b>어떻게</b>: 가격·기술점수·실적 등 객관 요소로 승부하세요. 애매한 구두 정보에 기대지 말고 공고 조건 그대로 대응하세요.','<b>무엇을</b>: 경쟁이 치열한 만큼, 적격심사·정량 항목에서 남들이 놓치는 감점 요소부터 메우는 쪽이 이깁니다.'],
-   '주의 신호: “이 정도면 되겠지”라는 방심이 가장 위험합니다. 우위가 없는 판일수록 서류 한 장·소수점 한 자리에서 갈리니, 마지막까지 정량 요소를 조이세요.'],
- sik:['실전으로 그려 보겠습니다. 이 발주처는 대표님이 공을 들이는 만큼 회신이 더딘 자리입니다. 정성을 쏟아도 당장의 수주로 돌아오지 않아 애가 탈 수 있습니다.',
-   ['<b>언제</b>: 당장의 한 건보다, 신뢰를 쌓아 다음을 기약하는 자리로 보는 편이 낫습니다.','<b>어떻게</b>: 실적과 성의를 꾸준히 보이되, 이 발주처 하나에 전부를 걸지는 마세요.','<b>무엇을</b>: 들인 공을 기록으로 남겨, 다음 입찰 때 레퍼런스로 쓰는 편이 낫습니다.'],
-   '주의 신호: 한 건에 조급해 무리한 저가로 밀어붙이면 다음 기회까지 잃습니다. 이 발주처는 실적·신뢰가 쌓여야 문이 열리는 곳이니, 레퍼런스를 남기며 길게 접근하세요.'],
- gwan:['실전으로 그려 보겠습니다. 이 발주처는 기준이 엄격하고 절차가 까다로워, 대표님이 유독 조이는 느낌을 받는 자리입니다. 요구가 많고 깐깐합니다.',
-   ['<b>언제</b>: 감정이 앞설 때가 아니라, 요건을 완벽히 갖췄을 때 움직이면 좋습니다.','<b>어떻게</b>: 정면으로 맞서지 말고 서류와 원칙으로 다가가세요. 요구를 꼼꼼히 맞춰 신뢰를 얻는 쪽이 이깁니다.','<b>무엇을</b>: 이 발주처의 과거 지적 사항·탈락 사유를 미리 파악해 그 지점부터 메우세요.'],
-   '주의 신호: 초반의 깐깐함에 지쳐 포기하기 쉽지만, 한번 인정받으면 오래 가는 곳입니다. 그 관문을 넘는 것을 목표로 삼으세요.']};
-// 동업 심화
 const DONGUP_X={
  in:['실전으로 그려 보겠습니다. 이 동업은 대표님이 앞에서 밀고 상대가 뒤를 받치는 조합입니다. 손발이 억지 없이 붙어, 함께 있으면 일이 커집니다.',
    ['<b>지분</b>: 상대가 받쳐주는 자리라 대표님이 다소 우위를 가져도 자연스럽지만, 상대의 몫을 야박하게 하면 받침이 흔들립니다.','<b>역할</b>: 대표님은 대외·확장, 상대는 내부·관리로 나누면 시너지가 큽니다.','<b>결정권</b>: 최종 결정은 대표님이 쥐되, 큰 사안은 반드시 상대와 상의하는 절차를 두는 편이 낫습니다.'],
@@ -336,7 +302,7 @@ const HYEOP_X={
  gwan:['실전으로 그려 보겠습니다. 이 협정은 상대의 규모·기준에 우리가 눌리기 쉬운 결합입니다. 상대가 주관사·주도권을 쥐기 쉽습니다.',
    ['<b>주관사</b>: 하도급으로 눌리지 않으려면, 우리 역할·지분·책임 범위를 계약 초반에 분명히 못박으세요.','<b>지분</b>: 상대 페이스에 끌려 지분이 깎이지 않게, 최소 보장선을 계약서에 명시하세요.','<b>관재수</b>: 공기 후반의 관재수를 조심하고, 정산·하자 책임 조건을 반드시 명문화해 두세요.'],
    '위기 시나리오: 큰 회사와 손잡았다는 안도감에 계약을 대충 넘기면, 후반에 불리한 조건이 줄줄이 딸려옵니다. 규모에 눌릴수록 계약서로 방패를 세워 두면 좋습니다.']};
-const CTX_X={client:CO_X,partner:DONGUP_X,ally:HYEOP_X};
+const CTX_X={partner:DONGUP_X,ally:HYEOP_X};
 // ── 파트너 궁합 역할 제안 (사주아이식) — 82점으로 끝내지 않고 '누가 무엇을 맡을지'까지
 const ROLE_STR=['신규 사업 개척과 새 시장 진출','외부 영업·수주와 대외 관계','재무·운영과 조직 안정화','결단·구조조정과 품질·리스크 관리','전략·기획과 정보·자금 운용'];
 const ROLE_SHORT=['개척·신사업','영업·대외','재무·운영','결단·관리','전략·기획'];
@@ -517,7 +483,6 @@ function compatFreeHtml(cm:any,c:any,otherLabel:string,kind:string,unlocked=fals
 // 궁합 히어로 — 대표↔상대 명식 나란히 + 큰 점수 (사주아이식 극화)
 function compatBlock(cm,c,otherLabel,ctx?,stepTitle?){
   const P=a=>a.map(x=>`<p>${x}</p>`).join('');
-  const meCol=EL_HEX[GAN_ELc[c.dGan]],otCol=EL_HEX[cm.oel];
   let deep='';
   const X=ctx&&CTX_X[ctx]?CTX_X[ctx][cm.rel]:null;
   if(X){
@@ -534,36 +499,15 @@ function compatBlock(cm,c,otherLabel,ctx?,stepTitle?){
   const yearLine = cm.seun ? `<div class="cyear"><span class="cyl">${cm.seun.year}년 기준</span>`+
     `<span class="cyd">바탕 ${cm.base} → 올해 <b style="color:${cm.gc}">${cm.score2}</b> `+
     `<em>${cm.score2>cm.base?'▲ 세운이 밀어주는 해':cm.score2<cm.base?'▼ 세운이 조이는 해':'· 평이한 해'}</em></span></div>` : '';
-  return `<div class="cverdict">`+
-    `<div class="cvs"><div class="cnm">대표님</div><div class="cpl" style="background:${meCol}">${pil(c.dGan,c.dZhi)}</div></div>`+
-    `<div class="cvscore"><div class="n cvring">${ringSvg(cm.score2,cm.gc,84)}</div><div class="g2" style="color:${cm.gc}">${cm.grade}</div></div>`+
-    `<div class="cvs"><div class="cnm">${otherLabel}</div><div class="cpl" style="background:${otCol}">${cm.pills}</div></div>`+
-  `</div>`+yearLine+(ctx === 'ally' ? allyBasis : '')+P(cm.paras)+deep;
+  // 바로 앞 무료 장에 이미 나온 점수·두 명식·첫 문단 뒤에서 이야기를 잇는다.
+  return yearLine+P(cm.paras.slice(1))+deep;
 }
-function compat(meChart,clientChart,seun?){return compatWith(meChart,clientChart,CO,'대표님','발주처',seun);}
-// 발주처 — 무료 기본(점수+기관 특성+요약 1문단) / 프리미엄(3계·시나리오·주의신호·세운)
-function baljuHtml(cm:any,c:any,otherLabel:string,tip:string|undefined,premium:boolean){
-  const meCol=EL_HEX[GAN_ELc[c.dGan]],otCol=EL_HEX[cm.oel];
-  const verdict=`<div class="cverdict">`+
-    `<div class="cvs"><div class="cnm">대표님</div><div class="cpl" style="background:${meCol}">${pil(c.dGan,c.dZhi)}</div></div>`+
-    `<div class="cvscore"><div class="n cvring">${ringSvg(cm.score2,cm.gc,84)}</div><div class="g2" style="color:${cm.gc}">${cm.grade}</div></div>`+
-    `<div class="cvs"><div class="cnm">${otherLabel}</div><div class="cpl" style="background:${otCol}">${cm.pills}</div></div>`+
-  `</div>`;
-  const tipHtml = tip?`<div class="btip"><span class="btl">${otherLabel} 발주 특성</span><span class="btv">${tip}</span></div>`:'';
-  const P=(a:string[])=>a.map(x=>`<p>${x}</p>`).join('');
-  // 무료: 궁합 점수 + 발주 특성 + 이 발주처를 대하는 법(전체 문단). 대뜸 잠그지 않고 조언을 충분히 준다.
-  const basic = verdict + tipHtml + P(cm.paras);
-  const X=CO_X[cm.rel];
-  if(!premium){
-    // 흥미 훅 — 실전 3계 중 '첫 계(언제)'를 무료 미리보기로 맛보이고, 나머지는 프리미엄으로.
-    const taste = X ? `<p>${X[0]}</p><div class="threekye"><div class="tkt">이 발주처를 대하는 3계 <span class="tkfree">첫 계 미리보기</span></div>`+
-      `<div class="tkrow"><span class="tkdot"></span><span class="tktx">${X[1][0]}</span></div>`+
-      `<div class="tkrow tklock"><span class="tkdot"></span><span class="tktx"><b>어떻게 · 무엇을</b>: 나머지 두 계는 프리미엄에서 이어집니다</span></div></div>` : '';
-    return basic + taste + `<div class="baljulock">여기까지는 <b>언제 제안하면 좋을지</b> 살펴봤어요. 상세 풀이에서는 어떻게 접근할지, 무엇을 준비할지와 함께 주의할 점과 연도별 흐름을 확인할 수 있어요. <b>이 발주처 한 곳</b>과 <b>여러 발주처를 보는 패스</b>는 별도 상품이에요.</div>`;
-  }
-  const yearLine = cm.seun ? `<div class="cyear"><span class="cyl">${cm.seun.year}년 기준</span><span class="cyd">바탕 ${cm.base} → 올해 <b style="color:${cm.gc}">${cm.score2}</b> <em>${cm.score2>cm.base?'▲ 세운이 밀어주는 해':cm.score2<cm.base?'▼ 세운이 조이는 해':'· 평이한 해'}</em></span></div>` : '';
-  const deep = X ? `<p>${X[0]}</p><div class="threekye"><div class="tkt">이 발주처를 대하는 3계</div>`+X[1].map((s2:string)=>`<div class="tkrow"><span class="tkdot"></span><span class="tktx">${s2}</span></div>`).join('')+`</div><p class="cwarn">${X[2]}</p>` : '';
-  return basic + yearLine + deep;
+// 발주처 상품은 기존 궁합 계산을 유지하고 설립일과 대표 일간에 맞춘 사례를 붙인다.
+function baljuMatch(owner:Chart,client:Chart,seun?:import('./engine').Seun) {
+  const rel=relation(owner.dayMasterEl,client.dayMasterEl);
+  const base=compatScore(rel,client);
+  const score=compatScore(rel,client,Math.round((seun?.tilt??0)*2));
+  return {owner,client,rel,base,score,seun} as const;
 }
 // 법인 운세 (설립일 사주 × 대표)
 const LEGREL={
@@ -726,120 +670,6 @@ function sijinHtml(c:Chart,today:{gan:number}){
     `<p class="fcline">시간의 천간은 그날 일진에 따라 바뀌어, 유리한 시간도 날마다 달라집니다.</p>`+
     `<p class="fcline">시간대와 점수는 명리 해석입니다. 낙찰 확률이나 실제 결과를 예측하지 않습니다.</p>`;
 }
-// ── 曆 · 사업운 캘린더 (개인화) — 이달 각 날에 사업 흐름을 표시
-// 일진 × 대표 일간의 상성으로 8개 사업 유형을 배정한다.
-const BIZ_TYPE:Record<string,{k:string;lb:string;full:string;c:string}> = {
-  jae:  { k:'계약', lb:'계약·수주·수금', full:'계약·수주·수금에 좋은 날입니다. 결실의 기운이 드는 날입니다.', c:'#46a07d' },
-  in:   { k:'채용', lb:'채용·면접·투자 검토', full:'채용·면접·투자 검토에 좋은 날입니다. 사람과 귀인이 드는 날입니다.', c:'#3f6fb0' },
-  bi:   { k:'발표', lb:'신규 발표·중요 미팅', full:'신규 사업 발표·중요 미팅에 좋은 날입니다. 기운이 오르는 날입니다.', c:'#cfa64e' },
-  sik:  { k:'영업', lb:'영업·홍보·소통', full:'영업·홍보·프레젠테이션에 좋은 날입니다. 표현이 트이는 날입니다.', c:'#3f8f80' },
-  gwanY:{ k:'주의', lb:'갈등·지출 주의', full:'갈등·관재·큰 지출을 조심할 날. 기운이 눌리는 날이니 무리한 결정을 피하면 좋습니다.', c:'#c0453a' },
-  gwanE:{ k:'휴식', lb:'휴식·재정비', full:'휴식과 재정비가 필요한 날. 힘을 아끼고 다음을 준비할 날입니다.', c:'#8a8578' },
-};
-function dayBizKey(me:number,y:number,m:number,d:number){
-  const tp=todayPillar(y,m,d); const rel=relation(me,tp.el);
-  if(rel==='gwan') return (tp.gan%2===0)?'gwanY':'gwanE';
-  return rel; // jae·in·bi·sik
-}
-function bizCalHtml(c:Chart,y:number,m:number,unlocked:boolean){
-  const me=c.dayMasterEl;
-  const first=new Date(Date.UTC(y,m-1,1)).getUTCDay();
-  const days=new Date(Date.UTC(y,m,0)).getUTCDate();
-  const buckets:Record<string,number[]>={};
-  let cells='';
-  for(let i=0;i<first;i++) cells+='<div class="bcd mute"></div>';
-  for(let d=1;d<=days;d++){
-    const key=dayBizKey(me,y,m,d); const t=BIZ_TYPE[key];
-    (buckets[key]=buckets[key]||[]).push(d);
-    cells+=`<div class="bcd"><span class="bcn">${d}</span><span class="bcm" style="background:${t.c}" title="${t.lb}"></span></div>`;
-  }
-  const dh=['일','월','화','수','목','금','토'].map(x=>`<div class="bch">${x}</div>`).join('');
-  const legend=Object.values(BIZ_TYPE).map(t=>`<span class="blg"><i style="background:${t.c}"></i>${t.lb}</span>`).join('');
-  const grid=`<div class="bizcal">${dh}${cells}</div><div class="bizleg">${legend}</div>`;
-  if(!unlocked){
-    return grid+`<p class="jinhook" style="margin-top:12px">이달 <b>${m}월</b>의 하루하루가 이미 산출되었습니다. <b>어느 날에 계약을, 어느 날에 채용을, 어느 날을 피해야 하는지</b> 정확한 날짜와 그날의 이유는 결제 후 열립니다.</p>`;
-  }
-  const order=['jae','in','bi','sik','gwanY','gwanE'];
-  const list=order.filter(k=>buckets[k]&&buckets[k].length).map(k=>{const t=BIZ_TYPE[k];
-    return `<div class="bizrow"><span class="bztag" style="background:${t.c}">${t.k}</span><div class="bzbd"><div class="bzdays">${buckets[k].join(' · ')}일</div><div class="bzdesc">${t.full}</div></div></div>`;}).join('');
-  return grid+`<div class="bizlist">${list}</div>`+
-    `<p style="margin-top:12px">※ 일진과 대표님 일간(${GAN[c.dGan]})의 상성으로 산출한 참고 흐름입니다. 큰 계약·채용·발표는 표시된 좋은 날에, 무리한 결정은 주의·휴식일을 피해 잡는 편이 낫습니다.</p>`;
-}
-// ── 사업운 캘린더: '오늘부터 30일'(rolling) 기준. 그리드/무료 미리보기/유료 상세 ──
-type RollDay = { y:number; m:number; d:number; dow:number; key:string; i:number };
-function rollDays(c:Chart,y:number,m:number,d:number):RollDay[]{
-  const me=c.dayMasterEl; const out:RollDay[]=[];
-  for(let i=0;i<30;i++){const dt=new Date(Date.UTC(y,m-1,d+i));
-    const yy=dt.getUTCFullYear(),mm=dt.getUTCMonth()+1,dd=dt.getUTCDate();
-    out.push({y:yy,m:mm,d:dd,dow:dt.getUTCDay(),key:dayBizKey(me,yy,mm,dd),i});}
-  return out;
-}
-const md=(x:{m:number;d:number},baseM:number)=> x.m===baseM?`${x.d}일`:`${x.m}/${x.d}`;
-function bizGrid(c:Chart,y:number,m:number,d:number){
-  const me=c.dayMasterEl;
-  const start=new Date(Date.UTC(y,m-1,d));
-  const gs=new Date(start); gs.setUTCDate(start.getUTCDate()-start.getUTCDay()); // 그 주 일요일부터
-  let cells='';
-  for(let i=0;i<42;i++){
-    const dt=new Date(gs); dt.setUTCDate(gs.getUTCDate()+i);
-    const diff=Math.round((dt.getTime()-start.getTime())/86400000);
-    const yy=dt.getUTCFullYear(),mm=dt.getUTCMonth()+1,dd=dt.getUTCDate();
-    const inWin=diff>=0&&diff<30, isToday=diff===0;
-    const lab=dd===1?`<em class="bcmo">${mm}월</em>`:'';
-    if(!inWin){ cells+=`<div class="bcd out"><span class="bcn">${dd}${lab}</span></div>`; }
-    else{ const t=BIZ_TYPE[dayBizKey(me,yy,mm,dd)];
-      cells+=`<div class="bcd${isToday?' now':''}"><span class="bcn">${dd}${lab}</span><span class="bcm" style="background:${t.c}" title="${t.lb}"></span></div>`; }
-    if(diff>=29 && dt.getUTCDay()===6) break;
-  }
-  const dh=['일','월','화','수','목','금','토'].map(x=>`<div class="bch">${x}</div>`).join('');
-  const legend=Object.values(BIZ_TYPE).map(t=>`<span class="blg"><i style="background:${t.c}"></i>${t.lb}</span>`).join('');
-  return `<div class="bizcal">${dh}${cells}</div><div class="bizleg">${legend}</div>`;
-}
-// 무료 미리보기: 30일 요약(움직일/조심할) + 이번 주 구체 날짜
-function bizFreeLead(c:Chart,y:number,m:number,d:number,unlocked=false){
-  const days=rollDays(c,y,m,d);
-  const cnt:Record<string,number>={}; days.forEach(x=>{cnt[x.key]=(cnt[x.key]||0)+1;});
-  const good=(cnt.jae||0)+(cnt.in||0)+(cnt.bi||0)+(cnt.sik||0), care=(cnt.gwanY||0), rest=(cnt.gwanE||0);
-  const week=days.slice(0,7);
-  const move=week.filter(x=>x.key!=='gwanY'&&x.key!=='gwanE');
-  const avoid=week.filter(x=>x.key==='gwanY');
-  const moveList=move.length?move.map(x=>`<b>${md(x,m)}</b> ${BIZ_TYPE[x.key].k}`).join(' · '):'이번 주엔 두드러진 길일이 없습니다';
-  const avoidList=avoid.length?avoid.map(x=>`<b>${md(x,m)}</b>`).join(' · '):'이번 주엔 특별히 조심할 날이 없습니다';
-  return `<div class="bizsum"><div class="bsc"><span class="bsk mv">움직일 날</span><span class="bsv">${good}일</span></div>`+
-    `<div class="bsc"><span class="bsk av">조심할 날</span><span class="bsv">${care}일</span></div>`+
-    `<div class="bsc"><span class="bsk rt">재정비</span><span class="bsv">${rest}일</span></div></div>`+
-    `<div class="bizweek"><div class="bwhd">${unlocked?'이번 주 일정':'이번 주 미리보기<span>· 무료</span>'}</div>`+
-    `<p class="bwl"><span class="bwm mv">움직일 날</span>${moveList}</p>`+
-    `<p class="bwl"><span class="bwm av">조심할 날</span>${avoidList}</p></div>`+
-    (unlocked?'':`<p class="bizhint">오늘부터 <b>30일 전체</b>: 계약에 최적인 <b>핵심 3일</b>, 카테고리별 정확한 날짜, <b>주차별 전략</b>과 피해야 할 날까지는 아래 <b>이달 상세</b>에서 한 번에 열립니다.</p>`);
-}
-// 이달 상세(유료): 핵심 3일 + 카테고리별 날짜 + 주차별 전략 + 마무리 — '오늘부터 30일'
-const PRIO:Record<string,number>={jae:4,in:3,bi:3,sik:1,gwanY:-2,gwanE:-1};
-const WHY:Record<string,string>={jae:'결실의 기운이 들어 계약·수주·수금에 유리',in:'귀인이 들어 채용·면접·투자 검토에 유리',bi:'기운이 오르는 날이라 발표·중요 미팅에 유리',sik:'표현이 트여 영업·홍보·소통에 유리'};
-function bizMonthDetail(c:Chart,y:number,m:number,d:number){
-  const days=rollDays(c,y,m,d);
-  // 핵심 3일 — 우선순위 높은 날 3개
-  const best=[...days].filter(x=>PRIO[x.key]>0).sort((a,b)=>PRIO[b.key]-PRIO[a.key]||a.i-b.i).slice(0,3).sort((a,b)=>a.i-b.i);
-  const topHtml=best.map((x,i)=>{const t=BIZ_TYPE[x.key];
-    return `<div class="bztop"><span class="bztn">${i+1}</span><span class="bztseal" style="background:${t.c}">${t.k}</span><div class="bztbd"><b>${md(x,m)} · ${['일','월','화','수','목','금','토'][x.dow]}요일</b><em>${WHY[x.key]}</em></div></div>`;}).join('');
-  // 카테고리별 날짜
-  const buckets:Record<string,RollDay[]>={}; days.forEach(x=>{(buckets[x.key]=buckets[x.key]||[]).push(x);});
-  const order=['jae','in','bi','sik','gwanY','gwanE'];
-  const list=order.filter(k=>buckets[k]&&buckets[k].length).map(k=>{const t=BIZ_TYPE[k];
-    return `<div class="bizrow"><span class="bztag" style="background:${t.c}">${t.k}</span><div class="bzbd"><div class="bzdays">${buckets[k].map(x=>md(x,m)).join(' · ')}</div><div class="bzdesc">${t.full}</div></div></div>`;}).join('');
-  // 주차별 전략 (4주)
-  const WK=[[0,7],[7,14],[14,21],[21,30]];
-  const weeks=WK.map((w,wi)=>{const seg=days.slice(w[0],w[1]);
-    const cn:Record<string,number>={}; seg.forEach(x=>{cn[x.key]=(cn[x.key]||0)+1;});
-    const dom=order.filter(k=>cn[k]).sort((a,b)=>cn[b]-cn[a])[0]||'bi';
-    const t=BIZ_TYPE[dom]; const from=seg[0],to=seg[seg.length-1];
-    const tip=dom==='jae'?'계약·수금을 이 주에 몰아 매듭짓기 좋습니다.':dom==='in'?'사람을 들이고 투자를 검토하기 좋은 주입니다.':dom==='bi'?'발표·미팅으로 존재감을 낼 주입니다.':dom==='sik'?'영업·홍보로 판을 넓힐 주입니다.':dom==='gwanY'?'무리한 확장보다 방어·점검에 두는 주입니다.':'힘을 아끼고 다음을 준비할 주입니다.';
-    return `<div class="bzwk"><span class="bzwkk">${wi+1}주</span><div class="bzwkbd"><b>${md(from,m)}~${md(to,m)} · ${t.k} 흐름</b><em>${tip}</em></div></div>`;}).join('');
-  return `<div class="bzsec"><div class="bzsh">◆ 이달 핵심 3일. 큰 건은 이 날에</div>${topHtml}</div>`+
-    `<div class="bzsec"><div class="bzsh">◆ 무엇을, 언제. 카테고리별 날짜</div><div class="bizlist">${list}</div></div>`+
-    `<div class="bzsec"><div class="bzsh">◆ 주차별 전략 · 4주 운용</div><div class="bzwks">${weeks}</div></div>`+
-    `<p style="margin-top:12px">※ 오늘부터 30일, 일진과 대표님 일간(${GAN[c.dGan]})의 상성으로 산출한 흐름입니다. 큰 계약·채용·발표는 좋은 날에, 무리한 결정은 주의·휴식일을 피해 잡아 두면 좋습니다. 같은 좋은 날이라도 오전(진태양시) 기운이 더 맑습니다.</p>`;
-}
 function gilCount(c:Chart,y:number,m:number,d:number){
   return gilWindow(y,m,d).filter(w=>isGil(c,w)).length;
 }
@@ -847,40 +677,13 @@ function gilCount(c:Chart,y:number,m:number,d:number){
 // 조사한 사주 사이트 대부분이 "??점 · ?월 · [?]명" 처럼 답의 모양은 보여 주고 값만 가린다(천명·헬로우봇·청월당).
 // 규칙: 여기서 가리는 값은 모두 결제 후 같은 장에 그대로 나온다. 없는 값을 가려 궁금증만 만들지 않는다.
 const QV=(n=2)=>`<b class="qv" aria-label="결제 후 공개">${'?'.repeat(n)}</b>`;
-// 올해 달별 흐름 — 연간 캘린더(무료 요약·유료 본문)가 같은 계산을 쓴다
+// 법인·발주처 풀이에서 사용하는 간단한 월별 표시
 const MONTH_EL=[2,0,0,2,1,1,2,3,3,2,4,4]; // 1~12월 월지 오행 근사
-function yearMonths(c:Chart){return MONTH_EL.map((el,i)=>({m:i+1,el,rel:relation(c.dayMasterEl,el)}));}
 const REL_RANK:Record<string,number>={in:5,jae:4,sik:3,bi:2,gwan:1};
-// 사업운 캘린더 · 연간 — 12개월 월운을 밀어주는 달/조여지는 달로 갈라 한눈에
+// 법인 대운의 월별 설명
 const BY_REL:Record<string,[string,string]>={in:['도움','#177f5e'],jae:['결실','#b58a2f'],bi:['경쟁','#6f6a5c'],sik:['분출','#b5402f'],gwan:['시련','#22406b']};
 const BY_DESC:Record<string,string>={in:'밀어주는 달입니다. 계약·확장에 좋음',jae:'거두는 달입니다. 실속을 챙길 때',bi:'힘 겹치는 달입니다. 경쟁·과속 주의',sik:'쏟는 달입니다. 성과 나되 소모 큼',gwan:'조이는 달입니다. 무리 말고 내실'};
 const BY_DO:Record<string,string>={in:'미뤄둔 계약·투자·신규 수주를 이 달에 걸면 좋습니다',jae:'수금·정산·계약 마무리를 몰아 실속을 굳히세요',bi:'경쟁 입찰은 조건과 서류를 한 끗 앞서 준비하세요',sik:'영업·홍보·제안서를 넓게 뿌리되 원가를 먼저 챙기는 편이 낫습니다',gwan:'신규 확장은 미루고 인력·서류·시스템을 정비하세요'};
-const BY_DONT:Record<string,string>={in:'들어온 기회를 재다가 흘려보내는 것',jae:'벌여 둔 일 위에 새 일을 더 벌이는 것',bi:'과속 확장과 내부 지분·역할 다툼',sik:'마진 없는 수주와 무리한 지출',gwan:'무리한 차입·감정적인 계약·서두른 결정'};
-function bizYearHtml(c:Chart,selYear:number,curM:number){
-  const MEL=MONTH_EL;
-  let rows='';
-  for(let m=1;m<=12;m++){const el=MEL[m-1];const rel=relation(c.dayMasterEl,el);const info=BY_REL[rel]||BY_REL.bi;
-    rows+=`<div class="myrow${m===curM?' now':''}"><span class="mym">${m}월${m===curM?'<em>이달</em>':''}</span>`+
-      `<span class="myg" style="color:${EL_HEX[el]}">${EL[el]}</span>`+
-      `<span class="mytag" style="background:${info[1]}">${info[0]}운</span>`+
-      `<span class="myd">${BY_DESC[rel]}<em class="mydo">할 일: ${BY_DO[rel]}</em><em class="mydont">피할 일: ${BY_DONT[rel]}</em></span></div>`;}
-  const ms=yearMonths(c);
-  // 올해를 보는 중이면 지난 달은 승부처로 권하지 않는다 — 9월에 '5월에 계약하라'는 쓸모가 없다
-  const ahead=ms.filter(x=>!curM||x.m>=curM);
-  const top=[...ahead].sort((a,b)=>REL_RANK[b.rel]-REL_RANK[a.rel]||a.m-b.m).slice(0,3).sort((a,b)=>a.m-b.m);
-  const tough=ahead.filter(x=>x.rel==='gwan').map(x=>x.m);
-  const Q4=[[1,3],[4,6],[7,9],[10,12]].map(([a,b],qi)=>{const seg=ms.slice(a-1,b);const sc=seg.reduce((t,x)=>t+REL_RANK[x.rel],0);
-    const tone=sc>=12?'밀어주는 분기. 큰 건을 여기에 모아 두면 좋습니다':sc>=9?'고르게 흐르는 분기. 계획대로 굴리면 좋습니다':'조여지는 분기. 정비와 준비에 쓰면 좋습니다';
-    return `<div class="bzwk"><span class="bzwkk">${qi+1}분기</span><div class="bzwkbd"><b>${a}~${b}월</b><em>${tone}</em></div></div>`;}).join('');
-  const topHtml=top.map((x,i)=>`<div class="bztop"><span class="bztn">${i+1}</span><div class="bztbd"><b>${x.m}월 · ${BY_REL[x.rel][0]}운</b><em>${BY_DO[x.rel]}</em></div></div>`).join('');
-  const lead=`<div class="bzsec"><div class="bzsh">◆ ${curM?`남은 ${selYear}년`:`${selYear}년`} 승부처 ${top.length}개월. 큰 계약·발표·투자는 이 달에</div>${topHtml}</div>`+
-    `<div class="bzsec"><div class="bzsh">◆ 분기별 운용</div><div class="bzwks">${Q4}</div></div>`+
-    (tough.length?`<p class="cwarn">조여지는 달은 <b>${tough.map(m=>m+'월').join('·')}</b>: 이 달엔 새 판보다 정비를, 서두른 결정보다 한 박자 늦춘 확인을 두면 좋습니다.</p>`:'');
-  const chart=barsSvg(ms.map(x=>({label:`${x.m}월`,v:REL_RANK[x.rel],color:(BY_REL[x.rel]||BY_REL.bi)[1],tag:(BY_REL[x.rel]||BY_REL.bi)[0],now:x.m===curM,dim:!!curM&&x.m<curM})),5,
-    {title:`${selYear}년 12개월 사업운`,top:'밀어주는 달',bottom:'조이는 달'});
-  return lead+chart+`<div class="bizyear"><div class="byhd">${selYear}년 · 12개월 사업운 흐름</div>${rows}</div>`+
-    `<p style="margin-top:11px">밀어주는 달(<b>도움운·결실운</b>)에 큰 계약·발표·투자를, 조여지는 달(<b>시련운</b>)엔 내실·정비를 두는 편이 낫습니다. 위 흐름을 <b>${selYear}년 세운</b>과 겹쳐 보면 한 해 농사의 밑그림이 나옵니다.</p>`;
-}
 // ── 診 · 대표 유형 진단 (사주아이식 프로파일) — 4유형 + 4축 스펙트럼 + 위기 약점(심리 훅)
 export const TYPE4=['공격형','관계형','안정형','분석형','분석형'];
 // 언락 레벨: 0 무료 · 1 택일팩 · 2 전체
@@ -985,35 +788,25 @@ function secSajeong(x:any):any[]{
   return out;
 }
 // [曆 이달] 카테고리 섹션 빌더
-function secCalendarMonth(x:any):any[]{
-  const {c,today,s,worryTxt,clientChart,legalChart,partnerChart,allyChart,level,names,daeunMeta,nowYMD,selYear,seunSelf,clientCore,me,gan,sip,dom,strong,weak,zero,P,unlocked,preciseOn,baljuPremium}=x;
-  const out:any[]=[];
-  // 曆 · 사업운 캘린더 (그리드는 무료 노출, 날짜별 상세는 결제 후)
-  if(nowYMD){
-    out.push({mk:'曆',tier:'free',t:`오늘부터 한 달. 사업운 캘린더`,html:bizGrid(c,nowYMD.y,nowYMD.m,nowYMD.d)+bizFreeLead(c,nowYMD.y,nowYMD.m,nowYMD.d,unlocked)});
-    const rd=rollDays(c,nowYMD.y,nowYMD.m,nowYMD.d);const rc:Record<string,number>={};rd.forEach(q=>{rc[q.key]=(rc[q.key]||0)+1;});
-    out.push({mk:'曆詳',tier:'full',teaser:`큰 건을 걸 <b>핵심 3일</b>은 ${QV(2)}일 · ${QV(2)}일 · ${QV(2)}일. 앞으로 30일 중 계약에 좋은 날 <b>${rc.jae||0}일</b>, 채용·투자 검토 <b>${rc.in||0}일</b>, 조심할 날 <b>${rc.gwanY||0}일</b>의 정확한 날짜와 주차별 전략이 여기 있습니다.`,t:`오늘부터 30일 상세. 핵심 3일·주차별 전략`,html:bizMonthDetail(c,nowYMD.y,nowYMD.m,nowYMD.d)});
-  }
-  return out;
+function secCalendarMonth({c,nowYMD,unlocked}:{c:Chart;nowYMD?:NowYMD;unlocked:boolean}){
+  if(!nowYMD)return [];
+  const days=calendarDays(c,nowYMD);
+  return [
+    {mk:'曆',tier:'free',t:'오늘부터 30일 · 사업운 달력',html:calendarOverview(c,days)},
+    {mk:'曆詳',tier:'full',t:'계약에 쓸 핵심 3일과 4주 일정',
+      teaser:'달력에 표시된 계약 후보 6일을 둘씩 비교합니다. 견적·서명·수금에 쓸 핵심 3일과 대체 날짜, 그날 거래처에 건넬 말까지 담았습니다.',
+      html:unlocked?calendarDetail(c,days):''},
+  ];
 }
 // [曆 연간] 카테고리 섹션 빌더
-function secCalendarYear(x:any):any[]{
-  const {c,today,s,worryTxt,clientChart,legalChart,partnerChart,allyChart,level,names,daeunMeta,nowYMD,selYear,seunSelf,clientCore,me,gan,sip,dom,strong,weak,zero,P,unlocked,preciseOn,baljuPremium}=x;
-  const out:any[]=[];
-  {const yy=selYear||(nowYMD?nowYMD.y:2026); const cm=(nowYMD&&nowYMD.y===yy)?nowYMD.m:0;
-   const ms=yearMonths(c); const ahead=ms.filter(q=>!cm||q.m>=cm); const good=ahead.filter(q=>q.rel==='in'||q.rel==='jae'); const tough=ahead.filter(q=>q.rel==='gwan');
-   const lockedN=Math.max(0,ahead.length-2); const span=cm?`남은 ${ahead.length}개월`:'12개월';
-   const show=cm?[cm,cm%12+1]:[1,2];
-   // 지난 달은 가려 봐야 궁금할 게 없다 — 올해면 이달부터 12월까지만 보인다
-   const rowsF=ms.filter(q=>!cm||q.m>=cm).map(q=>unlocked||show.includes(q.m)
-     ?`<div class="myrow${q.m===cm?' now':''}"><span class="mym">${q.m}월${q.m===cm?'<em>이달</em>':''}</span><span class="mytag" style="background:${(BY_REL[q.rel]||BY_REL.bi)[1]}">${(BY_REL[q.rel]||BY_REL.bi)[0]}운</span><span class="myd">${BY_DESC[q.rel]}<em class="mydo">할 일: ${BY_DO[q.rel]}</em></span></div>`
-     :`<div class="myrow lockrow"><span class="mym">${q.m}월</span><span class="mytag qtag">${QV(2)}운</span><span class="myd">결제 후 공개</span></div>`).join('');
-   out.push({mk:'曆年要',tier:'free',t:unlocked||!lockedN?`${yy}년 사업운 한눈에 보기`:`${yy}년 한눈에. 이달과 다음 달은 무료`,html:
-     `<div class="bizsum"><div class="bsc"><span class="bsk mv">밀어주는 달</span><span class="bsv">${good.length}개월</span></div><div class="bsc"><span class="bsk av">조여지는 달</span><span class="bsv">${tough.length}개월</span></div><div class="bsc"><span class="bsk rt">고른 달</span><span class="bsv">${ahead.length-good.length-tough.length}개월</span></div></div>`+
-     `<div class="bizyear"><div class="byhd">${yy}년 · ${span} 사업운 흐름</div>${rowsF}</div>`+
-     (unlocked||!lockedN?'':`<p class="bizhint">나머지 ${lockedN}개월의 흐름과 달마다 할 일·피할 일, <b>승부처</b>와 분기별 운용은 아래 <b>연간 상세</b>에서 열립니다.</p>`)});
-   out.push({mk:'曆年',tier:'full',teaser:`${span} 중 밀어주는 달은 ${good.map(()=>QV(2)+'월').join(' · ')||'없음'} (${good.length}개월), 조여지는 달 <b>${tough.length}개월</b>: 달마다 할 일·피할 일과 <b>승부처 달</b>이 여기 있습니다.`,t:`${yy}년 12개월 사업운 흐름. 밀어주는 달, 조여지는 달`,html:bizYearHtml(c,yy,cm)});}
-  return out;
+function secCalendarYear({c,nowYMD,unlocked}:{c:Chart;nowYMD?:NowYMD;unlocked:boolean}){
+  const window=yearWindow(c,nowYMD??kstNow());
+  return [
+    {mk:'曆年要',tier:'free',t:'이달과 다음 달에 챙길 일',html:bizYearIntro(window)},
+    {mk:'曆年',tier:'full',t:'이어지는 열 달과 석 달씩 보는 일정',
+      teaser:'이후 10개월에도 월운이 바뀌는 날과 그달에 챙길 일을 짚습니다. 열두 달을 세 달씩 나눈 네 구간의 운영 일정도 담았습니다.',
+      html:unlocked?bizYearHtml(window):''},
+  ];
 }
 // [代 五決人財] 카테고리 섹션 빌더
 function secDaepyoStrength(x:any):any[]{
@@ -1043,13 +836,9 @@ function secDaeun(x:any):any[]{
 }
 // [宮 발주처] 카테고리 섹션 빌더
 function secBalju(x:any):any[]{
-  const {c,today,s,worryTxt,clientChart,legalChart,partnerChart,allyChart,level,names,daeunMeta,nowYMD,selYear,seunSelf,clientCore,me,gan,sip,dom,strong,weak,zero,P,unlocked,preciseOn,baljuPremium}=x;
-  const out:any[]=[];
-  if(clientChart){const cm=compat(c,clientChart,seunSelf);const nm=names.client?`${names.client} · `:'';
-    // 무료 진입(점수+기관 특성+요약) → 발주처 프리미엄 패스로 상세 전체 열람
-    const tip=clientTip(names.client);
-    out.push({mk:'處',tier:'free',passLock:!baljuPremium,teaser:`<b>${names.client||'발주처'}</b> 프리미엄 · 3계·실전 시나리오·주의신호·연도 세운이 열립니다.`,t:`${nm}${cm.t}`,html:baljuHtml(cm,c,names.client||'발주처',tip,!!baljuPremium)});}
-  return out;
+  const {c,clientChart,names,seunSelf,baljuPremium}=x;
+  if(!clientChart)return [];
+  return [baljuSection(baljuMatch(c,clientChart,seunSelf),names.client,!!baljuPremium)];
 }
 // [合 동업·협정] 카테고리 섹션 빌더
 function secGunghap(x:any):any[]{
@@ -1109,24 +898,8 @@ export function reportHeroFor(cat:string|undefined, ctx:any):Hero{
   const {c,s,nowYMD,cli,legal,partner,ally,seunSelf}=ctx;
   const me=c.dayMasterEl;
   const base=heroFor(c,s); // 사정률 기본(점수 있음)
-  if(cat==='calendar'||cat==='calendar_year'){
-    const y=nowYMD?.y, m=nowYMD?.m;
-    if(cat==='calendar_year'){
-      // 올해를 9월에 보면 남은 달은 4개월이다 — '12개월'이라고 크게 쓰면 받는 것과 말이 어긋난다
-      const yy=ctx.selYear||y; const left=(nowYMD&&yy===y)?13-(m||1):12;
-      return {score:0,big:String(left),unit:'개월',label:left<12?`남은 ${yy}년 사업운 흐름`:`${yy}년 사업운 흐름`,
-        headline:left<12?`남은 ${yy}년, <b>밀어주는 달</b>에 큰 판을 거는 편이 낫습니다`:'올 한 해, <b>밀어주는 달</b>에 큰 판을 걸면 좋습니다',
-        sub:'밀어주는 달·조여지는 달을 미리 가릅니다',up:true};
-    }
-    let good=0,care=0;
-    if(m){const dd=nowYMD?.d||1;
-      for(let i=0;i<30;i++){const t=new Date(Date.UTC(y,m-1,dd+i));const tp=todayPillar(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate());const rel=relation(me,tp.el);
-        if(rel==='in'||rel==='bi'||rel==='jae'||rel==='sik')good++;
-        else if(rel==='gwan'&&tp.gan%2===0)care++;}}
-    return {score:0,big:String(good),unit:'일',label:`앞으로 한 달 움직일 날`,
-      headline:'오늘부터 한 달, <b>좋은 날</b>에 움직이고 궂은 날을 피하는 편이 낫습니다',
-      sub:`한 달 움직일 날 ${good}일 · 조심할 날 ${care}일`,up:true};
-  }
+  if(cat==='calendar_year')return yearHero(yearWindow(c,nowYMD??kstNow()),ctx.level>=2);
+  if(cat==='calendar')return calendarToday(c,nowYMD??kstNow());
   if(cat==='daepyo'){
     const reading=interpretChart(c);
     const scene=cardScene(reading,judgeSajang(c).type.group);
@@ -1138,9 +911,7 @@ export function reportHeroFor(cat:string|undefined, ctx:any):Hero{
       headline:question ?? (reading.leaders.length === 1 ? ownerScenes(reading)[0].money : '내가 일을 따올 때와 맡은 일을 끝낼 때, 어떤 기질이 드러날까요?'),
       sub:'일간 '+GAN[c.dGan]+'('+EL[me]+') · '+reading.season+' · '+(reading.hourKnown?'시주 포함':'시주 제외'),up:true};
   }
-  if(cat==='balju'&&cli){const cm=compat(c,cli,seunSelf);
-    return {score:0,big:String(cm.score2),unit:'점',label:'발주처 궁합',
-      headline:`이 발주처, 대표님과 <b>${cm.grade}</b>`,sub:`${cm.grade} · ${cm.score}`,up:cm.score2>=60};}
+  if(cat==='balju'&&cli)return baljuHero(baljuMatch(c,cli,seunSelf));
   if(cat==='gunghap'){const oc=partner||ally; const tbl=partner?DONGUP:HYEOPJEONG;
     if(oc){const cm=compatWith(c,oc,tbl,'대표님',partner?'동업 상대':'상대 회사',seunSelf);
       return {score:0,big:String(cm.score2),unit:'점',label:partner?'동업 궁합':'협정 궁합',

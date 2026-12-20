@@ -53,7 +53,10 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
       <ReadingArt category={p.key} />
       <span className="product-kicker">이 상품에서 볼 수 있는 내용</span><h1>{name}</h1><p className="product-lead">{guide.purpose}</p>
       </div>
-      <div className="product-overview"><div><span>무료 · 0원</span><b>{guide.freeSummary.replace(/ 무료$/,'')}</b></div><div><span>유료 · {won(productPrice(p.key))} 한 번 결제</span><b>{p.key==='balju' ? '발주처 프리미엄 패스로 핵심 발주처 전체 열람' : purchaseGuide[p.key].benefit}</b><small>{p.key==='balju' ? '결제 후 발주처 목록에서 확인' : '카드 승인 후 같은 리포트에 추가 · 내 사주 보관함에서 다시 보기'}</small></div></div>
+      <div className="product-overview"><div><span>무료 · 0원</span><b>{guide.freeSummary.replace(/ 무료$/,'')}</b></div>
+        {p.key==='balju' ? <div><span>상세 풀이 · 1회 결제</span><b>한 곳 {won(CAT_INFO.balju.price)} 또는 전체 패스 {won(productPrice(p.key))}</b><small>기본 궁합을 본 뒤 필요한 범위만 선택하세요.</small></div>
+          : <div><span>유료 · {won(productPrice(p.key))} 한 번 결제</span><b>{purchaseGuide[p.key].benefit}</b><small>카드 승인 후 같은 리포트에 추가 · 내 사주 보관함에서 다시 보기</small></div>}
+      </div>
       <div className="product-actions"><Link className="product-primary" href={p.href}>{guide.startLabel} →</Link><Link className="product-secondary" href="#example">내용 예시 먼저 읽기 ↓</Link></div>
       <p className="product-caption">무료 내용을 보는 것만으로 결제되지 않습니다. 구매할 때 상품·대상·금액을 확인합니다.</p>
     </header>

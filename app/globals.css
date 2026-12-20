@@ -264,6 +264,8 @@ textarea{font-weight:var(--krds-font-weight-regular);resize:none;height:60px;lin
 /* 대운 타임라인 */
 .daeun{display:flex;gap:var(--krds-number-4);overflow-x:auto;padding-bottom:var(--krds-padding-1)}
 .daeun::-webkit-scrollbar{display:none}
+#rep .daeun{flex-wrap:wrap;overflow:visible}
+#rep .daeun .dcell{flex:1 1 5rem;min-width:0;overflow-wrap:anywhere}
 .daeun .dcell{flex:0 0 auto;min-width:62px;text-align:center;background:var(--krds-color-light-gray-5);border:1px solid var(--line);border-radius:var(--krds-radius-large1);padding:var(--krds-padding-4) var(--krds-number-4)}
 .daeun .dcell.cur{background:var(--krds-color-light-gray-5);border:1.5px solid var(--gold)}
 .daeun .dg{font-family:var(--serif);font-weight:var(--krds-font-weight-bold);font-size:var(--krds-pc-font-size-body-medium)}
@@ -759,9 +761,9 @@ button,.cta,.go,.tcta,.pay,.paygo,.lgbtn,.tunlock,.bokgo,.hcta,.pmrow,.perntog b
 .ybhd{display:flex;align-items:center;gap:var(--krds-number-6);margin-bottom:var(--krds-number-6)}
 .ybhd .ybt{font-size:var(--krds-pc-font-size-body-xsmall);color:var(--krds-color-light-gray-60);font-weight:var(--krds-font-weight-bold);line-height:var(--krds-line-height-base)}
 .ybhd .ybt b{color:var(--ink,var(--krds-color-light-secondary-90));font-family:var(--serif);font-weight:var(--krds-font-weight-bold)}
-.ybrow{display:flex;gap:var(--krds-number-4);overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:var(--krds-padding-1)}
+.ybrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,3.5rem),1fr));gap:var(--krds-number-4);padding-bottom:var(--krds-padding-1)}
 .ybrow::-webkit-scrollbar{height:0}
-.ybchip{flex:none;position:relative;border-radius:var(--krds-radius-large1);padding:var(--krds-padding-3) var(--krds-padding-5);font-family:var(--serif);font-size:var(--krds-pc-font-size-body-small);cursor:pointer;transition:all .12s}
+.ybchip{min-height:48px;min-width:0;position:relative;border-radius:var(--krds-radius-large1);padding:var(--krds-padding-2) 2px;font-family:var(--serif);font-size:var(--krds-pc-font-size-body-small);cursor:pointer;transition:all .12s}
 .ybchip em{display:block;font-size:var(--krds-pc-font-size-body-xsmall);font-weight:var(--krds-font-weight-bold);margin-top:var(--krds-number-1)}
 .ybchip:hover{border-color:var(--gold,var(--krds-color-light-secondary-30))}
 .ybchip.on em{color:var(--krds-color-light-secondary-20)}

@@ -24,23 +24,23 @@ const GROUPS = [
   { key: 'people', title: '개별 풀이 · 동업과 협정', sub: '상대방 정보까지 넣는 궁합', names: ['협정·궁합 사주'] },
   { key: 'company', title: '개별 풀이 · 회사와 일정', sub: '캘린더, 회사 대운, 자리 사주', names: ['사업운 캘린더 · 이달', '사업운 캘린더 · 연간', '회사 대운', '자리 사주'] },
   { key: 'date', title: '개별 풀이 · 입찰과 발주처', sub: '투찰 택일, 후보 날짜, 발주처 한 곳', names: ['투찰 택일 사주', '후보 날짜 비교', '발주처 사주'] },
-  { key: 'pass', title: '발주처 전용 패스', sub: '핵심 발주처 전체 상세 풀이', names: ['발주처 프리미엄 패스'] },
+  { key: 'pass', title: '발주처 전용 패스', sub: '목록의 발주처 전체 상세 풀이', names: ['발주처 프리미엄 패스'] },
 ];
 
 const PRODUCTS = [
   { name:CAT_INFO.duo.name, price:CAT_INFO.duo.price, href:'/product/duo',desc:'동업자 한 명과 이익 배분, 역할 교대, 3년 흐름을 비교합니다. 회사 협정 제외.'},
-  { name:CAT_INFO.annual.name,price:CAT_INFO.annual.price,href:'/product/annual',desc:'대표 사주의 월별 질문에 분기별 운영 계획과 중단 기준을 추가합니다. 월별 질문은 중복됩니다.'},
+  { name:CAT_INFO.annual.name,price:CAT_INFO.annual.price,href:'/product/annual',desc:'거래 사례 12개와 네 가지 운세 질문 48개를 읽고, 석 달마다 사업을 늘리거나 멈출 기준을 짚습니다.'},
   { name:CAT_INFO.strategy.name,price:CAT_INFO.strategy.price,href:'/product/strategy',desc:'대표 사주, 동업자 심층 궁합, 연간 사업운 분석에 90일 실행안과 자금 계산표를 더합니다. 동업자 필수 · 기존 구매 차감 없음.'},
   { name: '투찰 택일 사주', price: CAT_INFO.sajeong.price, href: '/product/taekil', desc: '무료 7일에 나머지 23일을 더한 30일 전체 명리 흐름, 길일 날짜와 길일별 시진(시간대).' },
   { name: '대표 사주', price: CAT_INFO.daepyo.price, href: '/product/daepyo', desc: '사업운·금전운·계약운·동업운부터 닮은 사업가와 3년 흐름까지 여덟 장의 풀이와 PDF를 제공합니다.' },
-  { name: '발주처 사주', price: CAT_INFO.balju.price, href: '/reading?cat=balju', desc: '선택한 발주처 한 곳과의 관계, 거래 시나리오와 연도별 풀이. 패스 보유자는 포함 여부를 먼저 확인하세요.' },
-  { name: '발주처 프리미엄 패스', price: PRICE_BALJU_PASS, href: '/balju', desc: '발주처 기본 점수·기관 특성은 무료. 패스를 구매하면 모든 발주처의 상세 풀이(삼계·시나리오·주의신호·연도별 흐름)를 열람할 수 있습니다.' },
+  { name: '발주처 사주', price: CAT_INFO.balju.price, href: '/reading?cat=balju', desc: '선택한 한 곳의 궁합에 맞춘 가상 거래 한 건, 금액 계산, 확인할 서류와 질문, 두 해의 흐름을 읽어요.' },
+  { name: '발주처 프리미엄 패스', price: PRICE_BALJU_PASS, href: '/balju', desc: '여러 곳을 비교할 때 선택하세요. 목록에서 발주처를 한 곳씩 골라 같은 구성의 상세 풀이를 볼 수 있어요. 한 곳 요금을 추가로 내지 않습니다.' },
   { name: '협정·궁합 사주', price: CAT_INFO.gunghap.price, href: '/product/gunghap', desc: '동업·협정 상대와의 성향, 지분·역할·결정권을 나눌 때 참고할 풀이.' },
   { name: '후보 날짜 비교', price: CAT_INFO.bigyo.price, href: '/taekil', desc: '택일 화면에서 고른 날짜 2~3개의 비교 순위와 근거, 날짜별 참고 시간대.' },
   { name: '자리 사주', price: CAT_INFO.ijeon.price, href: '/product/jari', desc: '사무실 이전 방위·거리, 문·책상 배치와 앞으로 석 달의 이사 날짜·시간대 풀이.' },
   { name: '회사 대운', price: CAT_INFO.daeun.price, href: '/product/daeun', desc: '회사 설립일로 보는 성향, 10년 단위의 큰 흐름과 연도별 풀이.' },
   { name: '사업운 캘린더 · 이달', price: CAT_INFO.calendar.price, href: '/product/calendar', desc: '오늘부터 30일간 계약·채용·발표 등 용도별로 참고할 날짜와 주차별 흐름.' },
-  { name: '사업운 캘린더 · 연간', price: CAT_INFO.calendar_year.price, href: '/product/calendar-year', desc: '올해 12개월의 사업 흐름과 월별로 참고할 풀이.' },
+  { name: '사업운 캘린더 · 연간', price: CAT_INFO.calendar_year.price, href: '/product/calendar-year', desc: '이달과 다음 달은 무료입니다. 이후 10개월의 월별 일정과 세 달씩 나눈 네 구간의 조언을 이어 봅니다.' },
 ];
 
 export default function Pricing() {

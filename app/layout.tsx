@@ -8,6 +8,7 @@ import './tiger-motion.css';
 import './moonlight.css';
 import './almanac.css';
 import { ADSENSE_CLIENT, adsOn } from '@/lib/ads';
+import { siteTags } from '@/lib/site-tags';
 import type { Metadata } from 'next';
 import DesktopSidebar from '@/app/_components/DesktopSidebar';
 import TapFX from '@/app/_components/TapFX';
@@ -88,18 +89,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // /en·/zh 는 HtmlLang 인라인 스크립트가 lang 을 바꾼다. React 가 그걸 불일치로 경고하지 않게 이 속성만 눈감는다.
     <html lang="ko" suppressHydrationWarning>
       <head>
-        {/* Google Tag Manager */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WZR46LPT');` }} />
-        {/* 애드센스: NEXT_PUBLIC_ADSENSE_CLIENT 가 있을 때만(lib/ads.ts) */}
-        {adsOn() && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossOrigin="anonymous" />}
+        {adsOn() && <meta name="google-adsense-account" content={ADSENSE_CLIENT} />}
+        <script dangerouslySetInnerHTML={{ __html: siteTags }} />
       </head>
       <body>
         <a className="site-skip-link" href="#main-content">본문 바로가기</a>
         {/* Google Tag Manager (noscript) */}
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WZR46LPT" height="0" width="0" style={{ display: 'none', visibility: 'hidden' }} /></noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(LD) }} />
-        {/* Vercel Web Analytics · 대시보드에서 Analytics 활성화 시 조회수·유입경로 수집 */}
-        <script defer src="/_vercel/insights/script.js" />
         <ScrollTop />
         <TapFX />
         <AddToHome />

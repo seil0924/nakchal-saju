@@ -65,10 +65,10 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
         order={reportId:data.reportId,token:data.token,label:data.label || product.name,key};
         saved.current=order;
         setTok(order.reportId,order.token);
-        recordReport({id:order.reportId,label:order.label,when:Date.now(),unlocked:!!data.level});
+        recordReport({cat,id:order.reportId,label:order.label,when:Date.now(),unlocked:!!data.level});
         if(data.level>=2) {view(order); navigating=true; return;}
       }
-      const result=await startPurchase({reportId:order.reportId,sku:'full',buyerName:buyer.name,buyerPhone:buyer.phone,agree:buyer.agree},journey,product.price);
+      const result=await startPurchase({reportId:order.reportId,t:order.token,sku:'full',buyerName:buyer.name,buyerPhone:buyer.phone,agree:buyer.agree},journey,product.price);
       if(result==='cancelled') {setError('카드 결제창을 닫았습니다. 무료 풀이는 그대로 볼 수 있습니다.');return;}
       if(result==='confirmed') {
         setPending(true);

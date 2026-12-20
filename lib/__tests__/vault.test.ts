@@ -57,3 +57,22 @@ describe('vault — 보관함 저장', () => {
     expect(V.listVault().length).toBeLessThanOrEqual(50);
   });
 });
+
+it('무료 결과를 여러 번 조회해도 이전 구매와 구체적인 이름을 보존한다', async () => {
+  const V = await import('../vault');
+  V.recordReport({...item('paid',true),cat:'calendar',label:'가상 대표 · 계약 달력'});
+  V.recordReport({...item('paid',true),label:'사주 리포트'});
+  for(let i=0;i<80;i++) V.recordReport(item('free-'+i));
+  expect(V.listVault().filter(x=>x.unlocked)).toMatchObject([{cat:'calendar',label:'가상 대표 · 계약 달력'}]);
+  expect(V.listVault()[0].id).toBe('free-79');
+});
+
+it('잘못된 기기 목록은 건너뛰고 서버가 확인한 구매 상태를 반영한다',async()=>{
+  const V = await import('../vault');
+  V.recordReport({...item('mine',false),cat:'duo'});
+  vi.stubGlobal('fetch', vi.fn(async()=>Response.json({reports:[
+    {id:'mine',unlocked:true},{id:'../../admin',unlocked:true},null
+  ]})));
+  try { expect(await V.myReports()).toMatchObject([{id:'mine',unlocked:true,cat:'duo'}]); }
+  finally { vi.unstubAllGlobals(); }
+});

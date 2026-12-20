@@ -61,7 +61,7 @@ html body .shell .app .twincard .tface:not([data-ink]) {
   }
   html body .home6 .dplate-t {
     position:relative;gap:0;align-items:center;justify-content:center;
-    width:clamp(88px,26vw,128px);aspect-ratio:1;letter-spacing:-.045em;
+    width:clamp(88px,26vw,128px);min-width:max-content;aspect-ratio:1;letter-spacing:-.045em;
   }
   html body .home6 .dplate-t b {
     display:block;width:auto;height:auto;

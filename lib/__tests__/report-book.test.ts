@@ -2,7 +2,7 @@ import {describe,expect,it,vi} from 'vitest';
 import {computeReport, type ReportInput} from '../report';
 import {bookOrder} from '../book-order';
 import {reportDocument} from '../report-document';
-import {paragraphs} from '../report-pdf';
+import {appendixForPrint,paragraphs} from '../report-pdf';
 import {POST as calculate} from '@/app/api/report/get/route';
 import {POST} from '@/app/api/report/pdf/route';
 import {entitlement} from '../entitle';
@@ -50,8 +50,8 @@ describe('구매한 대표 사주',()=>{
       expect(book!.chapters[7].years![1].body.join(' ')).toMatch(/정인.*겁재/);
     }finally{vi.useRealTimers();}
   });
-  it('성별 미입력 구매자는 원본에 영향을 주지 않고 시기와 PDF를 다시 계산한다',async()=>{
-    const missing={...sample,gender:undefined};
+  it.each(['daepyo', 'strategy'])('%s 성별 미입력 구매자의 본문·부록과 PDF를 같은 기준으로 다시 계산한다',async cat=>{
+    const missing={...sample,cat,partner:cat==='strategy'?'1978-11-20':undefined,gender:undefined};
     const request=(t:string,gender:string)=>new Request('https://example.org/api/report/get',{method:'POST',body:new URLSearchParams({id:'sample',gender,t})});
     expect((await calculate(request('access','unknown'))).status).toBe(400);
     expect((await calculate(request('other','M'))).status).toBe(403);
@@ -62,6 +62,11 @@ describe('구매한 대표 사주',()=>{
       vi.mocked(getReport).mockResolvedValueOnce(missing);
       const pdf=await reportDocument('sample','access',undefined,'paid',gender);
       expect(pdf.data?.book).toEqual(data.book);
+      expect(pdf.data?.sections).toEqual(data.sections);
+      if (cat==='strategy') {
+        const year=data.sections.find((s:{mk:string})=>s.mk==='年序');
+        expect(year.html).not.toContain('성별을 입력하지 않아');
+      }
       expect(missing.gender).toBeUndefined();
     }
     vi.mocked(getReport).mockClear();
@@ -108,6 +113,15 @@ describe('PDF 파일과 열람 권한',()=>{
     expect(response.status).toBe(200);
     expect(Buffer.from(await response.arrayBuffer()).subarray(0,5).toString()).toBe('%PDF-');
   },15000);
+  it('상품과 기본·상세를 파일명에 표시하고 개인 정보는 담지 않는다',async()=>{
+    for(const edition of ['free','paid']){
+      const response=await request({id:'sample',t:'access',edition,mode:'inline'});
+      const filename=decodeURIComponent(response.headers.get('content-disposition')??'');
+      expect(filename).toContain('inline; filename="nakchalsaju-daepyo-'+edition);
+      expect(filename).toContain('낙찰사주-대표사주-'+(edition==='free'?'기본':'상세'));
+      expect(filename).not.toMatch(/예시|1993|sample|access/);
+    }
+  },20000);
   it('구매자에게 실제 한글 PDF를 내려주고 파일을 캐시하지 않는다',async()=>{
     const response=await request({id:'sample',t:'access',edition:'paid'});
     expect(response.status).toBe(200);
@@ -122,5 +136,46 @@ describe('PDF 파일과 열람 권한',()=>{
     expect(paragraphs('<h3>기질</h3><button>결제</button><p>금전운</p><div class="bcd">7<span class="bcm" title="계약"></span></div>')).toEqual([
       {text:'기질',heading:true},{text:'금전운',heading:false},{text:'7일 계약',heading:false},
     ]);
+  });
+});
+
+describe('한국 자정에 읽던 풀이',()=>{
+  it('서울 자정 직후에도 화면과 같은 계약 날짜를 PDF로 받는다',async()=>{
+    vi.useFakeTimers({toFake:['Date']});
+    try {
+      vi.setSystemTime(new Date('2026-12-31T23:59:59+09:00'));
+      const input={...sample,cat:'calendar'};
+      const web=computeReport(input,2);
+      expect(web.asOf).toBe('2026-12-31');
+      vi.setSystemTime(new Date('2027-01-01T00:00:01+09:00'));
+      vi.mocked(getReport).mockResolvedValueOnce(input).mockResolvedValueOnce(input);
+      const pdf=await reportDocument('sample','access',web.selYear,'paid',undefined,web.asOf);
+      expect(pdf.data?.asOf).toBe(web.asOf);
+      expect(pdf.data?.appointments).toEqual(web.appointments);
+      expect(pdf.data?.sections).toEqual(web.sections);
+      const file=await request({id:'sample',t:'access',edition:'paid',asOf:web.asOf});
+      expect(file.status).toBe(200);
+      expect(file.headers.get('content-disposition')).toContain('calendar-paid-2026-12-31.pdf');
+      for (const invalid of [undefined,'2029-01-01','2026-12-30','2026-13-00',42]){
+        expect(computeReport(input,2,undefined,false,invalid).asOf).toBe('2027-01-01');
+      }
+    } finally {vi.useRealTimers();}
+  },20000);
+});
+
+describe('읽은 대목을 되풀이하지 않는 PDF 부록',()=>{
+  it.each(['card-money','card-contract','card-business','card-partner','ceo-role','card-growth'])('%s의 사례와 답변을 한 번만 인쇄한다',focusId=>{
+    const result=computeReport({...sample,focusId},2);
+    const {more}=bookOrder(result.sections,2,true);
+    const book=result.book!;
+    const appendix=appendixForPrint(book,more);
+    const text=appendix.flatMap(s=>s.rows.filter(x=>!x.heading).map(x=>x.text.replace(/\s+/g,'')));
+    const topics=appendix.map(s=>s.mk);
+    expect(topics).toEqual(expect.arrayContaining(['五','軸','士']));
+    expect(topics).not.toContain('鏡');
+    for(const a of appendix)expect(a.rows.at(-1)?.heading).toBe(false);
+    expect(new Set(text).size).toBe(text.length);
+    for(const line of [...book.advice.steps,...book.extraAnswers.flatMap(q=>q.steps)])
+      expect(text).not.toContain(line.replace(/\s+/g,''));
   });
 });

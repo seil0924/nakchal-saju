@@ -8,7 +8,10 @@ export default function CeoPage() {
   return (
     <>
       <CeoClient directory={founderDirectory} />
-      <TycoonIndexBlock />
+      <details className="tw-directory">
+        <summary>국내외 사업가 {Object.keys(founderDirectory).length}명의 사주와 이야기</summary>
+        <TycoonIndexBlock />
+      </details>
     </>
   );
 }

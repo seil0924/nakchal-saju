@@ -147,9 +147,9 @@ export const TYCOONS: Tycoon[] = [
   { name: '카밀로 올리베티', en: 'Camillo Olivetti', co: 'Olivetti · 이탈리아', born: '1868-08-13',
     story: '전기 기술자가 이탈리아 최초의 타자기를 만들어, 디자인으로 유명한 사무기기 회사를 세웠습니다.' },
   { name: '마이어 로트실트', en: 'Mayer A. Rothschild', co: 'Rothschild · 독일', born: '1744-02-23',
-    story: '유대인 게토의 환전상이 다섯 아들을 유럽 각국에 보내, 대륙을 잇는 금융 왕조를 세웠습니다.' },
+    story: '프랑크푸르트에서 오래된 주화와 화폐를 거래하다 은행업으로 사업을 넓혔습니다.' },
   { name: '네이선 로스차일드', en: 'Nathan Rothschild', co: 'Rothschild · 영국', born: '1777-09-16',
-    story: '런던으로 건너간 셋째 아들이, 전쟁의 소식을 남보다 먼저 읽어 금융의 제왕이 되었습니다.' },
+    story: '맨체스터에서 직물을 거래한 뒤 런던에서 은행을 세워 유럽 여러 도시를 잇는 금융 거래를 맡았습니다.' },
   { name: '아마데오 자니니', en: 'Amadeo Giannini', co: 'Bank of America · 미국', born: '1870-05-06',
     story: '이민자의 아들이 「보통 사람을 위한 은행」을 내걸어, 미국 최대 은행 뱅크오브아메리카를 세웠습니다.' },
   { name: '칼루스트 굴벤키안', en: 'Calouste Gulbenkian', co: 'Iraq Petroleum · 영국', born: '1869-03-23',
@@ -379,10 +379,10 @@ export const PROFILE: Record<string, TyProfile> = {
     scale: '스와치그룹을 세계 최대 시계 기업으로', arc: '경영 컨설턴트로 위기의 시계사들을 합병 → 1983년 스와치로 대중 시장을 장악 → 오메가·브레게 등 고급 브랜드까지 아우름.' },
   'Camillo Olivetti': { rep: '이탈리아 최초의 타자기를 만든 디자인의 선구', field: '사무기기', life: '1868–1943',
     scale: '올리베티를 세계적 타자기·사무기기 기업으로', arc: '전기공학을 공부하고 1908년 창업 → 이탈리아 최초 타자기 M1 → 디자인·복지 경영으로 앞서간 기업 문화를 만듦.' },
-  'Mayer A. Rothschild': { rep: '유럽 금융 왕조를 세운 시조', field: '금융', life: '1744–1812',
-    scale: '로트실트 가문, 19세기 유럽 최대 금융 세력의 시조', arc: '프랑크푸르트 게토에서 환전·골동 거래 → 다섯 아들을 런던·파리·빈·나폴리에 배치 → 국경을 넘는 금융 네트워크를 구축.' },
-  'Nathan Rothschild': { rep: '런던 금융가를 지배한 로트실트 가문의 정점', field: '금융', life: '1777–1836',
-    scale: '19세기 런던 최대 금융가, 각국 국채를 주무름', arc: '맨체스터 섬유 무역 → 런던에서 은행업 → 정보력과 국채 인수로 영국·유럽 정부의 자금줄이 됨.' },
+  'Mayer A. Rothschild': { rep: '프랑크푸르트의 주화상에서 은행가로', field: '금융', life: '1744–1812',
+    scale: '다음 세대에 유럽 여러 도시로 이어진 가족 은행', arc: '프랑크푸르트에서 옛 주화 거래와 환전 → 은행업 진출 → 아들들과 함께 사업을 운영.' },
+  'Nathan Rothschild': { rep: '섬유 무역에서 국제 금융으로', field: '금융', life: '1777–1836',
+    scale: '런던을 거점으로 유럽 각지와 금융 거래', arc: '맨체스터 섬유 무역 → 런던에서 은행업 → 유럽 각지의 형제들과 송금과 국채 발행 업무를 맡음.' },
   'Amadeo Giannini': { rep: '서민을 위한 은행을 세운 이민자의 아들', field: '은행', life: '1870–1949',
     scale: '뱅크오브아메리카를 미국 최대 은행으로', arc: '농산물 중개로 성공 → 1904년 이탈리아은행 창업 → 대지진 때 서민에게 대출해 신뢰를 얻고 전국 은행으로 키움.' },
   'Calouste Gulbenkian': { rep: '중동 석유의 판을 짠 「미스터 5퍼센트」', field: '석유 · 금융', life: '1869–1955',
@@ -606,13 +606,15 @@ export function matchTycoon(userChart: Chart, only?: (t: Tycoon) => boolean): Ty
   return materialize((only && list.find(r => only(r.entry.t))) || list[0]);
 }
 
-export type TyCompare = { name: string; count: number; rows: TraitRow[]; rank: number; total: number };
+export type TyCompare = { name: string; count: number; rows: TraitRow[]; rank: number; tied: boolean; total: number };
 export type TyPick = TyMatch & TyCompare & { slug: string };
 function comparison(u: Traits, list: Candidate[], r: Candidate): TyCompare {
   const count = r.matched.length;
   // 일치 수가 같으면 공동 순위. 표시에만 오행 개수 차이가 작은 순서를 적용.
   const rank = list.findIndex(other => other.matched.length === count) + 1;
-  return { name: r.entry.t.name, count, rows: traitRows(u, r.entry.tr), rank, total: list.length };
+  // rank는 1부터 시작하므로 list[rank]가 해당 순위의 첫 인물 바로 다음이다.
+  const tied = list[rank]?.matched.length === count;
+  return { name: r.entry.t.name, count, rows: traitRows(u, r.entry.tr), rank, tied, total: list.length };
 }
 
 export function compareTycoon(userChart: Chart, name: string): TyCompare | null {

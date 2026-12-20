@@ -1,0 +1,21 @@
+.app .basic-reading#rep {
+  display:block; width:100%; max-width:680px; min-width:0; margin:0 auto;
+  font-size:var(--krds-mobile-font-size-body-large); color:var(--tiger-ink); line-height:1.75;
+  text-align:left;word-break:keep-all;overflow-wrap:anywhere;
+}
+.basic-head {display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:10px; margin:18px 0 8px;}
+.basic-head h2#rd-result-title {font:var(--krds-mobile-font-size-heading-small)/1.5 var(--tiger-type);color:var(--tiger-blue);margin:0;scroll-margin-top:80px;}
+.basic-reading .basic-by{font-size:var(--krds-mobile-font-size-body-medium);color:#425168;margin:0 0 12px;}
+.basic-by button,.basic-save a {min-height:44px; padding:5px 0;color:var(--tiger-blue);text-decoration:underline;text-underline-offset:4px;border:0;background:none;font:inherit;cursor:pointer;}
+.basic-reading .basic-lead {border-top:1px solid var(--tiger-rule);padding:20px 0 0;}
+.basic-reading .basic-lead h2 {margin:0;font:var(--krds-mobile-font-size-heading-large)/1.45 var(--tiger-type);color:var(--tiger-ink);}
+.basic-reading .basic-lead p {margin:8px 0 20px;}
+.basic-reading .basic-article h3,.basic-reading .basic-text h3{color:var(--tiger-blue);margin:18px 0 10px;font-size:var(--krds-mobile-font-size-heading-small);line-height:1.6;}
+.basic-reading .basic-text p{font-size:inherit;margin:8px 0 18px;line-height:1.8;}
+.basic-reading .basic-note {border-top:1px solid var(--tiger-rule);min-width:0;}
+.basic-reading .basic-note summary {min-height:48px;cursor:pointer;padding:12px 0;font-size:var(--krds-mobile-font-size-body-medium);font-weight:700;color:var(--tiger-blue);}
+.basic-text .bizweek p {line-height:1.65;margin:12px 0;}
+.basic-text .bizweek b {display:block;}
+.basic-reading .basic-save {padding:24px 0;margin-top:20px;border-top:1px solid var(--tiger-rule);text-align:center;font-size:16px;color:#455467;}
+.basic-reading .basic-save p {margin:16px 0;}
+.basic-reading .unlock-guide {margin-top:18px;}

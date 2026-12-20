@@ -6,7 +6,7 @@ import { sellableCats, canSellCat, CAT_INFO, isDeep, deepKeys } from '../report-
 const 대표만 = {};
 const 법인있음 = { legal: '2016-02-05' };
 const 발주처있음 = { client: '1998-03-02' };
-const 다있음 = { legal: '2016-02-05', client: '1998-03-02', partner: '1980-05-05', ally: '2005-03-10', cands: ['2027-01-14', '2027-01-26'] };
+const 다있음 = { legal: '2016-02-05', client: '1998-03-02', partner: '1980-05-05', ally: '2005-03-10', cands: ['2027-01-14', '2027-01-26'], jari: { door: 0, desk: 1 } };
 
 describe('sellableCats — 값이 있는 것만 판다', () => {
   it('생년월일만 있으면 추가 입력이 필요없는 상품만 나온다', () => {
@@ -24,6 +24,19 @@ describe('sellableCats — 값이 있는 것만 판다', () => {
 
   it('발주처 설립일이 있으면 발주처 사주가 열린다', () => {
     expect(sellableCats(발주처있음).map(c => c.key)).toContain('balju');
+  });
+  it('동업자 또는 협정 회사 한 쪽의 날짜만 있어도 궁합을 선택할 수 있다', () => {
+    expect(canSellCat('gunghap', { partner: '1979-09-21' })).toBe(true);
+    expect(canSellCat('gunghap', { ally: '2007-05-31' })).toBe(true);
+    expect(canSellCat('gunghap', { partner: '1979-02-30' })).toBe(false);
+  });
+  it('자리 사주는 이사 방향이나 출입문과 책상 방향이 필요하다', () => {
+    expect(canSellCat('ijeon', 대표만)).toBe(false);
+    expect(canSellCat('ijeon', { jari: { door: 0 } })).toBe(false);
+    expect(canSellCat('ijeon', { jari: { door: 0, desk: 9 } })).toBe(false);
+    expect(canSellCat('ijeon', { jari: { deg: 361 } })).toBe(false);
+    expect(canSellCat('ijeon', { jari: { deg: 0 } })).toBe(true);
+    expect(canSellCat('ijeon', { jari: { door: 0, desk: 7 } })).toBe(true);
   });
 
   it('전용 입력을 쓰는 심층 상품은 기존 통합 리포트에서 결제할 수 없다', () => {

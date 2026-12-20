@@ -10,6 +10,11 @@ import { buyerCanViewReport } from '@/lib/buyer-report-access';
 import { requireUser, authEnabled } from '@/lib/supabase/server';
 
 export async function GET(req: Request) {
+  return readPaid(req).catch(() => NextResponse.json({ error: 'report_unavailable' },
+    { status: 503, headers: { 'Cache-Control': 'private, no-store' } }));
+}
+
+async function readPaid(req: Request) {
   const id = new URL(req.url).searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'id_required' }, { status: 400 });
 
@@ -30,8 +35,7 @@ export async function GET(req: Request) {
   }
   const input = await getReport(id);
   if (!input) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-
   const year = Number(new URL(req.url).searchParams.get('year')) || undefined;
   const full = computeReport(input, level, year, bpass); // 결제된 레벨 + 패스만큼 공개
-  return NextResponse.json({ ...full, level, admin });
+  return NextResponse.json({ ...full, level, admin }, { headers: { 'Cache-Control': 'private, no-store' } });
 }

@@ -1,0 +1,3 @@
+.reading-clue {text-align:left; margin:var(--krds-gap-5) 0; word-break:keep-all;overflow-wrap:anywhere; line-height:1.65;}
+.reading-clue strong {display:block; color:var(--c-accent); font-size:var(--krds-mobile-font-size-heading-small); line-height:1.55; letter-spacing:-.025em;}
+.reading-clue p {margin:var(--krds-gap-2) 0 0; font-size:var(--krds-mobile-font-size-body-large); color:var(--tiger-ink);}

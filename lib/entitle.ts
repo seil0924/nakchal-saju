@@ -18,13 +18,13 @@ export type Entitlement = {
   admin: boolean;   // 결제가 아니라 관리자 권한으로 열린 것인가
 };
 
-export async function entitlement(reportId: string, userId?: string | null): Promise<Entitlement> {
+export async function entitlement(reportId: string, userId?: string | null, checkPass = true): Promise<Entitlement> {
   if (authEnabled() && (await isAdmin())) {
     return { level: 2, bpass: true, admin: true };
   }
   return {
     level: await unlockLevel(reportId),
-    bpass: await hasBaljuPass(userId, buyerKeyFromCookie()),   // 회원 패스 또는 이 브라우저 구매자의 패스
+    bpass: checkPass && await hasBaljuPass(userId, buyerKeyFromCookie()),
     admin: false,
   };
 }

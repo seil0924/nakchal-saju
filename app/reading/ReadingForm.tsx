@@ -1,4 +1,7 @@
 'use client';
+import BasicReading, {hasBasicReading} from '@/app/_components/BasicReading';
+import { readingForYear } from '@/lib/reading-session';
+import { usePaymentReturn } from '@/app/_components/usePaymentReturn';
 import PaidBook from '@/app/_components/PaidBook';
 import ReportDownload from '@/app/_components/ReportDownload';
 import type {OwnerBook} from '@/lib/owner-book';
@@ -41,7 +44,7 @@ import { createPortal } from 'react-dom';
 import { PRICE_BALJU_PASS, won } from '@/lib/constants';
 import { chartFromInput, sipsungPreview, GAN, ZHI, EL, GAN_ELc, ZHI_ELc, SIP, SIJIN, SIJIN_MID } from '@/lib/preview';
 import { recordReport, listVault } from '@/lib/vault';
-import { CLIENTS, isCoreClient, CORE_CLIENT_COUNT } from '@/lib/clients';
+import { CLIENTS, isCoreClient } from '@/lib/clients';
 import { purchaseGuide } from '@/lib/purchase-guide';
 import { CAT_INFO, isDeep, isCatKey, productOfMk, catUI } from '@/lib/report-categories';
 import { parseCands, isPurpose, BIGYO_MIN, BIGYO_LABEL, type BigyoPurpose } from '@/lib/bigyo-input';
@@ -64,14 +67,14 @@ import TaekilAccess from '@/app/_components/TaekilAccess';
 import { markResultSeen } from '@/app/_components/AddToHome';
 import { preloadKcp } from '@/app/_components/kcpPay';
 import { getScope, sget, sset } from '@/lib/scope';
-import { setTok, tokParam } from '@/lib/rtok';
+import { getTok, setTok, tokParam } from '@/lib/rtok';
 import InviteShare from '@/app/_components/InviteShare';
 import type {Invitation} from '@/lib/invitation';
 
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
 type Gauge = { dir: string; band: [string, string]; pos: number; precise?: string };
 type Hero = { score: number; big?: string; unit?: string; label: string; headline: string; sub: string; up: boolean };
-type Result = { invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
+type Result = { asOf?:string; invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; wonguk?: Pillar[]; gauge: Gauge; hero: Hero; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number }; admin?: boolean; level?: number };
 
 const BID_TYPES = ['관급 공사', '민간 공사', '용역', '물품·구매', '아직 미정'];
 const currentYear = Number(kstYmd().slice(0, 4));
@@ -88,10 +91,6 @@ const REL_KINDS = [
 type RelKind = 'client' | 'partner' | 'ally';
 type Target = { kind: RelKind; name: string; date: string };
 const LS_KEY = 'nakchal_saved_targets_v1';
-// 길일(.ics) — 날짜의 일간 오행 × 대표 일간 관계로 유리한 날 판정 (서버 정의와 동일: in/bi/jae/sik)
-const DAY_GAN_EL = [0,0,1,1,2,2,3,3,4,4];
-function dayElOf(y:number,m:number,d:number){ const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3; const j=d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045; return DAY_GAN_EL[(((j+49)%60+60)%60)%10]; }
-function relCat(me:number,td:number){ if(td===me)return'bi'; if((td+1)%5===me)return'in'; if((me+1)%5===td)return'sik'; if((me+2)%5===td)return'jae'; if((td+2)%5===me)return'gwan'; return'bi'; }
 // 카테고리별 '혹하게 하는' 컨셉 훅 — 입력 화면 상단에서 몰입을 잡는다.
 const HOOK: Record<string, { seal: string; t: string; d: string }> = {
   duo: { seal:'伴',t:'같은 거래를 두고 의견이 다르다면?',d:'대표와 동업자의 양력 환산 생일로 두 사람의 기본 성향을 무료로 대조해요. 동업자의 동의를 받고 양력 생일을 추가해 주세요.' },
@@ -99,12 +98,12 @@ const HOOK: Record<string, { seal: string; t: string; d: string }> = {
   strategy: { seal:'策',t:'두 사람이 함께할 첫 90일',d:'동업자의 동의를 받고 양력 생일을 추가해 주세요. 대표 사주·동업자 심층 궁합·연간 분석을 포함해요. 기존 구매 금액은 차감되지 않습니다.' },
   daepyo:  { seal: '鏡', t: '내 사업은 언제 운이 트일까요?', d: '사업운·금전운·계약운·동업운을 함께 읽어요. 기본 성향과 풀이 한 대목까지 무료예요. 개인 대운도 보려면 아래에서 성별을 선택하세요.' },
   sajeong: { seal: '率', t: '성함과 생년월일을 입력해주세요', d: '오늘의 해석과 7일 흐름은 무료입니다. 태어난 시간을 몰라도 시작할 수 있습니다.' },
-  balju:   { seal: '宮', t: '이 발주처와 잘 맞을까요?', d: '발주처 설립일과 대표님 사주로 본 기본 궁합 점수와 기관 특성을 무료로 확인하세요.' },
+  balju:   { seal: '宮', t: '이 발주처와 잘 맞을까요?', d: '발주처 설립일과 대표님 사주로 본 궁합 점수와 근거, 거래 전에 먼저 볼 조건 한 가지를 무료로 확인하세요.' },
   gunghap: { seal: '合', t: '손을 잡기 전에 무엇부터 정할까요?', d: '두 사람의 궁합 점수와 관계 요약을 무료로 확인하세요.' },
   daeun:   { seal: '運', t: '우리 회사는 지금 어느 시기일까요?', d: '법인 설립일로 본 현재 대운 구간과 올해의 요약을 무료로 읽어보세요.' },
   calendar:{ seal: '曆', t: '이달, 언제 움직이고 언제 멈출까', d: '30일 기본 달력과 이번 주 요약은 무료예요.' },
   bigyo:   { seal: '較', t: '고르신 날 가운데, 대표님께 맞는 날은', d: '후보 날짜의 기본 비교는 무료예요. 개인별 순위와 추천 시간은 선택 구매입니다.' },
-  calendar_year: { seal: '曆', t: '올해, 언제 움직이면 좋을까요?', d: '이달과 다음 달의 흐름을 무료로 읽어보세요. 12개월 전체 풀이는 선택 구매입니다.' },
+  calendar_year: { seal: '曆', t: '앞으로 12개월, 어느 달에 무엇을 할까요?', d: '제안·수금·납기 일정을 달별로 살펴봐요. 이달과 다음 달은 무료입니다.' },
 };
 function dedupe<T>(arr: T[], keyFn: (x: T) => string): T[] {
   const seen = new Set<string>(); const out: T[] = [];
@@ -429,7 +428,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       // 배지(자물쇠/열림)와 본문이 같은 기준으로 그려진다.
       setLevel(r.level ?? 0);
       // 보관함 기록 (이 기기 · 로그인 시 계정) + 저장된 사주/대상 서버 기록(best-effort)
-      recordReport({ id: r.reportId, label: r.label || r.title, when: Date.now(), unlocked: false });
+      recordReport({ cat:isCatKey(cat)?cat:undefined, id: r.reportId, label: r.label || r.title, when: Date.now(), unlocked: false });
       setSavedResult(listVault().some(item => item.id === r.reportId));
       const signedIn = getScope() !== 'guest';
       if (!otherPerson && remember) {
@@ -466,7 +465,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       const r = await resp.json();
       setTok(r.reportId, r.token);   // 접근토큰 로컬 보관(비회원 리포트 IDOR 방어)
       setCat(catKey); setLevel(0); setRes(r);
-      recordReport({ id: r.reportId, label: r.label || r.title, when: Date.now(), unlocked: false });
+      recordReport({ cat:isCatKey(cat)?cat:undefined, id: r.reportId, label: r.label || r.title, when: Date.now(), unlocked: false });
       // (스크롤 점프 제거 — 잠긴 항목 클릭 시 화면이 위로 튀지 않도록 제자리 갱신)
       // 버튼에 "열기 · 9,900원" 이라고 적어놓고 누르면 리포트만 다시 뽑고 끝났다 — 결제하려면
       // 새로 생긴 버튼을 또 찾아 눌러야 했다(2026-09-10 60명 점검). 뽑은 그 자리에서 결제창을 연다.
@@ -479,9 +478,9 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     if (!res || busy) return;
     setBusy(true);
     try {
-      const r = await fetch(`/api/report/get?id=${res.reportId}&year=${y}&t=${encodeURIComponent(tokParam(res.reportId))}`).then(x => x.json());
-      if (r && r.sections) setRes(prev => (prev ? { ...prev, ...r } : r));
-    } catch {} finally { setBusy(false); }
+      const next=await readingForYear(res.reportId,y,tokParam(res.reportId, res.token),level);
+      setRes(prev => prev?.reportId===next.reportId ? {...prev,...next}:prev);
+    } finally { setBusy(false); }
   }
   // 이 리포트에서 낱개로 살 수 있는 상품(잠긴 섹션 소속) — 중복 제거
   const lockedProducts = useMemo(() => {
@@ -520,43 +519,26 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   }
   const anyPass = !!res && res.sections.some(s => (s as any).passLock);   // 발주처 프리미엄 잠금 존재
 
+  usePaymentReturn(paying,setBusy,setRecovery);
   async function pay(chosen: 'taekil' | 'full' | 'baljuPass') {
     if (!res || paying.current || recovery) return;
     paying.current = true; setErr(''); setBusy(true);
-    let confirmed = false;
+    let confirmed = false, leaving = false;
     try {
-      const outcome = await startPurchase({ reportId: res.reportId, sku: chosen, ...buyerBody() }, res.journey, passMode ? PRICE_BALJU_PASS : unlockPrice);
-      if (outcome === 'redirect') return;
+      const outcome = await startPurchase({ reportId:res.reportId,t:tokParam(res.reportId,res.token),sku: chosen, ...buyerBody() }, res.journey, passMode ? PRICE_BALJU_PASS : unlockPrice);
+      if (outcome === 'redirect') { leaving=true; return; }
       if (outcome === 'cancelled') { setErr('결제창을 닫았습니다. 무료 결과는 그대로 볼 수 있습니다.'); return; }
       confirmed = true;
-      if (chosen === 'baljuPass') { location.assign('/thanks?kind=pass&paid=1'); return; }
-      const { ok, data: full } = await requestJSON('/api/report/paid?id=' + res.reportId + '&t=' + encodeURIComponent(tokParam(res.reportId)));
+      if (chosen === 'baljuPass') { leaving=true; location.assign('/thanks?kind=pass&paid=1'); return; }
+      const { ok, data: full } = await requestJSON('/api/report/paid?id=' + res.reportId + '&t=' + encodeURIComponent(tokParam(res.reportId, res.token)) + (res.selYear?'&year='+res.selYear:''));
       if (!ok || !(full.level >= (chosen === 'taekil' ? 1 : 2))) throw new PurchaseError(PURCHASE_PENDING, true);
       setRes({ ...res, ...full }); setLevel(full.level); setModal(false); setPurchased(true);
-      recordReport({ id: res.reportId, label: res.title, when: Date.now(), unlocked: true });
+      recordReport({ cat:isCatKey(cat)?cat:undefined, id: res.reportId, label: res.title, when: Date.now(), unlocked: true });
     } catch (e) { setErr(e instanceof Error ? e.message : PURCHASE_PENDING); setRecovery(confirmed || (e instanceof PurchaseError && e.recover)); }
-    finally { setBusy(false); paying.current = false; }
+    finally { if (!leaving) { setBusy(false); paying.current = false; } }
   }
   const payPass = () => pay('baljuPass');
 
-  function exportIcs() {
-    if (!chart) return;
-    const me = chart.dayMasterEl;
-    const now = new Date();
-    const days: string[] = [];
-    for (let i = 0; i < 30; i++) {
-      const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-      const rel = relCat(me, dayElOf(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()));
-      if (rel === 'in' || rel === 'bi' || rel === 'jae' || rel === 'sik')
-        days.push(`${dt.getFullYear()}${String(dt.getMonth() + 1).padStart(2, '0')}${String(dt.getDate()).padStart(2, '0')}`);
-    }
-    let ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//nakchal-saju//gilil//KR\r\nCALSCALE:GREGORIAN\r\n';
-    for (const d of days) ics += `BEGIN:VEVENT\r\nUID:${d}-${Math.random().toString(36).slice(2)}@nakchal\r\nDTSTART;VALUE=DATE:${d}\r\nSUMMARY:\u5409\u65e5 \u2014 \ud22c\ucc30\u00b7\uacc4\uc57d\uc5d0 \uc720\ub9ac\r\nDESCRIPTION:\ub099\ucc30\uc0ac\uc8fc \u00b7 \ub300\ud45c\ub2d8 \uc77c\uac04\uc744 \uc0b4\ub9ac\ub294 \ub0a0\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:PT9H\r\nDESCRIPTION:\ub099\ucc30\uc0ac\uc8fc \u2014 \uc624\ub298\uc740 \ud22c\ucc30\u00b7\uacc4\uc57d\uc5d0 \uc720\ub9ac\ud55c \ub0a0\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
-    ics += 'END:VCALENDAR\r\n';
-    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob); const a = document.createElement('a');
-    a.href = url; a.download = 'nakchal-gilil.ics'; a.click(); URL.revokeObjectURL(url);
-  }
   const seg = (on: boolean) => 'seg-b' + (on ? ' on' : '');
   const by = bp.y, bm = bp.m, bd = bp.d;
   // 년/월/일 3분할 — 부분 선택을 상태에 누적하고, 셋이 다 차면 birth를 세팅한다.
@@ -613,7 +595,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
 
   if (res && (level >= 2 || (level >= 1 && cat === 'sajeong') || (cat === 'balju' && res.sections.some(s=>s.mk==='處' && s.passLock===false))) && !res.sections.some(s=>s.passLock)) {
     return <PaidBook data={res} cat={cat} level={level} busy={busy} switchYear={switchYear}
-      justPaid={purchased} noticeId="purchase-success" onCalendar={chart && res.sections.some(s=>['曆','曆詳','曆年'].includes(s.mk)) ? exportIcs : undefined} />;
+      justPaid={purchased} noticeId="purchase-success" />;
   }
 
   return (
@@ -677,11 +659,11 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <div className="card">
             <div className="st"><span className="l"><span className="b" />기간 선택</span><span className="opt">이달 · 연간</span></div>
             <div className="perntog">
-              <button type="button" className={cat === 'calendar' ? 'on' : ''} onClick={() => setCat('calendar')}>
-                <b>이달</b><em>오늘부터 한 달</em>
+              <button type="button" aria-pressed={cat === 'calendar'} className={cat === 'calendar' ? 'on' : ''} onClick={() => setCat('calendar')}>
+                <b>이달</b><em>오늘부터 30일</em>
               </button>
-              <button type="button" className={cat === 'calendar_year' ? 'on' : ''} onClick={() => setCat('calendar_year')}>
-                <b>연간</b><em>올 한 해 12개월</em>
+              <button type="button" aria-pressed={cat === 'calendar_year'} className={cat === 'calendar_year' ? 'on' : ''} onClick={() => setCat('calendar_year')}>
+                <b>연간</b><em>이달부터 12개월</em>
               </button>
             </div>
           </div>
@@ -924,7 +906,10 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <TigerLoader label="명식과 사업 흐름을 살펴보고 있어요" />
           <p className="rd-help">연결 상태에 따라 잠시 걸릴 수 있습니다.</p>
         </section>}
-        {res && !purchased && <section className="rd-result-intro" aria-labelledby="rd-result-title">
+        {res && level===0 && hasBasicReading(cat) && <BasicReading cat={cat} data={res}
+          subject={f.name+' · '+displayBirth(f.birth,f.cal,f.leap)} onEdit={editInput} other={otherPerson}
+          onOpen={()=>{if (!recovery) setErr('');setModal(true);}} busy={busy}/>}
+        {res && !(level===0 && hasBasicReading(cat)) && !purchased && <section className="rd-result-intro" aria-labelledby="rd-result-title">
           <h2 id="rd-result-title" tabIndex={-1}>{level > 0 ? '상세 풀이 결과' : '무료 풀이 결과'}</h2>
           <p>{f.name} · {displayBirth(f.birth, f.cal, f.leap)}</p>
           {answer && <OwnerAnswer preview={answer} focus={res.focus} />}
@@ -937,7 +922,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           </div>
           <p className="rd-help">{savedResult ? '이 기기의 보관함에 저장했습니다.' : '결과 링크를 복사해 두면 다시 열어볼 수 있습니다.'}</p>
         </section>}
-        {res && (
+        {res && !(level===0 && hasBasicReading(cat)) && (
           <div id="rep" className="rcols" style={{ marginTop: 6 }}>
             {(res.months || res.sections.some(s=>!!s.html && (s.mk==="伴役" || s.mk==="年一"))) && <OwnerShortcuts sections={res.sections} setExpanded={setExpanded} />}
             {res.months && <DecisionCalendar key={res.reportId} months={res.months} focus={res.focus?.id} />}
@@ -992,17 +977,17 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                   return <PaidReadingPreview key={i} cat={cat} excerptShown={!!answer}
                     question={res.focus?.open ? undefined : res.focus?.question} hasFree={list.some(x=>x.access==='free')} chapters={list.filter(x=>x.access==='locked').map(x=>x.sec.t)}
                     journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy}
-                    onOpen={()=>{ setErr(''); setModal(true); }} />;
+                    onOpen={()=>{ if (!recovery) setErr(''); setModal(true); }} />;
                 }
                 const prod = productOfMk(sec.mk);
                 const pPrice = catInfo ? catInfo.price : (prod?.price ?? 0);
                 const pName = catInfo ? catInfo.name : (prod?.name ?? '개별 상품');
-                const openThis = () => { setErr(''); if (catInfo) setModal(true); else if (prod) openProduct(prod.key); };
+                const openThis = () => { if (!recovery) setErr(''); if (catInfo) setModal(true); else if (prod) openProduct(prod.key); };
                 return (
                   <React.Fragment key={i}>
                 {first && <ChapterHeading access={access} count={count} product={catInfo} />}
                     {res.purchasePreview && first && access === 'locked' && <PaidReadingPreview excerptShown={!!answer} journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy} onOpen={() => {
-                      setErr(''); if (catInfo) setModal(true); else openProduct(res.purchasePreview!.cat, 'preview');
+                      if (!recovery) setErr(''); if (catInfo) setModal(true); else openProduct(res.purchasePreview!.cat, 'preview');
                     }} />}
                   <div id={'report-section-' + i} className={'sec' + (open && expanded.includes(i) ? ' open' : '') + (locked ? ' locked' : '')} style={{ animationDelay: Math.min(i * 55, 440) + 'ms' }}>
                   <ReadingSectionTitle title={sec.t} index={i} access={access} expanded={expanded.includes(i)}
@@ -1042,14 +1027,14 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             {anyPass && (<section className="agency-offers no-print" aria-labelledby="agency-offers-title">
               <h3 id="agency-offers-title">발주처 상세 풀이 · 선택 구매</h3>
               {cat === 'balju' && catInfo && level < 2 && <p>한 곳만 볼지, 여러 발주처를 비교할지 선택하세요. 두 상품을 모두 살 필요는 없어요.</p>}
-              {/* 이 발주처 하나만: 로그인 없이 990원(발주처 사주). 핵심 발주처 전체는 아래 패스. */}
+              {/* 대상 한 곳과 목록 전체를 보는 패스는 별도 상품이다. */}
               {cat === 'balju' && catInfo && level < 2 && (
                 <PaidReadingPreview cat="balju" busy={busy} onOpen={()=>{ setErr(''); setPassMode(false); setSku('full'); setModal(true); }} />
               )}
-              <p>여러 발주처를 비교하려면 아래 패스 하나로 핵심 발주처 {CORE_CLIENT_COUNT}곳의 상세 풀이를 볼 수 있어요. {cat === 'balju' ? '한 곳만 구매하는 상품과 별도입니다.' : ''}</p>
+              <p>여러 곳을 비교한다면 패스 한 번으로 목록의 발주처 {CLIENTS.length}곳을 각각 선택해 상세 풀이를 볼 수 있어요.</p>
               <button type="button" className={cat === 'balju' && catInfo && level < 2 ? 'cta sub' : 'cta'} onClick={() => { setErr(''); setPassMode(true); setModal(true); }}>
                 발주처 프리미엄 패스 구매 확인
-                <small>한 번 결제로 핵심 발주처 {CORE_CLIENT_COUNT}곳 상세 · {won(PRICE_BALJU_PASS)}</small>
+                <small>발주처 {CLIENTS.length}곳 상세 · 1회 결제 {won(PRICE_BALJU_PASS)}</small>
               </button>
               <div className="ctaassure">구매자 성함과 휴대폰 번호로 다른 기기에서도 패스를 찾을 수 있어요.</div>
             </section>)}
@@ -1058,11 +1043,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             )}
             {level>=2 && <p className="no-print report-trust"><Link href="/review#review-write">사용한 리포트 후기 남기기</Link></p>}
             <InviteShare invite={res.invite} other={otherPerson} place="reading"/>
-            <ReportDownload id={res.reportId} token={res.token} year={res.selYear} paid={level>0} />
-            {res.sections.some((s2: any) => s2.mk === '曆' || s2.mk === '曆詳' || s2.mk === '曆年') && (
-            <button className="sharebtn no-print" style={{ marginTop: 9 }} onClick={exportIcs}>
-              30일 길일 <b style={{ color: 'var(--navy)' }}>캘린더 담기</b> · .ics <span style={{ fontWeight: 'var(--krds-font-weight-regular)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--sub)' }}>· 구글·애플·네이버</span>
-            </button>)}
+            <ReportDownload asOf={res.asOf} id={res.reportId} token={res.token} year={res.selYear} paid={level>0} />
             <SupportLinks reportId={res.reportId} />
             <TrustStrip />
             <div className="disc">{isDeep(cat) || cat === 'daepyo'
@@ -1091,11 +1072,11 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       {modal && res && mounted && <Checkout adviceQuestion={passMode ? undefined : res.purchasePreview?.advice?.question} journey={passMode ? null : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId}
         name={passMode ? '발주처 프리미엄 패스' : catInfo?.name ?? '선택한 풀이'}
         price={passMode ? PRICE_BALJU_PASS : unlockPrice} subject={res.title}
-        details={passMode ? [`핵심 발주처 ${CORE_CLIENT_COUNT}곳의 상세 풀이`] : ((bidCheck || answer) && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}
+        details={passMode ? [`목록의 발주처 ${CLIENTS.length}곳 상세 풀이`, '한 곳씩 선택해 가상 거래 사례와 서류, 질문 예시 확인'] : ((bidCheck || answer) && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent}
         busy={busy} error={err} recovery={recovery} onPay={() => passMode ? payPass() : pay(sku)}
         onClose={() => { setModal(false); setPassMode(false); }}
-        onCheck={() => location.assign('/report/' + res.reportId + '?paid=1&t=' + encodeURIComponent(tokParam(res.reportId)))} />}
+        onCheck={() => location.assign(passMode ? '/thanks?kind=pass' : '/report/' + res.reportId + '?paid=1' + (res.token && res.token!==getTok(res.reportId) ? '&t=' + encodeURIComponent(res.token) : ''))} />}
 
     </div>
   );

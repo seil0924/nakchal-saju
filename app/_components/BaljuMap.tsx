@@ -10,8 +10,8 @@ import { CLIENTS } from '@/lib/clients';
 import { chartFromInput } from '@/lib/preview';
 import DateSelect from '@/app/_components/DateSelect';
 import {
-  rankBalju, splitForMap, dominantOh, fitOf,
-  OH_COLOR, OH_TEXT, OH_HANJA, OH_NAME, type BaljuFit,
+  rankBalju, splitForMap, dominantOh,
+  OH_COLOR, OH_TEXT, OH_HANJA, OH_NAME,
 } from '@/lib/balju-map';
 
 const VB = 460, C = 230;
@@ -63,7 +63,7 @@ export default function BaljuMap() {
     if (!me) return null;
     const ranked = rankBalju({ gan: me.gan, ji: me.ji });
     const { locked, free, top } = splitForMap(ranked);
-    return { ranked, locked, free, top, dom: dominantOh(top) };
+    return { locked, free, top, dom: dominantOh(free) };
   }, [me]);
 
   // 서버·첫 페인트에서는 지도를 비워 둔다(레이아웃만 잡아 깜빡임 방지).
@@ -95,7 +95,7 @@ export default function BaljuMap() {
           <div className="bm-cap">발주처 {CLIENTS.length}곳이 설립 오행에 따라 다섯 방위를 떠다닙니다<br />가운데 자리는 아직 비어 있습니다</div>
         </div>
         <div className="bm-fill">
-          <div className="bm-fill-lab">생년월일을 넣으면 가운데 자리가 채워지고, {CLIENTS.length}곳이 궁합 순으로 다시 놓입니다</div>
+          <div className="bm-fill-lab">생년월일을 넣으면 대표님의 일주와 발주처의 설립연도를 비교한 지도 예시를 볼 수 있어요.</div>
           <SavedBirth skip={!!bd} action="내 자리 채우기" onUse={p => {
             const c = chartFromInput(p.birth, p.time || null, p.cal, p.leap, p.city);
             if (c) setMe({ gan: c.dGan, ji: c.dZhi, name: p.name || '대표님' });
@@ -114,7 +114,7 @@ export default function BaljuMap() {
   const pts = top.map((t, k) => {
     const d = k < 5 ? 86 + k * 7.2 : 150 + (k - 5) * 4.6;
     const a = k * GOLDEN;
-    return { t, k, x: C + d * Math.cos(a), y: C + d * Math.sin(a), lock: k < 5 };
+    return { t, k, x: C + d * Math.cos(a), y: C + d * Math.sin(a), lock: k < locked.length };
   });
 
   return (
@@ -132,7 +132,6 @@ export default function BaljuMap() {
             <g key={p.k}>
               <circle cx={p.x} cy={p.y} r={(p.t.core ? 10 : 7.5) + 3} fill="none" stroke="var(--krds-color-light-primary-60)" strokeWidth={1.2} strokeDasharray="3 2.5" opacity={0.85} />
               <circle cx={p.x} cy={p.y} r={p.t.core ? 10 : 7.5} fill="var(--krds-color-light-gray-10)" />
-              <text x={p.x} y={p.y + 3.6} textAnchor="middle" fontSize={9.5} fontWeight={900} fill="var(--krds-color-light-gray-60)">🔒</text>
             </g>
           ) : (
             <g key={p.k}>
@@ -149,36 +148,25 @@ export default function BaljuMap() {
           <text x={C} y={C + 14} textAnchor="middle" fontSize={8.5} fill="rgba(255,255,255,.9)">{OH_HANJA[[0, 0, 1, 1, 2, 2, 3, 3, 4, 4][me!.gan]]} 일간</text>
         </svg>
         <div className="bm-cap">
-          {CLIENTS.length}곳 중 결이 맞는 <b>상위 {top.length}곳</b>만 남겼습니다 · 가까울수록 손이 맞습니다<br />
-          붉은 점선 안쪽 <b className="lk">{locked.length}곳</b>이 가장 잘 맞는 자리입니다
+          발주처 설립연도로 비교한 <b>예시 {free.length}곳</b>입니다.<br />
+          점선 안쪽 {locked.length}곳은 예시에서 제외돼요.
         </div>
       </div>
 
       {dom && (
         <div className="bm-insight">
-          대표님께는 <b style={{ color: OH_TEXT[dom.oh] }}>{OH_HANJA[dom.oh]}({OH_NAME[dom.oh]})</b> 기운 발주처가 맞습니다. 상위 {top.length}곳 중 {dom.count}곳이 {OH_NAME[dom.oh]}입니다.
+          예시 {free.length}곳 가운데 {dom.count}곳의 설립연도에 <b style={{ color: OH_TEXT[dom.oh] }}>{OH_HANJA[dom.oh]}({OH_NAME[dom.oh]})</b> 기운이 있어요.
         </div>
       )}
 
       <div className="bm-rank">
-        {top.map((t, i) => i < locked.length ? (
-          <div className="bm-rk lk" key={t.slug}>
-            <span className="rkn">{i + 1}</span>
-            <span className="rkoh lock" data-ink="" aria-hidden="true">封</span>
-            <span className="rkm">
-              <b className="bl">{t.name}</b>
-              <span className="rkt lkt">가장 결이 맞는 자리 · 잠김</span>
-              <span className="rkd">설립 {t.year} {t.ganji} · {t.sip}{t.jimod ? ' · ' + t.jimod : ''}</span>
-            </span>
-            <span className="rks">궁합<b className="bl">{t.score}</b></span>
-          </div>
-        ) : (
+        {free.map((t, i) => (
           <Link className="bm-rk" key={t.slug} href={`/balju/${t.slug}`}>
-            <span className="rkn">{i + 1}</span>
+            <span className="rkn">{i + 1 + locked.length}</span>
             <span className="rkoh" data-ink={t.oh} aria-hidden="true">{OH_HANJA[t.oh]}</span>
             <span className="rkm">
               <b>{t.name}{t.core && <em className="core">封</em>}</b>
-              <span className="rkt" style={{ color: t.color }}>{t.label} · {t.desc}</span>
+              <span className="rkt" style={{ color: t.color }}>{t.cat}</span>
               <span className="rkd">설립 {t.year} {t.ganji} · {t.sip}{t.jimod ? ' · ' + t.jimod : ''}</span>
             </span>
             <span className="rks">궁합<b>{t.score}</b></span>
@@ -186,11 +174,11 @@ export default function BaljuMap() {
         ))}
       </div>
 
-      <Link className="bm-cta pay" href="/reading?cat=balju">
-        가장 맞는 {locked.length}곳 열기
-        <small>발주처 궁합 · {CLIENTS.length}곳 전체 순위 포함</small>
+      <Link className="bm-cta" href="/reading?cat=balju">
+        발주처 한 곳 골라 궁합 보기
+        <small>기본 궁합 무료 · 상세 풀이 선택 구매</small>
       </Link>
-      <p className="bm-disc">궁합은 대표님 일간과 발주처 설립 년주의 십성·합충으로 매긴 <b>상대 적합도</b>입니다. 절대 평가나 낙찰 예측이 아닙니다.</p>
+      <p className="bm-disc">지도는 설립연도로 비교한 참고용 예시예요. 한 곳을 선택하면 설립일과 대표님 사주, 선택한 해의 기운을 반영해 점수를 다시 계산해요. 궁합 점수로 낙찰 여부를 판단할 수는 없습니다.</p>
     </div>
   );
 }

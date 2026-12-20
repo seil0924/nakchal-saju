@@ -1,0 +1,7 @@
+.reading-history {
+  text-align:left; color:var(--tiger-ink); line-height:1.65; word-break:keep-all;overflow-wrap:anywhere;
+  padding:var(--krds-padding-4) 0;margin:var(--krds-gap-4) 0;
+  border-block:1px solid var(--tiger-rule); font-size:var(--krds-mobile-font-size-body-medium);
+}
+.reading-history a {display:inline-flex;align-items:center; min-height:44px;color:var(--tiger-blue);text-decoration:underline;text-underline-offset:4px;}
+.reading-history p {margin:var(--krds-gap-2) 0}

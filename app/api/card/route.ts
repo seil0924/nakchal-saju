@@ -1,3 +1,4 @@
+import {withTiming} from '@/lib/dated-preview';
 import {ownerStageOf} from '@/lib/owner-stage';
 import { cardPaidPreview } from '@/lib/interpretation-copy';
 // POST /api/card — 홈 '대표 카드'(2026-11-30).
@@ -59,7 +60,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       rhythm,brief:weekBrief(week),
       // 같은 주제의 무료 발췌만 보낸다. 유료 본문은 결제 승인 후에 제공한다.
-      examples: Object.fromEntries(['card-business','card-money','card-contract','card-partner'].map(id=>[id,cardPaidPreview(c,id,ownerStageOf(ownerStage))])),
+      examples: Object.fromEntries(['card-business','card-money','card-contract','card-partner'].map(id=>[id,withTiming(cardPaidPreview(c,id,ownerStageOf(ownerStage)),rhythm,id,ownerStageOf(ownerStage))])),
       portrait:{title:portrait.title,story:portrait.story,bridge:portrait.bridge,month:portrait.month,basis:portrait.basis},
       ilgan: { slug: il.slug, name: il.ko + il.el, hanja: il.hanja, image: il.image },
       pills: pil(c.dGan, c.dZhi), el: c.dayMasterEl,

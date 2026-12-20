@@ -1,3 +1,4 @@
+html body .pagein:has(.paid-book){animation:none}
 html body:has(.paid-book) {background:#f5f7fa}
 html body:has(.paid-book) :is(.btab,.dsidebar,.scroll-top,.add-home,.pay-notice){display:none!important}
 html body:has(.paid-book) .shell,html body:has(.paid-book) .dmain{display:block;max-width:none;margin:auto;padding:0;box-shadow:none;background:transparent;zoom:1}
@@ -10,6 +11,10 @@ html body:has(.paid-book) .shell,html body:has(.paid-book) .dmain{display:block;
 .book-download button{min-height:46px;justify-content:center;border:none;padding:10px 15px;font-family:inherit;line-height:1.45;font-size:16px;font-weight:700;cursor:pointer}
 .book-download .bk-download{background:#183b65;color:#fff;border-radius:12px}
 .book-download .bk-inline {background:transparent;text-decoration:underline;text-underline-offset:4px;color:#183b65}
+.paid-book .bk-help{padding:14px 0;border-bottom:1px solid var(--bk-line);font-size:16px;color:#294566;line-height:1.65}
+.paid-book .bk-help p{margin:0}
+.paid-book .bk-help summary{cursor:pointer;display:list-item;padding:12px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.paid-book .bk-help button{min-height:52px;font-size:17px}
 .paid-book #rep{display:block;max-width:none;width:auto;padding:0;margin:0}
 .paid-book .bk-intro{padding:34px 0 32px;scroll-margin-top:84px;outline:none}
 .paid-book .bk-status,.paid-book .bk-index{margin:0;font-size:16px;font-weight:700;color:var(--bk-red);line-height:1.45}
@@ -18,6 +23,11 @@ html body:has(.paid-book) .shell,html body:has(.paid-book) .dmain{display:block;
 .paid-book .bk-by,.paid-book .bk-end,.paid-book .bk-save p{font-size:16px;color:#516074;line-height:1.7;margin:0}
 .bk-intro .bk-answer{border-left:4px solid var(--bk-red);padding-left:18px;margin-top:26px}
 .paid-book .bk-answer h2{margin:0 0 10px;font-size:20px}
+.paid-book .bk-dates{margin:0 0 16px}
+.paid-book .bk-dates>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;border-bottom:1px solid var(--bk-line);padding-block:12px}
+.paid-book .bk-dates dt{flex:0 0 4.3em;color:var(--bk-red);font-weight:700}
+.paid-book .bk-dates dd{margin:0;font-weight:600}
+.paid-book .bk-dates dd span{display:block;font-weight:400;font-size:16px}
 .paid-book .bk-answer p{font-size:18px;line-height:1.8;margin:0}
 .paid-book .bk-advice {margin-top:22px;padding:18px;background:#f2f6fb;border-radius:14px}
 .paid-book .bk-advice h3 {font-size:19px;margin:0 0 10px}
@@ -43,6 +53,7 @@ html body .paid-book .bk-original .interpretation-card{display:block;padding:0;b
 .bk-extra>details>summary:after{content:'+';font-size:24px;font-weight:400}
 .bk-extra>details[open]>summary:after{content:'−'}
 .bk-extra>details[open]{padding-bottom:24px}
+.paid-book .bk-source>summary{cursor:pointer;padding:15px 0;border-top:1px solid var(--bk-line);font-size:17px;font-weight:600;color:#214069;line-height:1.65}
 .paid-book .bk-end{border-top:1px solid var(--bk-line);padding-top:28px}
 .paid-book .bk-end a{display:inline-block;padding:14px 0;margin-right:24px;text-decoration:underline;color:#17385e}
 .paid-book :is(a,button,summary):focus-visible{outline:3px solid #1d6098;outline-offset:3px}
@@ -66,3 +77,15 @@ html body .paid-book .bk-original .interpretation-card{display:block;padding:0;b
 .bk-gender p,.bk-gender [role=status]{color:#455b73;font-size:16px;margin:4px 0 10px}
 .bk-gender button{min-width:85px;min-height:48px;border-radius:8px;border:1px solid #395b80;color:#183b65;background:white;margin-right:10px;font:inherit;cursor:pointer}
 .bk-gender button[aria-pressed=true]{color:white;background:#183b65}
+
+.paid-book .bk-questions {border-top:1px solid var(--bk-line);padding:30px 0 15px;}
+.bk-questions h2 {font-size:23px;margin:0 0 10px;}
+.bk-questions h3 {font-size:19px;margin:22px 0 10px;}
+.bk-questions p {line-height:1.85;font-size:18px;margin:10px 0 20px;}
+.bk-questions>p {font-size:16px;color:#425168;}
+.bk-questions details {border-top:1px solid var(--bk-line);padding:0;}
+.bk-questions summary {cursor:pointer;font-size:18px;font-weight:650;padding:15px 0;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;}
+.bk-questions summary b {display:inline-block;color:var(--bk-red);margin-right:10px;}
+.paid-book .bk-resume {text-align:left;width:100%;font:inherit;line-height:1.6;color:#193b61;background:transparent;border:0;border-block:1px solid var(--bk-line);padding:14px 0;margin:18px 0 0;cursor:pointer;font-weight:700;word-break:keep-all;overflow-wrap:anywhere;}
+.paid-book .bk-resume span {display:block;font-size:16px;font-weight:400;color:#425168;}
+.paid-book .bk-chapter[tabindex] {scroll-margin-top:76px;}

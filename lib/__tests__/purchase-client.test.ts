@@ -15,6 +15,11 @@ describe('결제 취소·확인 지연·재결제 방지 안내', () => {
     await expect(startPurchase({})).rejects.toMatchObject({ recover: true });
     expect(openKcpPay).not.toHaveBeenCalled();
   });
+  it('승인 보류 중이면 새 결제창을 열거나 구매가 끝났다고 안내하지 않는다', async () => {
+    vi.mocked(fetch).mockResolvedValue(json({ error: 'payment_pending' }, 409));
+    await expect(startPurchase({})).rejects.toMatchObject({ recover: true, message: PURCHASE_PENDING });
+    expect(openKcpPay).not.toHaveBeenCalled();
+  });
   it('결제창 취소 시 승인 요청을 보내지 않는다', async () => {
     vi.mocked(fetch).mockResolvedValue(prep()); vi.mocked(openKcpPay).mockResolvedValue(null);
     expect(await startPurchase({})).toBe('cancelled'); expect(fetch).toHaveBeenCalledTimes(1);
@@ -68,4 +73,11 @@ describe('주문 확인 금액과 결제창 금액 일치',()=>{
     expect(await startPurchase({},null,990)).toBe('cancelled');
     expect(openKcpPay).toHaveBeenCalledWith(expect.objectContaining({amount:990}));
   });
+});
+
+it('같은 명식의 기존 구매가 발견되면 주문과 결제창을 더 진행하지 않는다', async () => {
+  vi.mocked(fetch).mockResolvedValue(json({error:'matching_purchase'},409));
+  await expect(startPurchase({})).rejects.toMatchObject({recover:true,message:expect.stringContaining('보관함')});
+  expect(openKcpPay).not.toHaveBeenCalled();
+  expect(fetch).toHaveBeenCalledTimes(1);
 });
