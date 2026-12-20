@@ -666,7 +666,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               onClick={() => saveDateShortlist(bigyo.purpose, bigyo.cands)}>날짜 다시 고르기</Link>
           </div>
         )}
-        {!cat && (
+        {mounted && !cat && (
           <div className="rd-hook"><ReadingArt category={cat} />
             <b>성함과 생년월일을 입력해주세요</b>
             <span>무료 풀이를 먼저 확인합니다. 태어난 시간을 몰라도 시작할 수 있습니다.</span>

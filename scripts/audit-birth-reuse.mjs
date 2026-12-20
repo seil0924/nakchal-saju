@@ -227,6 +227,7 @@ async function exercise(width) {
     await page.waitForSelector('.sj-cta');
     const follow = await page.innerText('#sj-followup-title');
     await page.click('.sj-cta');
+    await page.waitForSelector('.rd-carry');
     await page.waitForSelector('[data-stage=starting][aria-pressed=true]');
     assert((await page.innerText('.rd-hook')).includes(follow));
     await visit('/jari');
