@@ -32,7 +32,7 @@ try {
   await p.emulateMedia({reducedMotion:'reduce'});
   await p.locator('.ts-play').waitFor({state:'detached'});
   await p.locator('.ts-step').first().click();
-  for (const [width,height] of [[320,480],[360,640],[390,844],[550,610],[620,640],[768,1024],[1280,850]]){
+  for (const [width,height] of [[320,480],[360,640],[390,844],[540,704],[540,736],[650,755],[550,610],[620,640],[768,1024],[1280,850]]){
     await p.setViewportSize({width,height});
     await p.evaluate(()=>document.fonts.ready);
     const size=await stage.evaluate(el=>el.offsetHeight);
@@ -57,6 +57,11 @@ try {
     assert.equal(await year.count(),1);
     const rect=await year.boundingBox();
     assert(rect.y>=0&&rect.y+rect.height<=height,width+' 신년운세 첫 화면');
+    const clear=await p.locator('.concern-list button').first().evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x+r.width/2,r.bottom-5));
+    });
+    assert(clear,width+' 첫 고민 선택 가림');
     console.log(width,'8장 통과');
   }
   await p.setViewportSize({width:390,height:844});

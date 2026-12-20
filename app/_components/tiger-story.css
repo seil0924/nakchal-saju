@@ -90,11 +90,18 @@ html body .home6 .bc .tiger-start .ts-stage:not([data-topic=intro]) .ts-frame .t
   .home6 .bc .ts-read{font-size:var(--krds-mobile-font-size-body-medium);bottom:-18px}
 }
 @media (max-width:679px){
-  .ts-stage .ts-canvas{max-width:min(470px, max(180px, calc(145svh - 520px)))}
+  /* 짧은 화면에서는 신년운세가 상단으로 이동한다. 언어 안내와 하단 안전 영역도 남겨 둔다. */
+  .ts-stage .ts-canvas{
+    --ts-space:calc(100svh - var(--language-bar,0px) - env(safe-area-inset-bottom,0px));
+    max-width:clamp(180px,calc(var(--ts-space) * 1.5 - 550px),470px)
+  }
+}
+@media(max-width:679px) and (min-height:736px){
+  .ts-stage .ts-canvas{max-width:clamp(210px,calc(var(--ts-space) * 1.67 - 866px),470px)}
 }
 @media (max-height:650px) and (max-width:549px){
   .home6 .bc .tiger-start .ts-stage{padding-top:6px}
-  .ts-stage .ts-canvas{max-width:clamp(160px,calc(100svh - 307px),340px);margin-top:4px}
+  .ts-stage .ts-canvas{max-width:clamp(132px,calc(var(--ts-space) - 307px),340px);margin-top:4px}
   .ts-stage .ts-nav{margin-top:5px;min-height:44px}
   .home6 .ts-writing strong{font-size:clamp(2.2rem,6.4cqi,2.8rem)}
   .home6 .bc .ts-read{bottom:0;font-size:var(--krds-mobile-font-size-body-medium);padding:4px 10px}
