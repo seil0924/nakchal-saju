@@ -8,7 +8,7 @@ import type {NextTip} from '@/lib/next-reading';
 import Link from 'next/link';
 import InviteShare from '@/app/_components/InviteShare';
 import type {Invitation} from '@/lib/invitation';
-import {useState} from 'react';
+import {memo,useState} from 'react';
 import {tokParam} from '@/lib/rtok';
 import ReportDownload from './ReportDownload';
 import {bookOrder} from '@/lib/book-order';
@@ -28,6 +28,7 @@ import WonGuk, {type Pillar} from './WonGuk';
 import YearBar from './YearBar';
 import {appointmentLine,saveContractCalendar,type Appointment} from '@/lib/contract-calendar';
 import './book.css';
+import AnnualReader,{FeaturedMonth} from './AnnualReader';
 
 type Report = {
   continuedFrom?:CatKey; consultation?:Consultation; included?:Consultation['others'];
@@ -45,6 +46,11 @@ function ConsultationText({id,lines}:{id:Consultation['current']['id'];lines:str
       {paragraphs.map((p,i)=><p key={i}>{p}</p>)}
     </div>);
 }
+
+// 결제 안내·공유 상태가 갱신되어도 목차에서 참조하는 소제목을 교체하지 않는다.
+const AnnualBody=memo(function AnnualBody({html}:{html:string}){
+  return <div className="bk-original" dangerouslySetInnerHTML={{__html:html}}/>;
+});
 
 export default function PaidBook({data,cat,level,justPaid,busy,switchYear,noticeId}:{
   data:Report; cat?:string|null; level:number; justPaid?:boolean; busy:boolean;
@@ -75,7 +81,8 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
   const product=isCatKey(cat) ? CAT_INFO[cat].name : '사주 리포트';
   const {chapters,more}=bookOrder(active?.sections ?? data.sections,level,!!book);
   const chapterNames=[...(book?.chapters.map(c=>c.label)??[]),...chapters.map(s=>s.t)];
-  const hasMenu=chapterNames.length>=4 || !!included?.length;
+  const annual=cat==='newyear' && level>=2;
+  const hasMenu=!annual && (chapterNames.length>=4 || !!included?.length);
   const extras:Record<string,string>={};
   if(consultation)extras['bk-first']='처음 읽은 기본 풀이';
   if(months)extras['bk-months']='12개월 사업 수첩과 두 달 비교';
@@ -98,6 +105,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         <p>앱에서 새 창이 열리지 않으면 크롬이나 사파리에서 낙찰사주를 열고 ‘결제한 사주 다시 찾기’를 이용하세요. 다시 결제할 필요는 없어요.</p>
       </details>
     </aside>}
+    {annual && <AnnualReader key={id} id={id} sections={data.sections} firstVisit={justPaid} admin={data.admin} hasChart={!!wonguk?.length} />}
     <article id="rep">
       <header className="bk-intro" tabIndex={-1} id={noticeId}>
         <div className="iv-status-line">
@@ -106,8 +114,8 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         </div>
         <h1>{consultation?.current.question || book?.title || product}</h1>
         <p className="bk-by">{book && !consultation ? data.title.replace(/ · [가-힣]{2} 일주$/, '') : data.title}</p>
-        {!data.admin && <ContinueBook id={id} firstVisit={justPaid}/>}
-        <BookContents key={id} questions={included} chapters={chapterNames} extras={extras}/>
+        {!annual && !data.admin && <ContinueBook id={id} firstVisit={justPaid}/>}
+        {hasMenu && <BookContents key={id} questions={included} chapters={chapterNames} extras={extras}/>}
         {consultation?.answer ? <div className="bk-answer bk-consult">
           <h2>{consultation.current.paidTitle}</h2>
           <ConsultationText id={consultation.current.id} lines={consultation.answer}/>
@@ -127,8 +135,9 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
               })}
             </dl></>
             : <h2 dangerouslySetInnerHTML={{__html:hero.headline}} />}
-          {cat!=='calendar' && <p><b>{hero.label} · {hero.big ?? hero.score}{hero.unit ?? '점'}</b></p>}
+          {cat!=='calendar' && <p><b>{hero.label}{!annual && <> · {hero.big ?? hero.score}{hero.unit ?? '점'}</>}</b></p>}
           <p>{hero.sub}</p>
+          {annual && wonguk && <FeaturedMonth pillars={wonguk}/>}
         </div>}
       </header>
       {catUI(cat ?? undefined).yearBar && data.selYear && <YearBar year={data.selYear} hanja={data.seun?.hanja} busy={busy} onChange={switchYear} />}
@@ -146,10 +155,10 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         {chapter.years?.map(y=><section className="bk-year" key={y.title}><h3>{y.title}</h3>
           {y.body.map((p,j)=><p key={j}>{p}</p>)}</section>)}
       </section>)}
-      {chapters.map((s,i)=><section key={i} className="bk-chapter" id={'bk-section-'+((book?.chapters.length??0)+i)}>
+      {chapters.map((s,i)=><section key={i} className="bk-chapter" data-year-topics={annual && s.mk==='丁結' ? true : undefined} id={'bk-section-'+((book?.chapters.length??0)+i)}>
         <div className="bk-index"><span>{s.free && ['伴序','年序','曆'].includes(s.mk)?(s.mk==='曆'?'참고 · 날짜별 달력':'참고 · 기본 풀이'):label((book?.chapters.length??0)+i)}</span>{hasMenu && <BookReturn/>}</div>
         <h2>{s.t}</h2>
-        <div className="bk-original" dangerouslySetInnerHTML={{__html:s.html}} />
+        {annual?<AnnualBody html={s.html}/>:<div className="bk-original" dangerouslySetInnerHTML={{__html:s.html}} />}
       </section>)}
       {book && <section className="bk-closing">
         <h2>대표님 사주에 오래 남는 힘</h2>

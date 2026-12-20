@@ -45,7 +45,7 @@ export default function FortuneYear({ params }: { params: { year: string } }) {
   const published=new Set(getAllColumnSlugs());
   const series=['gapmok','eulmok','byeonghwa','jeonghwa','muto','gito','gyeonggeum','singeum','imsu','gyesu'].map(name=>'2027-'+name+'-daepyo');
   const faq = [
-    {q:'2027년 신년운세는 어디까지 무료인가요?',a:`생년월일로 본 한 해의 주제와 일간별 1~12월 운세가 모두 무료입니다. 원국과 절기별 변화를 함께 보는 별도 신년 사업운 보고서는 ${won(PRICE_NEWYEAR)}에 한 번 구매할 수 있습니다.`},
+    {q:'2027년 신년운세는 어디까지 무료인가요?',a:`한 해의 주제와 일간별 1~12월 운세, 내 원국으로 풀어 본 한 달 예시까지 무료입니다. 네 분기와 매달 내 사주가 어떻게 만나는지, 계약·수금·동업·채용까지 다룬 개인 보고서는 ${won(PRICE_NEWYEAR)}에 한 번 구매할 수 있습니다.`},
     {q:'2027년에는 돈과 계약을 몇 월에 살피나요?',a:'일간에 따라 달라요. 무토는 3월 경칩 뒤에 정재, 5월 입하 뒤에 정관이 월간에 옵니다. 정해진 돈과 계약 조건을 돌아보는 단서로 읽습니다. 날짜는 입금이나 계약 성사를 보장하지 않습니다.'},
     { q: `${year}년 운세는 언제부터인가요?`, a: `명리에서 해는 입춘에 바뀝니다. ${year}년 ${y0.ganjiKo}년은 ${y0.start}에 시작합니다. 그 전까지는 아직 지난해의 흐름으로 봅니다.` },
     { q: '내 일간은 어떻게 아나요?', a: '태어난 날의 천간이 일간입니다. 위 칸에 생년월일을 넣으면 일간을 찾아 그 일간의 한 해를 바로 보여 드립니다.' },

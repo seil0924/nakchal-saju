@@ -14,8 +14,8 @@ const offers = {
     points: ['내 기질에 맞는 업종과 닮은 사업가', '돈이 움직이는 해와 3년의 사업 흐름', '계약과 동업에서 주의할 인연, 전체 풀이 PDF'],
   },
   newyear: {
-    cat:'newyear', title:'2027년에 새 손님을 맞을 때와 단골을 챙길 때는 어떻게 다를까요?',
-    points:['태어난 연·월·일과 입력한 경우 출생 시각까지 반영','일간이 같아도 달라지는 내 월별 사업운과 네 분기 흐름','성별 등 대운 계산 정보가 있으면 현재 대운과 정미년 비교'],
+    cat:'newyear', title:'내 사주로 본 2027년, 언제 무엇을 살필까요?',
+    points:['내 사주로 읽는 월별 사업운과 분기별 변화','견적 뒤 연락이 없을 때 건넬 말과 수금 시기','채용과 동업 조건, 내 몫을 계산하는 예시'],
   },
   annual: {
     cat: 'annual', title: '사업을 넓힐 때와 지출을 줄일 때를 어떻게 가릴까요?',
@@ -33,10 +33,12 @@ const offers = {
 
 type Props = { focus?:'card-money'|'card-business'; title?: string; more?: { href: string; label: string }; onEdit?: () => void } & (
   { kind: 'pair'; input: OrderInput; partner: string } |
-  { kind: 'owner'|'newyear'|'annual'|'dates'; input?: OrderInput; partner?: never }
+  { kind: 'newyear'; input: OrderInput; partner?: never; children:React.ReactNode } |
+  { kind: 'owner'|'annual'|'dates'; input?: OrderInput; partner?: never }
 );
 
-export default function ReadingOffer({kind, focus, input, partner, title, more, onEdit}: Props) {
+export default function ReadingOffer(props: Props) {
+  const {kind, focus, input, partner, title, more, onEdit}=props;
   const offer = offers[kind];
   const product = CAT_INFO[offer.cat];
   const price = won(product.price);
@@ -51,7 +53,7 @@ export default function ReadingOffer({kind, focus, input, partner, title, more, 
       <div className="ro-price"><span>유료 · {product.name}</span><strong>{price} · 1회</strong></div>
       <h2>{title || (focus==='card-money'?'내게 재물운이 들어오는 해는 언제일까요?':offer.title)}</h2>
       <ul>{offer.points.map(p=><li key={p}>{p}</li>)}</ul>
-      {kind==='newyear' && <p>위의 일간별 운세는 12월까지 모두 무료예요. 개인 보고서는 원국을 바탕으로 새 계약과 재계약, 대금 흐름을 비교합니다.</p>}
+      {props.kind==='newyear' && props.children}
       {kind==='annual' && <p>다음 절기월에 다시 열면 분석 기간도 한 달 이동해요. 2027년 1~12월 기본 운세는 계속 무료입니다.</p>}
       {kind==='pair' && <p>동업에 관한 풀이입니다. 상대가 유료 풀이에 생년월일을 쓰는 데 동의한 경우에만 주문해 주세요.</p>}
       <ReadingHistory cat={offer.cat} />
@@ -59,7 +61,7 @@ export default function ReadingOffer({kind, focus, input, partner, title, more, 
         focusId={kind==='owner'?(focus ?? 'card-business'):undefined} onEdit={onEdit}>
         {(open,pending)=><button className="ro-go" type="button" onClick={open}>{pending?'결제 상태 확인하기':price+' 결제 전 확인하기'} →</button>}
       </DirectOrder> : <Link className="ro-go" href={'/reading?cat='+offer.cat}>생년월일 입력하고 기본 풀이 먼저 보기 →</Link>}
-      <p className="ro-note">{order?'주문 내용을 먼저 확인해요. 바로 결제되지 않아요.':'다음 화면에서 생년월일을 입력해요.'} 카드 승인 후 전체 풀이가 열리고 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요. 자동 결제는 없습니다.</p>
+      <p className="ro-note">{order?'주문 내용을 먼저 확인해요. 바로 결제되지 않아요.':'다음 화면에서 생년월일을 입력해요.'} 카드 승인 후 전체 풀이가 열리고 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요.{kind==='newyear' && ' PDF로도 저장할 수 있어요.'} 자동 결제는 없습니다.</p>
       <Link className="ro-find" href="/find">이미 결제한 사주 찾기</Link>
     </div>
     {more && <a className="ro-more" href={more.href}>{more.label} ↓</a>}

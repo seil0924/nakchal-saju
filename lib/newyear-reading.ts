@@ -1,4 +1,9 @@
 import 'server-only';
+import {natalOutlook} from './newyear-natal';
+import {businessDecisions} from './newyear-business';
+import {monthlyNatal,monthlySubject} from './newyear-monthly';
+import {completedTrios} from './newyear-trios';
+import {quarterContrast} from './newyear-quarters';
 import type {Chart} from './engine';
 import {decisionMonths,type DecisionMonths} from './decision-months';
 import {ILGAN,stemStar} from './ilgan';
@@ -17,61 +22,51 @@ const portraits=[
     line:'잘 만들고도 말하지 못한 차이, 2027년에는 그 차이에 값을 매겨 보세요.',
     image:'갑목은 줄기를 곧게 올리는 큰 나무에 비유합니다. 나무가 불을 살리듯 대표님의 기운이 바깥으로 나가는 자리에 불이 옵니다.',
     change:'병화의 식신은 묵묵히 해내는 솜씨입니다. 정화의 상관은 늘 해 온 방식에 한 번 더 묻는 목소리예요. 2026년에는 군말 없이 해 드린 일이 2027년에는 “이렇게 하면 더 오래 씁니다”라는 제안이 될 수 있습니다.',
-    under:'미토 속 기토는 정재입니다. 새로운 생각이 떠오르는 순간보다, 손님이 그 차이를 알아보고 다음에도 같은 값을 내는 순간에 마음이 놓이는 해로 읽습니다.',
     ending:'솜씨가 늘었는데도 같은 값만 받으면 속이 상하는 게 당연합니다. 손님이 알아서 알아주기를 기다리던 한 가지를 대표님의 말로 들려주셔도 좋겠습니다.',
   },{
     line:'열 가지를 고쳐 주던 솜씨가 한 가지 단골 메뉴로 자리 잡을 때입니다.',
     image:'을목은 손 닿는 곳을 따라 가지를 뻗는 풀과 덩굴에 빗댑니다. 목이 화를 생하니 눈치챈 필요를 결과물로 건네는 힘이 두 해에 걸쳐 이어집니다.',
     change:'병화의 상관이 불편한 곳을 발견하고 다르게 제안하는 재치라면, 정화의 식신은 그중 하나를 손에 익혀 다시 내놓는 솜씨예요. 매번 새 답을 준비하던 마음이 조금 쉬어도 됩니다.',
-    under:'미토의 중심인 기토는 편재입니다. 익숙해진 솜씨가 뜻밖의 손님에게 건너가는 모습이에요. 멀리 나가야만 새 인연이 생기는 건 아닙니다. 단골이 다른 분에게 대신 설명해 준 일이 실마리일 수 있어요.',
     ending:'“지난번처럼 해 주세요”라는 말 속에도 새로움이 있습니다. 일일이 설명하지 않아도 다시 찾을 만큼 대표님만의 모양이 생긴 것이니까요.',
   },{
     line:'내 이름으로 들어온 일에 누구의 몫이 더해졌는지 보이는 해입니다.',
     image:'병화는 넓게 비추는 태양에 비유합니다. 두 해 모두 같은 불을 만나지만 빛이 닿는 자리가 달라집니다.',
     change:'2026년의 병화는 나와 같은 비견입니다. 앞에 서서 책임지는 내 얼굴이 선명했다면 정화의 겁재는 곁에서 다른 방식으로 힘을 보탠 사람에게도 눈을 돌리게 합니다.',
-    under:'미토의 본기 기토는 상관입니다. 숨은 불편을 말로 꺼내는 기운이에요. “우리 사이에 무슨 계산이냐” 하고 넘긴 일일수록 고마움과 서운함이 같이 남기 쉽습니다.',
     ending:'같이 일한 사람이 소중할수록 몫을 묻기가 어렵지요. 각자가 애쓴 시간을 먼저 인정해 주는 한마디도 좋은 동업의 시작입니다.',
   },{
     line:'남의 빈자리를 채우느라 미뤘던 내 일에 다시 불이 붙는 해입니다.',
     image:'정화는 한 자리를 오래 밝히는 등불에 비유합니다. 가까운 사람의 사정을 살피다 보면 정작 내 등잔에 기름을 채울 때를 놓치기도 합니다.',
     change:'2026년 병화의 겁재는 여러 사람이 일과 자원을 나누는 장면에 눈을 돌립니다. 정화가 다시 오는 2027년에는 비견의 힘이 두드러집니다. “내가 정한 방식으로 끝까지 해 보고 싶다”는 마음입니다.',
-    under:'미토 안의 기토는 식신입니다. 손을 떠난 뒤에도 쓸모가 오래 남는 결과물을 뜻합니다. 누구를 얼마나 도왔는지보다 대표님의 이름을 듣고 고객이 떠올릴 한 가지가 궁금해지는 때예요.',
     ending:'다른 사람의 사정에 맞춰 온 시간도 대표님의 솜씨가 됐을 겁니다. 올해는 그중 마음에 남은 한 가지에 내 이름을 붙여 보시면 좋겠습니다.',
   },{
     line:'한 번 가르친 일이 대표님이 자리를 비운 날에도 이어질까요?',
     image:'무토는 한자리를 지키는 산에 비유합니다. 불이 흙을 낳는 화생토의 관계라 두 해의 불은 모두 무토를 돕는 인성입니다.',
     change:'병화의 편인은 남들이 지나친 원인을 혼자 알아내는 눈입니다. 정화의 정인은 그 답을 다른 사람도 배울 수 있도록 남기는 힘이에요. 2026년에 혼자 해결한 난제가 2027년에는 누군가의 첫 수업이 될 수 있습니다.',
-    under:'미토의 중심인 기토는 겁재입니다. 동료와 힘을 합치고 몫을 나누는 기운이지요. 가르치는 일까지 도맡아 왔다면, 배우는 사람이 익숙해진 뒤 어디까지 책임을 넘겨받는지가 중요해집니다.',
     ending:'남에게 맡겼다가 결국 내가 다시 해 온 날이 많았다면 선뜻 손을 놓기 어렵지요. 내 설명이 없어도 한 번 잘 끝난 일이 생길 때, 그 한 번을 충분히 반기셔도 좋겠습니다.',
   },{
     line:'다들 익숙하게 넘긴 문제 하나가 2027년에는 내 전문 분야로 보일 수 있어요.',
     image:'기토는 씨앗을 품고 기르는 밭에 비유합니다. 땅에 온기가 스며들듯 두 해의 불은 배운 것이 내 것이 되는 인성으로 다가옵니다.',
     change:'병화의 정인은 검증된 방법을 배우고 계승하는 힘입니다. 정화의 편인은 배운 대로 했는데도 안 풀리는 한 가지를 놓치지 않아요. 남들이 금방 지나가는 질문에 유독 오래 마음이 갈 수 있습니다.',
-    under:'미토 한가운데에도 나와 같은 기토가 있어 비견으로 읽습니다. 전문가의 의견을 들은 뒤에도 내 현장의 사정을 한 번 더 들여다보고 싶은 이유가 여기에 있습니다.',
     ending:'“이걸 왜 나만 신경 쓰지?” 싶던 대목이 있었을 겁니다. 오랫동안 같은 일을 지켜본 사람만 아는 차이일 수도 있어요.',
   },{
     line:'급한 불을 꺼 온 실력이 이제는 믿고 맡기는 기준으로 남을 때입니다.',
     image:'경금은 단단한 쇠에 비유합니다. 불에 닿아 모양이 잡히듯 두 해의 화는 책임과 규칙을 뜻하는 관성으로 다가옵니다.',
     change:'병화의 편관은 갑자기 커진 책임 앞에서 결단하는 힘입니다. 정화의 정관은 누구에게나 같은 기준으로 끝까지 약속을 지키는 힘이에요. 급할 때 부르는 사람에서 처음부터 믿고 찾는 사람으로 옮겨 가는 대목입니다.',
-    under:'미토의 중심 기토는 정인입니다. 책임을 말하는 정관을 배운 것과 근거를 남기는 정인이 받쳐 줍니다. 어렵게 해낸 일을 다음 거래에서 다시 처음부터 증명하느라 지쳤다면 이 조합을 눈여겨보세요.',
     ending:'모두가 급할 때 버틴 일은 조용해진 뒤에 잊히기 쉽지요. 그때 세운 판단 기준은 지금도 대표님의 이름에 남아 있는 실력입니다.',
   },{
     line:'예외를 부탁받는 순간, 어디까지 내 책임인지 더 선명해지는 해입니다.',
     image:'신금은 세공을 거쳐 쓰임이 정해지는 금속에 빗댑니다. 불이 금을 다루는 관계라 두 해 모두 바깥의 요구와 책임을 뜻하는 관성을 만납니다.',
     change:'병화의 정관은 이미 정해진 약속을 지키는 힘입니다. 정화의 편관은 약속에 없던 변수가 생겼을 때의 판단을 묻습니다. 일을 제대로 하고 싶을수록 예상 밖의 부탁 하나가 마음에 오래 남을 수 있습니다.',
-    under:'미토 안의 기토는 편인입니다. 사정을 자세히 살펴 보이지 않던 원인을 알아채는 힘이에요. 유난히 어려운 부탁을 받았을 때 첫 대답을 조금 늦춰도 괜찮은 이유입니다.',
     ending:'책임감이 큰 사람은 해 줄 수 없는 일을 말할 때 더 미안해하지요. 가능한 범위를 일찍 알려 준 덕분에 서로 다른 길을 찾은 일도 돌아보셨으면 합니다.',
   },{
     line:'한 번 크게 만난 손님 중 꾸준히 함께할 인연이 눈에 들어오는 해입니다.',
     image:'임수는 여러 물줄기를 받아들이는 넓은 강에 비유합니다. 수가 화를 다루는 관계라 두 해의 불은 거래와 대가를 뜻하는 재성입니다.',
     change:'병화의 편재는 새 시장을 만나고 판로를 넓히는 눈입니다. 정화의 정재는 정한 대가를 제때 주고받으며 쌓아 가는 믿음이에요. 2026년에 제일 반가웠던 주문과 2027년에 가장 편하게 이어갈 주문이 다를 수 있습니다.',
-    under:'미토의 중심 기토는 정관입니다. 지켜 온 약속이 다음 거래의 바탕이 됩니다. 정재와 정관이 나란히 있으니 매달 안부를 묻듯 제때 들어오는 주문에서 안도감을 찾는 흐름이에요.',
     ending:'큰 계약 소식이 잠잠한 달에도 서로 먼저 전화하는 거래처가 남았다면, 지난해 넓혀 놓은 길에 벌써 익숙한 발자국이 생긴 셈입니다.',
   },{
     line:'늘 오던 주문 옆에서 뜻밖의 새 손님을 알아볼 때입니다.',
     image:'계수는 눈에 띄지 않게 스며드는 비에 비유합니다. 작은 차이도 오래 지켜보는 물의 눈으로, 두 해의 불에 담긴 돈의 움직임을 읽습니다.',
     change:'병화의 정재는 날짜와 대가가 정해진 거래에 가깝습니다. 정화의 편재는 아직 가격표에도 없는 새 쓰임을 알아차리는 감각이에요. 단골이 엉뚱해 보이는 부탁을 해 왔다면 어떤 사정이 있었는지 궁금해지는 해입니다.',
-    under:'미토 속 기토는 편관입니다. 낯선 주문이 반갑고도 부담스러운 까닭을 이 별에서 읽습니다. 처음 해 보는 일에는 아직 누구의 책임인지 정해지지 않은 부분이 남기 쉽거든요.',
     ending:'처음 해 보는 일 앞에서 망설였다고 해서 기회를 놓친 건 아닙니다. 무엇이 궁금한지 정확히 물을 수 있게 된 것도 새 거래를 시작하는 힘입니다.',
   },
 ] as const;
@@ -98,13 +93,13 @@ export function newYearReading(c:Chart,rhythm:OwnerCycle,paid:boolean):{hero:Her
   const view=portraits[c.dGan];
   const from=stemStar(c.dGan,year26.g);
   const to=stemStar(c.dGan,year27.g);
-  const root=stemStar(c.dGan,HIDDEN_STEMS[year27.z].at(-1)!);
   const windows=(star:Star)=>months.filter(m=>m.star===star);
   const rising=(star:Star)=>datesOf(windows(star));
+  const outlook=paid?natalOutlook(c,rhythm):null;
   const hero:Hero={
     big:'2027',unit:'년',score:0,up:true,label:'정미년 · '+ilgan.slug+' 일간',
-    headline:newYearLine(c),
-    sub:paid?'새 거래를 보는 편재는 '+rising('편재')+', 수금을 보는 정재는 '+rising('정재')+'부터입니다.':
+    headline:outlook?.title??newYearLine(c),
+    sub:outlook?outlook.intro+' 새 거래를 보는 편재는 '+rising('편재')+', 수금을 보는 정재는 '+rising('정재')+'부터입니다.':
       '2026년 병오년의 '+from+'에서 2027년 정미년의 '+to+josa(to,'으로')+' 바뀝니다. 한국 날짜로 '+dateText(months[1].from)+' 입춘이 그 경계입니다.',
   };
 
@@ -113,14 +108,14 @@ export function newYearReading(c:Chart,rhythm:OwnerCycle,paid:boolean):{hero:Her
     const free=teaser===undefined;
     sections.push({mk,t,free,tier:free?'free':'full',html:free||paid?html():'',teaser});
   }
-  const show=(index:number)=>monthBlock(months[index],index,c,oldMonth);
-  const finish=(quarter:number)=>quarterClose(quarter,c,months);
+  const show=(index:number)=>monthBlock(months,index,c,oldMonth,rhythm);
+  const finish=(quarter:1|2|3|4)=>quarterClose(quarter,c,months);
   add('丁序','병오년에서 정미년으로',()=>
     block(ilgan.slug+' 일간이 맞는 두 번째 불의 해',
       view.change,view.image,
-      '양력 2027년 1월 1일부터 12월 31일까지를 봅니다. 2026년 병오년의 기운은 2월 3일까지 이어지고 '+dateText(months[1].from)+' 입춘에 정미년이 시작됩니다. 한국 날짜로 절기가 들기 전까지는 지난달의 월운이 이어집니다.')+
+      '여기서 ‘올해’는 양력 2027년 1월 1일부터 12월 31일까지입니다. 병오년의 기운은 2월 3일까지 이어지고 '+dateText(months[1].from)+' 입춘에 정미년이 시작됩니다. 한국 날짜로 절기가 들기 전까지는 지난달의 월운이 이어집니다.')+
     show(0)+show(1));
-  add('丁命','내 사주에 정미년이 들어오면',()=>natal(c,rhythm,view,to,root),
+  add('丁命','내 사주에 정미년이 들어오면',()=>outlook?natal(c,rhythm,to,outlook.blocks):'',
     '태어난 달의 기운과 정미년의 불과 흙을 겹쳐 읽습니다. 성별을 선택하면 산출 범위 안에서 개인 대운도 봅니다.');
   add('丁春','3~5월 · 봄을 지나 첫여름까지',()=>show(2)+finish(1)+show(3)+show(4),
     '입춘에 시작된 변화가 경칩에 어떤 모습으로 드러나고 입하에 어디로 이어지는지 봅니다.');
@@ -130,26 +125,25 @@ export function newYearReading(c:Chart,rhythm:OwnerCycle,paid:boolean):{hero:Her
     '손에 남는 일과 내려놓을 부담을 구별하고, 1월에 보였던 기운이 11월에 어떻게 달라지는지 읽습니다.');
   add('丁冬','12월 · 한 해의 끝에서',()=>show(11)+finish(4)+balance(c,windows),
     '2월과 12월에 같은 천간이 옵니다. 첫 만남과 한 해의 끝에서 달라지는 마음, 지출을 살필 달을 짚습니다.');
-  add('丁結','거래와 돈은 언제 움직일까요?',()=>closing(windows,view,c),
-    '새 인연과 기존 거래, 서명과 수금을 네 갈래로 나누고 각각의 절입일과 판단 근거를 짚습니다.');
+  add('丁結','거래와 돈은 언제 움직일까요?',()=>closing(windows,view,c,rhythm,months),
+    '새 거래·재계약·서명·수금을 비교한 뒤, 견적에 답이 없을 때의 대화와 이익 계산 예시, 동업과 채용까지 짚습니다.');
   return {hero,sections};
 }
 
 // 십성은 단일 사건의 예언으로 읽지 않는다. 같은 별도 태어난 달, 대운, 월운에서 구분해 쓴다.
-const voice:Record<Star,{meaning:string;habit:string;cycle:string}>={
-  비견:{meaning:'스스로 결정하는 힘',habit:'물어보는 사이에 내가 직접 하는 편이 마음 놓이지요.',cycle:'스스로 정한 기준을 지키고 싶은 마음이 밑바탕에 있습니다. 다른 이의 도움을 받아도 마지막 결정권을 누가 갖는지가 마음에 남습니다.'},
-  겁재:{meaning:'여럿이 나누는 몫',habit:'함께 일한 사람이 섭섭하지 않을지, 내 수고도 알아주는지 두 마음을 살피게 됩니다.',cycle:'다른 사람과 기회도 비용도 나누는 경험을 길게 봅니다. 사람이 늘어난 뒤 내게 돌아오는 시간까지 보아야 그 관계의 무게가 느껴집니다.'},
-  식신:{meaning:'손에 익은 솜씨',habit:'말로만 설명하는 사이에 손이 먼저 움직일 수 있습니다. 한 번 제대로 해 보이면 된다는 마음이지요.',cycle:'하루하루 쌓인 솜씨가 먹고사는 바탕이 되는 시기입니다. 오랜 고객이 다시 부탁하는 일에 대표님이 지켜 온 방식이 남습니다.'},
-  상관:{meaning:'새 방법을 내는 목소리',habit:'불편한 점을 딱 짚어 주고 싶다가도 괜한 말로 들릴까 한 번 멈칫할 때가 있습니다.',cycle:'관행에서 벗어나 더 나은 길을 묻는 힘이 길게 이어집니다. 제안이 받아들여지기까지 기다린 시간도 이 과정에 들어갑니다.'},
-  편재:{meaning:'낯선 거래를 알아보는 감각',habit:'주문 한 건을 들어도 그 뒤에 또 누가 필요로 할지 먼저 그려지곤 합니다.',cycle:'사람과 시장의 폭을 넓혀 가는 흐름입니다. 어떤 고객과는 첫 거래가 전부여도 그 만남이 다른 쓰임을 알려 줄 수 있습니다.'},
-  정재:{meaning:'제때 주고받는 대가',habit:'일을 마친 날보다 대금이 약속한 날짜에 들어온 날에야 비로소 마음이 놓일 수 있습니다.',cycle:'꾸준히 지킬 수 있는 수입과 비용을 가려내는 시기입니다. 숫자가 크지 않아도 다음 달을 내다볼 수 있는 관계에 눈이 갑니다.'},
-  편관:{meaning:'갑자기 커진 책임',habit:'어려운 부탁을 들으면 먼저 어떻게든 해낼 방법부터 찾지 않으셨나요?',cycle:'결정하기 어려운 일을 떠맡는 경험을 길게 봅니다. 급한 일을 해결해 온 솜씨와 늘 긴장하고 살아야 했던 피로가 함께 남을 수 있어요.'},
-  정관:{meaning:'서로 지킬 약속',habit:'한번 입 밖에 낸 말은 사소한 것이라도 끝까지 지켜야 편한 쪽일 수 있습니다.',cycle:'맡은 이름과 책임에 걸맞은 신뢰를 쌓아 가는 흐름입니다. 서로 약속한 범위가 선명해야 대표님도 마음 편히 일을 맡길 수 있습니다.'},
-  편인:{meaning:'속사정을 읽는 눈',habit:'다들 이 정도면 됐다고 할 때도 마음에 걸리는 대목이 하나 남을 수 있어요.',cycle:'낯선 문제를 오래 들여다보며 내 해법을 키우는 시기입니다. 멀리 돌아온 듯한 배움도 뜻밖의 의뢰에서 제자리를 찾을 수 있습니다.'},
-  정인:{meaning:'배우고 전하는 힘',habit:'누구든 한 번 배우면 해낼 수 있도록 차근차근 알려 줄 때 보람을 느끼기 쉽습니다.',cycle:'겪어 본 일을 누군가에게 물려줄 수 있게 다듬는 흐름입니다. 가르치다 보니 뒤늦게 이해하게 된 스승의 말도 있을 겁니다.'},
+const voice:Record<Star,{meaning:string;cycle:string}>={
+  비견:{meaning:'스스로 결정하는 힘',cycle:'스스로 정한 기준을 지키고 싶은 마음이 밑바탕에 있습니다. 다른 이의 도움을 받아도 마지막 결정권을 누가 갖는지가 마음에 남습니다.'},
+  겁재:{meaning:'여럿이 나누는 몫',cycle:'다른 사람과 기회도 비용도 나누는 경험을 길게 봅니다. 사람이 늘어난 뒤 내게 돌아오는 시간까지 보아야 그 관계의 무게가 느껴집니다.'},
+  식신:{meaning:'손에 익은 솜씨',cycle:'하루하루 쌓인 솜씨가 먹고사는 바탕이 되는 시기입니다. 오랜 고객이 다시 부탁하는 일에 대표님이 지켜 온 방식이 남습니다.'},
+  상관:{meaning:'새 방법을 내는 목소리',cycle:'관행에서 벗어나 더 나은 길을 묻는 힘이 길게 이어집니다. 제안이 받아들여지기까지 기다린 시간도 이 과정에 들어갑니다.'},
+  편재:{meaning:'낯선 거래를 알아보는 감각',cycle:'사람과 시장의 폭을 넓혀 가는 흐름입니다. 어떤 고객과는 첫 거래가 전부여도 그 만남이 다른 쓰임을 알려 줄 수 있습니다.'},
+  정재:{meaning:'제때 주고받는 대가',cycle:'꾸준히 지킬 수 있는 수입과 비용을 가려내는 시기입니다. 숫자가 크지 않아도 다음 달을 내다볼 수 있는 관계에 눈이 갑니다.'},
+  편관:{meaning:'갑자기 커진 책임',cycle:'결정하기 어려운 일을 떠맡는 경험을 길게 봅니다. 급한 일을 해결해 온 솜씨와 늘 긴장하고 살아야 했던 피로가 함께 남을 수 있어요.'},
+  정관:{meaning:'서로 지킬 약속',cycle:'맡은 이름과 책임에 걸맞은 신뢰를 쌓아 가는 흐름입니다. 서로 약속한 범위가 선명해야 대표님도 마음 편히 일을 맡길 수 있습니다.'},
+  편인:{meaning:'속사정을 읽는 눈',cycle:'낯선 문제를 오래 들여다보며 내 해법을 키우는 시기입니다. 멀리 돌아온 듯한 배움도 뜻밖의 의뢰에서 제자리를 찾을 수 있습니다.'},
+  정인:{meaning:'배우고 전하는 힘',cycle:'겪어 본 일을 누군가에게 물려줄 수 있게 다듬는 흐름입니다. 가르치다 보니 뒤늦게 이해하게 된 스승의 말도 있을 겁니다.'},
 };
 
-const pillar=(c:Chart)=>GAN_KO[c.dGan]+ZHI_KO[c.dZhi];
 // 정화가 일간에 주는 해의 계열별로, 원국에서 특별히 두드러진 한 계열과 어떻게 만나는지 읽는다.
 // 비겁·식상·재성·관성·인성 순. 동률에는 단일 계열의 해석을 임의로 고르지 않는다.
 const meeting=[
@@ -202,40 +196,50 @@ function annualEcho(c:Chart,r:ReturnType<typeof interpretChart>,to:Star){
   return years+' '+(lead===group?'':intensity+' ')+meeting[group][lead];
 }
 
-function natal(c:Chart,rhythm:OwnerCycle,view:Persona,to:Star,root:Star){
+type Blocks=ReturnType<typeof natalOutlook>['blocks'];
+function renderBlocks(rows:Blocks) {
+  return rows.map(row=>block(row.title,...row.lines)).join('');
+}
+
+function natal(c:Chart,rhythm:OwnerCycle,to:Star,rows:Blocks){
   const r=interpretChart(c);
-  const ilgan=ILGAN[c.dGan];
-  const before=r.monthStar;
-  const mf=ZHI_KO[c.mZhi];
-  const month=GAN_KO[c.mGan]+mf;
-  const own='태어난 달은 '+month+'월로 절기상 '+r.season+'입니다. 월지 ‘'+mf+'’의 중심인 '+ILGAN[r.monthMain].slug+josa(ILGAN[r.monthMain].slug,'을')+' '+ilgan.slug+' 입장에서 보면 '+before+'입니다.';
-  const echo=before===to?'입춘 뒤 해의 천간에서도 같은 '+asActor(to)+' 옵니다. 평소의 방식이 먼저 손에 잡힐 때라 익숙함과 피로가 함께 진해질 수 있습니다.':
-    before===root?'정미년의 땅속에도 이 '+asActor(root)+' 자리합니다. 겉으로는 새 일을 겪어도 끝내 마음을 붙이는 방식은 제법 익숙할 수 있습니다.':
-    '2027년에는 '+asActor(to)+' 들어와 ‘'+voice[to].meaning+'’에 눈이 갑니다. 익숙한 반응과 올해의 마음이 꼭 같은 속도로 가지는 않겠지요.';
   const groups=r.leaders.map(i=>GROUPS[i]).join('·');
   const preferred=r.leaders.length===1?asActor(groups)+' '+r.counts[r.leaders[0]]+'자리로 가장 많습니다.':asActor(groups)+' 각각 '+r.counts[r.leaders[0]]+'자리로 나란히 두드러집니다.';
   const counts=(r.hourKnown?'태어난 시각을 포함한 여덟 글자':'태어난 시각을 빼고 본 여섯 글자')+'에서 나를 뜻하는 일간을 제외하면 '+preferred;
-  const roots=r.roots.length?'일간과 같은 오행을 품은 뿌리는 '+r.roots.map(b=>b.position+' '+ZHI_KO[b.zhi]).join('·')+'에서 찾습니다.':'확인한 지지 안에서는 일간과 같은 오행의 뿌리가 드러나지 않습니다.';
+  const roots=r.roots.length?'일간과 같은 오행을 품은 뿌리는 '+r.roots.map(b=>(b.position==='년지'?'연지':b.position)+' '+ZHI_KO[b.zhi]).join('·')+'에서 찾습니다.':'확인한 지지 안에서는 일간과 같은 오행의 뿌리가 드러나지 않습니다.';
   const support=r.support===3?'계절과 뿌리, 겉에 보이는 도움까지 세 근거가 한 방향입니다. 혼자 버틸 수 있더라도 누가 거들 때 일의 질이 더 좋아지는지 돌아볼 만해요.':
     !r.support?'태어난 달의 중심과 다른 천간에서도 나를 돕는 기운이 바로 보이지 않습니다. 오래 버틴 자신에게 더 큰 짐을 지우기 전에, 손을 빌릴 수 있는 곳부터 떠올려도 좋습니다.':
     '태어난 달의 중심과 땅속 뿌리, 다른 천간이 모두 같은 방향을 가리키지는 않습니다. 자신 있는 일에서도 곁의 도움을 받을 때 더 오래 힘이 남을 수 있어요.';
+  // 지지 하나가 여러 기둥에 있어도 삼합의 서로 다른 두 글자를 대신할 수 없다.
+  const triple=completedTrios(c,year27.z).map(group=>{
+    const type=(group.el-c.dayMasterEl+5)%5;
+    const positions=group.branches.filter(z=>z!==year27.z).map(z=>
+      r.hidden.filter(b=>b.zhi===z).map(b=>b.position).join('·')+' '+ZHI_KO[z]);
+    const question=[
+      '한 사람이 일을 구해 오고 다른 사람이 마쳤다면 고객이 다시 찾았을 때 누구의 실적으로 남길까요?',
+      '어떤 작업은 설명보다 손님이 쓴 후기가 더 잘 팔아 줍니다. 손님이 직접 설명한 장점을 다음 소개에 담아 보세요.',
+      '납품을 마칠 때까지 먼저 대는 돈과 입금 뒤 남기는 돈을 따로 계산해 볼 만합니다.',
+      '거래처가 늘어날 때마다 확인을 받아야 할 사람도 함께 느는지 살펴보세요.',
+      '지난번 문제를 어떻게 해결했는지 보여 줄 자료가 다음 주문에서 내 역할을 바꿀 수 있습니다.',
+    ][type];
+    return withWord(positions[0])+' '+positions[1]+'에 정미년의 미가 더해지면 '+group.name+' '+group.kind+'의 세 글자가 모입니다. '+
+      ILGAN[c.dGan].slug+'에게 '+(group.el===0?'목은 ':'화는 ')+GROUPS[type]+'입니다. '+question;
+  });
   const branchHits=r.hidden.flatMap(b=>b.zhi===year27.z?[b.position+' 미']:[]);
   const tied=r.hidden.flatMap(b=>b.zhi===6?[b.position+' 오']:[]);
   const crossed=r.hidden.flatMap(b=>b.zhi===1?[b.position+' 축']:[]);
   const links=[
+    ...triple,
     branchHits.length?'원국의 '+withWord(branchHits.join('·'))+' 올해의 미가 같은 글자입니다. 묵혀 둔 선택을 비슷한 자리에서 다시 생각해 볼 수 있습니다.':'',
     tied.length?'원국의 '+withWord(tied.join('·'))+' 올해의 미는 오미 육합입니다. 한쪽이 말을 아껴도 서로 뜻이 통하는 인연을 떠올려 보세요.':'',
     crossed.length?'원국의 '+withWord(crossed.join('·'))+' 올해의 미는 축미충입니다. 버텨 온 사정과 바꾸고 싶은 마음이 맞서는 모습으로 읽어요. 한쪽을 서둘러 버릴 이유는 없습니다.':'',
   ].filter(Boolean);
-  return block(pillar(c)+' 일주가 익숙하게 살아온 방식',own,voice[before].habit+' '+echo)+
-    block('지난해 숨었던 불이 밖으로 나옵니다',
-      '병오년의 오화 안에서 중심을 잡던 불이 정화입니다. 2027년에는 그 정화가 정미년의 첫 글자 정(丁)으로 드러납니다. 지난해 마음속에만 두었던 ‘'+voice[to].meaning+'’'+josa(voice[to].meaning,'이')+' 이제 겉으로 보이는 일에 담길 수 있어요.',
-      '둘째 글자 미(未)는 여름 끝의 흙입니다. 미토가 품은 세 기운은 정화와 을목, 기토입니다.',
-      view.under,...links)+
-    block('태어난 기운과 한 해의 기운이 만나는 자리',counts,annualEcho(c,r,to),roots+' '+support,
+  return renderBlocks(rows.slice(0,1))+
+    (links.length?block('정미년의 미토와 내 사주의 관계',...links):'')+
+    block('내 사주에서 가장 자주 보이는 기운',counts,annualEcho(c,r,to),roots+' '+support,
       !r.hourKnown?'시주가 더해지면 겉에 드러나는 기운의 비중과 뿌리에 대한 풀이가 달라질 수 있습니다.':'',
       rhythm.cycle?'':'성별을 선택하지 않아 개인 대운은 빼고, 원국과 정미년의 관계로 달마다 힘이 실리는 곳을 읽었습니다.')+
-    cycleReading(rhythm,to);
+    renderBlocks(rows.slice(1,3))+cycleReading(rhythm,to)+renderBlocks(rows.slice(3));
 }
 
 function cycleReading(rhythm:OwnerCycle,to:Star){
@@ -255,7 +259,13 @@ function cycleReading(rhythm:OwnerCycle,to:Star){
       b.star===to?'입춘 뒤 해의 천간에도 같은 별이 와 이 주제가 한층 또렷해집니다.':
       first===1?'여기에 입춘 뒤 '+to+'의 ‘'+voice[to].meaning+'’'+josa(voice[to].meaning,'이')+' 한 해의 주제로 들어옵니다.':
       '이 시기에는 '+to+'의 해를 보내는 동안에도 ‘'+voice[b.star].meaning+'’'+josa(voice[b.star].meaning,'을')+' 더 의식할 수 있습니다.';
-    return [asSubject(months)+' '+b.ganjiKo+' 대운의 '+b.star+' 흐름입니다. '+voice[b.star].cycle+' '+theme];
+    const started=b.from.y+'년 '+b.from.m+'월 무렵';
+    const beforeNext=first===1 && last===12;
+    const elapsed=start-a;
+    const stage=elapsed<36?'초반':elapsed<84?'중반':'후반';
+    const scale=beforeNext?started+'부터 이어지는 열 해의 '+stage+'에 해당합니다.':
+      (a>=start?started+'에 이 대운이 시작됩니다.':started+'부터 이어진 열 해를 마무리하는 시기입니다.');
+    return [asSubject(months)+' '+b.ganjiKo+' 대운의 '+b.star+' 흐름입니다. '+scale+' '+voice[b.star].cycle+' '+theme];
   });
   if(!ranges.length){
     const reason=cycle.blocks[0]?.from.y>2027?'2027년은 첫 대운이 시작되기 전입니다.':'2027년은 이번에 계산한 대운의 범위를 벗어납니다.';
@@ -437,12 +447,8 @@ function birthMonth(c:Chart,m:Month,branch:number){
   return start+' '+m.branch+'의 ‘'+voice[m.branch].meaning+'’'+josa(voice[m.branch].meaning,'이')+' 익숙하게 느껴질 때예요. '+inSeason[m.branch];
 }
 
-const monthTitles=[
-  '새 달력에 남은 약속','입춘에 만나는 첫 마음','봄비가 스민 자리','첫잎이 보이는 때',
-  '여름의 문턱','병오년을 다시 만나다','해와 달이 모두 정미','대표님의 손에 남길 일',
-  '결실의 무게','걷어 들인 뒤에 보이는 것','1월에 품었던 뜻','입춘의 질문에 답하는 달',
-];
-function monthBlock(m:Month,index:number,c:Chart,old:Month){
+function monthBlock(months:DecisionMonths,index:number,c:Chart,old:Month,rhythm:OwnerCycle){
+  const m=months[index];
   const stem=ILGAN[GAN.findIndex(g=>g===m.hanja[0])].slug;
   const branch=ZHI_KO.indexOf(m.branchName);
   const hidden=ILGAN[HIDDEN_STEMS[branch].at(-1)!].slug;
@@ -462,55 +468,15 @@ function monthBlock(m:Month,index:number,c:Chart,old:Month){
     term+'부터 연말까지 '+m.name+'월로 읽습니다. 2월에 나무를 길러 내던 임수가 이제는 깊은 겨울의 물과 만납니다.',
   ][index];
   const note=m.name+'월 · 천간 '+stem+'('+m.star+') · 지지 '+m.branchName+'('+ZHI[branch]+')의 본기 '+hidden+'('+m.branch+')';
-  let relation='';
-  if(m.relation==='육합')relation='대표님의 일지 '+withWord(m.dayBranch)+' 이달의 '+asSubject(m.branchName)+' 육합을 이룹니다. 뜻이 잘 맞는 사람과는 아직 말하지 않은 조건까지 서로 같다고 여기기 쉽습니다.';
-  if(m.relation==='충')relation='태어난 날 아래 글자 '+withWord(m.dayBranch)+' 이달의 '+asActor(m.branchName)+' 마주 보는 충입니다. 익숙한 순서와 새 요구가 엇갈리는 때라 먼저 한 약속을 조정할 여지가 있는지 살펴보세요.';
-  if(m.relation==='같은 지지')relation='일지와 이달의 지지가 모두 '+m.branchName+'입니다. 늘 비슷한 순간에 내가 먼저 물러섰는지, 반대로 너무 오래 혼자 버텼는지 돌아보는 달로 읽습니다.';
   const basis=index===0?'여기서 첫 번째 별은 달의 윗글자에서, 두 번째 별은 아랫글자에 담긴 중심 기운인 본기에서 읽습니다.':'';
-  return block((index+1)+'월 · '+monthTitles[index],intro,pages[index][c.dGan],birthMonth(c,m,branch),relation,basis,note);
+  return block((index+1)+'월 · '+monthlySubject(c,m,index),intro,pages[index][c.dGan],birthMonth(c,m,branch),...monthlyNatal(c,index,months,rhythm),basis,note);
 }
 function mAngle(m:Month){return m.star+'('+voice[m.star].meaning+')';}
 
 // 양력 분기는 1월부터 석 달씩. 월간의 오행이 이어지는 대목을 읽되 일간 자체의 강약으로 확대하지 않는다.
-const quarters=[
-  [
-    '목을 기르는 수가 두 달 이어집니다. 배우고 짚어 보는 인성의 힘이 짙어져, 입춘에 만난 사람의 이야기 하나가 오래 생각날 수 있습니다. 첫 대답이 늦어도 그분의 불편을 조금 더 알아가는 시간이 됩니다.',
-    '물은 불의 세기를 다스립니다. 두 달 나란히 관성이 오니 이미 맡은 책임이 먼저 눈에 들어오기 쉬워요. 좋은 뜻으로 해냈던 한 번의 예외가 다음에도 당연한 일이 될까 걱정하는 마음도 자연스럽습니다.',
-    '흙이 물길을 다루듯 토 일간에게 수는 재성입니다. 두 달 이어 돈의 움직임이 눈에 띄지만 큰돈에 마음이 가는 때와 정해 둔 돈을 지키고 싶은 때가 다릅니다. 어느 쪽이 먼저 왔는지는 두 달의 손님을 떠올리면 보입니다.',
-    '금이 수를 생하니 이 두 달은 내 솜씨가 밖으로 드러나는 식상의 시간입니다. 결과물을 건네는 힘도, 새로운 방법을 설명하는 힘도 내게서 나갑니다. 보여 준 일이 많았다면 평소보다 지치는 까닭도 짚어 볼 만합니다.',
-    '수 일간 곁에 같은 물이 이어집니다. 나와 동료를 함께 보는 비겁의 자리예요. 어떤 자리에서는 내가 앞장서고 다른 자리에서는 옆 사람이 나서야 편한지 윤곽이 보일 수 있습니다.',
-  ],
-  [
-    '봄 끝에 내 뜻을 지키고 싶던 마음이 6월에는 바깥으로 표현됩니다. 비겁에서 식상으로 옮겨 가니 말로 합의하지 못한 일도 한번 실제로 보여 주면 대화가 달라질 수 있습니다.',
-    '나무가 불을 기릅니다. 인성으로 익힌 것을 6월의 비겁에서 내 기준으로 써 보고 싶어지는 흐름입니다. 도움을 받은 사람이 스스로 결정해 보는 일은 도와준 이를 저버리는 일이 아니지요.',
-    '내게 책임을 묻던 관성이 6월에는 나를 기르는 인성으로 이어집니다. 봄에 버거웠던 일을 지나며 누구에게 무엇을 배우게 됐는지 돌아보면, 바빴다는 말만으로 지나치기 아쉬운 시간이 보일 수 있습니다.',
-    '목은 금 일간의 재성이고 화는 관성입니다. 돈이 될 만한 일이 눈에 띈 뒤 곧바로 책임을 살피게 되지요. 주문이 반갑다가도 서명할 때 한 번 더 읽어 보는 마음이 자연스러운 흐름입니다.',
-    '내가 만들어 내는 식상이 거래의 대가인 재성으로 이어집니다. 봄에 보여 준 것 중 여름에 값을 묻는 사람이 있는지 궁금해지는 때예요. 칭찬과 실제 주문 사이에도 사람마다 필요한 시간이 있습니다.',
-  ],
-  [
-    '표현을 뜻하는 식상에서 대가를 뜻하는 재성으로 옮겨 갑니다. 여름에 말을 꺼낸 일의 가격을 가을에 묻게 되는 흐름입니다. 좋은 제안에도 서로 생각하는 값은 꽤 다를 수 있어요.',
-    '한여름의 비겁이 가을의 식상으로 이어집니다. 여러 사람 사이에서 내가 차지한 자리보다 그동안 함께 무엇을 내놓았는지에 무게가 실리는 때입니다.',
-    '나를 기르는 인성에서 동료와 나를 뜻하는 비겁으로 무게가 옮겨 갑니다. 배운 것을 혼자 완성하는 일과 옆 사람에게 나눠 주는 일에서 마음이 다르게 쓰일 수 있습니다. 대표님이 잠시 쉬어도 이어지는 일에 눈이 갑니다.',
-    '책임을 뜻하는 관성에서 나를 돕는 인성 쪽으로 무게가 옮겨 갑니다. “내가 알아서 하겠다”던 일이 어느새 많아졌다면 내 판단을 뒤에서 받쳐 줄 사람과 자료가 더 귀해질 때입니다.',
-    '재성에 이어 관성이 옵니다. 반가운 거래가 오래갈수록 함께 지켜야 하는 약속도 늘어납니다. 그 약속이 관계를 든든하게 하는지 마음을 조이는지 느껴 볼 만합니다.',
-  ],
-  [
-    '가을의 관성에서 겨울의 인성으로 넘어갑니다. 쌓여 있던 책임을 하나씩 마치고 나면 더 배워 두고 싶었던 것이 떠오릅니다. 아직 뜻대로 안 된 일도 내년을 준비할 질문으로 남길 수 있습니다.',
-    '대가를 뜻하는 재성에서 책임을 뜻하는 관성으로 갑니다. 일을 잘 마치고도 마음이 놓이지 않았다면 돈과 함께 따라온 책임을 어디에서 끝내기로 했는지 돌아보세요.',
-    '결과물을 내놓는 식상에서 돈과 인연을 보는 재성으로 이어집니다. 가을에 대표님 손을 떠난 일이 손님 곁에서 어떤 값을 했는지 돌아오는 대답이 중요해집니다.',
-    '함께하는 사람을 보는 비겁에서 내 솜씨를 펼치는 식상으로 옮겨 갑니다. 그동안 주고받은 도움 중 이제는 내 손에 익은 한 가지가 한 해의 결실일 수 있습니다.',
-    '배우고 받아들이는 인성에서 내 뜻을 지키는 비겁으로 넘어갑니다. 여러 조언을 들은 뒤에도 맨 끝에 남는 내 마음이 있지요. 그 마음을 내년 약속에 얼마나 담고 싶은지 생각해 볼 때입니다.',
-  ],
-];
-function quarterClose(q:number,c:Chart,months:Month[]){
+function quarterClose(q:1|2|3|4,c:Chart,months:DecisionMonths){
   const spans=months.slice((q-1)*3,q*3);
-  const first=[
-    '1월의 찬 흙을 지나 2월 임수, 3월 계수로 천간에 물이 연이어 옵니다.',
-    '4월 갑목과 5월 을목이 6월 병화로 이어집니다. 나무가 불을 살리는 목생화의 순서입니다.',
-    '7월 정화의 열기가 8월 무토와 9월 기토로 스며듭니다. 화생토의 차례입니다.',
-    '10월 경금과 11월 신금 뒤에 12월 임수가 옵니다. 금에서 물로 흐르는 금생수의 차례입니다.',
-  ][q-1];
-  return block(q+'분기 · '+spans.map(m=>m.star).join(' → '),first,quarters[q-1][c.dayMasterEl]);
+  return block(q+'분기 · '+spans.map(m=>m.star).join(' → '),...quarterContrast(c,q,months));
 }
 
 const datesOf=(ms:Month[])=>ms.map(m=>dateText(m.from)).join('과 ');
@@ -572,7 +538,7 @@ const behind:Record<Topic,Partial<Record<Star,string>>>={
 };
 
 // 천간의 별이 드는 절입일을 표시한다. 지급일 예측이나 계약 택일이 아니다.
-function closing(windows:(star:Star)=>Month[],view:Persona,c:Chart){
+function closing(windows:(star:Star)=>Month[],view:Persona,c:Chart,rhythm:OwnerCycle,months:DecisionMonths){
   const ranges=(star:Star)=>windows(star).map(m=>dateText(m.from)+' '+m.term).join(' · ');
   const detail=(star:Topic)=>{
     const hits=windows(star);
@@ -595,5 +561,6 @@ function closing(windows:(star:Star)=>Month[],view:Persona,c:Chart){
     block('수금과 잔금 · '+ranges('정재'),
       '정재는 받기로 한 대가를 뜻합니다.',...detail('정재'),flow,
       '여기 적은 날짜는 달의 기운이 바뀌는 날입니다. 실제 만남과 서명은 양쪽의 준비에 맞추고, 청구와 수금은 이미 정한 기한을 우선하세요.')+
+    renderBlocks(businessDecisions(c,rhythm,months))+
     block('2027년의 대표님께',view.ending);
 }

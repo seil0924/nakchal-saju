@@ -6,6 +6,7 @@ import PaidBook from '@/app/_components/PaidBook';
 import ReportDownload from '@/app/_components/ReportDownload';
 import type {OwnerBook} from '@/lib/owner-book';
 import { TigerGlyph, TigerScene, TigerLoader, ReadingMeter, LuckyCoin } from '@/app/_components/TigerMotion';
+import NewYearLunar from '@/app/_components/NewYearLunar';
 import BirthCity from '@/app/_components/BirthCity';
 import { koreaCity } from '@/lib/korea-city';
 import { usePurchaseNotice } from '@/app/_components/usePurchaseNotice';
@@ -96,7 +97,7 @@ const LS_KEY = 'nakchal_saved_targets_v1';
 const HOOK: Record<string, { seal: string; t: string; d: string }> = {
   duo: { seal:'伴',t:'같은 거래를 두고 의견이 다르다면?',d:'대표와 동업자의 양력 환산 생일로 두 사람의 기본 성향을 무료로 대조해요. 동업자의 동의를 받고 양력 생일을 추가해 주세요.' },
   decade: {seal:'財',t:'매출이 늘 때와 돈이 모일 때가 다를까요?',d:'올해의 재물운과 대운을 무료로 읽습니다. 성별은 대운이 흐르는 방향을 정하는 데 필요합니다.'},
-  newyear: {seal:'丁',t:'2027년, 내 사업은 무엇이 달라질까요?',d:'정미년의 기운과 1~2월을 무료로 읽습니다. 상세 풀이는 2027년 양력 12월까지 이어집니다.'},
+  newyear: {seal:'丁',t:'2027년, 내 사업은 무엇이 달라질까요?',d:'개인 보고서의 1~2월을 무료로 읽어 보세요. 구매하면 3~12월과 네 분기의 흐름, 계약과 수금 사례가 열립니다.'},
   annual: { seal:'年',t:'앞으로 열두 달, 무엇을 바꿀까요?',d:'지금 세운과 첫 질문은 무료예요. 상세 분석은 조회한 절기월부터 열두 달간 네 가지 운세와 세 달마다 확인할 기준을 담아요.' },
   strategy: { seal:'策',t:'두 사람이 함께할 첫 90일',d:'동업자의 동의를 받고 양력 생일을 추가해 주세요. 대표 사주·동업자 심층 궁합·연간 분석을 포함해요. 기존 구매 금액은 차감되지 않습니다.' },
   daepyo:  { seal: '鏡', t: '내 사업은 언제 운이 트일까요?', d: '사업운·금전운·계약운·동업운을 함께 읽어요. 기본 성향과 풀이 한 대목까지 무료예요. 개인 대운도 보려면 아래에서 성별을 선택하세요.' },
@@ -776,6 +777,12 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           </div></>}
           </div>)}
           </div>
+          {cat==='newyear' && f.cal==='lunar' && <NewYearLunar birth={f.birth} leap={f.leap} choose={birth=>{
+            const [y,m,d]=birth.split('-').map(Number);
+            setF(s=>({...s,birth,cal:'solar',leap:false}));
+            setBp({y,m,d}); setBirthDraft(null); setErr(''); setFieldErrors(e=>({...e,birth:''}));
+            setDateNotice('양력 생일로 바꿨어요.');
+          }}/>}
           {ui.requires==='gender' && <>
             <label id="rd-gender-caption">성별 · 대운 계산에 필요합니다</label>
             <div id="rd-required-gender" className="seg" tabIndex={-1} role="group" aria-labelledby="rd-gender-caption" aria-describedby={fieldErrors.gender?'rd-gender-error':undefined}>
