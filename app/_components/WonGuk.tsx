@@ -1,5 +1,5 @@
 'use client';
-import { GAN, ZHI, EL, EL_HEX } from '@/lib/preview';
+import { GAN, ZHI, EL } from '@/lib/preview';
 
 export type Pillar = { pos: string; gan: number; zhi: number; ganEl: number; zhiEl: number; sip: string };
 const POS_KO: Record<string, string> = { 年: '년주', 月: '월주', 日: '일주', 時: '시주' };
@@ -14,8 +14,8 @@ export default function WonGuk({ p }: { p: Pillar[] }) {
           <div className={'wgcol' + (c.pos === '日' ? ' day' : '')} key={i}>
             <div className="wgpos">{POS_KO[c.pos]}</div>
             <div className="wgsip">{c.sip}</div>
-            <div className="wgc" style={{ background: EL_HEX[c.ganEl] }}>{GAN[c.gan]}</div>
-            <div className="wgc" style={{ background: EL_HEX[c.zhiEl] }}>{ZHI[c.zhi]}</div>
+            <div className="wgc" data-ink={c.ganEl}>{GAN[c.gan]}</div>
+            <div className="wgc" data-ink={c.zhiEl}>{ZHI[c.zhi]}</div>
             <div className="wgel">{EL[c.ganEl]} · {EL[c.zhiEl]}</div>
           </div>
         ))}

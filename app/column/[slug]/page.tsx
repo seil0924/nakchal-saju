@@ -95,8 +95,10 @@ export default function ColumnPost({ params }: { params: { slug: string } }) {
 
       <article className="colbody">
         <div className="colmeta">{fmtDate(p.date)} · {p.readingMin}분 읽기{p.updated && ` · 수정 ${fmtDate(p.updated)}`}</div>
-        <Mascot className="article-tiger" art="consult" width={135} decorative eager />
-        <h1>{p.title}</h1>
+        <div className="moon-cover">
+          <Mascot className="article-tiger" art="consult" width={135} decorative eager />
+          <h1>{p.title}</h1>
+        </div>
         <div className="colby">글 · 낙찰사주 편집팀 · 만세력(萬歲曆) 천문 계산 기반</div>
         {p.tags.length > 0 && (
           <div className="coltags">{p.tags.map(t => <span key={t}>#{t}</span>)}</div>

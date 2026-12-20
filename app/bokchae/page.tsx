@@ -62,9 +62,11 @@ function BokchaeForm() {
           </div>
         ) : (
           <>
-            <img src="/tiger/luck.webp" width="176" height="117" className="bok-tiger" alt="" />
-            <div className="bokkick">福 債</div>
-            <h1>복채 청산</h1>
+            <div className="moon-cover">
+              <img src="/tiger/luck.webp" width="176" height="117" className="bok-tiger" alt="" />
+              <div className="bokkick">福 債</div>
+              <h1>복채 청산</h1>
+            </div>
             <div className="bokrule" />
             <p className="boklead">
               복채는 풀이가 마음에 드셨을 때 자유롭게 보내는 감사의 마음이에요.

@@ -681,8 +681,7 @@ html body .pp-x:focus-visible{outline:3px solid var(--c-mid);outline-offset:2px}
   .column-table-scroll table{min-width:0}
 }
 
-/* ═════════ 2026-12-09 디자인 정리: 일진 패와 한자 칸 ═════════
-   낙찰사주의 얼굴은 오행 색 칸에 담긴 한자 한 글자다. 색다운 색은 여기서만 쓴다. */
+/* 일진의 반응형 배치. 글자와 문양은 almanac.css에서 지정한다. */
 .dplate{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:var(--krds-gap-5);row-gap:var(--krds-gap-5);color:var(--krds-color-light-gray-95);text-decoration:none}
 .dplate-t{display:flex;gap:var(--krds-gap-2)}
 .dplate-t b{display:grid;place-items:center;width:62px;height:var(--krds-size-height-10);border-radius:var(--krds-radius-medium1);color:var(--krds-color-light-gray-0);font-family:"Noto Serif KR","Noto Serif CJK KR",serif;font-weight:var(--krds-font-weight-bold);font-size:var(--krds-pc-font-size-heading-xlarge);line-height:var(--krds-line-height-none)}

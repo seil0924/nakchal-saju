@@ -40,7 +40,7 @@ function twinHtml(tm:TyMatch, me:number, myDist:number[], myGan?:string){
     `가장 <b>${lv}</b>를 가진 사람은 <b>${t.name}</b>입니다.</div>`+
     sealcmp+
     `<div class="twincard">`+
-      `<div class="tface" style="background:${EL_HEX[tm.el]}">${tm.pills}</div>`+
+      `<div class="tface" data-ink="${tm.el}">${tm.pills}</div>`+
       `<div class="tinfo"><div class="tnm">${t.name}</div>`+
       `<div class="ten">${t.en}</div><div class="tco">${t.co}</div></div>`+
     `</div>`+
@@ -1025,7 +1025,7 @@ function secDaeun(x:any):any[]{
   const out:any[]=[];
   if(legalChart){const lr=legalReport(c,legalChart);const nm=names.legal?`${names.legal} · `:'';
     out.push({mk:'法',tier:'full',teaser:`<b>${names.legal||'법인'}</b> 설립일 사주로 본 회사의 그릇과 대표님의 궁합. 지금 회사가 대표님을 받치는지 누르는지가 여기서 드러납니다.`,t:`${nm}법인의 그릇과 대표님의 궁합`,html:
-      `<div class="compat"><div class="grade" style="background:${EL_HEX[lr.strong]}">法</div><div><div class="gt">${names.legal||'법인'} 일주 ${lr.pills} · ${EL[lr.strong]} 체질</div><div class="gs">대표님 ${GAN[c.dGan]}(${EL[c.dayMasterEl]})과 ${['비겁','식상','재성','관성','인성'][['bi','sik','jae','gwan','in'].indexOf(lr.rel)]} 관계</div></div></div>`+P(lr.paras)+
+      `<div class="compat"><div class="grade" data-ink="${lr.strong}">法</div><div><div class="gt">${names.legal||'법인'} 일주 ${lr.pills} · ${EL[lr.strong]} 체질</div><div class="gs">대표님 ${GAN[c.dGan]}(${EL[c.dayMasterEl]})과 ${['비겁','식상','재성','관성','인성'][['bi','sik','jae','gwan','in'].indexOf(lr.rel)]} 관계</div></div></div>`+P(lr.paras)+
       `<div class="suchik"><div class="sut">이 구조에서 대표님이 할 일 3가지</div>`+(LEG_ROLE[lr.rel]||LEG_ROLE.bi).map((t,i)=>`<div class="surow"><span class="sun">${i+1}</span><span class="sux">${t}</span></div>`).join('')+`</div>`});
     if(daeunMeta&&daeunMeta.foundYear){const d=daeun(legalChart,daeunMeta.foundYear,daeunMeta.curYear);
       const curB=d.list[d.curBlock]; const relc=relation(d.me,curB.el);

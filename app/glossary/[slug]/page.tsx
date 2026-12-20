@@ -47,9 +47,11 @@ export default function TermPage({ params }: { params: { slug: string } }) {
       <SiteTop />
       <div style={{ padding: '18px 18px 4px' }}>
         <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', letterSpacing: '.24em', color: 'var(--krds-color-light-gray-60)', fontWeight: 'var(--krds-font-weight-bold)', marginBottom: 6 }}>{t.cat} 用語{t.hanja ? ` · ${t.hanja}` : ''}</div>
-        <Mascot className="article-tiger" art="think" width={135} decorative eager />
-        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.35, color: 'var(--ink)', margin: '2px 0 12px' }}>{t.term}</h1>
-        <p style={{ fontSize: 'var(--krds-pc-font-size-body-medium)', lineHeight: 1.85, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 18px' }}>{t.def}</p>
+        <div className="moon-cover">
+          <Mascot className="article-tiger" art="think" width={135} decorative eager />
+          <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.35, color: 'var(--ink)', margin: '2px 0 12px' }}>{t.term}</h1>
+          <p style={{ fontSize: 'var(--krds-pc-font-size-body-medium)', lineHeight: 1.85, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 18px' }}>{t.def}</p>
+        </div>
         {(t.long || []).map((s, i) => (
           <div key={i} style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '15px 16px', marginBottom: 11 }}>
             <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', marginBottom: 6 }}>{s.h}</div>

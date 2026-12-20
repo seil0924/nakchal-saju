@@ -77,11 +77,13 @@ export default function TaekilYearPage({ params }: { params: { slug: string; yea
           <Link href="/taekil" style={lk}>택일</Link> › <Link href={'/taekil/' + encodeURIComponent(t.slug)} style={lk}>{t.kw}</Link> › {year}년
         </nav>
         <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', letterSpacing: '.24em', color: 'var(--krds-color-light-gray-60)', fontWeight: 'var(--krds-font-weight-bold)', marginBottom: 6 }}>{yn.hanja}年 {t.kicker}</div>
-        <Mascot className="article-tiger" art="timing" width={135} decorative eager />
-        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 10px' }}>{h1}</h1>
-        <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 6px' }}>
-          {year}년({yn.ko}년) 한 해 동안 {t.kw.replace(' 택일', '')}에 맞는 날은 {total}일입니다. 그중 가장 힘이 실리는 {top.name}({top.hanja})이면서 평일인 날이 {bestTotal}일이고, 달마다 맨 위에 모았습니다.
-        </p>
+        <div className="moon-cover">
+          <Mascot className="article-tiger" art="timing" width={135} decorative eager />
+          <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 10px' }}>{h1}</h1>
+          <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 6px' }}>
+            {year}년({yn.ko}년) 한 해 동안 {t.kw.replace(' 택일', '')}에 맞는 날은 {total}일입니다. 그중 가장 힘이 실리는 {top.name}({top.hanja})이면서 평일인 날이 {bestTotal}일이고, 달마다 맨 위에 모았습니다.
+          </p>
+        </div>
         <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.7, color: 'var(--krds-color-light-gray-60)', margin: '0 0 12px' }}>{t.pick}</p>
       </div>
 

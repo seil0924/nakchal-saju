@@ -8,7 +8,7 @@ import { rememberBirth } from '@/lib/recent-birth';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import DateSelect from '@/app/_components/DateSelect';
-import { EL_HEX, GAN_EL } from '@/lib/manse-core';
+import { GAN_EL } from '@/lib/manse-core';
 import { compat, compatError, KINDS, EL_KO, type Kind, type Birth, type Compat, type Side } from '@/lib/compat';
 import { gaEvent } from '@/lib/ga';
 import '@/app/manse/manse.css';
@@ -33,7 +33,7 @@ function Person({ label, s }: { label: string; s: Side }) {
   return (
     <div className="cp-person">
       <p className="cp-lab">{label}</p>
-      <p className="cp-dm"><b style={{ background: EL_HEX[GAN_EL[s.dGan]] }}>{s.ilgan.hanja}</b><span><strong>{s.ilgan.ko}{s.ilgan.el}</strong>{s.ilgan.image}</span></p>
+      <p className="cp-dm"><b data-ink={GAN_EL[s.dGan]}>{s.ilgan.hanja}</b><span><strong>{s.ilgan.ko}{s.ilgan.el}</strong>{s.ilgan.image}</span></p>
       <p className="cp-pil">{s.pillars.map((p, i) => <span key={i}>{['년', '월', '일'][i]} {p}<small>{s.pillarsKo[i]}</small></span>)}</p>
     </div>
   );

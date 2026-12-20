@@ -71,11 +71,42 @@ export function TigerScene({ mood = 'read' }: { mood?: 'read' | 'match' | 'celeb
   </svg>;
 }
 
-export function TigerLoader({ label, match = false }: { label: string; match?: boolean }) {
-  return <div className="ft-loader" role="status">
+// 첫 프레임에도 일곱 별을 보여 주고, 응답이 올 때까지만 별자리를 잇는다.
+const dipper = [[78,58],[100,44],[125,44],[148,34],[159,54],[196,45],[201,20]] as const;
+const trace = dipper.map(([x,y])=>x+','+y).join(' ')+' 148,34';
+
+function StarDial({match}:{match:boolean}) {
+  return <div className="ft-sky" aria-hidden="true">
+    <div className="ft-halo"/>
+    <svg className="ft-dial" viewBox="0 0 300 250" fill="none" stroke="#ffdc93" strokeLinecap="round">
+      <g className="ft-heavens">
+        <circle cx="150" cy="145" r="111" strokeDasharray="1 6.265" strokeWidth="2"/>
+        <circle cx="150" cy="145" r="104" opacity=".54"/>
+        <circle cx="150" cy="145" r="94" strokeDasharray="20 5 3 5" opacity=".55"/>
+        {Array.from({length:12},(_,i)=><g key={i} transform={'rotate('+30*i+' 150 145)'}>
+          <path d="M150 33V51M145 41L150 34L155 41L150 48Z" fill="#ffda87" strokeWidth=".6"/>
+        </g>)}
+        <path d="M45 145H255M150 40V249M76 71L224 219M224 71L76 219" opacity=".32"/>
+      </g>
+      <circle cx="150" cy="145" r="82" fill="#ffdf96" strokeWidth="1.5" opacity=".28"/>
+      <circle cx="150" cy="145" r="78" fill="#ffe2a0"/>
+      <path d="M85 112H124Q126 106 120 105Q118 94 107 98Q102 94 96 99M181 122H220Q210 117 205 118Q195 106 181 122" fill="#fff6d7" stroke="none"/>
+      <polyline points={trace} stroke="#ffda91" strokeWidth="1" opacity=".42"/>
+      <polyline className="ft-trace" points={trace} pathLength="1" strokeWidth="1.5"/>
+      {dipper.map(([x,y],i)=><g key={x} transform={'translate('+x+' '+y+')'}>
+        <circle r="2.1" fill="#fff8d7" stroke="none"/>
+        <path className="ft-pulse" style={{animationDelay:(i*.25)+'s'}} d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8" fill="#ffedb5" stroke="none"/>
+      </g>)}
+    </svg>
     <TigerScene mood={match ? 'match' : 'read'} />
+    <i className="ft-mist"/><i className="ft-mist ft-east"/>
+  </div>;
+}
+
+export function TigerLoader({ label, match = false }: { label: string; match?: boolean }) {
+  return <div className="ft-loader" role="status" aria-atomic="true">
+    <StarDial match={match} />
     <span>{label}</span>
-    <div className="ft-track" aria-hidden="true"><i /><LuckyCoin /></div>
   </div>;
 }
 

@@ -39,7 +39,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { PRICE_BALJU_PASS, won } from '@/lib/constants';
-import { chartFromInput, sipsungPreview, GAN, ZHI, EL, EL_HEX, GAN_ELc, ZHI_ELc, SIP, SIJIN, SIJIN_MID } from '@/lib/preview';
+import { chartFromInput, sipsungPreview, GAN, ZHI, EL, GAN_ELc, ZHI_ELc, SIP, SIJIN, SIJIN_MID } from '@/lib/preview';
 import { recordReport, listVault } from '@/lib/vault';
 import { CLIENTS, isCoreClient, CORE_CLIENT_COUNT } from '@/lib/clients';
 import { purchaseGuide } from '@/lib/purchase-guide';
@@ -360,8 +360,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     return (
       <div className={'pilc' + (day ? ' day' : '')}>
         <div className="lb">{lb}</div>
-        <div className="g" style={{ background: EL_HEX[GAN_ELc[g]] }}>{GAN[g]}</div>
-        <div className="z" style={{ background: EL_HEX[ZHI_ELc[z]] }}>{ZHI[z]}</div>
+        <div className="g" data-ink={GAN_ELc[g]}>{GAN[g]}</div>
+        <div className="z" data-ink={ZHI_ELc[z]}>{ZHI[z]}</div>
         <div className="sb">{EL[GAN_ELc[g]]}·{EL[ZHI_ELc[z]]}</div>
       </div>
     );

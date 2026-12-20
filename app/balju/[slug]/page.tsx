@@ -64,10 +64,12 @@ export default function BaljuLanding({ params }: { params: { slug: string } }) {
         <nav aria-label="위치" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginBottom: 10 }}>
           <Link href="/balju" style={{ color: 'var(--krds-color-light-gray-60)' }}>발주처</Link> › {c.name}
         </nav>
-        <Mascot className="article-tiger" art="client" width={135} decorative eager />
-        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.35, color: 'var(--ink)', margin: '0 0 8px' }}>
-          {c.name} 입찰,<br />대표님과 맞는 발주처입니까
-        </h1>
+        <div className="moon-cover">
+          <Mascot className="article-tiger" art="client" width={135} decorative eager />
+          <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.35, color: 'var(--ink)', margin: '0 0 8px' }}>
+            {c.name} 입찰,<br />대표님과 맞는 발주처입니까
+          </h1>
+        </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0 16px' }}>
           <span style={tag}>{c.date.slice(0, 4)} 설립</span>
           <span style={tag}>{c.cat}</span>

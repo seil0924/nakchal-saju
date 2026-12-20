@@ -45,7 +45,8 @@ export default function SamplesPage({ searchParams }: { searchParams: { product?
   return <div className="app"><SiteTop /><main className="product-page sample-page" id="main-content" tabIndex={-1}>
     <nav id="sample-top" className="product-breadcrumb" aria-label="리포트 안내"><Link href="/more">전체 메뉴</Link><span aria-hidden="true">/</span><Link href="/pricing">이용안내·요금</Link><span aria-hidden="true">/</span><span aria-current="page">리포트 예시</span></nav>
     <header className="product-heading">
-      <ReadingArt category={'sample'} /><h1>풀이 예시를 먼저 보세요</h1><p className="product-lead">궁금한 풀이를 고르면 무료로 보는 내용과 구매 후 보는 내용을 확인할 수 있어요.</p><p className="product-caption">예시는 누구나 정보 입력 없이 무료로 볼 수 있어요.</p></header>
+      <div className="moon-cover">
+      <ReadingArt category={'sample'} /><h1>풀이 예시를 먼저 보세요</h1><p className="product-lead">궁금한 풀이를 고르면 무료로 보는 내용과 구매 후 보는 내용을 확인할 수 있어요.</p><p className="product-caption">예시는 누구나 정보 입력 없이 무료로 볼 수 있어요.</p></div></header>
     <nav className="product-jumps sample-jumps" aria-label="리포트 예시에서 이동"><a href="#choose">풀이 예시 고르기</a><a href="#sample-report">고른 예시 보기</a><a href="#compare-report">두 상품 비교하기</a></nav>
     <section className="product-section" id="choose" aria-labelledby="choose-title"><h2 id="choose-title">어떤 풀이가 궁금하세요?</h2>
       <nav className="sample-choices" aria-label="예시를 볼 상품 선택">{choices.map(item => <Link key={item.key} href={`/samples?product=${item.slug}${other ? `&compare=${other.slug}` : ''}#sample-report`} aria-current={p.key === item.key ? 'true' : undefined}><span className="sample-choice-name">{CAT_INFO[item.key].name}{p.key === item.key && <small>선택됨</small>}</span><span>{PRODUCT_GUIDES[item.key].purpose}</span></Link>)}</nav>

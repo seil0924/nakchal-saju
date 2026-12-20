@@ -30,7 +30,7 @@ function Glyph({ c, label }: { c: Cell | null; label: string }) {
   if (!c) return <div className="ms-cell ms-empty" aria-label={`${label} 없음`}><b>?</b><span>시각 모름</span></div>;
   return (
     <div className="ms-cell">
-      <b style={{ background: EL_HEX[c.el] }} aria-label={`${c.ko} ${c.hanja}`}>{c.hanja}</b>
+      <b data-ink={c.el} aria-label={`${c.ko} ${c.hanja}`}>{c.hanja}</b>
       <span>{c.ko} · {c.yang ? '양' : '음'} {EL_KO[c.el]}</span>
     </div>
   );

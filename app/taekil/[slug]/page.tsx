@@ -80,9 +80,11 @@ export default function TaekilPage({ params }: { params: { slug: string } }) {
           <Link href="/taekil" style={{ color: 'var(--krds-color-light-primary-60)', textDecoration: 'none', fontWeight: 'var(--krds-font-weight-bold)' }}>택일</Link> › {t.kw}
         </nav>
         <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', letterSpacing: '.24em', color: 'var(--krds-color-light-gray-60)', fontWeight: 'var(--krds-font-weight-bold)', marginBottom: 6 }}>{t.kicker}</div>
-        <Mascot className="article-tiger" art="timing" width={135} decorative eager />
-        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 10px' }}>{t.h1}</h1>
-        <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 14px' }}>{t.lead}</p>
+        <div className="moon-cover">
+          <Mascot className="article-tiger" art="timing" width={135} decorative eager />
+          <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 10px' }}>{t.h1}</h1>
+          <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 14px' }}>{t.lead}</p>
+        </div>
       </div>
 
       <TaekilPick slug={t.slug} todayYmd={kstYmd()} />

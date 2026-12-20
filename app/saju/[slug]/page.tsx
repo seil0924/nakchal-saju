@@ -55,9 +55,11 @@ export default function ConceptPage({ params }: { params: { slug: string } }) {
       <SiteTop />
       <div style={{ padding: '18px 18px 4px' }}>
         <nav aria-label="위치" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginBottom: 10 }}>{c.group} › {c.label}</nav>
-        <Mascot className="article-tiger" art="growth" width={135} decorative eager />
-        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '4px 0 12px' }}>{c.h1}</h1>
-        <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 18px' }}>{c.lead}</p>
+        <div className="moon-cover">
+          <Mascot className="article-tiger" art="growth" width={135} decorative eager />
+          <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '4px 0 12px' }}>{c.h1}</h1>
+          <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 18px' }}>{c.lead}</p>
+        </div>
         {/* 검색해서 온 사람은 설명보다 '내 경우'를 먼저 본다. 판정을 글 위에 둔다. */}
         {PATTERN_OF[c.slug] && <SipsungCheck pattern={PATTERN_OF[c.slug]} />}
         {c.sections.map((s, i) => (

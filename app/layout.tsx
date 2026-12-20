@@ -6,6 +6,7 @@ import './ui.css';
 import './tiger.css';
 import './tiger-motion.css';
 import './moonlight.css';
+import './almanac.css';
 import { ADSENSE_CLIENT, adsOn } from '@/lib/ads';
 import type { Metadata } from 'next';
 import DesktopSidebar from '@/app/_components/DesktopSidebar';

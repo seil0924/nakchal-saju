@@ -7,7 +7,6 @@ import { CONCEPTS } from '@/lib/seo-concepts';
 import LangNudge from '@/app/_components/LangNudge';
 import ReviewStrip from '@/app/_components/ReviewStrip';
 import { bizFooterLine } from '@/lib/bizinfo';
-import { EL_HEX } from '@/lib/preview';
 import BossCard from '@/app/_components/BossCard';
 import { TYCOONS, tycoonSlug } from '@/lib/tycoon';
 import { tycoonFacts } from '@/lib/tycoon-facts';
@@ -100,7 +99,7 @@ export default function Home() {
           {faces.map(({ t, f }) => (
             <li key={t.name}>
               <Link href={'/ceo/' + encodeURIComponent(tycoonSlug(t.name))}>
-                <b style={{ background: EL_HEX[f.el] }}>{f.pills}</b>
+                <b data-ink={f.el}>{f.pills}</b>
                 <span><strong>{t.name}</strong><small>{f.type} · {t.co.split(' · ')[0]}</small></span>
               </Link>
             </li>

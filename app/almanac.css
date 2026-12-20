@@ -1,0 +1,154 @@
+/* 붓으로 쓴 간지. 숫자는 명식의 목·화·토·금·수 순서다. */
+:root {
+  --ink-font:"Noto Serif KR","Noto Serif CJK KR","Songti SC","Batang",serif;
+  --moon-ring:url('/tiger/brush-ring.svg');
+}
+[data-ink="0"] { --ink-tone:#175c4a }
+[data-ink="1"] { --ink-tone:#a23125 }
+[data-ink="2"] { --ink-tone:#75451c }
+[data-ink="3"] { --ink-tone:#424961 }
+[data-ink="4"] { --ink-tone:#184c7a }
+html body .shell .app [data-ink] {
+  font-family:var(--ink-font)!important; font-weight:600!important;line-height:1.12;
+  background:transparent var(--moon-ring) center/contain no-repeat!important;
+  box-shadow:none!important;border:0!important;border-radius:0!important;text-shadow:none!important;
+}
+html body .shell .app [data-ink]:not([data-ink=""]) {color:var(--ink-tone,var(--night-ink))!important}
+html body .shell .app :is(.bc-me,.bc-twin,.h6-faces,.twincard) [data-ink] {
+  min-width:56px;width:56px;height:56px;padding:0;font-size:19px;letter-spacing:-.04em;
+}
+html body .shell .app .wgcol.day .wgc[data-ink] {box-shadow:none!important}
+html body .shell .app .ms-cell [data-ink] {font-size:clamp(24px,7.1vw,34px)}
+html body .shell .app :is(.ms-empty b,.tyw-c.none i) {
+  color:#586982;box-shadow:none;border:0;background:transparent;font-family:var(--ink-font);
+}
+html body .shell .app .cp-dm [data-ink] {font-size:26px}
+html body .shell .app .tyw-c [data-ink] {font-size:22px}
+html body .shell .app .bz-cell [data-ink] {color:var(--night-light)!important}
+html body .shell .app .pilc :is(.g,.z) {
+  display:grid;place-items:center;min-height:46px;font-size:22px;outline:0;
+}
+html body .shell .app .pilc .pgray {background:none!important;color:#586982}
+html body .shell .app .pilc.day .lb {color:#79430f;text-decoration:underline;text-underline-offset:3px}
+html body .shell .app .dp-days .dh {
+  background:transparent var(--moon-ring) center/contain no-repeat!important;
+  font-family:var(--ink-font);border:none;box-shadow:none;
+}
+/* 저장된 과거 리포트의 인라인 배경도 지운다. */
+html body .shell .app .twincard .tface:not([data-ink]) {
+  color:var(--night-ink);background:transparent var(--moon-ring) center/contain no-repeat!important;
+  font:600 19px/1 var(--ink-font);
+}
+@media screen {
+  /* 한 장의 하늘에 천간과 지지를 같이 놓는다. */
+  html body .home6 main > section.h6-day {
+    --sky-pad:clamp(14px,4vw,32px);
+    padding:0; overflow:hidden; display:grid; gap:0;
+    border-radius:22px; border:1px solid #d5deea; background:var(--night-ink);
+  }
+  .home6 .h6-day>div:first-child {
+    padding:var(--sky-pad) var(--sky-pad) 0;
+    background:linear-gradient(90deg,var(--night-ink) 10%,transparent 72%),var(--night-stars) right top/400px auto;
+  }
+  html body .home6 .h6-day>div .home-tag {padding:0; background:none; color:var(--night-gold);font-weight:700}
+  html body .home6 .h6-day .h6-h {color:var(--night-light);margin:6px 0 0}
+  html body .home6 .h6-day .dplate {
+    padding:18px var(--sky-pad) var(--sky-pad);gap:18px 14px;
+    background:linear-gradient(180deg,var(--night-ink),#101938e3 38%,#14264dc2),
+      url('/tiger/peaks.svg') center bottom/100% 66% no-repeat,#25416a;
+    outline-offset:-4px;outline-color:var(--night-gold);
+  }
+  html body .home6 .dplate-t {
+    width:clamp(82px,26vw,124px);aspect-ratio:1;align-items:center;justify-content:center;gap:2px;
+    background:url('/tiger/sky-ring.svg') center/contain no-repeat;
+  }
+  html body .home6 .dplate-t b {
+    display:inline;width:auto;height:auto;line-height:1;letter-spacing:-.04em;
+    color:var(--night-gold);font:500 clamp(28px,9.2vw,44px)/1 var(--ink-font);
+  }
+  html body .home6 .h6-day .dplate-x small {color:var(--night-gold);font-size:15px}
+  html body .home6 .h6-day .dplate-x strong {color:white; font-size:clamp(21px,5.9vw,30px);line-height:1.45;word-break:keep-all}
+  html body .home6 .h6-day .dplate-x em {color:#e4ebfa;font-size:16px;line-height:1.55;word-break:keep-all}
+  html body .home6 .h6-day .dplate-go {background:var(--night-gold);color:var(--night-ink);min-height:50px;font-size:18px;gap:12px}
+  .home6 .dplate-go::after {content:'→'}
+  html body .home6 .h6-day .dplate:hover .dplate-go {background:#ffedc9}
+  html body .home6 .h6-day .h6-tools {background:white;gap:16px 6px;padding:20px 6px}
+  html body .home6 .h6-day nav.h6-tools a {
+    color:var(--night-deep)!important;gap:6px;word-break:keep-all;font-size:clamp(14px,3.9vw,17px);text-wrap:balance;
+  }
+  html body .home6 .h6-day .h6-tools b {
+    background:transparent var(--moon-ring) center/contain no-repeat;box-shadow:none;border:0;
+    color:var(--night-deep);font:500 27px/1 var(--ink-font);
+  }
+  html body .home6 .h6-day .h6-tools a:is(:hover,:focus-visible) b {color:#a73119}
+  .home6 .h6-day .h6-tools a:is(:hover,:focus-visible) span {text-decoration:underline;text-underline-offset:4px}
+}
+@media screen and (max-width:360px) {
+  html body .home6 .h6-day .dplate {gap:15px 10px}
+  html body .home6 .h6-day .dplate-x strong {font-size:20px}
+  html body .home6 .h6-day .dplate-x em {font-size:15px}
+}
+
+/* 별빛은 길찾기와 표지에만 두고, 긴 풀이와 가격표는 흰 종이 위에 둔다. */
+@media screen {
+  html body .shell .app :is(.site-top,.u-top,.topbar) {
+    background:linear-gradient(90deg,#101938 30%,#10193833),var(--night-stars) right 35%/400px auto,var(--night-ink)!important;
+    color:var(--night-light);border-color:transparent;
+  }
+  html body .shell .app :is(.st-brand,.st-menu,.u-top h1,.u-back,.topbar .logo) {color:var(--night-light)!important}
+  html body .shell .app .topbar .bz-lang {color:var(--night-gold)!important;background:transparent}
+  html body .shell .app :is(.st-menu,.u-back):is(:hover,:active) {background:#2c456e}
+  html body nav.btab {background:var(--night-ink);border-color:#34466a}
+  html body nav.btab a {color:#e2ebfa}
+  html body nav.btab a.on {color:var(--night-gold);box-shadow:inset 0 3px}
+  html body .shell .dsidebar {
+    background:linear-gradient(180deg,#10193861,#101938 245px),var(--night-stars) right top/400px auto no-repeat,var(--night-ink)!important;
+    border-color:#263757!important;
+  }
+  html body .shell .dsidebar :is(.dbt,.dnavi,.dnav-group summary) {color:var(--night-light)!important}
+  html body .shell .dsidebar :is(.dbt small,.dgt,.dlinks a) {color:var(--night-gold)!important}
+  html body .shell .dsidebar :is(.dfoot,.dfoot-biz) {color:#d2deef!important}
+  html body .shell .dsidebar :is(.dfoot,.dnav-group,.dgrp) {border-color:#415273!important}
+  html body .shell .dsidebar .dnavi svg {stroke:currentColor!important}
+  html body .shell .dsidebar :is(.dnavi:hover,.dnav-group summary:hover) {background:#263b60!important}
+  html body .shell .dsidebar :is(.dnavi.on,.dcta) {background:var(--night-gold)!important;color:var(--night-ink)!important}
+  html body .shell .dsidebar .dcta:hover {background:#ffedc9!important}
+  html body :is(nav.btab,.dsidebar,.site-top,.u-top,.topbar) :focus-visible {outline:3px solid var(--night-gold)!important;outline-offset:-3px}
+  html body .shell .dsidebar :is(.dnavi.on,.dcta):focus-visible {outline-color:var(--night-ink)!important}
+  html body .shell .dmain .app :is(.hero,.hero5,.colhead,.sj-hero,.br-intro,.menu-heading,.il-hero:not([data-glyph]),.moon-cover,.loginwrap>a:first-child,.support-page>h1,.tiger-error>h1,.profcard,header.h6-sec:has(h1),.gosa-head) {
+    display:flow-root;
+    background:linear-gradient(105deg,#101938 5%,#16294caf 85%),url('/tiger/peaks.svg') center bottom/100% 54% no-repeat,var(--night-stars) right top/410px auto,var(--night-deep)!important;
+    color:var(--night-light)!important; border-radius:18px; border:0;
+    padding:clamp(18px,5vw,30px);text-wrap:pretty;
+  }
+  html body .shell .dmain .app :is(.hero,.hero5,.colhead,.sj-hero,.br-intro,.menu-heading,.il-hero:not([data-glyph]),.moon-cover,.gosa-head,header.h6-sec:has(h1))
+    :is(h1,p,.sub,b,div:not(.kick)) {color:var(--night-light)!important}
+  html body .shell .dmain .app :is(.hero,.hero5,.colhead,.sj-hero,.br-intro,.menu-heading,.il-hero,.moon-cover,.gosa-head,header.h6-sec:has(h1))
+    :is(.kick,.sj-eye,.il-eye,.product-kicker,.br-text,a) {color:var(--night-gold)!important}
+  html body .shell .dmain .app :is(.hero,.br-intro,.il-hero,.moon-cover) :focus-visible {outline-color:var(--night-gold)}
+  html body .shell .dmain .app>.hero {margin:var(--krds-gap-4);width:auto}
+  html body .shell .dmain .app .moon-cover {margin-bottom:var(--krds-gap-5)}
+  html body .shell .dmain .app .moon-cover>:last-child {margin-bottom:0}
+  html body .shell .dmain .app .loginwrap .logintitle {color:var(--night-light)!important}
+  html body .shell .dmain .app .loginwrap>a:first-child {margin-bottom:20px}
+  html body .shell .app .rkoh[data-ink] {width:32px;height:32px;font-size:17px}
+  html body .shell .app .rkoh.lock[data-ink] {color:#993120!important}
+  html body .shell .app :is(.profcard .pn,.profcard .ps) {color:var(--night-light)!important}
+  html body .shell .app .profcard:has(.pn) {display:flex}
+  html body .shell .dmain .app .moon-cover>.article-tiger {margin:0 0 10px 14px}
+  html body .shell .dmain .app .moon-cover>p {font-size:clamp(15px,1.5vw,17px)!important;line-height:1.65!important}
+  html body .shell .app :is(.ms-col,.tyw-c) {background:none;box-shadow:none;border-radius:0}
+  html body .shell .app :is(.ms-col.day,.tyw-c.day) {box-shadow:inset 0 2px #ad762e,inset 0 -1px #bd914b}
+  html body .shell .app :is(.ms-col.day .ms-pos,.tyw-c.day .tyw-p) {color:#79430f}
+  html body .shell .app .bz-out {background:var(--night-ink)}
+  html body .shell .app .h6-sec:not(.h6-day) .home-tag {
+    background:none;padding-inline:0;color:var(--night-deep);font-weight:700;
+  }
+  html body .shell .app .h6-sec:not(.h6-day) .home-tag::before {
+    content:"";display:inline-block;width:12px;height:12px;margin-right:7px;background:#99651e;
+    clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);
+  }
+}
+@media print {
+  html body .shell .app :is([data-ink],.dplate-t b) {background:none!important;color:#161c28!important}
+}

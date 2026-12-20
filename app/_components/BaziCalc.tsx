@@ -14,7 +14,7 @@ const SEOUL = CITIES[0];
 function Glyph({ c, sub, yang, yin }: { c: Cell; sub: string; yang: string; yin: string }) {
   return (
     <div className="bz-cell">
-      <div className="bz-han" style={{ background: c.hex }}>{c.hanja}</div>
+      <div className="bz-han" data-ink="">{c.hanja}</div>
       {c.pinyin ? <div className="bz-py">{c.pinyin}</div> : null}
       <div className="bz-el" style={{ color: c.hexText }}>{c.yang ? yang : yin} {c.element}</div>
       <div className="bz-sub">{sub}</div>

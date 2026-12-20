@@ -1,6 +1,5 @@
 // 인물 명식 카드 두 장 — 명식 표·오행, 십성·신살. 거장 상세(/ceo/<이름>)가 쓴다.
 // 검색으로 "○○ 사주"를 치고 들어온 사람이 원하는 것을 먼저 다 보여 준다. 묻는 것은 그다음이다.
-import { EL_HEX } from '@/lib/preview';
 import { josa } from '@/lib/josa';
 import type { TycoonFacts } from '@/lib/tycoon-facts';
 import './person.css';
@@ -20,8 +19,8 @@ export default function PersonChart({ name, f, timeNote = '태어난 시는 알�
               <span className="tyw-p">{p ? p.pos : '시주'}</span>
               {p ? (
                 <>
-                  <b style={{ background: EL_HEX[p.ganEl] }}>{p.gan}</b>
-                  <b style={{ background: EL_HEX[p.zhiEl] }}>{p.zhi}</b>
+                  <b data-ink={p.ganEl}>{p.gan}</b>
+                  <b data-ink={p.zhiEl}>{p.zhi}</b>
                 </>
               ) : (
                 <><i>?</i><i>?</i></>

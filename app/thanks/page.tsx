@@ -34,9 +34,11 @@ export default async function ThanksPage({ searchParams }: { searchParams: { kin
       <div style={{ padding: '40px 22px 24px', textAlign: 'center' }}>
         <Mascot art="milestone" width={300} className="center pagepic" eager />
 
-        <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-primary-60)', fontWeight: 'var(--krds-font-weight-bold)', marginBottom: 8 }}>{needsCheck ? '추가 결제 전 확인' : isBokchae ? '감사합니다' : '이용권 확인 완료'}</div>
-        <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '0 0 12px' }}>{title}</h1>
-        <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.85, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 auto 26px', maxWidth: 340 }}>{sub}</p>
+        <div className="moon-cover">
+          <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-primary-60)', fontWeight: 'var(--krds-font-weight-bold)', marginBottom: 8 }}>{needsCheck ? '추가 결제 전 확인' : isBokchae ? '감사합니다' : '이용권 확인 완료'}</div>
+          <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '0 0 12px' }}>{title}</h1>
+          <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.85, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 auto 26px', maxWidth: 340 }}>{sub}</p>
+        </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 360, margin: '0 auto' }}>
           <Link href={bokchaePending ? supportHref('pay') : isBokchae ? "/reading" : passReady ? "/balju" : "/find"} style={{ display: 'block', textAlign: 'center', background: 'var(--krds-color-light-primary-60)', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '15px', fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-medium)', textDecoration: 'none' }}>{bokchaePending ? '복채 결제 문의하기 →' : isBokchae ? '오늘의 투찰 택일 보기 →' : passReady ? '발주처 상세 보러 가기 →' : '구매 기록 확인하기 →'}</Link>

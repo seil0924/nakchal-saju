@@ -59,13 +59,15 @@ export default function TycoonLanding({ params }: { params: { slug: string } }) 
         <nav aria-label="위치" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginBottom: 10 }}>
           <Link href="/ceo" style={{ color: 'var(--krds-color-light-primary-60)', textDecoration: 'none', fontWeight: 'var(--krds-font-weight-bold)' }}>나와 닮은 CEO</Link> › {t.name}
         </nav>
-        <Mascot className="article-tiger" art="team" width={135} decorative eager />
-        <h1 style={{ fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.35, color: 'var(--ink)', margin: '0 0 8px' }}>
-          {t.name} 사주 · 명식
-        </h1>
-        <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.7, color: 'var(--krds-color-light-gray-60)', margin: '0 0 4px' }}>
-          일주 <b style={{ color: 'var(--ink)' }}>{f.pills}</b>, {f.type}. 명식과 십성, 걸어온 길을 차례로 보여 드립니다.
-        </p>
+        <div className="moon-cover">
+          <Mascot className="article-tiger" art="team" width={135} decorative eager />
+          <h1 style={{ fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.35, color: 'var(--ink)', margin: '0 0 8px' }}>
+            {t.name} 사주 · 명식
+          </h1>
+          <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.7, color: 'var(--krds-color-light-gray-60)', margin: '0 0 4px' }}>
+            일주 <b style={{ color: 'var(--ink)' }}>{f.pills}</b>, {f.type}. 명식과 십성, 걸어온 길을 차례로 보여 드립니다.
+          </p>
+        </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0 16px' }}>
           <span style={tag}>{t.en}</span>
           <span style={tag}>{t.co}</span>

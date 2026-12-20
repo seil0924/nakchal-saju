@@ -20,7 +20,6 @@ import { kstYmd } from '@/lib/kst';
 import { sset } from '@/lib/scope';
 import InviteShare from './InviteShare';
 import MoonSky from './MoonSky';
-import { EL_HEX } from '@/lib/preview';
 import { gaEvent } from '@/lib/ga';
 import { CAT_INFO } from '@/lib/report-categories';
 import { passBirth } from '@/lib/birth-pass';
@@ -492,7 +491,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
             <TigerScene mood="celebrate"/><span><small>무료 · 나와 사주가 닮은 사업가 3인</small><b>{res.twin.name} 말고 또 누구?</b></span><strong>→</strong>
           </Link>
           <div className="bc-card">
-            <p className="bc-me"><b style={{ background: EL_HEX[res.el] }}>{res.pills}</b>{res.ilgan.name} 일간 · {res.ilgan.image}</p>
+            <p className="bc-me"><b data-ink={res.el}>{res.pills}</b>{res.ilgan.name} 일간 · {res.ilgan.image}</p>
             <div className="bc-is">
             <ul className="bc-two">
               <li><span>강점</span>{res.boss.strong}</li>
@@ -505,7 +504,7 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
             </div>
 
             <Link className="bc-twin" href={`/ceo/${enc(res.twin.slug)}`}>
-              <b style={{ background: EL_HEX[res.twin.el] }}>{res.twin.pills}</b>
+              <b data-ink={res.twin.el}>{res.twin.pills}</b>
               <span>
                 <em>거장 {total}인 중 {LEVEL[res.twin.level]}</em>
                 <strong>{res.twin.name}</strong>

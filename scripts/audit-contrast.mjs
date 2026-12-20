@@ -102,6 +102,15 @@ async function checkPoster(page, bad) {
         if (!w || !h || !img.naturalWidth || Math.abs(w / h * img.naturalHeight / img.naturalWidth - 1) > .015) {
           return '복호랑이 원본 비율 불일치';
         }
+        const pair = document.querySelector('.h6-day .dplate-t');
+        if (!pair || pair.children.length !== 2) return '오늘의 간지 누락';
+        const ring = pair.getBoundingClientRect();
+        if (ring.width < 70 || Math.abs(ring.width - ring.height) > 1) return '일진 원형 문양 비율 불일치';
+        for (const glyph of pair.children) {
+          const box = glyph.getBoundingClientRect();
+          if (getComputedStyle(glyph).backgroundColor !== 'rgba(0, 0, 0, 0)') return '간지의 단색 배경';
+          if (box.left < ring.left || box.right > ring.right) return '간지 문양 밖으로 글자가 나감';
+        }
         const action = document.querySelector('.tiger-controls .tiger-go');
         if (!action) return '시작 버튼 누락';
         const r = action.getBoundingClientRect();

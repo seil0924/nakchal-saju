@@ -173,9 +173,13 @@ export default function CeoTwin({ directory,invite }: { directory:FounderDirecto
     const cardY = 540, cardH = 300;
     x.fillStyle = '#ffffff'; roundRect(x, cx, cardY, W - cx * 2, cardH, 26); x.fill();
     const face = 200, fx = cx + 40, fy = cardY + 50;
-    x.fillStyle = EL_HEX[res.tyEl] || '#8a8270'; roundRect(x, fx, fy, face, face, 24); x.fill();
-    x.fillStyle = '#fff'; x.font = `900 92px ${serif}`; x.textAlign = 'center';
-    x.fillText(res.tyPills, fx + face / 2, fy + face / 2 + 34);
+    x.save();
+    x.strokeStyle = '#be924e'; x.lineWidth = 3;
+    x.beginPath(); x.arc(fx + 100, fy + 100, 99, -1.32, 4.55); x.stroke();
+    x.beginPath(); x.arc(fx + 100, fy + 100, 90, 0.2, 2.9); x.stroke();
+    x.restore();
+    x.fillStyle = EL_HEX[res.tyEl] || '#16294b'; x.font = 'bold 72px "Noto Serif CJK KR",serif'; x.textAlign = 'center';
+    x.fillText(res.tyPills, fx + face / 2, fy + face / 2 + 26, 156);
     x.textAlign = 'left';
     const tx = fx + face + 44;
     x.fillStyle = '#b83516'; x.font = `38px ${serif}`;

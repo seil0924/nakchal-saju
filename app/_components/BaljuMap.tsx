@@ -164,7 +164,7 @@ export default function BaljuMap() {
         {top.map((t, i) => i < locked.length ? (
           <div className="bm-rk lk" key={t.slug}>
             <span className="rkn">{i + 1}</span>
-            <span className="rkoh lock" aria-hidden="true">封</span>
+            <span className="rkoh lock" data-ink="" aria-hidden="true">封</span>
             <span className="rkm">
               <b className="bl">{t.name}</b>
               <span className="rkt lkt">가장 결이 맞는 자리 · 잠김</span>
@@ -175,7 +175,7 @@ export default function BaljuMap() {
         ) : (
           <Link className="bm-rk" key={t.slug} href={`/balju/${t.slug}`}>
             <span className="rkn">{i + 1}</span>
-            <span className="rkoh" style={{ background: OH_COLOR[t.oh] }} aria-hidden="true">{OH_HANJA[t.oh]}</span>
+            <span className="rkoh" data-ink={t.oh} aria-hidden="true">{OH_HANJA[t.oh]}</span>
             <span className="rkm">
               <b>{t.name}{t.core && <em className="core">封</em>}</b>
               <span className="rkt" style={{ color: t.color }}>{t.label} · {t.desc}</span>
