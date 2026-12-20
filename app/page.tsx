@@ -11,7 +11,6 @@ import BossCard from '@/app/_components/BossCard';
 import { TYCOONS, tycoonSlug } from '@/lib/tycoon';
 import { tycoonFacts } from '@/lib/tycoon-facts';
 import { TYPES } from '@/lib/sajang';
-import { LuckyCoin } from '@/app/_components/TigerMotion';
 import BrandMark from '@/app/_components/BrandMark';
 import { CARD_START, FREE_START, GROUPS } from '@/lib/nav';
 import { BRAND } from '@/lib/brand';
@@ -50,7 +49,7 @@ export default function Home() {
       <LangNudge />
       <header className="h6-top">
         <a href="/#home" className="h6-brand" aria-label="낙찰사주 홈"><BrandMark size={40} /><span>낙찰사주</span></a>
-        <Link href="/ceo" className="h6-challenge"><LuckyCoin />닮은 사업가 찾기</Link>
+        <Link href="/ceo" className="h6-challenge">닮은 사업가 찾기</Link>
         <Link href="/more" className="h6-menu" aria-label="전체 메뉴">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </Link>
@@ -72,15 +71,14 @@ export default function Home() {
         <p className="h6-note">질문을 고른 뒤 예비창업자와 현직 대표 중 하나를 선택하세요. 내 상황에 맞는 풀이와 바로 해볼 일 한 가지를 무료로 볼 수 있어요.</p>
       </section>
       <section className="h6-day" aria-label="오늘 일진과 무료 도구">
-        <div><span className="home-tag">무료 도구</span><h2 className="h6-h">오늘의 흐름과 만세력</h2></div>
         <DayPlate ymd={kstYmd()} />
         <nav className="h6-tools" aria-label="무료 도구">
           {tools.map(n => <Link key={n.href} href={n.href}><b aria-hidden="true">{TOOL_GLYPH[n.href]}</b><span>{n.label}</span></Link>)}
         </nav>
       </section>
       <nav className="h6-intro-links" aria-label="낙찰사주 이용 안내">
-        <Link href={FREE_START.href}>오늘의 투찰 택일 보기</Link>
-        <Link href="/business">대표님 사업운 한 장 보기</Link>
+        <Link href={FREE_START.href}>투찰 택일</Link>
+        <Link href="/business">사업운 한 장</Link>
         <Link href="/about">서비스 소개</Link>
       </nav>
 

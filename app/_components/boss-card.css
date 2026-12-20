@@ -220,7 +220,6 @@ body:has(.tiger-entry[open]) { overflow:hidden; }
 .card-pillars strong {
   display:grid;place-items:center;margin:4px auto;width:min(100%,62px);aspect-ratio:1;
   font:600 clamp(15px,4.7vw,20px)/1 var(--ink-font);color:var(--night-ink);
-  background:var(--moon-ring) center/contain no-repeat;
 }
 .card-pillars dd span { display:block; font-size:var(--krds-mobile-font-size-body-xsmall); margin-top:var(--krds-gap-2); }
 .tiger-panel .pillar-note { margin-bottom:var(--krds-gap-3); color:var(--tiger-blue); font-weight:700; }

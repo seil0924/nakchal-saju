@@ -49,7 +49,7 @@ export default function MansePage() {
         <header className="il-hero" data-glyph="命">
           <p className="il-eye">가입 없이 무료</p>
           <h1>무료 만세력</h1>
-          <p className="il-lead">내가 일하는 방식과 돈이 새기 쉬운 곳, 계약에서 챙길 약속을 무료로 풀어 드려요. 사주표와 오행도 함께 볼 수 있어요.</p>
+          <p className="il-lead">타고난 일솜씨와 돈이 새기 쉬운 곳을 짚어 드려요. 태어난 시간을 몰라도 볼 수 있어요.</p>
         </header>
         <section className="il-sec" aria-label="만세력 계산">
           <ManseCalc />

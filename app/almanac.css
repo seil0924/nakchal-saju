@@ -1,7 +1,11 @@
+/* Noto Serif CJK KR Bold 중 제목과 천간·지지에 쓰는 글자만 포함한다. */
+@font-face {
+  font-family:"Almanac KR";font-weight:700;font-display:swap;
+  src:url('/fonts/almanac-kr.woff2') format('woff2');
+}
 /* 붓으로 쓴 간지. 숫자는 명식의 목·화·토·금·수 순서다. */
 :root {
-  --ink-font:"Noto Serif KR","Noto Serif CJK KR","Songti SC","Batang",serif;
-  --moon-ring:url('/tiger/brush-ring.svg');
+  --ink-font:"Almanac KR","Noto Serif KR","Noto Serif CJK KR","Songti SC","Batang",serif;
 }
 [data-ink="0"] { --ink-tone:#175c4a }
 [data-ink="1"] { --ink-tone:#a23125 }
@@ -10,7 +14,7 @@
 [data-ink="4"] { --ink-tone:#184c7a }
 html body .shell .app [data-ink] {
   font-family:var(--ink-font)!important; font-weight:600!important;line-height:1.12;
-  background:transparent var(--moon-ring) center/contain no-repeat!important;
+  background:transparent!important;
   box-shadow:none!important;border:0!important;border-radius:0!important;text-shadow:none!important;
 }
 html body .shell .app [data-ink]:not([data-ink=""]) {color:var(--ink-tone,var(--night-ink))!important}
@@ -31,63 +35,65 @@ html body .shell .app .pilc :is(.g,.z) {
 html body .shell .app .pilc .pgray {background:none!important;color:#586982}
 html body .shell .app .pilc.day .lb {color:#79430f;text-decoration:underline;text-underline-offset:3px}
 html body .shell .app .dp-days .dh {
-  background:transparent var(--moon-ring) center/contain no-repeat!important;
+  background:transparent!important;
   font-family:var(--ink-font);border:none;box-shadow:none;
 }
 /* 저장된 과거 리포트의 인라인 배경도 지운다. */
 html body .shell .app .twincard .tface:not([data-ink]) {
-  color:var(--night-ink);background:transparent var(--moon-ring) center/contain no-repeat!important;
+  color:var(--night-ink);background:transparent!important;
   font:600 19px/1 var(--ink-font);
 }
 @media screen {
-  /* 한 장의 하늘에 천간과 지지를 같이 놓는다. */
+  /* 일진은 달력 한 면에 양력과 음력, 간지를 함께 적는다. */
   html body .home6 main > section.h6-day {
-    --sky-pad:clamp(14px,4vw,32px);
-    padding:0; overflow:hidden; display:grid; gap:0;
-    border-radius:22px; border:1px solid #d5deea; background:var(--night-ink);
+    display:block; margin:24px clamp(18px,5vw,34px);padding:0;
+    color:var(--night-ink);background:white; border:0;border-radius:0;
   }
-  .home6 .h6-day>div:first-child {
-    padding:var(--sky-pad) var(--sky-pad) 0;
-    background:linear-gradient(90deg,var(--night-ink) 10%,transparent 72%),var(--night-stars) right top/400px auto;
+  .home6 .h6-day .calendar-line {
+    display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;
+    border-top:2px solid var(--night-ink);border-bottom:1px solid #c9c4bc;padding:14px 0;
   }
-  html body .home6 .h6-day>div .home-tag {padding:0; background:none; color:var(--night-gold);font-weight:700}
-  html body .home6 .h6-day .h6-h {color:var(--night-light);margin:6px 0 0}
+  html body .shell .app.home6 .h6-day h2.h6-h {font:700 23px/1.45 var(--ink-font)!important;letter-spacing:-.04em!important}
+  .home6 .h6-day .calendar-line span {font-size:15px;color:#8a321d;font-weight:600}
   html body .home6 .h6-day .dplate {
-    padding:18px var(--sky-pad) var(--sky-pad);gap:18px 14px;
-    background:linear-gradient(180deg,var(--night-ink),#101938e3 38%,#14264dc2),
-      url('/tiger/peaks.svg') center bottom/100% 66% no-repeat,#25416a;
-    outline-offset:-4px;outline-color:var(--night-gold);
+    color:inherit;padding:24px 0 21px;column-gap:clamp(14px,4vw,38px);row-gap:16px;
+    outline-offset:3px;border-radius:0;
   }
   html body .home6 .dplate-t {
-    width:clamp(82px,26vw,124px);aspect-ratio:1;align-items:center;justify-content:center;gap:2px;
-    background:url('/tiger/sky-ring.svg') center/contain no-repeat;
+    position:relative;gap:0;align-items:center;justify-content:center;
+    width:clamp(88px,26vw,128px);aspect-ratio:1;letter-spacing:-.045em;
   }
   html body .home6 .dplate-t b {
-    display:inline;width:auto;height:auto;line-height:1;letter-spacing:-.04em;
-    color:var(--night-gold);font:500 clamp(28px,9.2vw,44px)/1 var(--ink-font);
+    display:block;width:auto;height:auto;
+    color:#20252e;font:700 clamp(37px,10.6vw,54px)/1 var(--ink-font);
   }
-  html body .home6 .h6-day .dplate-x small {color:var(--night-gold);font-size:15px}
-  html body .home6 .h6-day .dplate-x strong {color:white; font-size:clamp(21px,5.9vw,30px);line-height:1.45;word-break:keep-all}
-  html body .home6 .h6-day .dplate-x em {color:#e4ebfa;font-size:16px;line-height:1.55;word-break:keep-all}
-  html body .home6 .h6-day .dplate-go {background:var(--night-gold);color:var(--night-ink);min-height:50px;font-size:18px;gap:12px}
+  .home6 .dplate-t::after {
+    content:"";position:absolute;bottom:0;right:4%;width:19px;height:19px;
+    background:url('/tiger/day-seal.svg') center/contain no-repeat;
+  }
+  html body .home6 .h6-day .dplate-x small {font-weight:500;color:#55595d;font-size:15px}
+  html body .home6 .h6-day .dplate-x strong {font:700 clamp(23px,6vw,31px)/1.45 var(--ink-font);letter-spacing:-.035em;word-break:keep-all}
+  html body .home6 .h6-day .dplate-x em {color:#46494c;font-size:16px;line-height:1.6;word-break:keep-all}
+  html body .home6 .h6-day .dplate-go {
+    border-radius:5px!important;background:var(--night-deep);color:white;
+    font:700 17px/1.5 var(--sans);min-height:50px;gap:12px;
+  }
   .home6 .dplate-go::after {content:'→'}
-  html body .home6 .h6-day .dplate:hover .dplate-go {background:#ffedc9}
-  html body .home6 .h6-day .h6-tools {background:white;gap:16px 6px;padding:20px 6px}
+  html body .home6 .h6-day .dplate:hover .dplate-go {background:var(--night-ink)}
+  html body .home6 .h6-day .h6-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-bottom:1px solid #b8b3ab}
   html body .home6 .h6-day nav.h6-tools a {
-    color:var(--night-deep)!important;gap:6px;word-break:keep-all;font-size:clamp(14px,3.9vw,17px);text-wrap:balance;
+    display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+    color:var(--night-ink)!important;gap:10px;word-break:keep-all;
+    font-size:clamp(15px,4.1vw,17px);font-weight:600;min-height:58px;border-top:1px solid #e5e2dc;
   }
-  html body .home6 .h6-day .h6-tools b {
-    background:transparent var(--moon-ring) center/contain no-repeat;box-shadow:none;border:0;
-    color:var(--night-deep);font:500 27px/1 var(--ink-font);
+  html body .home6 .h6-day nav.h6-tools a b {
+    flex:none;display:block;width:1.3em;height:auto;color:#97442b;font:700 21px/1 var(--ink-font);
+    background:none;box-shadow:none;border:none;text-align:center;
   }
-  html body .home6 .h6-day .h6-tools a:is(:hover,:focus-visible) b {color:#a73119}
   .home6 .h6-day .h6-tools a:is(:hover,:focus-visible) span {text-decoration:underline;text-underline-offset:4px}
 }
-@media screen and (max-width:360px) {
-  .home6 .h6-day>div:first-child {background-size:auto,310px auto}
-  html body .home6 .h6-day .dplate {gap:15px 10px}
-  html body .home6 .h6-day .dplate-x strong {font-size:20px}
-  html body .home6 .h6-day .dplate-x em {font-size:15px}
+@media screen and (min-width:650px) {
+  html body .home6 .h6-day .h6-tools {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
 /* 별빛은 길찾기와 표지에만 두고, 긴 풀이와 가격표는 흰 종이 위에 둔다. */
@@ -145,11 +151,90 @@ html body .shell .app .twincard .tface:not([data-ink]) {
   html body .shell .app .h6-sec:not(.h6-day) .home-tag {
     background:none;padding-inline:0;color:var(--night-deep);font-weight:700;
   }
-  html body .shell .app .h6-sec:not(.h6-day) .home-tag::before {
-    content:"";display:inline-block;width:12px;height:12px;margin-right:7px;background:#99651e;
-    clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);
-  }
+  .home6 .h6-types:not(.h6-whens) li {border-radius:0;border:0;border-top:1px solid #dad9d4;padding:16px 0}
+  .home6 .h6-types li p {line-height:1.6}
+  .home6 .h6-whens li {border-radius:0;border:0;border-top:1px solid #dad9d4}
+  .home6 .h6-whens li a {padding:16px 0}
+  html body .shell .app .h6-sec .home-tag {font:600 15px/1.5 var(--sans);color:#92391e;margin-bottom:6px}
+
 }
 @media print {
   html body .shell .app :is([data-ink],.dplate-t b) {background:none!important;color:#161c28!important}
+}
+
+@media screen {
+  /* 복호랑이 원화에 이미 해가 있다. 첫 장은 그림이 중심이 되도록 비워 둔다. */
+  .home6 .tiger-greeting .moon-disc,.home6 .tiger-greeting .moon-glint,
+  .home6 .bc .tiger-start .tiger-greeting p::before {display:none}
+  .home6 .bc .tiger-start .tiger-greeting {border-radius:0}
+  .home6 .bc .tiger-start .tiger-greeting p {
+    font-family:var(--ink-font);font-weight:700;letter-spacing:-.045em;line-height:1.42;text-shadow:none;
+  }
+  .home6 .bc .tiger-start .tiger-greeting p span {color:inherit}
+
+  .home6 .bc .tiger-start .tiger-greeting .moon-peaks {opacity:.32}
+  .home6 .bc .tiger-start .tiger-greeting .tiger-poster {filter:none}
+  .home6 .bc .tiger-start .easy-topics {gap:0}
+  .home6 .bc .tiger-start .easy-topics button {
+    border:0;border-radius:0;box-shadow:inset 0 -1px #cfcfce;
+    background:white;color:#525659;min-height:46px;font:600 clamp(16px,4.4vw,19px)/1.4 var(--sans);
+  }
+  .home6 .bc .tiger-start .easy-topics button[aria-pressed=true] {color:#9d301d;box-shadow:inset 0 -3px}
+  .home6 .bc .tiger-start .tiger-controls .tiger-go {
+    border-radius:6px;box-shadow:none;font:700 20px/1.4 var(--sans);background:#b3351b;
+  }
+  .home6 .bc .tiger-start .tiger-controls .tiger-go:hover {background:#992814}
+  html body .shell .app.home6 main > .h6-sec:not(.h6-close) {
+    border:0;border-radius:0;padding-inline:0;margin-inline:clamp(18px,5vw,34px);
+  }
+  html body .shell .app.home6 nav.home-index a {
+    background:none;border:0;border-radius:0;color:var(--night-deep)!important;
+    font:600 clamp(14px,4vw,17px)/1.45 var(--sans);
+  }
+  .home6 nav.home-index,.home6 .h6-intro-links {gap:0}
+  html body .shell .app.home6 nav.h6-intro-links a {font-size:15px;color:#29354a!important}
+  html body .shell .app.home6 nav.h6-intro-links {column-gap:16px;padding-inline:14px}
+  html body .shell .app.home6 nav.home-index a+a {position:relative}
+  .home6 nav.home-index a+a::before {content:"";position:absolute;left:0;width:1px;height:14px;background:#c9c4bc}
+  html body .shell .app :is(.site-top,.u-top,.topbar) {background:var(--night-ink)!important}
+  html body .shell .app .il-hero[data-glyph] {
+    display:flow-root;background:white!important;color:var(--night-ink)!important;border-radius:0;
+    padding:26px 0 18px;margin:0 20px;border-bottom:2px solid var(--night-ink);
+  }
+  html body .shell .app .il-hero[data-glyph]::before {
+    float:right;position:static;margin:0 0 8px 10px; width:clamp(94px,31%,158px);
+    background-size:contain;filter:saturate(.88);border-radius:0;mask-image:radial-gradient(ellipse closest-side,#000 78%,transparent 118%);
+  }
+  html body .shell .app .il-hero[data-glyph] :is(h1,p,b,span) {color:var(--night-ink)!important}
+  html body .shell .dmain .app .il-hero[data-glyph] p.il-eye {color:#a3311b!important}
+  html body .shell .dmain .app .il-hero[data-glyph] h1 {font:700 28px/1.5 var(--ink-font)!important;letter-spacing:-.04em!important}
+  html body .shell .app .il-hero[data-glyph] p.il-lead {clear:both;line-height:1.7;font-size:16px;word-break:keep-all}
+  .ms-app .ms-form,.ms-app .ms-card {border:0;border-radius:0;box-shadow:none;padding:0}
+  .ms-app .ms-form {gap:20px}
+  .ms-app .ms-form legend {font-size:16px;color:#202733}
+  .ms-app .ms-form .ms-seg button {border-radius:5px;font-size:16px}
+  .ms-app .ms-form .ms-seg button.on {background:var(--night-deep);color:white;border-color:var(--night-deep)}
+  .ms-app .ms-cell b {aspect-ratio:auto;min-height:52px}
+  .ms-app .ms-grid {border-top:2px solid var(--night-ink);border-bottom:1px solid var(--night-ink);gap:0}
+  .ms-app .ms-grid .ms-col+.ms-col {border-left:1px solid #dfddd9}
+  html body .shell .app .ms-grid .ms-col.day {box-shadow:inset 0 3px #ad3521}
+}
+@media screen and (max-width:549px), screen and (max-width:679px) and (min-height:751px) {
+  .home6 .bc .tiger-start .tiger-greeting .moon-sky {
+    background:linear-gradient(#101938 0%,#1c3351 80%,#223d53);
+  }
+  .home6 .bc .tiger-start .tiger-greeting .moon-sky::before {
+    content:"";position:absolute;inset:0;
+    background:var(--night-stars) center 0/100% auto no-repeat;opacity:.4;
+    mask-image:linear-gradient(#000 8%,transparent 20%,transparent 36%,#000 50%);
+  }
+  .home6 .bc .tiger-start .tiger-ceo {
+    border:0;border-top:1px solid #c9c4bc;border-bottom:1px solid #c9c4bc;border-radius:0;
+    background:white;color:var(--night-ink);
+  }
+  .home6 .bc .tiger-start .tiger-ceo:is(a) :is(small,strong) {color:#863b23}
+  .home6 .bc .tiger-start .tiger-ceo:hover {background:#f9f8f6}
+}
+@media screen and (min-height:621px),screen and (min-width:550px) {
+  .home6 .bc .tiger-start .tiger-greeting p::first-line {font-size:.74em;color:var(--night-gold);line-height:1.75}
 }
