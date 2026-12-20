@@ -155,12 +155,12 @@
   .home6 .tiger-entry .tiger-form-title button {top:12px;right:12px;color:var(--night-light)}
   .home6 .tiger-entry .tiger-form-title button:focus-visible {outline-color:var(--night-gold)}
   .home6 .tiger-entry .owner-stage {margin:0}
-  .paid-book .bk-top {
+  .paid-book header.bk-top {
     --edge:clamp(21px,6vw,72px);
     background:linear-gradient(90deg,#101938ad,transparent),var(--night-ink) var(--night-stars) center/400px auto;
     margin-inline:calc(-1 * var(--edge));padding-inline:var(--edge);border-bottom:2px solid #e8c789
   }
-  .paid-book .bk-top a {color:var(--night-light)}
+  .paid-book header.bk-top a {color:var(--night-light)}
   .paid-book .bk-top .book-download .bk-download {color:var(--night-ink);background:var(--night-gold)}
   .paid-book .bk-top :focus-visible {outline-color:var(--night-light)}
   .home6 .tiger-identity h2 {text-shadow:0 0 9px #101938}
