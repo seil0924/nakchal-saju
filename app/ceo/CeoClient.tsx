@@ -15,6 +15,7 @@ import { birthDateError, readNumericBirth, relatedSolarDate } from '@/lib/readin
 import { kstYmd } from '@/lib/kst';
 import { EL_HEX } from '@/lib/preview';
 import InviteShare from '@/app/_components/InviteShare';
+import MoonSky from '@/app/_components/MoonSky';
 import type {MatchInvite} from '@/lib/invitation';
 import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
@@ -260,6 +261,7 @@ export default function CeoTwin({ directory,invite }: { directory:FounderDirecto
       {busy ? <TigerLoader match label={`사업가 ${total}명의 사주와 비교하고 있어요`} /> :
         !res || !list ? <div className="tw-entry">
           <header>
+            <MoonSky/>
             <span className="tw-tag">{invite && challenge===invite.slug ? '친구가 보낸 무료 비교 초대' : '복호랑이의 사업가 테스트'}</span>
             <h1>{challenge ? <>{directory[challenge].name}<br/>나도 닮았을까?</> : <>내 사주와 닮은<br/><em>사업가</em>는 누구?</>}</h1>
             <TigerScene mood="match" />

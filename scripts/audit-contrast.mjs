@@ -90,7 +90,7 @@ async function paths() {
 
 // 창 높이에 따라 사진의 너비와 높이가 따로 고정되는 회귀를 방지한다.
 async function checkPoster(page, bad) {
-  const sizes = [[320,568], [360,640], [390,844], [540,704], [768,1024], [812,375], [1200,900]];
+  const sizes = [[320,568], [360,640], [390,844], [540,704], [550,610], [620,640], [768,700], [768,1024], [812,375], [1200,900]];
   try {
     const poster = page.locator('.tiger-poster');
     await poster.waitFor({ timeout: 5000 });
@@ -105,6 +105,7 @@ async function checkPoster(page, bad) {
         const action = document.querySelector('.tiger-controls .tiger-go');
         if (!action) return '시작 버튼 누락';
         const r = action.getBoundingClientRect();
+        if (r.width < 200 || r.height > 100) return '시작 버튼 크기 이상';
         if (!action.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 6))) return '시작 버튼 가림';
       });
       if (problem) bad.push(`/ · ${width}×${height} — ${problem}`);

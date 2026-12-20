@@ -19,6 +19,7 @@ import { GAN_KO, ZHI_KO } from '@/lib/siksin';
 import { kstYmd } from '@/lib/kst';
 import { sset } from '@/lib/scope';
 import InviteShare from './InviteShare';
+import MoonSky from './MoonSky';
 import { EL_HEX } from '@/lib/preview';
 import { gaEvent } from '@/lib/ga';
 import { CAT_INFO } from '@/lib/report-categories';
@@ -375,7 +376,8 @@ export default function BossCard({ total, place = 'home', head }: { total: numbe
       </dialog>}
       {!res && (embed ? form : <div className="tiger-start">
         <div className="tiger-greeting">
-          <p>사장님, <br/>올해 사업은 어떨까요?</p>
+          <MoonSky/>
+          <p>사장님, <br/><span>올해 사업</span>은 어떨까요?</p>
           <img className="tiger-poster" src="/tiger/smile.webp" alt="복호랑이와 까치" width="1536" height="1024" fetchPriority="high" />
         </div>
         <div className="tiger-controls">

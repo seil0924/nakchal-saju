@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -12 240 24" fill="#ffd995">
+ <defs><g id="side">
+  <path d="M16-6A6 6 0 1 1 16 6Q23 0 16-6M40-4A4 4 0 1 1 40 4Q45 0 40-4"/>
+  <path d="M61 0L108-1L115 0L108 1ZM57-4L60 0L57 4L54 0Z"/>
+ </g></defs>
+ <circle r="8"/><circle r="11" fill="none" stroke="#ffd995" opacity=".6"/>
+ <use href="#side"/><use href="#side" transform="scale(-1 1)"/>
+</svg>

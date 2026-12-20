@@ -1,0 +1,184 @@
+/* 복호랑이의 밤하늘. 그림과 첫인사까지 짙은 색을 쓰고 입력과 본문은 밝게 둔다. */
+:root {
+  --night-ink:#101938;
+  --night-deep:#152a53;
+  --night-light:#fff7e8;
+  --night-gold:#ffda94;
+  --night-stars:url('/tiger/starlight.svg');
+}
+.moon-sky {
+  position:absolute; inset:0; isolation:isolate; overflow:hidden; z-index:-1; pointer-events:none;
+  background:var(--night-stars) center top/100% auto no-repeat,
+    radial-gradient(ellipse at 72% 83%,#669cbd 0%,#285284 33%,transparent 69%),
+    linear-gradient(var(--night-ink) 3%,#233764 56%,#315c89);
+}
+.moon-sky i { position:absolute; display:block }
+.moon-disc {
+  width:min(22%,122px); aspect-ratio:1; right:6%; top:33%; border-radius:50%;
+  background:url('/tiger/gilded-moon.svg') center/contain no-repeat;
+  filter:drop-shadow(0 0 12px #ffe0a276);
+}
+.moon-peaks { inset:auto 0 0;height:48%;opacity:.85;background:url('/tiger/peaks.svg') center/100% 100% no-repeat }
+.moon-glint {
+  width:clamp(10px,3.5%,22px);aspect-ratio:.76; background:#ffe4a0; left:11%; top:16%;
+  clip-path:polygon(50% 0,59% 36%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 36%);
+}
+.moon-glint:nth-child(4) {left:73%;top:32%;width:2%;animation-delay:-2s}
+.moon-glint:nth-child(5) {left:93%;top:59%;width:2.6%;animation-delay:-3.3s}
+@keyframes star-light {0%,100%{transform:scale(.58);opacity:.38}45%{transform:scale(1.1);opacity:1}}
+@media (prefers-reduced-motion:no-preference) {
+  .moon-sky .moon-glint {animation-name:star-light;animation-duration:4.8s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+}
+@media screen {
+  html body .shell .home6:has(.tiger-start) .h6-top {
+    background-color:var(--night-ink)!important;color:var(--night-light);
+  }
+  html body .shell .home6:has(.tiger-start) .h6-brand {color:var(--night-light)!important}
+  .home6:has(.tiger-start) .h6-top .h6-menu svg {stroke:var(--night-light)}
+  .home6:has(.tiger-start) .h6-top .h6-challenge {color:var(--night-gold)}
+  .home6 .bc .tiger-start {isolation:isolate;position:relative;max-width:none;}
+  .home6 .bc .tiger-start .tiger-greeting {
+    position:relative; isolation:isolate; padding-top:var(--krds-gap-3); overflow:hidden;
+  }
+  .home6 .bc .tiger-start .tiger-greeting p {
+    color:var(--night-light);text-shadow:0 2px 8px #080b28aa; margin:0 auto var(--krds-gap-3);
+    text-wrap:balance;line-height:1.2;
+  }
+  .home6 .tiger-greeting p span {color:var(--night-gold)}
+  .home6 .tiger-greeting p::before {
+    content:"";display:block;margin:0 auto var(--krds-gap-3);
+    background:url('/tiger/lunar-ornament.svg') center/contain no-repeat;
+    width:clamp(132px,42%,210px);aspect-ratio:10;
+  }
+  html body .home6 .bc .tiger-start .tiger-greeting .tiger-poster {
+    width:86%;margin:0 auto var(--krds-gap-4);filter:drop-shadow(0 7px 6px #081e4173);
+  }
+  .home6 .bc .tiger-start .tiger-controls {background:white}
+  .home6 .bc .easy-topics button {border-radius:var(--krds-radius-large2)}
+  .home6 .bc .easy-topics button[aria-pressed=true] {background:var(--night-deep);color:var(--night-light);border-color:var(--night-deep)}
+  .home6 .bc .tiger-start .tiger-ceo {background:var(--night-deep);color:var(--night-light);border:1px solid #496385}
+  .home6 .bc .tiger-ceo:is(a) :is(small,strong) {color:var(--night-gold)}
+  .home6 .bc .tiger-start .tiger-ceo:hover {background:#233c68}
+  .home6 .bc .tiger-start .tiger-ceo:focus-visible {outline-offset:2px}
+  .home6 .bc .tiger-start .tiger-go {box-shadow:0 3px 0 #992f15}
+  .home6 .bc .tiger-start .easy-nojoin {padding-top:var(--krds-gap-1)}
+}
+@media screen and (max-width:549px), screen and (max-width:679px) and (min-height:751px){
+  .home6 .bc .tiger-start .tiger-controls {width:100%;max-width:520px;margin:auto;padding-top:var(--krds-gap-5);padding-bottom:var(--krds-gap-3)}
+  .home6 .bc .tiger-start .tiger-greeting {border-radius:0 0 22px 22px}
+  .home6 .bc .tiger-start .tiger-ceo {max-width:480px}
+}
+@media screen and (min-width:550px) and (max-width:679px) and (min-height:751px) {
+  .home6 .bc .tiger-start .tiger-greeting p {font-size:4rem}
+}
+@media screen and (max-height:620px) and (max-width:549px) {
+  .home6 .tiger-greeting .moon-sky::after {content:"";position:absolute;inset:0;background:linear-gradient(#101938,transparent 25%)}
+}
+@media screen and (max-height:710px) and (max-width:549px){
+  .home6 .tiger-greeting p::before {display:none}
+  .home6 .bc .tiger-start .tiger-greeting p {margin-bottom:var(--krds-gap-1)}
+  .home6 .bc .tiger-start .tiger-greeting {padding-top:var(--krds-gap-1)}
+  html body .home6 .bc .tiger-start .tiger-controls {padding-top:var(--krds-gap-4); gap:var(--krds-gap-3)}
+  .home6 .tiger-greeting .moon-sky {background-position:center 8px,center,center}
+  .home6 .tiger-greeting .moon-disc {width:18%;top:30%}
+}
+@media screen and (min-width:680px), screen and (min-width:550px) and (max-height:750px) {
+  .home6 .bc .tiger-start {
+    background:url('/tiger/peaks.svg') left bottom/100% 34% no-repeat,
+      radial-gradient(ellipse at 26% 74%,#4a89ab 0%,#234577 26%,transparent 65%),var(--night-ink);
+    padding-left:0;gap:var(--krds-gap-4);border-radius:0 0 24px 24px;overflow:hidden;
+  }
+  .home6 .bc .tiger-start .tiger-greeting {padding:0;overflow:visible}
+  .home6 .tiger-greeting .moon-sky {background:none;overflow:visible}
+  .home6 .tiger-greeting .moon-sky::before {
+    content:"";position:absolute;inset:-12% -7% 0 0;
+    background:var(--night-stars) left top/100% auto no-repeat;opacity:.88
+  }
+  .home6 .tiger-greeting .moon-disc {top:32%;right:5%}
+  .home6 .tiger-greeting .moon-peaks {display:none}
+  .home6 .tiger-greeting .moon-glint:nth-child(3) {left:11%;top:7%}
+  .home6 .tiger-greeting .moon-glint:nth-child(4) {left:92%;top:14%}
+  .home6 .bc .tiger-start .tiger-controls {width:100%;border-color:#e4c795;border-radius:20px;box-shadow:0 10px 26px #050d2c44}
+  .home6 .bc .tiger-start .tiger-ceo {border-color:#e5c9899e}
+  .home6 .bc .tiger-start .tiger-greeting p {font-size:clamp(2.6rem,3vw,4.2rem)}
+}
+@media screen and (min-width:550px) and (max-width:899px) and (max-height:750px){
+  .home6 .bc .tiger-start .tiger-greeting p {font-size:clamp(1.95rem,3vw,2.8rem)}
+  .home6 .bc .tiger-start .tiger-ceo {margin:0;width:100%}
+  .home6 .tiger-greeting p::before {display:none}
+}
+
+@media screen {
+  /* 무료 결과와 닮은 사업가 */
+  .home6 .bc .tiger-result {background:#edf3fa;padding-top:0}
+  .home6 .bc .tiger-identity,.twins .tw-entry>header {
+    color:var(--night-light);background:var(--night-stars) center top/100% auto no-repeat,linear-gradient(var(--night-ink),#1f4269);
+    padding:var(--krds-padding-5) var(--krds-padding-5) var(--krds-padding-3);border-radius:20px;
+  }
+  .home6 .bc .tiger-heading {color:var(--night-gold);justify-content:center;padding:0}
+  .home6 .bc .tiger-heading::before,.home6 .bc .tiger-heading::after {
+    content:"";flex:1;max-width:54px;height:1px;background:var(--night-gold);opacity:.65;
+  }
+  .home6 .bc .tiger-identity h2,.home6 .bc .tiger-identity .easy-verdict {color:var(--night-light)}
+  .home6 .bc .tiger-identity>img {
+    width:min(86%,350px);mask-image:none;border-radius:50%;margin:var(--krds-gap-5) auto;
+    box-shadow:0 0 0 4px #173359,0 0 0 5px #debf87,0 0 26px #72c6fc55
+  }
+  .home6 .bc .tiger-identity .easy-verdict {text-wrap:balance}
+  .home6 .bc .tiger-portrait {padding-bottom:var(--krds-gap-4)}
+  .home6 .bc .tiger-identity .invite-home {margin-block:var(--krds-gap-3)}
+  .twins .tw-entry>header {position:relative;overflow:hidden;isolation:isolate; padding-inline:var(--krds-padding-3)}
+  .twins .tw-entry>header .moon-disc {width:18%;right:4%;top:32%}
+  .twins .tw-entry>header .moon-peaks {height:59%}
+  .twins .tw-entry>header .moon-sky::after {
+    content:"";position:absolute;inset:0;background:linear-gradient(transparent 41%,#10193825 56%,#101938ee 72%,#101938 100%);
+  }
+  .twins .tw-entry>header :is(h1,p) {color:var(--night-light);text-shadow:0 1px 5px var(--night-ink)}
+  .twins .tw-main .tw-entry>header :is(.tw-tag,h1 em,.tw-clear,p b) {color:var(--night-gold)}
+  .twins .tw-main .tw-entry>header .tw-clear:focus-visible,.home6 .h6-top a:focus-visible {outline-color:var(--night-gold)}
+  .twins .tw-entry>header .ft-scene {filter:drop-shadow(0 3px 8px #050e2d70)}
+  .twins .tw-entry>header p {background:rgb(16 25 56 / 80%);padding:var(--krds-padding-3);border-radius:12px}
+  .twins .tw-heading {background:var(--night-ink) var(--night-stars) center top/100% auto;color:var(--night-light);border-radius:18px;padding:var(--krds-padding-5)}
+  .twins .tw-heading .tw-tag {color:var(--night-gold)}
+  .twins .tw-heading h1 {color:inherit}
+
+  /* 생년월일 창은 닫기와 입력에 자리를 양보한다. */
+  .home6 .bc .tiger-entry {border:1px solid #8c9ab4;background:white}
+  .home6 .bc .tiger-entry::backdrop {background:#060e29ad}
+  .home6 .bc .tiger-entry .bc-form {padding:0 var(--krds-padding-5) var(--krds-padding-5);gap:var(--krds-gap-4)}
+  .home6 .tiger-entry .tiger-form-title {
+    background:linear-gradient(90deg,#101938 36%,transparent),var(--night-ink) var(--night-stars) center/cover;color:var(--night-light);
+    margin-inline:calc(-1 * var(--krds-padding-5));padding:var(--krds-padding-4) var(--krds-padding-5);
+  }
+  .home6 .tiger-entry .tiger-form-title span {color:var(--night-gold);font-size:var(--krds-mobile-font-size-body-medium)}
+  .home6 .tiger-entry .tiger-form-title h2 {margin:0;color:var(--night-light)}
+  .home6 .tiger-entry .tiger-form-title button {top:12px;right:12px;color:var(--night-light)}
+  .home6 .tiger-entry .tiger-form-title button:focus-visible {outline-color:var(--night-gold)}
+  .home6 .tiger-entry .owner-stage {margin:0}
+  .paid-book .bk-top {
+    --edge:clamp(21px,6vw,72px);
+    background:linear-gradient(90deg,#101938ad,transparent),var(--night-ink) var(--night-stars) center/400px auto;
+    margin-inline:calc(-1 * var(--edge));padding-inline:var(--edge);border-bottom:2px solid #e8c789
+  }
+  .paid-book .bk-top a {color:var(--night-light)}
+  .paid-book .bk-top .book-download .bk-download {color:var(--night-ink);background:var(--night-gold)}
+  .paid-book .bk-top :focus-visible {outline-color:var(--night-light)}
+  .home6 .tiger-identity h2 {text-shadow:0 0 9px #101938}
+
+  /* 도구와 신년운세의 표지까지만 밤하늘을 이어 준다. */
+  html body .shell .app :is(.il-hero[data-glyph],.ny-hero .ny-top,.rd-hook:not(.rd-cands)) {
+    background-color:var(--night-ink)!important;
+    background-image:linear-gradient(90deg,#111c3ae0,#1a31598c),var(--night-stars)!important;
+    background-size:cover,420px auto!important;background-position:right top;
+    border-radius:18px; padding:var(--krds-padding-6);
+    color:var(--night-light)!important;
+  }
+  html body .shell .app :is(.il-hero[data-glyph],.ny-hero .ny-top,.rd-hook:not(.rd-cands)) :is(h1,p,b,span) {color:var(--night-light)!important}
+  html body .shell .app :is(.il-hero[data-glyph],.ny-hero .ny-top) p.il-eye {color:var(--night-gold)!important}
+  html body .shell .app .il-hero[data-glyph] {margin:0 var(--krds-gap-4) var(--krds-gap-4)}
+  html body .shell .app .ny-hero .ny-top {padding:var(--krds-padding-4)}
+  html body .shell .app .ny-top img {aspect-ratio:510/338;object-fit:contain}
+}
+@media screen and (min-width:900px) {
+  .home6 .bc .tiger-result {padding-top:var(--krds-gap-6)}
+}
