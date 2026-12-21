@@ -8,6 +8,7 @@ import {newYearLine} from './newyear-reading';
 import {decadeClue} from './decade-reading';
 import type {OwnerConcern} from './owner-concern';
 import type {OwnerCycle} from './owner-cycle';
+import {nextQuestion} from './next-question';
 import {nextFocus,suggestedReadings,type NextTip} from './next-reading';
 import {GAN_KO, ZHI_KO} from './siksin';
 import type {CatKey} from './report-categories';
@@ -51,6 +52,10 @@ export function nextExcerpt(source:CatKey,c:Chart,today:string,focus?:string,con
   if(profile && options.includes('daepyo')){
     const reading=profile[nextFocus(source)==='card-partner'?3:nextFocus(source)==='card-money'?1:0];
     tips.daepyo={label:pillar,body:reading.body};
+  }
+  for(const target of options){
+    const sample=tips[target];
+    if(sample)tips[target]={...sample,...nextQuestion(c,source,target,focus,concern)};
   }
   return tips;
 }

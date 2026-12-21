@@ -37,10 +37,10 @@ export const revalidate = 600;
 const FACES = ['정주영', '이병철', '스티브 잡스', '코코 샤넬', '이건희', '존 록펠러', '월트 디즈니', '마쓰시타 고노스케'];
 const TYPE_ORDER = ['bi', 'sik', 'jae', 'gwan', 'in'] as const;
 const decisions = [
-  ['사업운', '어떤 일을 더 키우면 좋을까?', '단골이 다시 찾는 강점과 창업에 맞는 분야', '/reading?cat=daepyo&from=home&q=card-business'],
+  ['사업운', '내가 하루 쉬면 일이 멈추는 이유는?', '내 손에 남길 강점과 다른 사람에게 맡길 일', '/reading?cat=daepyo&from=home&q=card-business'],
   ['금전운', '바쁜데 왜 남는 돈은 적을까?', '견적에서 놓치기 쉬운 몫과 재물운의 흐름', '/reading?cat=daepyo&from=home&q=card-money'],
-  ['계약운', '어떤 계약이 내게 복이 될까?', '약속이 신뢰가 될 때와 짐이 될 때', '/reading?cat=daepyo&from=home&q=card-contract'],
-  ['동업운', '혼자 할까, 손을 잡을까?', '내 기질을 보완해 줄 동업자와 인연', '/reading?cat=daepyo&from=home&q=card-partner'],
+  ['계약운', '견적은 매번 나가는데 계약은 왜 뜸할까?', '제안부터 서명까지 놓치기 쉬운 조건', '/reading?cat=daepyo&from=home&q=card-contract'],
+  ['동업운', '그 사람과 계속 같이 가도 될까?', '내가 믿고 맡기는 방식과 정산할 때 생기는 문제', '/reading?cat=daepyo&from=home&q=card-partner'],
 ];
 
 export default function Home() {

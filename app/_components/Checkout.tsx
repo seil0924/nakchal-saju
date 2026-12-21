@@ -11,6 +11,7 @@ import BuyerFields, { type BuyerState } from './BuyerFields';
 import { buyerInputError, normName } from '@/lib/buyer-input';
 import { purchaseGuide } from '@/lib/purchase-guide';
 import { CAT_INFO, type CatKey } from '@/lib/report-categories';
+import {useStrategyQuote} from './useStrategyQuote';
 import { won } from '@/lib/constants';
 import { MATCHING_PURCHASE, POSSIBLE_PURCHASE, PURCHASE_PENDING } from '@/lib/purchase-client';
 import './checkout.css';
@@ -18,12 +19,12 @@ import { supportHref } from '@/lib/support';
 
 type Props = {
   journey?: Journey | null; focus?: Focus | null; adviceQuestion?: string;
-  admin?: boolean; reportId?: string;
+  admin?: boolean; reportId?: string; reportToken?:string;
   name: string; price: number; details: string[]; subject?: string;
   buyer: BuyerState; setBuyer: (p: Partial<BuyerState>) => void;
   consent: boolean; setConsent: (v: boolean) => void;
   busy: boolean; error: string; recovery: boolean;
-  onPay: (differentSubject: boolean) => void; onClose: () => void; onCheck: () => void; onEdit?: () => void;
+  onPay: (differentSubject: boolean, strategyAmount?:number) => void; onClose: () => void; onCheck: () => void; onEdit?: () => void;
 };
 
 export default function Checkout(p: Props) {
@@ -31,7 +32,11 @@ export default function Checkout(p: Props) {
   const possiblePurchase = p.error === POSSIBLE_PURCHASE;
   const [differentSubject, setDifferentSubject] = useState(false);
   const recovery = p.recovery || matchingPurchase;
-  const hasPrice = Number.isSafeInteger(p.price) && p.price > 0;
+  const bundle=p.name===CAT_INFO.strategy.name;
+  const {quote,failed,retry}=useStrategyQuote(bundle,recovery,p);
+  const price=bundle?quote?.price:p.price;
+  const hasPrice=price!==undefined&&Number.isSafeInteger(price)&&(price>0||(quote&&price===0));
+  const covered=quote?.price===0;
   const pushed = useRef(false);
   const close = (back = false) => {
     if (p.busy) return;
@@ -72,10 +77,10 @@ export default function Checkout(p: Props) {
   useLayoutEffect(() => {
     if (p.consent) p.setConsent(false);
     if (p.buyer.agree) p.setBuyer({ agree: false });
-  }, [p.name, p.price]);
+  }, [p.name, price]);
   useLayoutEffect(() => {
     setDifferentSubject(false);
-  }, [p.reportId, p.name, p.price, p.subject, possiblePurchase, p.buyer.name, p.buyer.phone]);
+  }, [p.reportId, p.name, price, p.subject, possiblePurchase, p.buyer.name, p.buyer.phone]);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
@@ -129,7 +134,7 @@ export default function Checkout(p: Props) {
       return;
     }
     setDifferentSubject(false);
-    p.onPay(possiblePurchase && differentSubject);
+    p.onPay(possiblePurchase && differentSubject,quote?.price);
   }
   useEffect(() => {
     if (!p.busy && (p.error || recovery)) {
@@ -174,8 +179,17 @@ export default function Checkout(p: Props) {
         <button type="button" aria-label="결제 창 닫기" disabled={p.busy} onClick={() => close()}>×</button>
       </div>
       <div className="checkout-order">
-        <div className="easy-order-title" id="checkout-product"><b>{p.name}</b> {hasPrice && <strong>{won(p.price)}</strong>}</div>
-        {!recovery && hasPrice && <p className="easy-order-once">한 번만 결제 · 부가세 포함 · 자동 갱신 없음</p>}
+        <div className="easy-order-title" id="checkout-product"><b>{p.name}</b> {hasPrice && <strong>{won(price!)}</strong>}</div>
+        {!recovery && !possiblePurchase && quote && <div className="order-credit" aria-live="polite">
+          {quote.credit>0 ? <>
+            <div>종합 기본가 <span>{won(p.price)}</span></div>
+            {quote.parts.map(row=><div key={row.cat}>{CAT_INFO[row.cat].name}<span>구매액 {won(row.amount)}</span></div>)}
+            <div>기존 구매 차감 <span>−{won(quote.credit)}</span></div>
+            <div><b>이번에 낼 금액</b><b>{won(quote.price)}</b></div>
+            <p>{covered?'차감 한도까지 적용했습니다. 추가 결제와 초과분 환급은 없습니다. ':''}구매 기록을 찾을 때 쓴 성함과 휴대폰 번호를 입력해 주세요.</p>
+          </> : <p>확인된 단품 구매가 없습니다. 다른 기기에서 샀다면 먼저 <Link href="/find">구매 기록을 찾아</Link> 주세요.</p>}
+        </div>}
+        {!recovery && hasPrice && !covered && <p className="easy-order-once">한 번만 결제 · 부가세 포함 · 자동 갱신 없음</p>}
         {p.subject && <div className="order-subject">
           <span>{p.subject}</span>
           {p.onEdit && !recovery && <button type="button" disabled={p.busy} onClick={() => {
@@ -189,8 +203,8 @@ export default function Checkout(p: Props) {
           {p.name === '발주처 프리미엄 패스' && <p className="checkout-limit">이미 패스가 있나요? 회원은 구매한 계정으로 로그인하고, 비회원은 <Link href="/find">구매 기록 찾기</Link>에서 확인해 주세요.</p>}
           {p.focus && <p className="checkout-question"><b>내 질문</b> {p.focus.question}</p>}
           {p.adviceQuestion && p.focus?.question !== p.adviceQuestion && <p className="checkout-question"><b>이어서 볼 질문</b> {p.adviceQuestion}</p>}
-          {guide?.limit && <p className="checkout-limit">{guide.limit}</p>}
-          {guide && p.details.length > 0 && <details><summary>카드 승인 후 바로 열리는 항목</summary>{includes}</details>}
+          {guide?.limit && (bundle?<details><summary>구매액 차감 기준</summary><p className="checkout-limit">{guide.limit}</p></details>:<p className="checkout-limit">{guide.limit}</p>)}
+          {guide && p.details.length > 0 && <details><summary>{covered?'추가 결제 없이 열리는 항목':'카드 승인 후 바로 열리는 항목'}</summary>{includes}</details>}
         </>}
       </div>
       {recovery ? <>
@@ -205,7 +219,11 @@ export default function Checkout(p: Props) {
           </>}
           <Link prefetch={false} href={supportHref('pay', p.reportId)}>결제·열람 문제 문의</Link>
         </div>
-      </> : !hasPrice ? <div className="checkout-notice" role="alert">결제 금액을 확인할 수 없습니다. 이전 화면에서 상품을 다시 선택해 주세요.</div> : <form onSubmit={submit}>
+      </> : bundle && !quote ? <div role="status" className="checkout-notice">
+        {failed||!p.reportId?<><p>구매 내역을 확인할 수 없어 결제를 잠시 멈췄습니다.</p>
+          <button type="button" className="checkout-back" onClick={retry}>금액 다시 확인하기</button></>
+          :<TigerBusy>기존 구매액을 확인하고 있습니다…</TigerBusy>}
+      </div> : !hasPrice ? <div className="checkout-notice" role="alert">결제 금액을 확인할 수 없습니다. 이전 화면에서 상품을 다시 선택해 주세요.</div> : <form onSubmit={submit}>
         <fieldset disabled={p.busy} aria-labelledby="buyer-title">
           <BuyerFields v={p.buyer} invalid={validation?.id ?? ''} message={validation?.text ?? ''}
             set={v => { setValidation(null); p.setBuyer(v); }} />
@@ -235,19 +253,19 @@ export default function Checkout(p: Props) {
         </> : p.error && !p.busy && !validation && <div className="checkout-notice" role="alert" tabIndex={-1} ref={notice}>{p.error}</div>}
         {(!possiblePurchase || differentSubject || p.busy) && <div className="checkout-payment">
           <p className="checkout-help" id="checkout-help">
-            <b>{p.name} · 한 번만 결제</b>
-            다음 화면에서 카드를 승인해야 결제됩니다.
+            {covered?<><b>추가 결제 없음</b>카드 정보를 입력하지 않고 바로 열립니다.</>:<><b>{p.name} · 한 번만 결제</b>
+            다음 화면에서 카드를 승인해야 결제됩니다.</>}
           </p>
           <button className="paygo" type="submit" aria-describedby="checkout-help checkout-access" disabled={p.busy}>
-            {p.busy ? <TigerBusy>결제 처리 중입니다…</TigerBusy> : `${won(p.price)} 카드 결제창 열기`}
+            {p.busy ? <TigerBusy>{covered?'풀이를 열고 있습니다…':'결제 처리 중입니다…'}</TigerBusy> : covered?'0원 · 종합 풀이 열기': `${won(price!)} 카드 결제창 열기`}
           </button>
-          <p className="checkout-access" id="checkout-access">{access}</p>
+          <p className="checkout-access" id="checkout-access">{covered?'내 사주 보관함에서 다시 볼 수 있어요.':access}</p>
         </div>}
       </form>}
       <button className="checkout-back" type="button" disabled={p.busy} onClick={() => close()}>
         {recovery || !guide ? '이전 화면으로 돌아가기' : '무료 풀이로 돌아가기'}
       </button>
-      {!recovery && !possiblePurchase && !p.busy && <Link className="checkout-find" href="/find">이미 구매했다면 결제한 사주 다시 찾기</Link>}
+      {!recovery && !possiblePurchase && !p.busy && (!bundle || !!quote?.credit) && <Link className="checkout-find" href="/find">이미 구매했다면 결제한 사주 다시 찾기</Link>}
     </div>
   </div>, document.body);
 }

@@ -108,7 +108,7 @@ describe('이전 구매와 일부 정보만 겹치는 주문', () => {
     ['종합을 구매한 뒤 현직 대표로 계약 고민 선택', bundle, { ...base, concern: 'contracts' }, 3900],
     ['성별을 생략한 대표 사주에 성별만 입력', { ...base, gender: undefined }, base, 3900],
     ['대표 사주가 포함된 종합에서 성별을 생략', { ...bundle, gender: undefined }, base, 3900],
-    ['성별을 생략한 종합과 같은 두 사람', { ...bundle, gender: undefined }, { ...bundle, gender: 'M' }, 19900],
+    ['성별을 생략한 종합과 같은 두 사람', { ...bundle, gender: undefined }, { ...bundle, gender: 'M' }, 14900],
     ['두 사람의 이름이 빠진 궁합', { ...duo, name: undefined }, { ...duo, partnerName: '동업자' }, 3900],
   ];
   it.each(cases)('%s 시 구매 기록을 먼저 확인하고, 다른 대상이라고 확인한 경우만 주문한다', async (_, prior, current, price) => {
@@ -243,7 +243,7 @@ describe('재구매 전 서버 확인', () => {
   });
   it('종합 결제자는 같은 조건의 세 권이 이미 포함되며 다른 동업자 또는 신년운은 구분한다', async () => {
     const input = { ...base, cat: 'strategy', ownerStage: undefined, focusId: undefined, partner: '1970-02-15' };
-    await paid(input, account, account, 19900);
+    await paid(input, account, account, 14900);
     vi.mocked(requireUser).mockResolvedValue({ id: account } as any);
     for (const cat of ['duo', 'annual', 'daepyo']) {
       const fresh = await saveReport({ ...input, cat, partner: cat === 'duo' ? input.partner : undefined }, account);

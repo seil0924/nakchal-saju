@@ -49,7 +49,7 @@ describe('처음 방문한 고객의 이동 경로', () => {
 describe('주문하는 상품과 소개하는 상품이 같은지 확인한다', () => {
   it.each([
     ['calendar',990], ['daepyo',3900], ['decade',5900], ['newyear',9900],
-    ['duo',3900], ['annual',9900], ['strategy',19900],
+    ['duo',3900], ['annual',9900], ['strategy',14900],
   ] as const)('%s 상세 화면과 신청 주소, 무료·유료 구분, 검색 가격', (key, price) => {
     const page = productPageByKey(key)!;
     expect(page.href).toBe('/reading?cat='+key);
@@ -78,7 +78,13 @@ describe('주문하는 상품과 소개하는 상품이 같은지 확인한다',
     }
     expect(STRATEGY_SEPARATE_TOTAL).toBe(17700);
     expect(html).toContain('세 상품을 따로 사면 17,700원');
-    expect(html).toContain('기존 결제액은 차감되지 않습니다');
+    expect(html).toContain('2,800원 저렴해요');
+    expect(html).toContain('11,000원');
+    expect(html).toContain('5,000원');
+    expect(html).toContain('1,100원');
+    expect(html).toContain('동업자 심층 궁합은 상대도 같아야 해요');
+    expect(html).toContain('0원이면 카드 결제 없이');
+    expect(html).not.toContain('차감되지');
     expect(html).toContain('10년 재물운과 2027년 신년 사업운은 별도');
     expect(html).not.toContain('19,700원');
   });
@@ -86,12 +92,28 @@ describe('주문하는 상품과 소개하는 상품이 같은지 확인한다',
   it('가격을 누르면 결제 대신 상품 소개가 열리고, 홈의 대표 사주 링크도 유지된다', () => {
     const html = renderToStaticMarkup(createElement(ServiceShelf));
     const links = [...html.matchAll(/href="\/product\/([^"]+)"/g)].map(m=>m[1]);
-    expect(links).toEqual(['calendar','daepyo','decade','newyear','duo']);
+    expect(links).toEqual(['calendar','daepyo','decade','newyear','duo','annual','strategy']);
     expect(html).toContain('href="/pricing#prices"');
     expect(html).not.toContain('<details');
     const home = renderToStaticMarkup(createElement(ServiceShelf,{compact:true}));
     expect(home).toContain('href="/product/daepyo"');
     expect(home).not.toContain('href="/product/calendar"');
+    expect(home).toContain('href="/product/strategy"');
+    expect(home).toContain('14,900원');
+    expect(home).toContain('17,700원');
+  });
+
+  it('상품·요금표·FAQ가 종합의 중복 구매 방지와 기존 구매 차감 조건을 같은 기준으로 안내한다', () => {
+    for(const render of [createElement(Product,{params:{slug:'strategy'}}),createElement(Pricing),createElement(Faq)]) {
+      const html = renderToStaticMarkup(render);
+      for(const term of ['14,900원','17,700원','11,000원','0원이면 카드 결제 없이','동업자 심층 궁합은 상대도 같아야 해요','상품별로 한 번씩','차감 한도','href="/find"'])expect(html).toContain(term);
+      expect(html).not.toMatch(/19,900원|차감되지 않|차감 없음/);
+    }
+    for(const slug of ['daepyo','annual','duo']){
+      const html=renderToStaticMarkup(createElement(Product,{params:{slug}}));
+      expect(html).toContain('종합 구성과 차감 조건 보기');
+      expect(html).toContain('href="/product/strategy"');
+    }
   });
 
   it('기본 상품과 발주처 한 곳·패스 가격을 섞어 표시하지 않는다', () => {

@@ -1,6 +1,6 @@
 'use client';
 import {gaEvent,gaPurchaseDone} from '@/lib/ga';
-import BasicReading, {hasBasicReading} from '@/app/_components/BasicReading';
+import BasicReading, {hasBasicReading,ReadingOpening} from '@/app/_components/BasicReading';
 import { receiptPath, readingForYear, readingYearParam } from '@/lib/reading-session';
 import { usePaymentReturn } from '@/app/_components/usePaymentReturn';
 import PaidBook from '@/app/_components/PaidBook';
@@ -121,12 +121,12 @@ export default function ReportView({ params }: { params: { id: string } }) {
   const orderProduct=catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null);
   usePaymentReturn(paying,setBusy,setRecovery);
   const via=isCatKey(res?.continuedFrom)&&isCatKey(res?.cat)?{source_product:res.continuedFrom,next_product:res.cat}:undefined;
-  async function pay(chosen: 'taekil' | 'full', differentSubject: boolean) {
+  async function pay(chosen: 'taekil' | 'full', differentSubject: boolean, strategyAmount?:number) {
     if (paying.current || recovery || res?.mine===false) return;
     paying.current = true; setBusy(true); setErr('');
     let confirmed = false, leaving = false;
     try {
-      const outcome = await startPurchase({ reportId:id, t:tokParam(id,new URLSearchParams(location.search).get('t')), sku: chosen, cat: pending, buyerName: buyer.name, buyerPhone: buyer.phone, agree: buyer.agree, differentSubject }, res?.journey, orderProduct?.price ?? 0,via);
+      const outcome = await startPurchase({ reportId:id, t:tokParam(id,new URLSearchParams(location.search).get('t')), sku: chosen, cat: pending, buyerName: buyer.name, buyerPhone: buyer.phone, agree: buyer.agree, differentSubject, strategyAmount }, res?.journey, strategyAmount ?? orderProduct?.price ?? 0,via);
       if (outcome === 'redirect') { leaving=true; return; }
       if (outcome === 'cancelled') { setErr('결제창을 닫았습니다. 무료 결과는 그대로 볼 수 있습니다.'); return; }
       confirmed = true;
@@ -194,6 +194,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
         {payNote?.kind!=='stuck' && <>
         {res && level===0 && hasBasicReading(res.cat) && <BasicReading cat={res.cat} data={res}
           onOpen={()=>openModal()} busy={busy || checking}/>}
+        {res && level===0 && !answer && isCatKey(res.cat) && !hasBasicReading(res.cat) && <ReadingOpening cat={res.cat} pillars={res.wonguk}/>}
         {res && !hasBasicReading(res.cat) && answer && <OwnerAnswer preview={answer} focus={res.focus} />}
         {res && !(level===0 && hasBasicReading(res.cat)) && (
           <div className="rcols" id="rep">
@@ -290,11 +291,11 @@ export default function ReportView({ params }: { params: { id: string } }) {
         {!res && !err && !payNote && <TigerLoader label="보관한 사주를 불러오고 있어요" />}
       </div>
 
-      {modal && <Checkout adviceQuestion={res?.consultation?.current.paidTitle ?? res?.purchasePreview?.advice?.question} journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} name={orderProduct?.name ?? '선택한 풀이'}
+      {modal && <Checkout adviceQuestion={res?.consultation?.current.paidTitle ?? res?.purchasePreview?.advice?.question} journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} reportToken={tokParam(id,new URLSearchParams(location.search).get('t'))} name={orderProduct?.name ?? '선택한 풀이'}
         price={orderProduct?.price ?? 0} subject={via ? CAT_INFO[via.source_product].name+'와 같은 대표님의 출생 정보' : res?.title}
         details={((bidCheck || answer) && res?.purchasePreview ? res.purchasePreview.next : orderProduct?.gives) ?? ['선택한 상품의 유료 풀이가 열립니다']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent} busy={busy || checking}
-        error={err} recovery={recovery} onPay={different => pay(sku,different)} onClose={() => setModal(false)} onCheck={() => load()} />}
+        error={err} recovery={recovery} onPay={(different,amount) => pay(sku,different,amount)} onClose={() => setModal(false)} onCheck={() => load()} />}
 
     </div>
   );

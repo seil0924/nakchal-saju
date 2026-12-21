@@ -1,3 +1,4 @@
+import StrategyPrice from '@/app/_components/StrategyPrice';
 import ServiceShelf from '@/app/_components/ServiceShelf';
 import Link from 'next/link';
 import { CAT_INFO, type CatKey } from '@/lib/report-categories';
@@ -41,7 +42,7 @@ function PriceRow({item}:{item:PriceKey}) {
     <dd className="guide-price">{won(price)}<span className="guide-price-meta">1회 결제</span></dd>
     <dd className="guide-desc">
       {desc}
-      {item === 'strategy' && <p>{purchaseGuide.strategy.limit}</p>}
+      {item === 'strategy' && <><StrategyPrice /><p>10년 재물운과 2027년 신년 사업운은 별도예요.</p></>}
       {item === 'decade' && <p>성별이 필요해요. 입춘 기준 올해의 재물운은 무료입니다. 홈에서 본 8년 요약보다 한 해씩 자세히 풀어요.</p>}
       {item === 'newyear' && <p>내 사주로 보는 양력 2027년 1~2월은 무료입니다. <Link href="/fortune/2027#my-fortune">일간별 공통 운세는 12월까지 무료 →</Link></p>}
       <div className="guide-price-links">
@@ -60,7 +61,7 @@ export default function Pricing() {
     <h1>무료로 시작하고,<br />필요한 풀이만 선택하세요</h1>
     <p className="support-lead">홈에서 지금 내 상황에 맞는 고민을 누르세요. 일곱 가지 기본 풀이는 회원가입과 결제 없이 모두 읽을 수 있어요.</p>
     <Link className="guide-start" href={CARD_START.href}>{CARD_START.label} →</Link>
-    <nav className="help-jumps" aria-label="이용안내 바로가기"><a href="#steps">이용 순서</a><a href="#free-paid">무료·유료 차이</a><a href="#prices">상품별 요금</a><a href="#reopen">구매 후 다시 보기</a><a href="#help">문의·환불</a></nav>
+    <nav className="help-jumps" aria-label="이용안내 바로가기"><a href="#steps">이용 순서</a><a href="#free-paid">무료·유료 차이</a><a href="#prices">상품별 요금</a><a href="#prices-deep">종합 가격과 차감 조건</a><a href="#reopen">구매 후 다시 보기</a><a href="#help">문의·환불</a></nav>
 
     <ServiceShelf />
     <section className="support-card" id="steps" aria-labelledby="steps-title">
@@ -88,7 +89,7 @@ export default function Pricing() {
 
     <section className="support-card" id="prices" aria-labelledby="prices-title">
       <h2 id="prices-title">상품별 요금과 구매 범위</h2>
-      <p>모든 표시 금액은 <b>부가세 포함 최종 금액</b>입니다. 정기 구독이나 자동 갱신 없이 한 번 결제합니다.</p>
+      <p>표시 가격은 <b>부가세 포함</b>입니다. 자동 갱신은 없어요. 종합 사업가 사주는 이미 산 구성 상품의 금액을 확인해 빼 드려요.</p>
       <p className="support-caption">리포트는 구매 화면에 표시된 대상과 상품에 적용됩니다. 한 상품을 샀다고 다른 상품이나 새로 만든 리포트가 모두 열리지는 않습니다. 발주처 패스는 아래 안내 범위에 적용됩니다.</p>
       <nav className="guide-groups" aria-label="상황별 상품">{GROUPS.map(g => <a key={g.key} href={`#prices-${g.key}`}><b>{g.title}</b><span>{g.sub}</span></a>)}</nav>
       {GROUPS.map(g => (

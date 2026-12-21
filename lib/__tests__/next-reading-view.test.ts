@@ -76,3 +76,33 @@ describe('구매한 본문 뒤 다음 풀이의 첫 화면',()=>{
     expect(view('expand')).toBe('');
   });
 });
+
+describe('구매 본문에서 한 질문만 꺼내 이어 읽기',()=>{
+  const tip={
+    decade:{label:'정사 일주의 재물운',lead:'대운 대신 월지에서 읽은 단서입니다.',question:'무엇부터 넘겨야 할까요?',body:'올해의 재물운 첫 문장'},
+    calendar:{label:'목요일',lead:'달력으로 넘어가는 단서입니다.',question:'언제 전달할까요?',body:'이번 주의 할 일'},
+  };
+  it('구매 내역을 확인한 뒤 한 질문과 한 대목만 열고, 선택 구매 가격은 별도 영역에 둔다',()=>{
+    const render=()=>renderToStaticMarkup(createElement(NextReading,{source:'daepyo',id:'abc',tip}));
+    const html=render();
+    expect(html).toContain(tip.decade.question);
+    expect(html).toContain(tip.decade.lead);
+    expect(html).toContain(tip.decade.body);
+    expect(html).not.toContain(tip.calendar.question);
+    expect(html).toMatch(/<details class="after-extra"><summary>선택 구매 · 상세 풀이 5,900원 1회<\/summary>/);
+    vi.mocked(useReports).mockReturnValue([paid('decade')]);
+    const after=render();
+    expect(after).toContain(tip.calendar.question);
+    expect(after).toContain(tip.calendar.lead);
+    expect(after).not.toContain(tip.decade.body);
+    expect(after).not.toContain('5,900원');
+  });
+  it('책에서 방금 계산한 성별로 이어갈 수 있지만 새 기록에 저장하는 동의는 비워 둔다',()=>{
+    const html=renderToStaticMarkup(createElement(NextReading,{
+      id:'id',source:'daepyo',tip:{decade:{...tip.decade,needsGender:true}},chosenGender:'F'
+    }));
+    expect(html).toMatch(/<input type="radio" id="next-gender-F"[^>]*checked/);
+    expect(html).not.toMatch(/<input type="checkbox"[^>]*checked/);
+    expect(html).toContain('동의합니다');
+  });
+});

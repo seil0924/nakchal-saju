@@ -1,4 +1,6 @@
 'use client';
+import {orderStory} from '@/lib/purchase-story';
+import PersonalQuestions from './PersonalQuestions';
 import SamplePassage from './SamplePassage';
 import {insideConcern,type ConcernPreview,type DemoPassage} from '@/lib/owner-concern';
 import ReadingHistory from './ReadingHistory';
@@ -31,6 +33,7 @@ const continuations: Partial<Record<Props['focusId'], string>> = {
 export default function HomePurchase({ reading,passage,founderSample,founderName,id, journey, input, boss, topic, focusId, preview, onReturn, onEdit }: Props) {
   const question = ENTRY_QUESTIONS[focusId];
   const starting=input.ownerStage==='starting';
+  const story=orderStory('daepyo',input,{starting,concern:reading?.id,focusId,timing:preview.timing});
   const continuation = starting ? preview.next.slice(0,2).join(' · ') : focusId==='card-business' && input.ownerStage==='running'
     ? '기존 거래처에 건넬 제안과 다음 일감으로 이어질 신호를 짚어요.' : continuations[focusId];
   return <DirectOrder journey={journey} cat="daepyo" input={input} boss={boss} focusId={focusId} adviceQuestion={reading?.paidTitle ?? preview.advice?.question} onEdit={onEdit}>
@@ -48,9 +51,9 @@ export default function HomePurchase({ reading,passage,founderSample,founderName
       <div className="tiger-next simple-paid">
         <header><span>유료 · 대표 사주</span><strong>{price} 한 번만</strong></header>
         <h2>{reading?.paidTitle ?? preview.advice?.question ?? question.question}</h2>
-        <p className="simple-first">{reading?insideConcern[reading.id]:preview.advice && continuation
+        {story?<PersonalQuestions story={story}/>:<p className="simple-first">{reading?insideConcern[reading.id]:preview.advice && continuation
           ? continuation
-          : <><b>{topic}</b> 질문에 먼저 답하고, 내 사주를 여덟 장으로 이어서 풀어드려요.</>}</p>
+          : <><b>{topic}</b> 질문에 먼저 답하고, 내 사주를 여덟 장으로 이어서 풀어드려요.</>}</p>}
         {reading ? <p><b>일곱 고민 모두 한 권에</b><br/>
           다른 여섯 고민의 답과 올해부터 3년의 흐름, {founderName?'나와 닮은 '+founderName+'의 사례':'닮은 사업가의 사례'}까지 한 번에 읽어요.</p>
           : <p><b>네 가지 질문을 한 번에</b><br/>

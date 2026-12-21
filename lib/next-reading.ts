@@ -1,3 +1,4 @@
+import type {OwnerCycle} from './owner-cycle';
 import type {OwnerConcern} from './owner-concern';
 import {topicFocus} from './owner-topics';
 import type {CatKey} from './report-categories';
@@ -5,7 +6,7 @@ import type {VaultItem} from './vault';
 import {includedIn,itemProduct,samePeriod} from './product-access';
 
 export type NextProduct = 'daepyo'|'duo'|'calendar'|'annual'|'decade'|'newyear';
-export type NextTip=Partial<Record<NextProduct,{label:string;body:string;needsGender?:boolean}>>;
+export type NextTip=Partial<Record<NextProduct,{label:string;body:string;needsGender?:boolean;lead?:string;question?:string}>>;
 const partners = ['card-partner','ceo-role','bi','ceo'];
 
 // 같은 책에서 남은 고민을 읽을 수 있으므로 다른 조건이나 기간이 필요한 질문만 고른다.
@@ -28,7 +29,7 @@ export function suggestedReadings(cat:CatKey,focus?:string,concern?:OwnerConcern
       if(focus==='card-growth')return ['decade','newyear','calendar'];
       if(focus==='card-contract')return byConcern.contracts;
       if(focus==='card-money')return byConcern.income;
-      return ['calendar','duo','decade','newyear'];
+      return ['decade','calendar','duo','newyear'];
     case 'calendar':return ['daepyo','annual','duo'];
     case 'annual':return ['calendar','duo','daepyo'];
     case 'newyear':return ['calendar','decade','daepyo'];
@@ -48,6 +49,15 @@ export function nextChoices(cat:CatKey,focus:string|undefined,items:VaultItem[],
   return suggestedReadings(cat,focus,concern).filter(c=>
     !(c==='newyear' && today && today>'2027-12-31') &&
     !history.some(previous=>includedIn(c,previous)||samePeriod(c,previous,today)));
+}
+// 책 안에서 성별을 선택하는 경우도 있어, 실제로 읽은 대운 표에서만 시점을 가져온다.
+export function nextTurningPoint(rhythm?:OwnerCycle) {
+  const cycle=rhythm?.cycle;
+  if(!cycle||cycle.finished||cycle.index<0)return;
+  const current=cycle.blocks[cycle.index],next=cycle.blocks[cycle.index+1];
+  if(!current||!next)return;
+  const when=cycle.estimated?next.from.y+'년 전후':next.from.y+'년 '+next.from.m+'월 무렵';
+  return when+'에 '+current.ganjiKo+' 대운에서 '+next.ganjiKo+' 대운으로 넘어갑니다. 다음 대운의 천간에서 읽는 주제는 ‘'+next.title+'’입니다.';
 }
 function nextTopic(source:CatKey) {
   return source==='duo'||source==='gunghap'?'partner':
@@ -100,7 +110,7 @@ export function nextOffer(source:CatKey,cat:NextProduct,focus?:string,concern?:O
       question:concern==='continue'?'지금 하는 일로 오래 벌려면, 언제 힘을 덜어야 할까요?':
         concern==='expand'?'규모를 키우는 해와 돈을 모으는 해가 다를까요?':
         '돈이 많이 들어오는 해와 손에 남는 해는 어떻게 다를까요?',
-      difference:(owner?'대운의 전환점과 가까운 3년은 방금 읽은 책에도 있어요. ':
+      difference:(owner?'가까운 3년은 방금 읽은 책에도 있어요. ':
         source==='daeun'?'회사의 설립일에서 대표님 개인의 사주로 옮겨 갈게요. ':'')+
         '내 사주가 재물을 만나는 방식과 입춘 기준 올해의 흐름부터 살펴봐요.',
       extra:'내년부터 아홉 해를 더해 10년을 한 해씩 읽고, 대운이 바뀌는 달 전후에 무엇을 달리할지 짚어요.',

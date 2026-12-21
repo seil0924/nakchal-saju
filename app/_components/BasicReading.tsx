@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import {purchaseStory} from '@/lib/purchase-story';
 import type {Invitation} from '@/lib/invitation';
 import type {Hero,Section} from '@/lib/report-copy';
 import type {Focus} from '@/lib/reading-focus';
@@ -13,6 +14,8 @@ import InviteShare from './InviteShare';
 import WonGuk, {type Pillar} from './WonGuk';
 import OwnerRhythm from './OwnerRhythm';
 import OwnerAnswer,{firstAnswer} from './OwnerAnswer';
+import {useStrategyQuote} from './useStrategyQuote';
+import {tokParam} from '@/lib/rtok';
 import PaidReadingPreview from './PaidReadingPreview';
 import ReportDownload from './ReportDownload';
 import './basic-reading.css';
@@ -20,6 +23,15 @@ import './basic-reading.css';
 type BasicKey = 'daepyo'|'calendar'|'calendar_year'|'decade'|'newyear'|'annual'|'duo'|'strategy';
 export function hasBasicReading(cat:unknown):cat is BasicKey {
   return cat==='daepyo'||cat==='calendar'||cat==='calendar_year'||cat==='decade'||cat==='newyear'||cat==='annual'||cat==='duo'||cat==='strategy';
+}
+export function ReadingOpening({cat,pillars,starting,focusId}:{cat:CatKey;pillars?:Pillar[];starting?:boolean;focusId?:string}) {
+  const opening=purchaseStory(cat,pillars,{starting,focusId});
+  if(!opening)return null;
+  return <section className="personal-opening" data-personal-opening>
+    <h2>{opening.heading}</h2>
+    <p><b>{opening.dayName} 일주</b> · {opening.basis}</p>
+    <p>{opening.story}</p>
+  </section>;
 }
 type Result = {
   consultation?:Consultation; asOf?:string; calendarQuestion?:string;invite?:Invitation; hero?:Hero; sections:Section[]; reportId:string;token?:string; wonguk?:Pillar[]; rhythm?:OwnerCycle;
@@ -29,6 +41,10 @@ type Result = {
 export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other}:{cat:BasicKey;data:Result;
   subject?:string;onEdit?:()=>void;onOpen:()=>void;busy:boolean;other?:boolean}) {
   const {invite,hero,sections,focus,purchasePreview:preview}=data;
+  const {quote}=useStrategyQuote(cat==='strategy',false,{
+    reportId:data.reportId,price:CAT_INFO.strategy.price,
+    reportToken:cat==='strategy'&&typeof window!=='undefined'?tokParam(data.reportId,data.token??new URLSearchParams(location.search).get('t')):undefined,
+  });
   const free=sections.filter(s=>s.free&&s.html);
   const reading=data.consultation?.current;
   const answer=firstAnswer(preview,focus);
@@ -40,6 +56,7 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other}
     </header>
     {subject && <p className="basic-by">{subject} {onEdit && <button className="no-print" type="button" onClick={onEdit}>입력 내용 수정</button>}</p>}
     {from && <p className="basic-by">{from}에서 사용한 대표님의 출생 정보로 봤어요.</p>}
+    {!reading && <ReadingOpening cat={cat} pillars={data.wonguk} starting={preview?.ownerStage==='starting'} focusId={focus?.id}/>}
     {reading?<ConcernAnswer reading={reading}/>:answer?<OwnerAnswer preview={answer} focus={focus}/>:hero && <div className="basic-lead rhero-text">
       <h2 dangerouslySetInnerHTML={{__html:hero.headline}}/>
       <p>{hero.sub}</p>
@@ -54,7 +71,7 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other}
     {data.rhythm && <details className="basic-note"><summary>대운과 해마다 달라지는 사업 흐름</summary>
       <OwnerRhythm rhythm={data.rhythm} focus={focus?.id}/>
     </details>}
-    {sections.some(s=>!s.free && !s.html) && <PaidReadingPreview cat={cat} pillars={data.wonguk} excerptShown={!!answer}
+    {sections.some(s=>!s.free && !s.html) && <PaidReadingPreview quote={quote} cat={cat} pillars={data.wonguk} focusId={focus?.id} concern={reading?.id} contextTiming={preview?.timing} starting={preview?.ownerStage==='starting'} excerptShown={!!answer}
       benefit={reading?insideConcern[reading.id]:undefined} question={reading?.paidTitle ?? data.calendarQuestion ?? (focus?.open ? undefined : focus?.question)} hasFree={free.length>0 || !!answer}
       chapters={sections.filter(s=>!s.free && !s.html).map(s=>s.t)}
       journey={data.journey} admin={data.admin} preview={reading?null:preview} busy={busy} onOpen={onOpen}/>}

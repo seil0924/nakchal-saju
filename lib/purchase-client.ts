@@ -31,6 +31,7 @@ export async function startPurchase(body: unknown, journey?: Journey | null, dis
     if (prep?.error === 'matching_purchase') throw new PurchaseError(MATCHING_PURCHASE,true);
     if (prep?.error === 'possible_purchase') throw new PurchaseError(POSSIBLE_PURCHASE);
     if (prep?.error === 'payment_pending') throw new PurchaseError(PURCHASE_PENDING, true);
+    if (ok && prep?.unlocked===true && prep.amount===0 && displayedPrice===0) return 'confirmed';
     if (!ok || !prep.paymentId) throw new PurchaseError(prep.error === 'already_paid'
       ? '이미 구매한 항목입니다. 결제 상태 확인 또는 구매 기록 찾기로 열어주세요.'
       : prep.message || '결제를 준비하지 못했습니다. 입력 내용을 확인하고 다시 시도해주세요.', prep.error === 'already_paid');

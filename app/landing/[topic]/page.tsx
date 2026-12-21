@@ -1,3 +1,4 @@
+import {PRICE_OWNER,PRICE_STRATEGY,STRATEGY_SEPARATE_TOTAL,won} from '@/lib/constants';
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
@@ -31,6 +32,12 @@ export default function Landing({params}:Props){
         <h1 id="h6-title" className="tiger-title">{story.label} · {story.headline}</h1>
         <BossCard key={story.topic} landing={story.topic} total={TYCOONS.length} passages={publicPassages()}/>
       </section>
+      <details className="ts-scope">
+        <summary>무료로 어디까지 보나요?</summary>
+        <p>지금 고른 고민과 다른 여섯 가지 기본 풀이를 모두 무료로 읽을 수 있어요.</p>
+        <p>한 분의 일곱 고민과 3년 흐름을 더 깊이 읽으려면 <Link href="/product/daepyo">대표 사주 {won(PRICE_OWNER)}</Link> 한 번이면 됩니다.</p>
+        <p>동업자 심층 궁합과 연간 사업운 분석도 함께 본다면 세 상품을 따로 살 때 {won(STRATEGY_SEPARATE_TOTAL)}, <Link href="/product/strategy">종합은 {won(PRICE_STRATEGY)}</Link>입니다. 같은 대상의 단품을 이미 샀다면 구매 기록을 확인해 차감합니다.</p>
+      </details>
       <nav className="ts-more" aria-label="다른 고민별 무료 풀이">
         <Link href="/#card">다른 고민도 무료로 보기</Link>
         <Link href="/pricing">무료·유료 이용 안내</Link>

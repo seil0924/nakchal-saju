@@ -36,3 +36,7 @@ html body .shell .service-shelf footer a {
   html body .shell .shelf-options > a {grid-template-columns:1fr;}
   .shelf-options strong {text-align:start;}
 }
+
+@container (min-width:64rem) {
+  .shelf-options a:has(small + small) > :is(strong,span) {grid-row:1/4;}
+}

@@ -1,4 +1,7 @@
 'use client';
+import {purchaseStory} from '@/lib/purchase-story';
+import type {OwnerConcern} from '@/lib/owner-concern';
+import PersonalQuestions from './PersonalQuestions';
 import {readingExample} from '@/lib/reading-example';
 import type {Pillar} from './WonGuk';
 import ReadingClue from './ReadingClue';
@@ -13,7 +16,8 @@ import { purchaseGuide } from '@/lib/purchase-guide';
 import { won } from '@/lib/constants';
 import './purchase-guide.css';
 
-export default function PaidReadingPreview({ pillars, preview, question, benefit, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
+export default function PaidReadingPreview({ quote, pillars, focusId, concern, contextTiming, starting, preview, question, benefit, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
+  quote?:import('@/lib/strategy-price').StrategyQuote; focusId?:string; concern?:OwnerConcern; contextTiming?:PaidPreview['timing']; starting?:boolean;
   pillars?: Pillar[]; journey?: Journey | null; admin?: boolean; excerptShown?: boolean; hasFree?: boolean;
   benefit?:string; question?:string; preview?: PaidPreview | null; cat?: CatKey; chapters?:string[]; onOpen:()=>void; busy?:boolean;
 }) {
@@ -21,8 +25,10 @@ export default function PaidReadingPreview({ pillars, preview, question, benefit
   const key=cat ?? preview?.cat;
   if(!key) return null;
   const example=preview ? null : readingExample(key,pillars);
+  const story=purchaseStory(key,pillars,{concern,starting,focusId,timing:contextTiming??preview?.timing});
   const contents=key==='daepyo'?ownerContents:chapters;
-  const product=CAT_INFO[key], guide=purchaseGuide[key], price=won(product.price);
+  const product=CAT_INFO[key], guide=purchaseGuide[key], price=won(quote?.price??product.price);
+  const covered=quote?.price===0;
   return <FunnelObserver journey={journey} event="preview_view" admin={admin}>
     <section id="paid-reading-preview" className="unlock-guide no-print" aria-labelledby={id}>
       {preview?.advice && (!excerptShown || preview.fortune || preview.excerpt !== preview.advice.first) && <div className="unlock-advice">
@@ -41,10 +47,11 @@ export default function PaidReadingPreview({ pillars, preview, question, benefit
       <div className="unlock-box">
         <div className="unlock-heading chapter-locked">
           <div><small>유료 상세 풀이 · 선택 구매</small><h2 id={id}>{product.name}</h2></div>
-          <div><strong>{price}</strong><small>1회 결제</small></div>
+          <div><strong>{price}</strong><small>{covered?'추가 결제 없음':quote?.credit?'차감 후 금액':'1회 결제'}</small></div>
         </div>
+        {!!quote?.credit && <p className="unlock-credit">종합 {won(product.price)}에서 기존 구매액 {won(quote.credit)}을 뺐습니다.</p>}
         <h3>{preview?.advice?.question || question || preview?.question || guide.question}</h3>
-        {preview && key==='daepyo' && <ul className="unlock-points">{preview.next.slice(0,2).map(x=><li key={x}>{x}</li>)}</ul>}
+        {story?<PersonalQuestions story={story}/>:preview && key==='daepyo' && <ul className="unlock-points">{preview.next.slice(0,2).map(x=><li key={x}>{x}</li>)}</ul>}
         {benefit && <p>{benefit} 다른 여섯 고민의 답도 이 한 권에서 읽을 수 있어요.</p>}
         <p>{guide.benefit}</p>
         {key!=='daepyo' && <details>
@@ -57,10 +64,10 @@ export default function PaidReadingPreview({ pillars, preview, question, benefit
           <ol>{contents.map((t,i)=><li key={i}>{t}</li>)}</ol>
         </details>}
         {guide.limit && <p className="unlock-limit">{guide.limit}</p>}
-        <ReadingHistory cat={key}/>
-        <button type="button" className="prp-open rd-purchase-action" onClick={onOpen} disabled={busy}>{price} 결제 전 확인하기 →</button>
-        <small className="unlock-note">다음 화면에서 확인 후 결제해요. 자동 갱신은 없어요.</small>
-        <p className="unlock-note">카드 승인 즉시 열려요. <a href="/vault">내 사주 보관함</a>에서 다시 읽거나 PDF로 저장하세요.</p>
+        {!quote?.credit && <ReadingHistory cat={key}/>}
+        <button type="button" className="prp-open rd-purchase-action" onClick={onOpen} disabled={busy}>{price} {covered?'열람 조건 확인하기':'결제 전 확인하기'} →</button>
+        <small className="unlock-note">{covered?'구매자 정보를 확인하면 카드 결제 없이 열려요.':'다음 화면에서 확인 후 결제해요. 자동 갱신은 없어요.'}</small>
+        <p className="unlock-note">{!covered && '카드 승인 즉시 열려요. '}<a href="/vault">내 사주 보관함</a>에서 다시 읽거나 PDF로 저장하세요.</p>
         <a className="unlock-return"  href="/find">결제한 사주 다시 찾기</a>
       </div>
       {(hasFree || example) && <button type="button" className="simple-return" onClick={()=>{

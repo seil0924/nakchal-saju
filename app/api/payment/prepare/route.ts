@@ -1,7 +1,8 @@
 // POST /api/payment/prepare — 결제 사전등록
 // 서버가 금액을 확정합니다. 카테고리 리포트면 카테고리 개별가, 아니면 sku(택일팩/전체).
 import { NextResponse } from 'next/server';
-import { checkoutReport, createOrder, paymentBlock, hasBaljuPass, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY } from '@/lib/store';
+import { checkoutReport, createOrder, confirmOrder, paymentBlock, hasBaljuPass, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY } from '@/lib/store';
+import { strategyQuote } from '@/lib/strategy-price';
 import { purchaseMatch } from '@/lib/matching-purchase';
 import { checkBuyer, buyerKeyFromCookie } from '@/lib/buyer';
 import { PRICE_BALJU_PASS } from '@/lib/constants';
@@ -10,7 +11,7 @@ import { requireUser } from '@/lib/supabase/server';
 
 export async function POST(req: Request) {
  try {
-  const { reportId, t, sku, bokchae, amount, cat: pickedCat, buyerName, buyerPhone, agree, differentSubject } = await req.json();
+  const { reportId, t, sku, bokchae, amount, cat: pickedCat, buyerName, buyerPhone, agree, differentSubject, strategyAmount } = await req.json();
   // 로그인한 손님이면 결제에 회원을 붙인다(비회원 결제는 그대로 된다)
   const uid = (await requireUser().catch(() => null))?.id ?? null;
   // 복채(福債) — 리포트와 무관한 자율 감사·기원 결제. 서버가 금액 범위만 clamp.
@@ -67,7 +68,23 @@ export async function POST(req: Request) {
   if (matching === 'matching_purchase' || (matching === 'possible_purchase' && differentSubject !== true)) {
     return NextResponse.json({ error: matching }, { status: 409, headers: { 'Cache-Control': 'private, no-store' } });
   }
-  const order = await createOrder(reportId, c.price, 2, uid, c.name, buyer);
+  let price = c.price;
+  if (cat==='strategy') {
+    const quote = await strategyQuote(report,uid,t,buyer.key);
+    if (!quote) return NextResponse.json({error:'invalid_report',message:'본인 확인을 위해 내 사주 보관함에서 다시 열어 주세요.'},{status:403});
+    price = quote.price;
+    if ((quote.credit>0 || strategyAmount!==undefined) && strategyAmount!==price) {
+      return NextResponse.json({error:'quote_changed',message:'구매 기록 또는 구매자 정보가 달라 결제하지 않았어요. 이전 구매자와 같은 성함과 전화번호인지 확인하고 주문을 다시 열어 주세요.'},
+        {status:409,headers:{'Cache-Control':'private, no-store'}});
+    }
+  }
+  const order = await createOrder(reportId, price, 2, uid, c.name, buyer);
+  if (cat==='strategy' && price===0) {
+    // 0원도 보관함·구매 복원에 같은 거래 기록을 사용한다. 카드 승인 요청은 없다.
+    const result=await confirmOrder(order.paymentId,0);
+    if (result?.status!=='paid')throw new Error('unlock_failed');
+    return NextResponse.json({amount:0,unlocked:true,sku:'full'},{headers:{'Cache-Control':'private, no-store'}});
+  }
   return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: `낙찰사주 ${c.name}`, sku: 'full', ...(!fixed && { cat }) });
  } catch (e: any) {
   // DB 예외 원문에는 요청 값이 들어갈 수 있다. 알려진 오류 코드 외에는 남기지 않는다.

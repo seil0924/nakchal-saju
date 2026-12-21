@@ -198,6 +198,8 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
           <p>받은 파일을 달력 앱에서 열면 견적·서명·수금 일정을 한 건씩 추가할 수 있어요. 이름과 생년월일은 들어가지 않아요.</p>
         </>}
       </div>
+      {!data.admin && level>0 && isCatKey(cat) &&
+        <NextReading key={id} id={id} source={cat} continuedFrom={data.continuedFrom} token={data.token} focus={data.focus?.id} tip={data.nextTip} rhythm={rhythm} chosenGender={active?.gender} concern={consultation?.current.id}/>}
       {(consultation || quote || months || rhythm || more.length>0 || wonguk?.length || chapters.some(s=>s.mk==='策')) && <section className="bk-extra app">
         <h2>부록</h2>
         {consultation && <details id="bk-first"><summary>{extras['bk-first']}</summary>
@@ -218,8 +220,6 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         </details>}
         {hasMenu && <BookReturn/>}
       </section>}
-      {!data.admin && level>0 && isCatKey(cat) &&
-        <NextReading key={id} id={id} source={cat} continuedFrom={data.continuedFrom} token={data.token} focus={data.focus?.id} tip={data.nextTip} concern={consultation?.current.id}/>}
       <footer className="bk-end">
         <p>전통 명리로 풀어 본 참고 자료입니다. 계약과 투자 전에는 실제 조건과 비용을 확인하세요.</p>
         <Link href="/vault">내 사주 보관함</Link>

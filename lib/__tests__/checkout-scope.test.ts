@@ -1,6 +1,7 @@
 import React, {createElement, type ComponentProps} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {useStrategyQuote} from '../../app/_components/useStrategyQuote';
 import Checkout from '../../app/_components/Checkout';
 import {CAT_INFO, type CatKey} from '../report-categories';
 import {purchaseGuide} from '../purchase-guide';
@@ -8,6 +9,7 @@ import {MATCHING_PURCHASE, POSSIBLE_PURCHASE, PURCHASE_PENDING} from '../purchas
 import {won} from '../constants';
 
 // 주문서의 정적 문구와 접근성만 확인한다. 브라우저 결제 모듈은 불러오지 않는다.
+vi.mock('../../app/_components/useStrategyQuote',()=>({useStrategyQuote:vi.fn()}));
 vi.mock('../../app/_components/kcpPay', () => ({preloadKcp:vi.fn(),openKcpPay:vi.fn(),KCP_CLIENT_ENABLED:false}));
 vi.mock('react-dom', async importOriginal => ({
   ...await importOriginal<typeof import('react-dom')>(),
@@ -19,6 +21,7 @@ vi.mock('react', async importOriginal => {
 });
 
 beforeEach(() => {
+  vi.mocked(useStrategyQuote).mockImplementation(bundle=>({quote:bundle?{price:14900,credit:0,parts:[]}:undefined,failed:false,retry:vi.fn()}));
   vi.stubGlobal('React', React);
   vi.stubGlobal('document', {body:{}});
 });
@@ -52,6 +55,20 @@ describe('주문 확인과 재결제 방지 화면', () => {
     expect(html).not.toContain('checked=""');
   });
 
+  it('종합 차감 내역과 최종 결제액을 분리하고 전액 적용 시 카드 안내를 내보내지 않는다',()=>{
+    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:{price:11000,credit:3900,parts:[{cat:'daepyo',amount:3900}]},failed:false,retry:vi.fn()});
+    const partial=order('strategy');
+    expect(partial).toContain('11,000원 카드 결제창 열기');
+    expect(partial).toContain('−3,900원');
+    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:{price:0,credit:14900,parts:[]},failed:false,retry:vi.fn()});
+    const full=order('strategy');
+    expect(full).toContain('0원 · 종합 풀이 열기');
+    expect(full).not.toMatch(/카드 결제창 열기|승인 즉시|카드 승인 후/);
+    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:undefined,failed:true,retry:vi.fn()});
+    const failed=order('strategy');
+    expect(failed).toContain('금액 다시 확인하기');
+    expect(failed).not.toContain('카드 결제창 열기');
+  });
   it('같은 입력의 기존 구매가 있으면 새 결제를 받지 않고 보관함과 구매 기록을 안내한다', () => {
     const html = order('duo',{error:MATCHING_PURCHASE,recovery:true});
     expect(html).toContain('href="/vault"');

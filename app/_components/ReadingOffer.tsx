@@ -1,4 +1,6 @@
 'use client';
+import {orderStory} from '@/lib/purchase-story';
+import PersonalQuestions from './PersonalQuestions';
 import ReadingHistory from './ReadingHistory';
 import Link from 'next/link';
 import { CAT_INFO } from '@/lib/report-categories';
@@ -47,12 +49,13 @@ export default function ReadingOffer(props: Props) {
     city:input.time ? input.city : undefined, gender:input.gender || undefined};
   if (order && (relatedSolarDate(order.birth,order.cal,order.leap)>kstYmd() ||
     (kind==='pair' && (!partner || partner>kstYmd())))) return null;
+  const story=order?orderStory(offer.cat,order,{focusId:focus}):null;
   return <section id="reading-offer" className="reading-offer" aria-label={product.name+' 유료 상세 풀이'}>
     <div className="ro-end">여기까지 무료 풀이입니다</div>
     <div className="ro-box">
       <div className="ro-price"><span>유료 · {product.name}</span><strong>{price} · 1회</strong></div>
       <h2>{title || (focus==='card-money'?'내게 재물운이 들어오는 해는 언제일까요?':offer.title)}</h2>
-      <ul>{offer.points.map(p=><li key={p}>{p}</li>)}</ul>
+      {story?<PersonalQuestions story={story}/>:<ul>{offer.points.map(p=><li key={p}>{p}</li>)}</ul>}
       {props.kind==='newyear' && props.children}
       {kind==='annual' && <p>다음 절기월에 다시 열면 분석 기간도 한 달 이동해요. 2027년 1~12월 기본 운세는 계속 무료입니다.</p>}
       {kind==='pair' && <p>동업에 관한 풀이입니다. 상대가 유료 풀이에 생년월일을 쓰는 데 동의한 경우에만 주문해 주세요.</p>}

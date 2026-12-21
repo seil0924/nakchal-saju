@@ -9,8 +9,15 @@
 .after-book p {margin:var(--krds-gap-2) 0;}
 .after-book strong,.after-book label,.after-book legend {display:block;font-weight:var(--krds-font-weight-bold);}
 .paid-book .after-book blockquote {border-left:3px solid var(--bk-line);margin:20px 0;padding:0 0 0 14px;color:#294566;}
-.after-book .after-extra {padding:var(--krds-padding-4) 0;border-top:1px solid var(--bk-line);margin-top:var(--krds-gap-6);font-size:17px;}
-.after-book .after-extra strong {color:var(--bk-red);}
+.after-book .after-extra {border-top:1px solid var(--bk-line);margin-top:var(--krds-gap-4);font-size:17px;}
+.after-book .after-extra summary {cursor:pointer;min-height:48px;padding-block:var(--krds-padding-3);font-weight:var(--krds-font-weight-bold);}
+.after-book .after-extra p {margin-top:0;margin-bottom:var(--krds-gap-4);}
+.after-book .after-title {display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--krds-gap-3);margin-top:var(--krds-gap-6);}
+.after-book .after-title strong {font-size:21px;}
+.after-book .after-title span {font-size:17px;color:var(--bk-red);font-weight:var(--krds-font-weight-bold);}
+.paid-book .after-book .after-scope {color:#48576d;font-size:17px;}
+.paid-book .after-book .after-why {margin-top:var(--krds-gap-4);}
+.after-book .after-extra summary:focus-visible {outline:3px solid #1d6098;outline-offset:2px;}
 .after-book .after-start {font-size:17px;margin-top:var(--krds-gap-6);}
 .after-book .after-start small {display:block;font-size:16px;color:#48576d;margin:10px auto;}
 .after-book button {font:inherit;cursor:pointer;min-height:48px;word-break:keep-all;overflow-wrap:anywhere;white-space:normal;}

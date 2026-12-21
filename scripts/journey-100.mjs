@@ -121,10 +121,10 @@ async function scenario(route,mode,index) {
     check('무료 재열람 시 질문·잠금 유지',()=>{assert.equal(reopen.level,0);assert.deepEqual(reopen.focus,free.focus);});
     if(!withPayments||mode===0) {await page(`/report/${free.reportId}`);return;}
     const buyer={buyerName:`가상${buyerRun}-${index+1}`,buyerPhone:`0100000${String(index+1).padStart(4,'0')}`,agree:true};
-    const prepare=()=>request('/api/payment/prepare',{reportId:free.reportId,sku:'full',amount:1,...buyer});
-    if(mode===4) await request('/api/payment/prepare',{reportId:free.reportId,sku:'full',...buyer,agree:false},400);
+    const prepare=()=>request('/api/payment/prepare',{reportId:free.reportId,t:free.token,sku:'full',amount:1,...buyer});
+    if(mode===4) await request('/api/payment/prepare',{reportId:free.reportId,t:free.token,sku:'full',...buyer,agree:false},400);
     let order=(await prepare()).data;
-    check('금액은 서버 상품가로 확정',()=>assert.equal(order.amount,({daepyo:3900,decade:5900,newyear:9900,duo:3900,annual:9900,strategy:19900})[route.cat]??990));
+    check('금액은 서버 상품가로 확정',()=>assert.equal(order.amount,({daepyo:3900,decade:5900,newyear:9900,duo:3900,annual:9900,strategy:14900})[route.cat]??990));
     if(mode===2||mode===4) {
       const callback=await request('/api/payment/kcp/mobile-return',{ordr_idxx:order.paymentId,...(mode===2?{res_cd:'3001'}:{})},303,true);
       const dest=new URL(callback.location);
@@ -170,7 +170,7 @@ async function scenario(route,mode,index) {
       }
     });
     check('결제 후 최초 질문·관련 본문 연결',()=>{assert.equal(paid.focus?.question,free.focus?.question);if(paid.focus){assert.equal(paid.focus.open,true);assert(paid.sections.some(s=>s.mk===paid.focus.mk&&s.html));}});
-    await request('/api/payment/prepare',{reportId:free.reportId,sku:'full',...buyer},409);
+    await request('/api/payment/prepare',{reportId:free.reportId,t:free.token,sku:'full',...buyer},409);
     result.checks.push('이미 구매한 리포트 중복 결제 차단');
     if(mode===3) {
       const callback=await request('/api/payment/kcp/mobile-return',{ordr_idxx:order.paymentId,enc_data:'test-already-paid',enc_info:'test',tran_cd:'test'},303,true);

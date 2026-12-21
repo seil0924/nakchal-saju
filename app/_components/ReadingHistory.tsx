@@ -54,7 +54,7 @@ export default function ReadingHistory({cat}:{cat:CatKey}) {
   if(!owned.length)return null;
   return <aside className="reading-history" aria-label="겹치는 상품 확인">
     <strong>이미 구매한 풀이가 포함돼요</strong>
-    <p>{owned.map(c=>CAT_INFO[c].name).join(' · ')} 구매 기록이 있습니다. 종합 상품을 구매해도 기존 결제액은 차감되지 않아요.</p>
+    <p>{owned.map(c=>CAT_INFO[c].name).join(' · ')} 구매 기록이 있습니다. 같은 대표의 단품 구매액은 한 종류당 한 번씩, 종합 가격 한도에서 차감돼요. 궁합은 상대도 같아야 해요. 주문 확인 화면에서 실제 금액을 확인하세요.</p>
     <Link href="/vault">보관함에서 먼저 확인하기 →</Link>
   </aside>;
 }

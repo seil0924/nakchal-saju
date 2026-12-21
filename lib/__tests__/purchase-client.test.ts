@@ -10,6 +10,13 @@ beforeEach(() => { vi.clearAllMocks(); flags.enabled = true; vi.stubGlobal('fetc
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('결제 취소·확인 지연·재결제 방지 안내', () => {
+  it('서버가 0원으로 확정한 종합은 결제창·모의 승인 없이 바로 열고, 다른 표시 가격이면 열지 않는다',async()=>{
+    vi.mocked(fetch).mockResolvedValueOnce(json({amount:0,unlocked:true,sku:'full'})).mockResolvedValueOnce(json({amount:0,unlocked:true,sku:'full'}));
+    await expect(startPurchase({strategyAmount:0},null,0)).resolves.toBe('confirmed');
+    await expect(startPurchase({},null,14900)).rejects.toThrow();
+    expect(openKcpPay).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
   it('이미 구매했으면 결제창을 열지 않고 복구 안내를 반환한다', async () => {
     vi.mocked(fetch).mockResolvedValue(json({ error: 'already_paid' }, 409));
     await expect(startPurchase({})).rejects.toMatchObject({ recover: true });

@@ -1,5 +1,5 @@
 'use client';
-import BasicReading, {hasBasicReading} from '@/app/_components/BasicReading';
+import BasicReading, {hasBasicReading,ReadingOpening} from '@/app/_components/BasicReading';
 import { readingForYear } from '@/lib/reading-session';
 import { usePaymentReturn } from '@/app/_components/usePaymentReturn';
 import PaidBook from '@/app/_components/PaidBook';
@@ -99,7 +99,7 @@ const HOOK: Record<string, { seal: string; t: string; d: string }> = {
   decade: {seal:'財',t:'매출이 늘 때와 돈이 모일 때가 다를까요?',d:'올해의 재물운과 대운을 무료로 읽습니다. 성별은 대운이 흐르는 방향을 정하는 데 필요합니다.'},
   newyear: {seal:'丁',t:'2027년, 내 사업은 무엇이 달라질까요?',d:'개인 보고서의 1~2월을 무료로 읽어 보세요. 구매하면 3~12월과 네 분기의 흐름, 계약과 수금 사례가 열립니다.'},
   annual: { seal:'年',t:'앞으로 열두 달, 무엇을 바꿀까요?',d:'지금 세운과 첫 질문은 무료예요. 상세 분석은 조회한 절기월부터 열두 달간 네 가지 운세와 세 달마다 확인할 기준을 담아요.' },
-  strategy: { seal:'策',t:'두 사람이 함께할 첫 90일',d:'동업자의 동의를 받고 양력 생일을 추가해 주세요. 대표 사주·동업자 심층 궁합·연간 분석을 포함해요. 기존 구매 금액은 차감되지 않습니다.' },
+  strategy: { seal:'策',t:'두 사람이 함께할 첫 90일',d:'동업자의 동의를 받고 양력 생일을 추가해 주세요. 대표 사주·동업자 심층 궁합·연간 분석을 포함해요. 확인된 단품 구매액은 주문할 때 빼 드려요.' },
   daepyo:  { seal: '鏡', t: '내 사업은 언제 운이 트일까요?', d: '사업운·금전운·계약운·동업운을 함께 읽어요. 기본 성향과 풀이 한 대목까지 무료예요. 개인 대운도 보려면 아래에서 성별을 선택하세요.' },
   sajeong: { seal: '率', t: '성함과 생년월일을 입력해주세요', d: '오늘의 해석과 7일 흐름은 무료입니다. 태어난 시간을 몰라도 시작할 수 있습니다.' },
   balju:   { seal: '宮', t: '이 발주처와 잘 맞을까요?', d: '발주처 설립일과 대표님 사주로 본 궁합 점수와 근거, 거래 전에 먼저 볼 조건 한 가지를 무료로 확인하세요.' },
@@ -529,12 +529,12 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const anyPass = !!res && res.sections.some(s => (s as any).passLock);   // 발주처 프리미엄 잠금 존재
 
   usePaymentReturn(paying,setBusy,setRecovery);
-  async function pay(chosen: 'taekil' | 'full' | 'baljuPass', differentSubject = false) {
+  async function pay(chosen: 'taekil' | 'full' | 'baljuPass', differentSubject = false, strategyAmount?:number) {
     if (!res || paying.current || recovery) return;
     paying.current = true; setErr(''); setBusy(true);
     let confirmed = false, leaving = false;
     try {
-      const outcome = await startPurchase({ reportId:res.reportId,t:tokParam(res.reportId,res.token),sku: chosen, ...buyerBody(), differentSubject }, res.journey, passMode ? PRICE_BALJU_PASS : unlockPrice);
+      const outcome = await startPurchase({ reportId:res.reportId,t:tokParam(res.reportId,res.token),sku: chosen, ...buyerBody(), differentSubject, strategyAmount }, res.journey, strategyAmount ?? (passMode ? PRICE_BALJU_PASS : unlockPrice));
       if (outcome === 'redirect') { leaving=true; return; }
       if (outcome === 'cancelled') { setErr('결제창을 닫았습니다. 무료 결과는 그대로 볼 수 있습니다.'); return; }
       confirmed = true;
@@ -943,6 +943,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         {res && !(level===0 && hasBasicReading(cat)) && !purchased && <section className="rd-result-intro" aria-labelledby="rd-result-title">
           <h2 id="rd-result-title" tabIndex={-1}>{level > 0 ? '상세 풀이 결과' : '무료 풀이 결과'}</h2>
           <p>{f.name} · {displayBirth(f.birth, f.cal, f.leap)}</p>
+          {level===0 && !answer && isCatKey(cat) && <ReadingOpening cat={cat} pillars={res.wonguk}/>}
           {answer && <OwnerAnswer preview={answer} focus={res.focus} />}
           {!answer && firstReadable && <p className="rd-result-first">먼저 읽을 풀이 <strong>{firstReadable.title}</strong></p>}
           {level > 0 && <p className="rd-help">새로 입력하면 별도 리포트가 만들어집니다. 구매한 풀이는 보관함에서 다시 열 수 있어요.</p>}
@@ -1100,12 +1101,12 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         </div>
       , document.body)}
 
-      {modal && res && mounted && <Checkout adviceQuestion={passMode ? undefined : res.consultation?.current.paidTitle ?? res.purchasePreview?.advice?.question} journey={passMode ? null : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId}
+      {modal && res && mounted && <Checkout adviceQuestion={passMode ? undefined : res.consultation?.current.paidTitle ?? res.purchasePreview?.advice?.question} journey={passMode ? null : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId} reportToken={tokParam(res.reportId,res.token)}
         name={passMode ? '발주처 프리미엄 패스' : catInfo?.name ?? '선택한 풀이'}
         price={passMode ? PRICE_BALJU_PASS : unlockPrice} subject={res.title}
         details={passMode ? [`목록의 발주처 ${CLIENTS.length}곳 상세 풀이`, '한 곳씩 선택해 가상 거래 사례와 서류, 질문 예시 확인'] : ((bidCheck || answer) && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent}
-        busy={busy} error={err} recovery={recovery} onPay={different => passMode ? payPass() : pay(sku,different)}
+        busy={busy} error={err} recovery={recovery} onPay={(different,amount) => passMode ? payPass() : pay(sku,different,amount)}
         onClose={() => { setModal(false); setPassMode(false); }}
         onCheck={() => location.assign(passMode ? '/thanks?kind=pass' : '/report/' + res.reportId + '?paid=1' + (res.token && res.token!==getTok(res.reportId) ? '&t=' + encodeURIComponent(res.token) : ''))} />}
 

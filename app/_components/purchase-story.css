@@ -1,0 +1,15 @@
+.personal-opening,.personal-questions {
+  text-align:left; color:var(--tiger-ink); word-break:keep-all; overflow-wrap:anywhere;
+  font:var(--krds-mobile-font-size-body-medium)/1.65 var(--sans);
+}
+.personal-opening {margin-block:var(--krds-gap-5);border-left:3px solid var(--tiger-blue);padding-left:clamp(12px,3vw,22px)}
+html body .app .personal-opening h2 {
+  font:var(--krds-mobile-font-size-heading-large)/1.45 var(--tiger-type);
+  text-wrap:pretty; margin:0; text-align:left; color:var(--tiger-blue);
+}
+html body .app .personal-opening p {margin:var(--krds-gap-3) 0 0;font:inherit;color:inherit}
+html body .app .personal-opening b,.personal-questions>b {color:var(--c-accent);font-weight:700}
+.personal-questions {margin:var(--krds-gap-4) 0}
+html body .personal-questions>ul {display:grid;gap:var(--krds-gap-3);margin:var(--krds-gap-3) 0;padding:0;list-style:none}
+html body .personal-questions>ul>li {display:grid;grid-template-columns:1.3em minmax(0,1fr);gap:var(--krds-gap-2);margin:0;padding:0;list-style:none;background:none;text-align:left;border:none;color:var(--tiger-ink);font:inherit}
+html body .personal-questions>ul>li>span {display:grid;place-items:center;margin-top:.2em;font-weight:700;color:var(--tiger-blue);border:1px solid currentColor;height:1.3em;width:1.3em;border-radius:50%;line-height:1}

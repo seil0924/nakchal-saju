@@ -21,7 +21,7 @@ async function session(label){
   // 이름·연락처와 열람 키를 로그에 쓰지 않는다. 승인 요청도 모의 경로만 쓴다.
   async function call(path,args={},status=200){
     const target=new URL(path,url);
-    const allowed=['/api/report','/api/report/get','/api/report/paid','/api/report/find','/api/report/pdf','/api/payment/prepare','/api/payment/mock-confirm'];
+    const allowed=['/api/report','/api/report/get','/api/report/paid','/api/report/find','/api/report/pdf','/api/payment/prepare','/api/payment/mock-confirm','/api/payment/strategy-quote'];
     assert(target.origin===url.origin&&allowed.includes(target.pathname));
     const response=await api.fetch(target.href,{...args,maxRedirects:0});
     try {
@@ -44,17 +44,18 @@ async function session(label){
   }
   const post=(path,data,status)=>call(path,{method:'POST',data},status);
   const create=input=>post('/api/report',input);
-  const prepare=(report,status,payer=buyer)=>post('/api/payment/prepare',
-    report?{...payer,reportId:report.reportId,t:report.token,sku:'full'}:{...payer,sku:'baljuPass'},status);
+  const quote=report=>post('/api/payment/strategy-quote',{reportId:report.reportId,t:report.token});
+  const prepare=(report,status,payer=buyer,strategyAmount)=>post('/api/payment/prepare',
+    report?{...payer,reportId:report.reportId,t:report.token,sku:'full',strategyAmount}:{...payer,sku:'baljuPass'},status);
   const approve=order=>post('/api/payment/mock-confirm',{paymentId:order.paymentId});
   const read=(report,endpoint='get',status)=>call('/api/report/'+endpoint+'?'+new URLSearchParams({id:report.reportId,t:report.token}),{},status);
   const pdf=(report,status)=>call('/api/report/pdf',{method:'POST',form:{id:report.reportId,t:report.token,asOf:report.asOf}},status);
   const find=()=>post('/api/report/find',{name:buyer.buyerName,phone:buyer.buyerPhone});
-  return {buyer,create,prepare,approve,read,pdf,find,close:()=>api.dispose()};
+  return {buyer,create,quote,prepare,approve,read,pdf,find,close:()=>api.dispose()};
 }
 
 const prices={daepyo:3900,decade:5900,newyear:9900,sajeong:990,balju:990,gunghap:990,daeun:990,calendar:990,
-  ijeon:990,bigyo:990,calendar_year:990,duo:3900,annual:9900,strategy:19900};
+  ijeon:990,bigyo:990,calendar_year:990,duo:3900,annual:9900,strategy:14900};
 const peer={partner:'1972-07-17'};
 const extras={duo:peer,strategy:peer,gunghap:{...peer,ally:'2016-10-11'},balju:{client:'1980-06-23',clientCore:true},
   daeun:{legal:'2013-06-04'},bigyo:{purpose:'계약일',cands:['2027-01-12','2027-01-15','2027-01-18']},
@@ -93,12 +94,24 @@ try{
     ensureFree(cat,free);
     await a.read(free,'paid',402);
     await a.pdf(free,402);
-    const order=await a.prepare(free);
-    assert.equal(order.amount,amount,cat);
+    const bundle=cat==='strategy';
+    if(bundle){
+      const quote=await a.quote(free);
+      assert.equal(quote.credit,amount);
+      assert.equal(quote.price,0);
+      assert.equal(quote.parts.length,3);
+      assert.equal((await a.prepare(free,409,a.buyer,amount)).error,'quote_changed');
+    }
+    const order=await a.prepare(free,200,a.buyer,bundle?0:undefined);
+    assert.equal(order.amount,bundle?0:amount,cat);
     assert.equal(order.sku,'full');
-    assert(order.paymentId);
-    const approved=await a.approve(order);
-    assert(approved.ok&&approved.level===2&&approved.reportId===free.reportId);
+    if(bundle){
+      assert(order.unlocked&&!order.paymentId,'카드 승인 없는 전액 차감');
+    }else{
+      assert(order.paymentId);
+      const approved=await a.approve(order);
+      assert(approved.ok&&approved.level===2&&approved.reportId===free.reportId);
+    }
     const paid=await a.read(free,'paid');
     assert.equal(paid.level,2);
     ensureDetail(cat,paid);
@@ -109,7 +122,7 @@ try{
     assert(file.includes('nakchalsaju-'+cat+'-')&&file.includes('-paid-'));
     assert.equal((await a.prepare(free,409)).error,'already_paid');
     owners.set(free.reportId,{cat,body:JSON.stringify(paid.sections)});
-    console.log('통과',cat,amount,'원',again.sections.length,'개 섹션');
+    console.log('통과',cat,order.amount,'원',again.sections.length,'개 섹션');
   }
   for(const cat of ['daepyo','calendar','calendar_year','duo','annual','strategy','newyear','decade']){
     const repeat=await a.create(input(cat));

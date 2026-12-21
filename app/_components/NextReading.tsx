@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import {CAT_INFO,type CatKey} from '@/lib/report-categories';
-import {nextChoices,nextOffer,type NextProduct,type NextTip} from '@/lib/next-reading';
+import {nextChoices,nextOffer,nextTurningPoint,type NextProduct,type NextTip} from '@/lib/next-reading';
+import type {OwnerCycle} from '@/lib/owner-cycle';
 import type {OwnerConcern} from '@/lib/owner-concern';
 import {won} from '@/lib/constants';
 import {requestJSON} from '@/lib/purchase-client';
@@ -16,15 +17,15 @@ import {useOwnerStage} from './OwnerStagePicker';
 import {TigerBusy} from './TigerMotion';
 import './next-reading.css';
 
-type Props={id:string;source:CatKey;token?:string;focus?:string;tip?:NextTip;concern?:OwnerConcern;continuedFrom?:CatKey};
+type Props={id:string;source:CatKey;token?:string;focus?:string;tip?:NextTip;rhythm?:OwnerCycle;chosenGender?:'M'|'F';concern?:OwnerConcern;continuedFrom?:CatKey};
 type Issue={message:string;field?:'partner'|'gender'|'consent';recover?:'owned'|'access'|'input'};
-export default function NextReading({source,id,token,focus,tip,concern,continuedFrom}:Props) {
+export default function NextReading({source,id,token,focus,tip,rhythm,chosenGender,concern,continuedFrom}:Props) {
   const list=useReports();
   const [choice,setChoice]=useState<NextProduct>();
   const [busy,setBusy]=useState(false);
   const [issue,setIssue]=useState<Issue>();
   const [digits,setDigits]=useState('');
-  const [gender,setGender]=useState<'M'|'F'>();
+  const [gender,setGender]=useState<'M'|'F'>(chosenGender);
   const [requestGender,setRequestGender]=useState(false);
   const [agreed,setAgreed]=useState(false);
   const [opened,setOpened]=useState(false);
@@ -54,7 +55,7 @@ export default function NextReading({source,id,token,focus,tip,concern,continued
   useEffect(()=>{
     // 동업자와 대운은 동의 대상이 다르다. 뒤로 돌아오거나 상품이 바뀌면 다시 확인한다.
     function reset() {
-      setDigits('');setGender(undefined);setAgreed(false);setIssue(undefined);
+      setDigits('');setGender(chosenGender);setAgreed(false);setIssue(undefined);
     }
     function returned(e:PageTransitionEvent) {
       if(!e.persisted)return;
@@ -63,11 +64,12 @@ export default function NextReading({source,id,token,focus,tip,concern,continued
     reset();
     window.addEventListener('pageshow',returned);
     return ()=>window.removeEventListener('pageshow',returned);
-  },[cat]);
+  },[cat,chosenGender]);
   if (!cat || !options?.length) return null;
   const offer=nextOffer(source,cat,focus,concern);
   const sample=tip?.[cat];
   const product=CAT_INFO[cat];
+  const turning=cat==='decade'?nextTurningPoint(rhythm):undefined;
 
   function focusHeading(){
     requestAnimationFrame(()=>{
@@ -132,13 +134,15 @@ export default function NextReading({source,id,token,focus,tip,concern,continued
     <button type="button" className="after-open" onClick={()=>{setOpened(true);focusHeading();}}>일주일 무료 풀이가 궁금해요 →</button>
   </aside>;
   return <aside className="after-book no-print" aria-label="다른 풀이 미리 보기" ref={aside}>
-    <div className="after-label">무료 미리보기 · {product.name}</div>
-    <h2 tabIndex={-1}>{offer.question}</h2>
-    <p>{offer.difference}</p>
+    <div className="after-label">이어서 읽을 질문</div>
+    <h2 tabIndex={-1}>{sample?.question??offer.question}</h2>
+    {(turning||sample?.lead) && <p className="after-why">{turning??sample?.lead}</p>}
     {sample && <blockquote><strong>{sample.label}</strong>{sample.body}</blockquote>}
+    <div className="after-title"><strong>{product.name}</strong><span>무료 미리보기</span></div>
+    <p className="after-scope">{offer.difference}</p>
     {!issue?.recover && <form className="after-start" method="post" autoComplete="off"
       aria-busy={busy} onSubmit={event=>{event.preventDefault();void read(cat);}}>
-      <h3>방금 읽은 출생 정보로 볼까요?</h3>
+      <h3>이 책에 입력한 생년월일로 볼까요?</h3>
       {cat==='daepyo' && mode.picker(undefined,busy)}
       {cat==='duo' && <>
         <label htmlFor="next-partner">동업자의 양력 생년월일</label>
@@ -170,12 +174,12 @@ export default function NextReading({source,id,token,focus,tip,concern,continued
       <Link href="/vault">내 사주 보관함 →</Link>
       <Link href="/find">결제한 사주 다시 찾기 →</Link>
     </div>:issue?.recover==='input'?<Link href={'/reading?cat='+cat}>생년월일을 입력해 무료로 보기 →</Link>:
-    <div className="after-extra">
-      <strong>선택 구매 · 상세 풀이 {won(product.price)} 1회</strong>
+    <details className="after-extra">
+      <summary>선택 구매 · 상세 풀이 {won(product.price)} 1회</summary>
       <p>{offer.extra}</p>
-    </div>}
+    </details>}
     {options.length>1 && <div className="after-options">
-      <span>다른 질문</span>
+      <span>다른 주제로 보기</span>
       {options.filter(k=>k!==cat).map(k=>
         <button type="button" key={k} disabled={busy} onClick={()=>{
           setChoice(k);mode.select();

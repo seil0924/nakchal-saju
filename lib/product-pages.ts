@@ -1,3 +1,4 @@
+import {bundleCap, bundleCredit, bundleComparison} from './strategy-info';
 import {ownerContents} from './owner-topics';
 import {ownerConcerns} from './owner-concern';
 // 상품 상세페이지 — 상품별 소개 글. 가격·이름·gives 는 CAT_INFO 에서 읽는다(여기 적지 않는다).
@@ -105,7 +106,7 @@ export const PRODUCT_PAGES: ProductPage[] = [
     sub:CAT_INFO.strategy.lead,pains:['역할을 나눠야 해요','입금이 늦어질까 걱정돼요','한 권에 모아 읽고 싶어요'],
     free:['대표의 기질과 동업자 비교','세운과 첫 질문'],paid:CAT_INFO.strategy.gives,
     toc:['개인과 두 사람의 기본 풀이 · 무료','대표 사주 상세','동업자 심층 궁합','연간 사업운 분석','90일 실행안과 계산표'],
-    faq:[['10년 재물운과 2027년 신년 사업운도 들어 있나요?', '두 상품은 별도입니다. 이 상품은 대표 사주, 동업자 심층 궁합, 연간 사업운 분석을 한 권에 담고 90일 실행안과 자금 계산표를 더합니다.'],['기존 상품을 샀다면요?','이미 읽은 내용이 중복됩니다. 기존 결제는 차감되지 않으니 먼저 구매 내역을 확인하세요.'],['실제 매출을 입력해야 하나요?','아니요. 예시 금액으로 볼 수 있어요. 계산표에 직접 입력한 금액은 서버에 보내지 않습니다.']],href:'/reading?cat=strategy',
+    faq:[['10년 재물운과 2027년 신년 사업운도 들어 있나요?', '두 상품은 별도입니다. 이 상품은 대표 사주, 동업자 심층 궁합, 연간 사업운 분석을 한 권에 담고 90일 실행안과 자금 계산표를 더합니다.'],['이미 산 풀이가 있으면 어떻게 되나요?',bundleCredit+' '+bundleCap+' 다른 기기에서 구입했다면 구매 기록부터 찾아 주세요.'],['실제 매출을 입력해야 하나요?','아니요. 예시 금액으로 볼 수 있어요. 계산표에 직접 입력한 금액은 서버에 보내지 않습니다.']],href:'/reading?cat=strategy',
   },
   {
     key: 'sajeong', slug: 'taekil', old: ['sajeong'], img: 'taekil',
@@ -220,7 +221,7 @@ const comparisonPairs: { pair:[PageKey, PageKey]; difference:string }[] = [
   { pair:['annual','calendar_year'], difference:'연간 캘린더는 이달부터 양력 열두 달의 일정을 간추려요. 연간 사업운 분석은 조회한 절기월부터 거래 사례 12개와 질문 48개로 연간 계획을 점검해요.' },
   ...(['annual','daepyo','duo'] as const).map(key => ({
     pair:['strategy', key] as [PageKey, PageKey],
-    difference:'종합 사업가 사주에 대표 사주, 동업자 심층 궁합, 연간 사업운 분석이 모두 포함돼요. 이전 구매 금액은 차감되지 않아요. 이미 구매하셨다면 보관함을 먼저 확인하세요.',
+    difference:'종합 사업가 사주에 대표 사주, 동업자 심층 궁합, 연간 사업운 분석이 모두 포함돼요. '+bundleComparison+' '+bundleCredit,
   })),
 ];
 

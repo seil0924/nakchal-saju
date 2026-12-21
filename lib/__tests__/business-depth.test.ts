@@ -26,7 +26,7 @@ it('생시 보정, 십성과 실제 대운·세운을 연결한다',()=>{
   expect(timingCheck('정재','정관')).not.toEqual(timingCheck('정관','정재'));
   expect(storyBlock('<b>','<img>')).not.toContain('<img>');
 });
-it.each([['duo',3900,4],['annual',9900,5],['strategy',19900,16]] as const)('%s의 미결제 응답과 전체 본문을 구분한다',(cat,amount,count)=>{
+it.each([['duo',3900,4],['annual',9900,5],['strategy',14900,16]] as const)('%s의 미결제 응답과 전체 본문을 구분한다',(cat,amount,count)=>{
   expect(CAT_INFO[cat].price).toBe(amount);
   const paid=computeReport({...input,cat},2);
   const full=paid.sections.filter(s=>!s.free);

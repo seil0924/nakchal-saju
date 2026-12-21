@@ -25,9 +25,9 @@ const buyer = { buyerName: '구매점검', buyerPhone: '01000000000', agree: tru
 const amount = CAT_INFO.daepyo.price;
 const accepted = { ok: true, unknown: false, amount, tno: 'test', res_cd: '0000', res_msg: '', raw: {} };
 const fields = (paymentId: string) => ({ paymentId, enc_data: 'example', enc_info: 'example', tran_cd: 'test', res_cd: '0000' });
-function order(reportId: string, sku = 'full', cat?: string) {
+function order(reportId: string, sku = 'full', cat?: string, t?:string) {
   return prepare(new Request(origin + '/api/payment/prepare', {
-    method: 'POST', body: JSON.stringify({ reportId, ...buyer, sku, cat }),
+    method: 'POST', body: JSON.stringify({ reportId, ...buyer, sku, cat, t }),
   }));
 }
 async function sample() {
@@ -61,11 +61,11 @@ describe('저장된 무료 풀이에서 상품 선택', () => {
     });
 
   it.each(Object.keys(CAT_INFO))('%s의 주문 금액과 상품명은 보관된 상품 기준이다', async cat => {
-    const { id } = await saveReport({
+    const { id,token } = await saveReport({
       birth: '1980-02-12', cat, gender: 'M', legal: '2001-12-10', partner: '1979-07-08', client: '1980-06-11',
       jari: { door: 0, desk: 7 }, cands: ['2027-02-15', '2027-02-21'],
     });
-    const result = await order(id);
+    const result = await order(id,'full',undefined,token);
     const product = CAT_INFO[cat];
     expect(result.status).toBe(200);
     expect(await result.json()).toMatchObject({ amount: product.price, orderName: '낙찰사주 ' + product.name });

@@ -333,6 +333,11 @@ const memBuyer: Map<string, Buyer> = g.__nkBuyer ?? (g.__nkBuyer = new Map());
 // 결제 계정 또는 기기의 기존 구매자 쿠키로 확인한 최근 완료 건만 비교한다.
 // 이름·전화번호·생년월일은 DB 검색 조건으로 사용하지 않는다.
 export async function purchasedInputs(userId: string | null, deviceKey: string | null): Promise<ReportInput[]> {
+  return (await purchasedReceipts(userId,deviceKey)).map(r=>r.input);
+}
+
+export type Receipt = {input:ReportInput; amount:number};
+export async function purchasedReceipts(userId:string|null,deviceKey:string|null):Promise<Receipt[]> {
   if (!userId && !deviceKey) return [];
   const c = sb();
   if (!c) {
@@ -342,24 +347,24 @@ export async function purchasedInputs(userId: string | null, deviceKey: string |
         const r = memReports.get(o.reportId);
         if (!r || o.level < 2 || (memUnlockLvl.get(o.reportId) ?? 0) < 2) return [];
         return (userId && r.userId === userId && o.userId === userId) ||
-          (deviceKey && memBuyer.get(o.paymentId)?.key === deviceKey) ? [r.input] : [];
+          (deviceKey && memBuyer.get(o.paymentId)?.key === deviceKey) ? [{input:r.input,amount:o.amount}] : [];
       });
   }
   // /find와 같은 최근 100건 이내에서만 찾는다. 보고서 ID와 접근 토큰은 조회하지 않는다.
-  const query = c.from('payments').select('user_id,buyer_key,level,report:reports(input,user_id,unlock_level)')
+  const query = c.from('payments').select('user_id,buyer_key,level,amount,report:reports(input,user_id,unlock_level)')
     .eq('status', 'paid').order('paid_at', { ascending: false }).limit(100);
   const { data, error } = await (userId && deviceKey
     ? query.or(`user_id.eq.${userId},buyer_key.eq.${deviceKey}`)
     : userId ? query.eq('user_id', userId) : query.eq('buyer_key', deviceKey));
   if (error) throw error;
-  type Completed = { user_id: string | null; buyer_key: string | null; level: number;
+  type Completed = { amount:number; user_id: string | null; buyer_key: string | null; level: number;
     report: { input: ReportInput; user_id: string | null; unlock_level: number } | null };
   return ((data ?? []) as unknown as Completed[]).flatMap(o => {
     const r = o.report;
     if (!r?.input || !(o.level >= 2 && r.unlock_level >= 2)) return [];
     const account = userId && o.user_id === userId && r.user_id === userId;
     const device = deviceKey && o.buyer_key === deviceKey;
-    return account || device ? [r.input] : [];
+    return account || device ? [{input:r.input,amount:o.amount}] : [];
   });
 }
 // 이 결제의 구매자 열쇠(결제 뒤 쿠키에 둔다)

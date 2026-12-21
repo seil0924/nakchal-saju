@@ -1,3 +1,4 @@
+import {bundleCap, bundleCredit, bundleComparison} from './strategy-info';
 import { CARD_START } from './nav';
 import { CAT_INFO } from './report-categories';
 import { PRICE_BALJU_PASS, won } from './constants';
@@ -29,7 +30,8 @@ export const FAQ_GROUPS: FaqGroup[] = [
     { id: 'decade', q: '대표 사주와 10년 재물운은 어디까지 겹치나요?', a: '대표 사주는 고른 고민부터 일곱 가지의 답을 풀고 사업·금전·계약·동업운과 3년의 흐름을 한 권에 담아요. 10년 재물운과 사업 대운은 처음 3년을 포함해 10년을 한 해씩 비교합니다. 성별을 선택하면 올해의 재물운을 결제 없이 먼저 볼 수 있어요.', href: '/samples?product=daepyo&compare=decade#compare-report', label: '대표 사주와 10년 재물운 비교' },
     { id: 'free-year', q: '무료 신년운세도 12월까지 나오는데 무엇이 달라요?', a: '무료 신년운세는 일간별 1~12월과 내 원국으로 보는 한 달 예시까지 보여드려요. 별도 개인 보고서에서 내 원국을 매달 대조한 1~2월은 무료입니다. 구매하면 3~12월 풀이와 분기별 비교, 계약·수금·동업·채용 사례까지 읽고 PDF로 저장할 수 있어요.', href: '/fortune/2027#my-fortune', label: '일간별 월별 운세 무료로 보기' },
     { id: 'yearly', q: '2027년 신년 사업운과 연간 사업운 분석은 어떤 차이가 있나요?', a: `각 ${won(CAT_INFO.newyear.price)}의 별도 상품입니다. 일부 기간이 겹칠 수 있어요. 신년 사업운은 양력 2027년 1~12월로 고정되고 1~2월은 무료예요. 연간 사업운 분석은 조회한 절기월부터 열두 달의 거래 사례 12개와 질문 48개, 재계약 점검표를 담습니다.`, href: '/samples?product=newyear&compare=annual#compare-report', label: '두 상품의 기간과 내용 비교' },
-    { id: 'bundle', q: '종합 사업가 사주를 구매하면 어떤 상품이 포함되나요?', a: '대표 사주·동업자 심층 궁합·연간 사업운 분석을 한 권에 담고, 90일 실행안과 자금 계산표를 추가합니다. 10년 재물운과 사업 대운, 2027년 신년 사업운은 별도 상품입니다. 기존 결제액은 차감되지 않으니 먼저 보관함을 확인하세요.', href: '/product/strategy#purchase', label: '종합 상품의 가격과 구매 범위' },
+    { id: 'bundle-credit', q: '대표 사주를 샀는데 종합으로 바꾸면 얼마인가요?', a: `대표 사주 ${won(CAT_INFO.daepyo.price)}만 구입한 경우 종합 ${won(CAT_INFO.strategy.price)}에서 해당 금액을 뺀 ${won(CAT_INFO.strategy.price-CAT_INFO.daepyo.price)}입니다. ${bundleCredit} ${bundleCap} 다른 기기에서 샀다면 구매 기록을 먼저 찾아 주세요.`, href: '/find', label: '기존 구매 기록 찾기' },
+    { id: 'bundle', q: '종합 사업가 사주를 구매하면 어떤 상품이 포함되나요?', a: '대표 사주·동업자 심층 궁합·연간 사업운 분석을 한 권에 담고, 90일 실행안과 자금 계산표를 추가합니다. 10년 재물운과 사업 대운, 2027년 신년 사업운은 별도 상품입니다. '+bundleComparison, href: '/product/strategy#purchase', label: '종합 상품의 가격과 구매 범위' },
     { id: 'agency', q: '발주처 한 곳과 패스를 둘 다 사야 하나요?', a: `필요한 범위 하나만 고르세요. 한 곳의 상세 풀이는 ${won(CAT_INFO.balju.price)}이고, 목록의 여러 곳을 비교할 수 있는 전체 패스는 ${won(PRICE_BALJU_PASS)}입니다. 패스가 있으면 한 곳 요금을 따로 내지 않아요.`, href: '/product/balju#purchase', label: '발주처 한 곳과 전체 패스 보기' },
     { id: 'scope', q: '한 번 결제하면 모든 리포트를 볼 수 있나요?', a: '리포트는 구매 화면에 표시된 대상과 상품 범위에 대해 결제합니다. 다른 상품이나 새로 만든 리포트가 모두 열리는 것은 아닙니다. 발주처 프리미엄 패스는 별도 상품으로, 패스 범위 안의 발주처 상세 풀이를 이용할 수 있습니다.', href: '/pricing#prices', label: '상품별 구매 범위 보기' },
     { id: 'pending', q: '결제했는데 유료 풀이가 안 열려요.', a: '다시 결제하지 말고 ‘결제한 사주 다시 찾기’에서 결제할 때 입력한 성함과 휴대폰 번호로 확인해주세요. 구매 기록이 없거나 찾은 리포트가 계속 잠겨 있으면 결제일시·금액과 오류 내용을 고객센터에 알려주세요.', href: '/find', label: '구매한 리포트 찾기' },

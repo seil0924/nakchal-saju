@@ -121,3 +121,23 @@ html body .home6 .bc .tiger-start .ts-stage:not([data-topic=intro]) .ts-frame .t
   .home6 .bc .tiger-start .tiger-controls.concern-choices.ts-offer{padding-top:var(--krds-padding-4);gap:var(--krds-gap-2)}
   .home6 .ts-offer p{font-size:var(--krds-mobile-font-size-body-medium);line-height:1.5}
 }
+
+.ts-landing .ts-scope {
+  max-width:42rem;
+  margin:var(--krds-gap-6) auto 0;
+  padding-inline:var(--krds-padding-6);
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  color:var(--tiger-ink);
+  font:var(--krds-mobile-font-size-body-medium)/1.7 var(--sans);
+}
+.ts-landing .ts-scope summary {
+  cursor:pointer;
+  min-height:var(--krds-size-height-7);
+  padding-block:var(--krds-padding-4);
+  border-top:1px solid var(--tiger-rule);
+  font-weight:700;
+  color:var(--tiger-blue);
+}
+.ts-landing .ts-scope p {margin:0 0 var(--krds-gap-4);}
+.ts-landing .ts-scope a {text-decoration:underline; text-underline-offset:4px; font-weight:700; color:var(--tiger-blue);}

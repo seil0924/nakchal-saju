@@ -7,7 +7,7 @@ export const PRICE_DUO = 3900;
 export const PRICE_DECADE = 5900;
 export const PRICE_NEWYEAR = 9900;
 export const PRICE_ANNUAL = 9900;
-export const PRICE_STRATEGY = 19900;
+export const PRICE_STRATEGY = 14900;
 export const STRATEGY_SEPARATE_TOTAL = PRICE_OWNER + PRICE_DUO + PRICE_ANNUAL;
 export const PRICE_BALJU_PASS = 9900; // 발주처 프리미엄 패스: 한 번 결제로 모든 발주처 상세 열람
 
