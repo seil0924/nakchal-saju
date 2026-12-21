@@ -1,3 +1,4 @@
+import {companyHero,companyStudy} from './company-study';
 // lib/report-copy.ts — 낙찰사주 리포트 카피 + 섹션 생성 (서버 전용)
 // ⚠️ 유료 섹션 텍스트는 이 모듈에서만 생성됩니다. 클라이언트로 직접 노출 금지.
 import 'server-only';
@@ -13,7 +14,7 @@ import { contracts, cardScene, ownerScenes } from './owner-reading';
 import { judgeSajang } from './sajang';
 import { interpretChart } from './saju-interpretation';
 import type { PaidPreview } from './paid-preview';
-import { PARTNER_EXCERPT } from './partnership-reading';
+import {agreement,agreementOpening,agreementDetail} from './agreement-story';
 import { calendarDays, calendarDetail, calendarOverview, calendarToday } from './business-window';
 import { bizYearHtml, bizYearIntro, yearHero, yearWindow } from './business-year-calendar';
 // 서버는 UTC 라 new Date() 의 날짜가 한국 새벽에 하루 늦다. 날짜는 한국 기준으로만 읽는다.
@@ -231,305 +232,12 @@ const SA_X=[
  '대표님이 묵묵히 짊어져 온 그 무게가, 실은 아무도 못 무너뜨린 신용이었습니다. 이제는 그 짐을 홀로 다 지지 마시고, 나눠 세우고 함께 기대는 기둥으로 바꾸실 때입니다.',
  '대표님이 홀로 벼려 온 그 날카로움이, 실은 위기마다 회사를 살린 칼이었습니다. 이제는 그 칼을 베는 데만 쓰지 마시고, 지킬 것을 지키는 방패로도 함께 쓰실 때입니다.',
  '대표님이 속을 감추며 읽어 온 그 형세가, 실은 남들이 못 본 길을 찾아낸 눈이었습니다. 이제는 그 지혜를 흘려보내지 마시고, 사람과 기회를 곁에 모으는 그릇으로 바꾸실 때입니다.'];
-// 동업/협정 공용 궁합 카피 ({A}=우리측, {S}=상대측)
-// 동업 궁합 (대표×대표) — 사람 관계: 역할·신뢰·지분·의사결정
-const DONGUP={
- in:{g:'合',grade:'상생',score:'좋음',gc:'#177f5e',
-   t:'상대가 대표님을 받쳐주는 동업',
-   p:['동업 상대의 <b>{O}</b> 기운이 대표님의 <b>{M}</b> 기운을 살립니다. 명리로 <b>인성</b>입니다. 상대가 나를 세워주는 자리라, 대표님이 앞에서 밀고 상대가 뒤를 받치는 조합입니다.','억지로 맞추지 않아도 손발이 붙는 인연입니다. 다만 기대다 주도권을 통째로 넘기지 않게, 지분과 최종 결정권은 처음에 문서로 정하는 게 좋습니다.','성과가 나면 공을 나눠 돌리는 태도가 이 동업을 오래 가게 합니다.']},
- jae:{g:'財',grade:'재물',score:'좋음',gc:'#b58a2f',
-   t:'대표님이 판을 쥐고 이끄는 동업',
-   p:['대표님의 <b>{M}</b> 기운이 상대의 <b>{O}</b> 기운을 다스립니다. 명리로 <b>재성</b>입니다. 대표님이 주도권을 쥐고 상대가 실무를 받치는 구도입니다.','지분·의사결정은 대표님 우위로 두는 편이 자연스럽습니다. 다만 아랫사람 대하듯 하면 금세 등을 돌리니, 대우와 몫은 넉넉히 챙기는 편이 낫습니다.','대표님이 방향을 정하고 상대가 실행하는 역할 분담이 뚜렷할수록 돈이 됩니다.']},
- bi:{g:'比',grade:'대등',score:'보통',gc:'#6f6a5c',
-   t:'두 대표가 정면으로 맞서는 동업',
-   p:['상대와 대표님이 같은 <b>{M}</b> 기운입니다. 명리로 <b>비겁</b>입니다. 둘 다 대표 기질이라, 맞으면 천군만마요 어긋나면 사사건건 부딪힙니다.','같은 걸 잘하고 같은 걸 못하니, 한 명은 안(관리·재무)을 한 명은 밖(영업·수주)을 맡아 영역을 아예 갈라야 시너지가 납니다.','의견이 갈렸을 때 누가 최종 결정을 하는지 규칙을 처음에 못박지 않으면, 위기에 반드시 터집니다.']},
- sik:{g:'食',grade:'베풂',score:'노력 필요',gc:'#b5402f',
-   t:'대표님이 더 내주고 끌어주는 동업',
-   p:['대표님의 <b>{M}</b> 기운이 상대의 <b>{O}</b> 기운으로 흘러 나갑니다. 명리로 <b>식상</b>입니다. 대표님이 베풀고 끌어주는 관계라, 상대가 대표님 그늘에서 크는 그림입니다.','대표님이 리드하고 상대가 따라오는 구도면 잘 맞지만, 내주는 게 많으니 지분·보상으로 균형을 맞추지 않으면 대표님만 소진됩니다.','사람으로 키운다는 마음이면 오래가고, 당장의 손익만 따지면 대표님이 손해 보는 자리입니다.']},
- gwan:{g:'官',grade:'압박',score:'까다로움',gc:'#22406b',
-   t:'상대가 판을 쥐는 동업',
-   p:['상대의 <b>{O}</b> 기운이 대표님의 <b>{M}</b> 기운을 누릅니다. 명리로 <b>관성</b>입니다. 상대의 스타일과 기준이 대표님을 조이는 구도입니다.','대표님이 2인자로 뒤를 받치는 편이 편하다면 나쁘지 않으나, 대등을 원하면 초반에 역할·권한·지분을 분명히 못박아야 눌리지 않습니다.','상대 페이스에 끌려가기 쉬우니, 중요한 결정일수록 감정보다 계약서로 대응하면 좋습니다.']}
-};
-// 협정 궁합 (회사×회사) — 공동도급: 주관사·지분·공종·관재수
-const HYEOPJEONG={
- in:{g:'合',grade:'상생',score:'좋음',gc:'#177f5e',
-   t:'상대 회사가 우리를 끌어올리는 결합',
-   p:['상대 회사의 <b>{O}</b> 기운이 우리 법인의 <b>{M}</b> 기운을 살립니다. 명리로 <b>인성</b>입니다. 자금·실적·신용 면에서 상대가 우리를 받쳐주는 결합입니다.','공동도급에서 우리가 덕을 보는 구도이니, 주관사 자리는 상대에게 양보하더라도 지분과 실리는 확실히 챙기는 편이 유리합니다.','상대의 간판·자격을 빌려 판을 키우는 그림이라, 우리 실적을 성실히 쌓아 다음 협정에서 대등해지는 것을 목표로 두면 좋습니다.']},
- jae:{g:'財',grade:'재물',score:'좋음',gc:'#b58a2f',
-   t:'우리 회사가 주관사로 이끄는 결합',
-   p:['우리 법인의 <b>{M}</b> 기운이 상대 회사의 <b>{O}</b> 기운을 다스립니다. 명리로 <b>재성</b>입니다. 우리가 주도권을 쥐는 결합이라 주관사·대표사 포지션이 자연스럽습니다.','지분·의사결정을 우리 우위로 가져가되, 상대의 몫과 역할을 계약서에 분명히 보장해야 공사 후반까지 관계가 갑니다.','우리가 판을 짜고 상대가 실무를 대는 구조일 때 수익성이 가장 좋습니다.']},
- bi:{g:'比',grade:'대등',score:'보통',gc:'#6f6a5c',
-   t:'체급이 비슷해 주관사를 다투는 결합',
-   p:['대표님의 생일과 상대 회사의 설립일에는 같은 <b>{M}</b> 기운이 있습니다. 명리에서는 이를 <b>비겁</b>이라 하고, 양쪽이 대등하게 현장을 이끌려는 조합으로 읽습니다.','두 회사 모두 같은 공종에 자신이 있으면 주관사 자리나 지분을 놓고 의견이 갈릴 수 있습니다. 협정 전에 맡을 구간과 정산 방식을 함께 정해 보세요.',PARTNER_EXCERPT]},
- sik:{g:'食',grade:'베풂',score:'노력 필요',gc:'#b5402f',
-   t:'우리가 기술·인력을 더 대는 결합',
-   p:['우리 법인의 <b>{M}</b> 기운이 상대 회사의 <b>{O}</b> 기운으로 흘러 나갑니다. 명리로 <b>식상</b>입니다. 우리가 기술·인력·실무를 더 대주는 결합입니다.','우리가 실질을 끌고 상대가 이름·자격을 대는 구조라면 맞물리지만, 소모가 크니 수수료·정산 조건을 냉정하게 잡는 편이 낫습니다.','당장의 도급 실적보다, 우리 기술이 다음 수주로 이어지는 레퍼런스가 되는지를 보고 결정해 두면 좋습니다.']},
- gwan:{g:'官',grade:'압박',score:'까다로움',gc:'#22406b',
-   t:'상대 규모에 눌리기 쉬운 결합',
-   p:['상대 회사의 <b>{O}</b> 기운이 우리 법인의 <b>{M}</b> 기운을 누릅니다. 명리로 <b>관성</b>입니다. 규모·기준 면에서 상대가 우리를 압박하는 결합입니다.','상대가 주관사·주도권을 쥐기 쉬우니, 하도급으로 눌리지 않으려면 우리 역할·지분·책임 범위를 계약 초반에 분명히 못박아야 합니다.','공기 후반의 관재수를 조심하고, 정산·하자 책임 조건을 반드시 명문화해 두면 좋습니다.']}
-};
-// ── 궁합 심화(사주아이식 최대치) — 관계(rel)별 실전 시나리오·3계·주의신호
-const DONGUP_X={
- in:['실전으로 그려 보겠습니다. 이 동업은 대표님이 앞에서 밀고 상대가 뒤를 받치는 조합입니다. 손발이 억지 없이 붙어, 함께 있으면 일이 커집니다.',
-   ['<b>지분</b>: 상대가 받쳐주는 자리라 대표님이 다소 우위를 가져도 자연스럽지만, 상대의 몫을 야박하게 하면 받침이 흔들립니다.','<b>역할</b>: 대표님은 대외·확장, 상대는 내부·관리로 나누면 시너지가 큽니다.','<b>결정권</b>: 최종 결정은 대표님이 쥐되, 큰 사안은 반드시 상대와 상의하는 절차를 두는 편이 낫습니다.'],
-   '위기 시나리오: 잘 풀릴수록 대표님이 상대를 “당연한 조력자”로 여기기 쉽습니다. 성과가 났을 때 공을 나눠 돌리지 않으면, 받쳐주던 손이 어느 날 빠집니다.'],
- jae:['실전으로 그려 보겠습니다. 이 동업은 대표님이 판을 쥐고 상대가 실무를 대는 구도입니다. 방향을 대표님이 정하고 상대가 실행할 때 가장 돈이 됩니다.',
-   ['<b>지분</b>: 대표님 우위가 자연스러우나, 상대의 대우와 몫은 넉넉히 챙기면 좋습니다. 아랫사람 대하듯 하면 금세 등을 돌립니다.','<b>역할</b>: 대표님은 결정·수주, 상대는 실행·납기로 뚜렷이 가르세요.','<b>결정권</b>: 대표님이 최종권을 갖되, 실무 영역은 상대에게 온전히 위임해야 상대가 큽니다.'],
-   '위기 시나리오: 상대를 몰아붙여 실무만 시키면, 상대는 “이용당한다”고 느껴 핵심 정보를 쥐고 떠납니다. 파트너로 대우하는 순간까지가 대표님의 몫입니다.'],
- bi:['실전으로 그려 보겠습니다. 두 분 다 대표 기질이라, 맞으면 천군만마요 어긋나면 사사건건 부딪힙니다. 같은 걸 잘하고 같은 걸 못하는 조합입니다.',
-   ['<b>지분</b>: 반드시 처음에 지분과 손익 배분을 문서로 못박으세요. 대등할수록 나중에 “내가 더 했다”가 터집니다.','<b>역할</b>: 한 명은 안(관리·재무), 한 명은 밖(영업·수주)으로 영역을 아예 갈라야 충돌이 시너지가 됩니다.','<b>결정권</b>: 의견이 갈렸을 때 누가 최종 결정을 하는지 규칙을 초반에 못박지 않으면, 위기에 반드시 깨집니다.'],
-   '위기 시나리오: 순항할 땐 안 보이다가, 큰돈이 걸리거나 위기가 오면 “내 방식이 옳다”며 정면충돌합니다. 그 순간을 대비한 규칙만이 이 동업을 지킵니다.'],
- sik:['실전으로 그려 보겠습니다. 이 동업은 대표님이 상대를 끌어주고 더 내주는 관계입니다. 상대가 대표님 그늘에서 크는 그림이라, 리드는 자연스럽지만 소모가 큽니다.',
-   ['<b>지분</b>: 내주는 게 많으니, 지분과 보상으로 균형을 맞추지 않으면 대표님만 소진됩니다.','<b>역할</b>: 대표님이 방향을 주고 상대가 따라오는 구도가 맞습니다.','<b>결정권</b>: 대표님이 이끌되, 상대에게도 책임 영역을 주어 “받기만 하는 사람”이 되지 않게 하세요.'],
-   '위기 시나리오: 사람으로 키운다는 마음이면 오래가지만, 당장의 손익만 따지면 대표님이 손해 보는 자리입니다. 무엇을 얻으려는 동업인지 처음에 정하는 게 좋습니다.'],
- gwan:['실전으로 그려 보겠습니다. 이 동업은 상대의 스타일과 기준이 대표님을 조이는 구도입니다. 상대 페이스에 끌려가기 쉬워, 대등을 원하면 힘이 듭니다.',
-   ['<b>지분</b>: 초반에 역할·권한·지분을 분명히 못박아야 눌리지 않습니다.','<b>역할</b>: 대표님이 2인자로 뒤를 받치는 게 편하다면 나쁘지 않으나, 대등을 원하면 경계를 그으세요.','<b>결정권</b>: 중요한 결정일수록 감정이 아니라 계약서로 대응하면 좋습니다.'],
-   '위기 시나리오: 상대의 결정에 자꾸 따라가다 보면, 어느새 대표님 회사가 상대 회사의 하청처럼 굳어집니다. 대등의 선을 스스로 지켜야 합니다.']};
-// 협정 심화 — 회사×회사 공동도급
-const HYEOP_X={
- in:['실전으로 그려 보겠습니다. 이 협정은 상대 회사의 자금·실적·신용이 우리 부족한 곳을 메워 주는 결합입니다. 상대의 간판을 빌려 판을 키우는 그림입니다.',
-   ['<b>주관사</b>: 주관사 자리는 상대에게 양보하더라도, 지분과 실리는 계약서에 확실히 박으세요.','<b>지분</b>: 우리가 덕을 보는 구도이니 지분을 욕심내기보다, 성실히 실적을 쌓아 다음을 대등하게 만드세요.','<b>관재수</b>: 상대 주도의 계약이라도 우리 책임 범위·하자 조건은 반드시 명문화하세요.'],
-   '위기 시나리오: “큰 회사가 알아서 하겠지” 하고 실무를 방치하면, 정산 단계에서 우리 몫이 슬그머니 줄어 있습니다. 받쳐주는 결합일수록 우리 기록을 꼼꼼히 남겨 두면 좋습니다.'],
- jae:['실전으로 그려 보겠습니다. 이 협정은 우리가 주관사로 판을 짜고 상대가 실무를 대는 구도입니다. 주관사·대표사 포지션이 자연스럽고 수익성이 가장 좋습니다.',
-   ['<b>주관사</b>: 우리가 주관사를 맡되, 상대의 몫과 역할을 계약서에 분명히 보장해 공사 후반까지 관계를 지키면 좋습니다.','<b>지분</b>: 지분·의사결정을 우리 우위로 가져가는 게 자연스럽습니다.','<b>관재수</b>: 우리가 판을 짜는 만큼 책임도 크니, 상대 공종의 하자·지연에 대한 면책 조건을 미리 넣어 두면 좋습니다.'],
-   '위기 시나리오: 주도권을 쥐었다고 상대를 하도급처럼 다루면, 상대가 태만해져 우리 준공이 늦어집니다. 파트너로서의 몫을 지켜주는 게 우리 이익입니다.'],
- bi:['실전으로 그려 보겠습니다. 두 회사가 체급과 색깔이 비슷해, 주관사 자리와 지분을 놓고 부딪히기 쉬운 결합입니다. 강점이 겹칩니다.',
-   ['<b>주관사</b>: 주관사·대표사·정산 방식을 계약서로 못박지 않으면, 준공·정산 단계에서 반드시 분쟁이 생깁니다.','<b>지분</b>: 공종이나 구간을 아예 갈라 맡아 중복과 마찰을 줄이세요.','<b>관재수</b>: 대등한 만큼 책임 소재가 흐려지기 쉬우니, 공종별 책임을 문서로 분리하세요.'],
-   '위기 시나리오: 순조로울 땐 문제없다가, 하자나 손실이 나면 “네 공종이다”라며 서로 미룹니다. 공종별 책임 분리만이 이 협정을 지킵니다.'],
- sik:['실전으로 그려 보겠습니다. 이 협정은 우리가 기술·인력·실무를 더 대주는 결합입니다. 우리가 실질을 끌고 상대가 이름·자격을 대는 구조입니다.',
-   ['<b>주관사</b>: 상대가 이름을 걸더라도, 우리 실무 기여분을 수치로 계약서에 남기는 편이 낫습니다.','<b>지분</b>: 소모가 크니 수수료·정산 조건을 냉정하게 잡아 두면 좋습니다.','<b>관재수</b>: 우리가 실무를 대는 만큼 하자 책임도 몰릴 수 있으니, 책임 한계를 분명히 하세요.'],
-   '위기 시나리오: 당장의 도급 실적에 눈이 멀어 헐값에 기술을 대주면, 다음에도 같은 대우를 받습니다. 우리 기술이 다음 수주로 이어지는 레퍼런스가 되는지를 보고 결정해 두면 좋습니다.'],
- gwan:['실전으로 그려 보겠습니다. 이 협정은 상대의 규모·기준에 우리가 눌리기 쉬운 결합입니다. 상대가 주관사·주도권을 쥐기 쉽습니다.',
-   ['<b>주관사</b>: 하도급으로 눌리지 않으려면, 우리 역할·지분·책임 범위를 계약 초반에 분명히 못박으세요.','<b>지분</b>: 상대 페이스에 끌려 지분이 깎이지 않게, 최소 보장선을 계약서에 명시하세요.','<b>관재수</b>: 공기 후반의 관재수를 조심하고, 정산·하자 책임 조건을 반드시 명문화해 두세요.'],
-   '위기 시나리오: 큰 회사와 손잡았다는 안도감에 계약을 대충 넘기면, 후반에 불리한 조건이 줄줄이 딸려옵니다. 규모에 눌릴수록 계약서로 방패를 세워 두면 좋습니다.']};
-const CTX_X={partner:DONGUP_X,ally:HYEOP_X};
-// ── 파트너 궁합 역할 제안 (사주아이식) — 82점으로 끝내지 않고 '누가 무엇을 맡을지'까지
-const ROLE_STR=['신규 사업 개척과 새 시장 진출','외부 영업·수주와 대외 관계','재무·운영과 조직 안정화','결단·구조조정과 품질·리스크 관리','전략·기획과 정보·자금 운용'];
-const ROLE_SHORT=['개척·신사업','영업·대외','재무·운영','결단·관리','전략·기획'];
-// 관계별 스트레스 지점 / 충돌 해결법
-const P_STRESS={in:'대표님이 상대에게 기대다 주도권을 슬며시 놓치는 순간',jae:'상대를 아랫사람처럼 대해 상대가 소외감을 느끼는 순간',bi:'누가 옳은지를 두고 정면으로 부딪히는 순간',sik:'대표님만 계속 내주다 혼자 지치는 순간',gwan:'상대 페이스에 끌려가 대표님이 눌리는 순간'};
-const P_RESOLVE={in:'큰 결정은 대표님이 내리되, 과정에서 상대의 조언을 먼저 구하는 절차를 두면 좋습니다.',jae:'대표님이 방향을 정하되, 상대의 몫과 공을 공개적으로 인정하는 게 좋습니다.',bi:'최종 결정권자를 영역별로 미리 정하고, 그 영역은 서로 침범하지 않기로 문서화하세요.',sik:'주는 만큼 상대의 책임과 성과 목표를 명확히 걸어 균형을 맞추세요.',gwan:'감정으로 맞서지 말고, 역할·권한의 경계를 계약서로 그으세요.'};
-const P_LONG={in:'장기 동업 적합도: 높음. 서로를 받치는 구조라 오래 갈수록 단단해집니다.',jae:'장기 동업 적합도: 좋음. 역할만 분명하면 길게 이어갈 조합입니다.',bi:'장기 동업 적합도: 조건부. 규칙을 세우면 강하지만, 방치하면 오래 못 갑니다.',sik:'장기 동업 적합도: 보통. 보상 균형이 무너지면 대표님이 먼저 지칩니다.',gwan:'장기 동업 적합도: 조건부. 경계를 그으면 안정되나, 모호하면 대표님이 눌립니다.'};
-function partnerExtraHtml(meEl:number,otherEl:number,rel:string,otherLabel:string,company:boolean){
-  const same=meEl===otherEl;
-  const roleLine=same
-    ? `대표님과 ${otherLabel} 모두 <b>${ROLE_SHORT[meEl]}</b>에 강해 영역이 겹칩니다. 같은 일을 공동으로 결정하면 갈등이 커지니, 한 분은 반드시 반대 축(안/밖, 공격/수비)을 맡아야 합니다.`
-    : `대표님은 <b>${ROLE_STR[meEl]}</b>에, ${otherLabel}${josa(otherLabel, '는')} <b>${ROLE_STR[otherEl]}</b>에 적합합니다. 이 둘을 겹치지 않게 나누면 시너지가 크고, 같은 영역을 공동 결정하면 갈등이 커집니다.`;
-  return `<div class="prole"><div class="prhd">${company?'회사 역할 분담 제안':'업무 분담 제안'}</div>`+
-    `<div class="prsplit"><div class="prc"><span class="prwho">대표님</span><span class="prwhat" style="color:${EL_HEX[meEl]}">${ROLE_SHORT[meEl]}</span></div>`+
-    `<div class="prvs">×</div>`+
-    `<div class="prc"><span class="prwho">${otherLabel}</span><span class="prwhat" style="color:${EL_HEX[otherEl]}">${ROLE_SHORT[otherEl]}</span></div></div>`+
-    `<p class="prline">${roleLine}</p></div>`+
-    `<div class="threekye"><div class="tkt">동업, 이렇게 굴리는 편이 낫습니다</div>`+
-    `<div class="tkrow"><span class="tkdot"></span><span class="tktx"><b>스트레스 지점</b>: ${P_STRESS[rel]||'역할이 모호해지는 순간'}입니다. 여기서 관계가 상합니다.</span></div>`+
-    `<div class="tkrow"><span class="tkdot"></span><span class="tktx"><b>의견 충돌 해결</b>: ${P_RESOLVE[rel]||'결정 규칙을 먼저 정해 두면 좋습니다.'}</span></div>`+
-    `<div class="tkrow"><span class="tkdot"></span><span class="tktx"><b>${(P_LONG[rel]||'장기 동업 적합도: 보통.').split(': ')[0]}</b> ${(P_LONG[rel]||'장기 동업 적합도: 보통.').split(': ')[1]||''}</span></div>`+
-    `</div>`;
-}
-function compatWith(meChart,otherChart,table,A,S,seun?){
- const me=meChart.dayMasterEl,o=otherChart.dayMasterEl;
- const rel=relation(me,o);const c=table[rel];
- const fill=s=>s.replace(/\{M\}/g,EL[me]).replace(/\{O\}/g,EL[o]).replace(/\{A\}/g,A).replace(/\{S\}/g,S);
- const boost=seun?Math.round((seun.tilt||0)*2):0;              // 그해 세운이 궁합을 밀거나 누른다
- const base=compatScore(rel,otherChart,0);
- return {rel,grade:c.grade,score:c.score,gc:c.gc,letter:c.g,t:fill(c.t),
-   base,score2:compatScore(rel,otherChart,boost),seun:seun||null,
-   pills:pil(otherChart.dGan,otherChart.dZhi),oel:GAN_ELc[otherChart.dGan],paras:c.p.map(fill),
-   odist:otherChart.dist,oGan:otherChart.dGan,oZhi:otherChart.dZhi};
-}
-// ── 궁합 심화 (유료) ─────────────────────────────
-// 모든 값은 두 명식에서 계산한다: 오행 분포 비교, 앞으로 3년 세운이 궁합을 미는 정도, 앞으로 6개월 월운.
-const TILT_RC:Record<string,number>={in:2,bi:1,jae:1,sik:-1,gwan:-2};
-const EL_WORK=['새 판을 여는 개척','사람을 끄는 영업·대외','살림을 지키는 재무·운영','끊고 맺는 결단·관리','멀리 보는 전략·기획'];
-const DG_CHECK:Record<string,string[]>={
- in:['주도권은 대표님이 쥐되, 상대의 조언을 먼저 듣는 절차를 계약서에 적어 두는 편이 낫습니다.','자금은 공동 통장 하나로 모으고, 인출은 두 사람 서명으로만 하게 하세요.','상대가 받쳐주는 구조라 지분을 너무 적게 주면 서운함이 쌓입니다. 기여를 숫자로 정해 반영하면 좋습니다.','이익 배분 시점(분기·반기)을 미리 정해, "언제 나누나"로 다투지 않게 하세요.','한쪽이 빠질 때의 지분 정산 방식(평가 기준·지급 기한)을 처음부터 넣는 편이 낫습니다.'],
- jae:['대표님이 이끄는 구조이니 최종 결정권 조항을 분명히 두되, 상대의 실무 권한도 함께 적어 두면 좋습니다.','상대를 직원처럼 대하면 금이 갑니다. 호칭·보고 체계부터 동업자답게 정하는 게 좋습니다.','이익이 날수록 배분 다툼이 커지니, 배분 비율과 재투자 비율을 먼저 문서로 두면 좋습니다.','자금 집행 한도(얼마까지 혼자 결정)를 금액으로 정해 두는 편이 낫습니다.','상대의 이탈에 대비해 핵심 거래처·기술의 귀속을 계약서에 적는 편이 낫습니다.'],
- bi:['지분 50:50 은 피하는 편이 낫습니다. 교착이 났을 때 풀 사람이 없습니다. 51:49 든 결정권이든 한쪽을 세우는 편이 낫습니다.','영역을 겹치지 않게 나누면 좋습니다(안/밖, 영업/운영). 같은 일을 둘이 결정하면 사사건건 부딪힙니다.','의견이 갈릴 때의 규칙(누가 최종, 외부 자문 누구)을 미리 정해 두면 좋습니다.','개인 자금을 섞지 말고, 각자 쓴 돈은 그달에 정산하세요.','경쟁 사업 금지 조항과 이탈 시 지분 정산 방식을 넣어 두면 좋습니다.'],
- sik:['대표님이 더 쏟는 구조입니다. 기여(자금·시간·영업)를 숫자로 기록해 지분·배분에 반영하는 편이 낫습니다.','"알아서 해주겠지"를 버리고, 상대가 맡을 일과 기한을 계약서에 적어 두면 좋습니다.','초기 투자금 회수 순서(누가 먼저 돌려받나)를 정해 두면 좋습니다.','대표님 개인 보증을 무리하게 서지 마세요.','성과가 안 날 때 관계를 정리하는 조건(기간·지표)을 미리 합의해 두면 좋습니다.'],
- gwan:['상대가 판을 쥐기 쉬운 구조입니다. 대표님의 거부권(주요 사안)을 계약서에 넣는 편이 낫습니다.','결정 과정을 기록으로 남겨 두면 좋습니다. 말로 한 약속은 이 궁합에서 가장 먼저 흔들립니다.','지분이 적더라도 정보 접근권(통장·장부 열람)은 동등하게 확보해 두면 좋습니다.','상대의 기준에 맞춰 무리하게 확장하지 말고, 대표님의 하한선을 숫자로 두는 편이 낫습니다.','관계를 끝낼 때의 조건과 비용을 처음부터 합의하는 편이 낫습니다.']};
-const HJ_CHECK:Record<string,string[]>={
- in:['상대 회사가 끌어주는 결합이니 주관사는 상대에 두고, 우리 역할(공종·인력)을 분명히 받으세요.','분담 비율은 실적 인정 범위와 함께 정하는 게 좋습니다. 다음 입찰의 실적이 걸려 있습니다.','기성금 지급 흐름(주관사 경유 여부·기한)을 협정서에 적는 편이 낫습니다.','하자·지체 책임을 공종별로 나누어 두면 좋습니다.','이번 한 건 뒤 다음 건도 함께할지, 우선 협상 조건을 두는 것을 검토하세요.'],
- jae:['우리가 이끌 수 있는 결합입니다. 주관사를 맡되 상대의 몫과 권한을 문서로 보장하세요.','지분율을 우리 쪽으로 무리하게 당기면 현장에서 협조가 끊깁니다. 실제 투입에 맞추면 좋습니다.','정산 주기와 증빙 방식을 먼저 정해 두면 좋습니다.','공동 명의 계좌와 집행 승인 절차를 두는 편이 낫습니다.','상대의 인력·장비 투입 약속을 일정표로 받아 두면 좋습니다.'],
- bi:['체급이 비슷해 주관사를 다투기 쉽습니다. 입찰 전에 주관사와 지분을 확정하고 들어가세요.','공종을 겹치지 않게 나누는 편이 낫습니다. 같은 공종을 함께 맡으면 책임이 흐려집니다.','의사결정이 막힐 때의 규칙(누가 최종 결정)을 협정서에 넣어 두면 좋습니다.','비용 분담 기준(공통비·간접비)을 숫자로 정하는 게 좋습니다.','탈퇴·대체 조건을 미리 합의해 두면 좋습니다.'],
- sik:['우리가 기술·인력을 더 대는 결합입니다. 투입량을 기록해 지분·정산에 반영하면 좋습니다.','우리 기술·도면·노하우의 사용 범위를 이번 건으로 한정해 두면 좋습니다.','기성금이 우리에게 늦게 오지 않게 지급 순서를 정하는 게 좋습니다.','상대의 하자 책임이 우리에게 넘어오지 않게 공종별 책임을 나누면 좋습니다.','손실이 날 때의 분담 비율을 먼저 정해 두면 좋습니다.'],
- gwan:['상대 규모에 눌리기 쉬운 결합입니다. 우리 몫의 최소 지분과 역할을 입찰 전에 확정하는 게 좋습니다.','주관사의 일방적 결정에 대비해 주요 사안 합의 조항을 넣는 편이 낫습니다.','정산·기성 정보 열람권을 확보하는 편이 낫습니다.','과도한 연대 책임을 떠안지 않게 범위를 적어 두면 좋습니다.','이 건의 조건이 다음 건의 기준이 되니, 불리한 조항은 이번에 바로잡는 편이 낫습니다.']};
-const REL_SIGN:Record<string,[string[],string]>={
- in:[['상대의 조언이 어느새 지시처럼 들리기 시작할 때','대표님이 결정을 상대에게 미루고 뒤로 물러설 때','상대의 공을 대표님의 공처럼 말할 때'],'고마움을 말로 하고, 결정은 대표님이 다시 쥐세요. 받쳐주는 사람이 서운하면 이 궁합의 장점이 사라집니다.'],
- jae:[['상대가 회의에서 말수가 줄어들 때','"그건 대표님이 알아서 하시죠"라는 말이 나올 때','이익 배분 이야기가 뒤로 밀릴 때'],'상대의 몫을 먼저 챙기고, 실무 결정은 상대에게 돌려주세요. 쥐고 있는 쪽이 먼저 내려놓아야 풀립니다.'],
- bi:[['같은 사안을 서로 다르게 지시할 때','직원들이 누구 말을 들어야 할지 묻기 시작할 때','상대의 실수를 공개적으로 지적하고 싶어질 때'],'영역을 다시 나누고, 겹치는 결정은 정해 둔 규칙대로 한 사람이 내리세요. 둘 다 옳을 때 가장 크게 부딪힙니다.'],
- sik:[['대표님만 야근하고 있다는 생각이 들 때','상대에게 부탁하기 전에 이미 포기하게 될 때','지출이 늘어나는데 성과 이야기가 없을 때'],'혼자 짊어지지 말고 기여를 숫자로 꺼내 이야기하세요. 베푸는 쪽이 지치면 관계가 한 번에 끊깁니다.'],
- gwan:[['상대의 기준에 맞추느라 대표님의 원칙이 흔들릴 때','중요한 결정을 사후에 통보받을 때','말한 약속과 문서가 달라질 때'],'정면으로 맞서기보다 기록과 조항으로 대응하는 편이 낫습니다. 눌리는 궁합일수록 문서가 대표님을 지킵니다.']};
-function partnerDeepHtml(c:any, cm:any, otherLabel:string, company:boolean){
-  const me=c.dayMasterEl, od:number[]=cm.odist||[0,0,0,0,0], md:number[]=c.dist;
-  const who=company?'우리 법인':'대표님';
-  // 1) 오행 나란히 — 보완·과열·공백
-  const rows=EL.map((e,i)=>`<div class="axrow"><div class="axmid"><div class="axlb">${e}<span>${EL_WORK[i]}</span></div></div><div class="axsc">${md[i]}<em> : ${od[i]}</em></div></div>`).join('');
-  const give:string[]=[], take:string[]=[], hot:string[]=[], hole:string[]=[];
-  EL.forEach((e,i)=>{
-    if(md[i]<=0&&od[i]>=2) take.push(`<b>${e}</b>(${EL_WORK[i]})`);
-    if(od[i]<=0&&md[i]>=2) give.push(`<b>${e}</b>(${EL_WORK[i]})`);
-    if(md[i]>=2&&od[i]>=2) hot.push(`<b>${e}</b>`);
-    if(md[i]<=0&&od[i]<=0) hole.push(`<b>${e}</b>(${EL_WORK[i]})`);
-  });
-  const P=(a:string[])=>a.map(x=>`<p>${x}</p>`).join('');
-  const lines:string[]=[];
-  if(take.length) lines.push(`${who}에게 비어 있는 ${take.join('·')}${josa(take.join('·'), '을')} ${otherLabel}${josa(otherLabel, '이')} 채웁니다. 이 일은 ${otherLabel}에게 맡기는 편이 서로 편합니다.`);
-  if(give.length) lines.push(`${otherLabel}에게 비어 있는 ${give.join('·')}${josa(give.join('·'), '은')} ${who}${josa(who, '이')} 채웁니다. 이 영역의 결정은 ${who} 쪽이 쥐는 것이 맞습니다.`);
-  if(hot.length) lines.push(`둘 다 ${hot.join('·')} 기운이 두텁습니다. 같은 힘끼리는 밀어줄 땐 크게 밀지만, 부딪히면 둘 다 물러서지 않습니다. 이 영역은 한 사람만 결정하게 하세요.`);
-  if(hole.length) lines.push(`둘 다 ${hole.join('·')}${josa(hole.join('·'), '이')} 비어 있습니다. 둘이 함께 놓치는 자리이니 외부 자문이나 전담 인력으로 채우는 편이 낫습니다.`);
-  if(!lines.length) lines.push('두 명식의 오행이 크게 겹치지도 비지도 않는 고른 조합입니다. 역할만 분명히 나누면 무난하게 굴러갑니다.');
-  const radar=radarSvg(EL.map(e=>e), [{values:md,color:'#17181c',name:who},{values:od,color:'#d9822b',name:otherLabel}], Math.max(3,...md,...od), {labelColors:EL_HEX, title:`${who}와 ${otherLabel}의 오행`});
-  const sec1=`<div class="bzsec"><div class="bzsh">◆ ${who}와 ${otherLabel}의 오행</div>${radar}<div class="axiscard">${rows}</div></div>`+P(lines);
-
-  // 2) 앞으로 3년, 이 궁합의 흐름 (대표님 쪽 세운이 궁합을 미는 정도)
-  const Y=(cm.seun&&cm.seun.year)||(()=>{const k=kstNow();return sajuYearOf(k.y,k.m,k.d);})();
-  const yd=[0,1,2].map(k=>{const y=Y+k;const sy=seunYear(y);const rel=relation(me,sy.el);const tilt=TILT_RC[rel]??0;
-    const sc=compatScore(cm.rel,{dGan:cm.oGan,dZhi:cm.oZhi},Math.round(tilt*2));
-    const tone=tilt>=2?'밀어주는 해입니다. 새 공동 사업·역할 재조정·지분 논의를 이 해에 여는 편이 낫습니다':tilt===1?'힘이 붙는 해입니다. 넓히되 정해 둔 역할과 규칙 안에서 움직이는 편이 낫습니다':tilt<0?'조이는 해입니다. 새 약속을 늘리기보다 맺은 계약을 점검하고 갈등을 미리 푸세요':'평이한 해입니다. 정해 둔 규칙대로 굴리며 신뢰를 쌓으세요';
-    return {k,y,sc,tilt,tone};});
-  const yr=yd.map(({k,y,sc,tone})=>`<div class="syrow${k===0?' now':''}"><span class="syy">${y}<em>${k===0?'올해':'+'+k}</em></span><span class="syg">${sc}점</span><span class="syd"><b class="syd1">${tone}</b></span></div>`).join('');
-  const ybars=barsSvg(yd.map(x=>({label:`${x.y}년`,v:x.sc,tag:`${x.sc}점`,now:x.k===0,color:x.tilt>=1?'#177f5e':x.tilt<0?'#b3382c':'#17181c'})),100,{title:'궁합 점수. 올해부터 3년'});
-  const sec2=`<div class="bzsec"><div class="bzsh">◆ 앞으로 3년, 이 궁합의 흐름</div>${ybars}<div class="seun">${yr}</div></div>`+
-    `<p>바탕 궁합 <b>${cm.base}점</b>에 그해 ${who}의 세운이 더해진 점수입니다. 점수가 오르는 해에 판을 넓히고, 내려가는 해엔 계약과 역할을 점검하는 해로 쓰면 좋습니다.</p>`;
-
-  // 3) 계약 전 체크리스트
-  const list=(company?HJ_CHECK:DG_CHECK)[cm.rel]||DG_CHECK.bi;
-  const sec3=`<div class="suchik"><div class="sut">${company?'협정서에 반드시 넣을 5가지':'동업 계약서에 반드시 넣을 5가지'}</div>`+
-    list.map((t,i)=>`<div class="surow"><span class="sun">${i+1}</span><span class="sux">${t}</span></div>`).join('')+`</div>`;
-
-  // 4) 관계가 상하는 신호와 회복법
-  const sg=REL_SIGN[cm.rel]||REL_SIGN.bi;
-  const sec4=`<div class="crisis"><div class="crhd">⚠ 이 관계가 상하기 시작하는 신호</div><p>${sg[0].map(x=>'· '+x).join('<br>')}</p></div><p>${sg[1]}</p>`;
-
-  // 5) 계약서 쓰기 좋은 달 — 앞으로 6개월, 두 명식의 월운이 함께 받쳐주는 달
-  const kn=kstNow(); const cy=kn.y, cmo=kn.m;
-  const RK:Record<string,number>={in:3,jae:2,bi:1,sik:0,gwan:-3};
-  const ms=Array.from({length:6},(_,k)=>{const mm=((cmo-1+k)%12)+1, yy=cy+Math.floor((cmo-1+k)/12);const el=MONTH_EL[mm-1];
-    const a=relation(me,el), b=relation(cm.oel,el); return {mm,yy,a,b,sc:(RK[a]??0)+(RK[b]??0)};});
-  const good=[...ms].filter(x=>x.a!=='gwan'&&x.b!=='gwan').sort((p,q)=>q.sc-p.sc).slice(0,2).sort((p,q)=>(p.yy*12+p.mm)-(q.yy*12+q.mm));
-  const bad=ms.filter(x=>x.a==='gwan'||x.b==='gwan');
-  const sec5=`<div class="bzsec"><div class="bzsh">◆ 계약서 쓰기 좋은 달. 앞으로 6개월</div>`+
-    (good.length?good.map((x,i)=>`<div class="bztop"><span class="bztn">${i+1}</span><div class="bztbd"><b>${x.yy!==cy?x.yy+'년 ':''}${x.mm}월</b><em>두 명식이 함께 받쳐주는 달. 서명·지분 확정·공동 발표를 이 달에</em></div></div>`).join(''):'<p>앞으로 6개월 안에는 두 사람이 함께 받쳐주는 달이 뚜렷하지 않습니다. 서두르지 말고 조건부터 다듬으세요.</p>')+
-    (bad.length?`<p class="cwarn">한쪽이 눌리는 달: <b>${bad.map(x=>x.mm+'월').join('·')}</b>: 이 달의 서명은 한 번 더 확인하고 넘기세요.</p>`:'')+`</div>`;
-  return sec1+sec2+sec3+sec4+sec5;
-}
-
-// ── 회사 대운 심화 (유료) ─────────────────────────
-const LEG_ROLE:Record<string,string[]>={
- in:['회사가 대표님을 받치는 구조이니, 대표님은 방향과 대외 관계에 힘을 쓰고 실무는 조직에 맡기세요.','회사의 신용·실적을 대표님 개인 보증보다 앞세워 쓰는 편이 낫습니다. 이 구조에선 법인이 방패가 됩니다.','받쳐주는 회사에 안주하면 대표님의 추진력이 무뎌집니다. 해마다 새 시장 하나는 대표님이 직접 열면 좋습니다.'],
- bi:['회사와 대표님이 같은 결이라 방향은 빠르나 빈 곳도 같습니다. 대표님과 다른 기질의 2인자를 두는 편이 낫습니다.','같은 기운끼리 과열되기 쉬우니, 확장 결정은 숫자 기준(수주 잔고·현금)을 통과할 때만 하세요.','대표님의 부족한 기운을 회사도 갖지 못했으니, 그 영역은 외주·자문으로 채우면 좋습니다.'],
- jae:['대표님이 회사를 확실히 쥐는 구조입니다. 결정은 빠르게 하되, 결정의 근거를 기록으로 남기는 편이 낫습니다.','쥐는 힘이 강한 만큼 직원이 수동적이 되기 쉽습니다. 권한을 금액 단위로 나눠 위임하세요.','회사에서 나오는 결실을 대표님 개인이 먼저 가져가지 말고, 유보와 재투자 비율부터 정해 두면 좋습니다.'],
- sik:['대표님이 회사에 쏟아붓는 헌신형 구조입니다. 대표님이 없어도 돌아가는 일부터 목록으로 만드세요.','소모가 큰 구조이니 대표님의 시간·건강을 경영 지표처럼 관리하세요.','실적은 나는데 남는 게 없다고 느끼신다면, 원가·마진 점검을 분기마다 하세요.'],
- gwan:['회사 일이 대표님을 누르는 구조입니다. 모든 결정을 대표님이 쥐지 말고 시스템과 사람에게 나누는 편이 낫습니다.','규정·계약 업무에서 마찰이 잦으니 법무·세무 점검을 정기 일정으로 두면 좋습니다.','대표님 개인 자금과 법인 자금을 섞지 않는 편이 낫습니다. 이 구조에서 가장 먼저 탈이 나는 곳입니다.']};
-const DU_STAGE:Record<string,[string,string,string]>={
- in:['밖에서 밀어주는 기운이 드는 초입. 자금·수주 인연을 넓히고 신규 거래처를 여는 편이 낫습니다','가장 크게 탈 수 있는 한가운데. 미뤄둔 확장·투자·대형 수주를 이때 거는 편이 낫습니다','다음 구간을 준비할 끝자락. 벌인 일을 정리하고 조직을 다지세요'],
- jae:['결실이 드는 초입. 벌여 둔 사업의 수금·정산 체계를 먼저 세워 두면 좋습니다','거둬들이는 한가운데. 굵직한 계약 마무리와 유보금 확보에 힘을 쓰면 좋습니다','다음을 준비할 끝자락. 번 것을 새 사업의 씨앗으로 나눠 두는 편이 낫습니다'],
- bi:['같은 기운이 겹치는 초입. 경쟁이 붙기 시작하니 강점 한 가지를 분명히 하세요','과열의 한가운데. 과속 확장과 내부 분란을 조심하고 핵심 사업에 집중하세요','다음을 준비할 끝자락. 조직과 역할을 정비해 다음 구간의 결에 맞추세요'],
- sik:['힘을 밖으로 쏟는 초입. 실적은 나오되 원가 관리 체계를 먼저 갖추세요','소모가 큰 한가운데. 매출보다 마진, 수주보다 현금흐름을 기준으로 삼으세요','다음을 준비할 끝자락. 흩어진 사업을 줄이고 남는 것에 힘을 모으는 편이 낫습니다'],
- gwan:['조여지기 시작하는 초입. 신규 차입·확장을 줄이고 규정·계약 점검을 시작하세요','가장 조이는 한가운데. 버티는 힘이 곧 경쟁력입니다. 시스템·인력·내실을 다지세요','풀리기 시작하는 끝자락. 정비해 둔 기반 위에서 다음 상승을 준비해 두세요']};
-function daeunDeepHtml(d:any, legalName:string, curYear:number){
-  const nm=legalName||'회사'; const found=curYear-d.age;
-  const cur=d.list[d.curBlock]; const relc=relation(d.me,cur.el);
-  const P=(a:string[])=>a.map(x=>`<p>${x}</p>`).join('');
-  // 1) 지금 대운 10년 운용 — 전반·한가운데·끝자락
-  const y0=found+cur.from, y1=found+cur.to; const inBlock=d.age-cur.from; const stageNow=inBlock<3?0:inBlock<7?1:2;
-  const st=DU_STAGE[relc]||DU_STAGE.bi;
-  const stages=[[0,2],[3,6],[7,9]].map(([a,b],i)=>`<div class="bzwk"><span class="bzwkk">${['초입','한가운데','끝자락'][i]}</span><div class="bzwkbd"><b>${y0+a}~${y0+b}년${i===stageNow?' · 지금':''}</b><em>${st[i]}</em></div></div>`).join('');
-  const sec1=`<div class="bzsec"><div class="bzsh">◆ 지금 대운 10년(${y0}~${y1}년) 운용 계획</div><div class="bzwks">${stages}</div></div>`;
-  // 2) 다음 대운으로 넘어갈 때
-  const nx=d.list[Math.min(7,d.curBlock+1)]; const reln=relation(d.me,nx.el); const ny=found+nx.from;
-  const turn=['in','jae'].includes(reln)?'밀어주는 구간으로 넘어갑니다. 전환 2년 전부터 확장에 쓸 사람과 자금을 미리 준비해 두면, 넘어가는 첫해부터 탈 수 있습니다.':reln==='gwan'?'조이는 구간으로 넘어갑니다. 전환 2년 전부터 차입을 줄이고 현금 비중을 높여, 조이는 첫해를 버틸 여유를 만들어 두면 좋습니다.':'결이 바뀌는 구간으로 넘어갑니다. 전환 2년 전부터 주력 사업과 조직을 점검해, 새 구간의 결에 맞게 무게를 옮기세요.';
-  const sec2=`<div class="bzsec"><div class="bzsh">◆ 다음 대운은 ${ny}년부터 ${GAN[nx.gan]}${ZHI[nx.zhi]}</div></div>`+P([`${ny}년(설립 ${nx.from}년차)부터 ${nm}${josa(nm, '는')} ${turn}`, `준비를 시작할 때는 <b>${ny-2}년</b>입니다.`]);
-  // 3) 여덟 구간 해설
-  const SH:Record<string,string>={in:'밀어주는 구간',jae:'거두는 구간',bi:'경쟁·과열 구간',sik:'쏟고 소모하는 구간',gwan:'조이고 다지는 구간'};
-  const blocks=d.list.map((b:any,i:number)=>{const r=relation(d.me,b.el);const tag=i<d.curBlock?'지난':i===d.curBlock?'지금':'앞으로';
-    return `<div class="tkrow"><span class="tkdot"></span><span class="tktx"><b>${found+b.from}~${found+b.to}년 · ${GAN[b.gan]}${ZHI[b.zhi]}</b>: ${SH[r]}${i===d.curBlock?' <em>(지금)</em>':''}${tag==='지난'?'':''}</span></div>`;}).join('');
-  const SHORT:Record<string,string>={in:'밀어줌',jae:'거둠',bi:'경쟁',sik:'소모',gwan:'조임'};
-  const dline=lineSvg(d.list.map((b:any,i:number)=>{const r=relation(d.me,b.el);return {label:`${found+b.from}`,sub:SHORT[r],v:REL_RANK[r],color:EL_HEX[b.el],now:i===d.curBlock,dim:i<d.curBlock};}),5,
-    {title:`${nm}의 대운 80년(10년 단위)`,top:'밀어주는 구간',bottom:'조이는 구간'});
-  const sec3=`<div class="threekye"><div class="tkt">${nm}의 대운 여덟 구간</div>${dline}${blocks}</div>`;
-  // 4) 올해 남은 달, 회사 흐름
-  const kn=kstNow(); const nowM=kn.y===curYear?kn.m:1;
-  const months=MONTH_EL.map((el,i)=>({m:i+1,rel:relation(d.me,el)})).filter(x=>x.m>=nowM);
-  const mrows=months.map(x=>`<div class="myrow${x.m===nowM?' now':''}"><span class="mym">${x.m}월</span><span class="mytag" style="background:${(BY_REL[x.rel]||BY_REL.bi)[1]}">${(BY_REL[x.rel]||BY_REL.bi)[0]}운</span><span class="myd">${BY_DESC[x.rel]}<em class="mydo">할 일: ${BY_DO[x.rel]}</em></span></div>`).join('');
-  const mchart=barsSvg(months.map(x=>({label:`${x.m}월`,v:REL_RANK[x.rel],color:(BY_REL[x.rel]||BY_REL.bi)[1],tag:(BY_REL[x.rel]||BY_REL.bi)[0],now:x.m===nowM})),5,
-    {title:`${curYear}년 ${nowM>1?'남은 달':'월별'} 흐름`,top:'밀어주는 달',bottom:'조이는 달'});
-  const sec4=mchart+`<div class="bizyear"><div class="byhd">${curYear}년 ${nowM>1?'남은 달':'월별'} ${nm}의 흐름</div>${mrows}</div>`;
-  // 5) 판단 기준표 — 지금 대운 × 올해 세운
-  const sy=seunYear(curYear); const rels=relation(d.me,sy.el);
-  const V=(t:number)=>t>=2?'<b style="color:#0b6b57">권장</b>':t>=0?'<b>신중</b>':'<b style="color:#b3382c">보류</b>';
-  const T=(r:string)=>TILT_RC[r]??0; const both=T(relc)+T(rels);
-  const expand=both, borrow=both-1, hire=T(relc)>=0||T(rels)>0?Math.max(both,0):both;
-  const sec5=`<div class="suchik"><div class="sut">${curYear}년 판단 기준. 지금 대운 × 올해 세운</div>`+
-    [['신규 수주·사업 확장',expand,'밀어주는 결이 겹치면 판을 넓히고, 한쪽이라도 조이면 핵심 사업만 키우세요.'],
-     ['차입·설비 투자',borrow,'빚을 내는 결정은 확장보다 한 단계 보수적으로 보면 좋습니다. 조이는 해의 차입은 다음 해를 묶습니다.'],
-     ['채용·조직 개편',hire,'사람을 들이는 일은 조이는 해에도 필요할 수 있으나, 규모를 늘리기보다 핵심 자리를 채우는 쪽으로 하세요.']]
-    .map(([k,t,why]:any,i:number)=>`<div class="surow"><span class="sun">${i+1}</span><span class="sux">${k}: ${V(t)}. ${why}</span></div>`).join('')+`</div>`+
-    `<p class="twinnote">※ 명식과 대운·세운의 상성으로 낸 참고 기준입니다. 실제 경영 판단은 재무 상황과 함께 보는 편이 낫습니다.</p>`;
-  return sec1+sec2+sec3+sec4+sec5;
-}
-
-// 궁합 무료 장 — 점수·등급·첫 문단까지. 역할·적합도·3계는 유료 장에 있다.
-const allyBasis = '<p class="twinnote">우리 쪽은 대표님의 생년월일, 상대 쪽은 회사 설립일을 기준으로 풀이했습니다.</p>';
-function compatFreeHtml(cm:any,c:any,otherLabel:string,kind:string,unlocked=false){
-  const meCol=EL_HEX[GAN_ELc[c.dGan]],otCol=EL_HEX[cm.oel];
-  return `<div class="cverdict">`+
-    `<div class="cvs"><div class="cnm">대표님</div><div class="cpl" style="background:${meCol}">${pil(c.dGan,c.dZhi)}</div></div>`+
-    `<div class="cvscore"><div class="n cvring">${ringSvg(cm.score2,cm.gc,84)}</div><div class="g2" style="color:${cm.gc}">${cm.grade}</div></div>`+
-    `<div class="cvs"><div class="cnm">${otherLabel}</div><div class="cpl" style="background:${otCol}">${cm.pills}</div></div>`+
-  `</div>`+(kind === '협정' ? allyBasis : '')+`<p>${cm.paras[0]||''}</p>`+
-    (unlocked ? '' : `<p class="jinhook">이 ${kind}${josa(kind, '이')} 오래 가려면 무엇을 누가 맡아야 하는지 봅니다. <b>장기 적합도 ${QV(2)}</b>, <b>역할 분담 ${QV(4)}</b>, 관계가 상하는 지점은 아래에서 열립니다.</p>`);
-}
-// 궁합 히어로 — 대표↔상대 명식 나란히 + 큰 점수 (사주아이식 극화)
-function compatBlock(cm,c,otherLabel,ctx?,stepTitle?){
-  const P=a=>a.map(x=>`<p>${x}</p>`).join('');
-  let deep='';
-  const X=ctx&&CTX_X[ctx]?CTX_X[ctx][cm.rel]:null;
-  if(X){
-    deep=`<p>${X[0]}</p>`+
-      `<div class="threekye"><div class="tkt">${stepTitle||'실전 3계'}</div>`+
-      X[1].map(s=>`<div class="tkrow"><span class="tkdot"></span><span class="tktx">${s}</span></div>`).join('')+`</div>`+
-      `<p class="cwarn">${X[2]}</p>`;
-  }
-  // 파트너(동업)·협정에는 역할 제안 + 스트레스·충돌·장기적합도까지
-  if(ctx==='partner'||ctx==='ally'){
-    deep+=partnerExtraHtml(c.dayMasterEl, cm.oel, cm.rel, otherLabel, ctx==='ally');
-    deep+=partnerDeepHtml(c, cm, otherLabel, ctx==='ally');
-  }
-  const yearLine = cm.seun ? `<div class="cyear"><span class="cyl">${cm.seun.year}년 기준</span>`+
-    `<span class="cyd">바탕 ${cm.base} → 올해 <b style="color:${cm.gc}">${cm.score2}</b> `+
-    `<em>${cm.score2>cm.base?'▲ 세운이 밀어주는 해':cm.score2<cm.base?'▼ 세운이 조이는 해':'· 평이한 해'}</em></span></div>` : '';
-  // 바로 앞 무료 장에 이미 나온 점수·두 명식·첫 문단 뒤에서 이야기를 잇는다.
-  return yearLine+P(cm.paras.slice(1))+deep;
-}
 // 발주처 상품은 기존 궁합 계산을 유지하고 설립일과 대표 일간에 맞춘 사례를 붙인다.
 function baljuMatch(owner:Chart,client:Chart,seun?:import('./engine').Seun) {
   const rel=relation(owner.dayMasterEl,client.dayMasterEl);
   const base=compatScore(rel,client);
   const score=compatScore(rel,client,Math.round((seun?.tilt??0)*2));
   return {owner,client,rel,base,score,seun} as const;
-}
-// 법인 운세 (설립일 사주 × 대표)
-const LEGREL={
- in:'법인의 <b>{LO}</b> 기운이 대표님의 <b>{M}</b> 기운을 살리는 구조. 회사가 대표님을 받쳐주는, 궁합 좋은 법인입니다.',
- bi:'법인과 대표님이 같은 <b>{M}</b> 기운입니다. 방향은 뚜렷하나 부족한 기운도 함께 비어, 그 자리를 밖에서 보완해야 합니다.',
- jae:'대표님이 법인의 <b>{LO}</b> 기운을 다스리는 구조. 대표님이 회사를 확실히 손에 쥐고 이끄는 그림입니다.',
- sik:'대표님의 <b>{M}</b> 기운이 법인으로 흘러가는 헌신형 구조. 대표님이 쏟아붓는 만큼 소모가 크니 위임이 필요합니다.',
- gwan:'법인의 <b>{LO}</b> 기운이 대표님을 누르는 구조. 회사 일이 대표님을 조이는 형국이라, 시스템과 사람에게 권한을 나눠야 숨통이 트입니다.'};
-function legalReport(meChart,legalChart){
- let strong=0,weak=0;for(let i=1;i<5;i++){if(legalChart.dist[i]>legalChart.dist[strong])strong=i;if(legalChart.dist[i]<legalChart.dist[weak])weak=i;}
- const zero=legalChart.dist[weak]===0;
- const rel=relation(meChart.dayMasterEl,legalChart.dayMasterEl);
- const relLine=LEGREL[rel].replace(/\{LO\}/g,EL[legalChart.dayMasterEl]).replace(/\{M\}/g,EL[meChart.dayMasterEl]);
- return {pills:pil(legalChart.dGan,legalChart.dZhi),strong,weak,zero,rel,
-   paras:[
-     `법인의 사주(설립일 <b>${pil(legalChart.dGan,legalChart.dZhi)}</b>, 일간 ${GAN[legalChart.dGan]})는 <b>${EL[strong]}</b> 기운이 강하고 <b>${EL[weak]}</b> 기운이 ${zero?'비어':'옅어'}, ${STRONG_MEAN[strong]}${josa(STRONG_MEAN[strong], '는')} 결의 회사입니다.`,
-     `설립일이 회사의 사주가 된다는 것은, 법인을 세운 그날의 하늘 기운이 회사의 타고난 성향으로 굳는다는 뜻입니다. 그래서 같은 대표라도 어느 날 세운 회사냐에 따라 커가는 결이 달라집니다.`,
-     relLine,
-     `그러니 대표님이 회사에서 ${rel==='gwan'?'유독 짓눌리거나 매인 느낌을 받으셨다면, 그것은 기질 탓이 아니라 이 구조 때문':rel==='sik'?'혼자 다 떠안는 느낌을 받으셨다면, 그것은 이 헌신형 구조 때문':rel==='in'?'유난히 순하게 풀린 대목이 있었다면, 법인이 대표님을 받쳐준 덕':rel==='jae'?'뜻대로 밀어붙일 수 있었다면, 대표님이 회사를 쥔 구조 덕':'힘은 나되 함께 지치는 대목이 있었다면, 같은 기운이 겹친 탓'}입니다.`,
-     `이 회사는 <b>${EL[strong]}</b>의 힘으로 굴러가니, ${strong===0?'신규 사업·확장에 강하나 벌인 것을 끝맺는 관리가 약합니다':strong===1?'대외 영업·홍보에 강하나 내실을 다지는 뒷심이 약합니다':strong===2?'신용·지속성에 강하나 빠른 변화·결단이 약합니다':strong===3?'정리·결단에 강하나 사람을 품는 온기가 약합니다':'전략·위기관리에 강하나 밀어붙이는 추진이 약합니다'}. 강점은 살리고 약한 쪽은 사람으로 메우세요.`,
-     `지금이 회사를 ${rel==='jae'||rel==='in'?'키울 때인지 지킬 때인지는 위 대운·세운에서 갈립니다. 밀어주는 구간엔 과감히, 눌리는 구간엔 내실로':'무리해서 키우기보다 기반을 다질 때입니다. 시스템과 사람에 권한을 나눠'} 가세요.`,
-     `법인에 부족한 <b>${EL[weak]}</b>${josa(EL[weak], '는')} 상호·로고 색(<b>${COLOR_EL[weak]}</b>), 사무실 방위(<b>${DIR_EL[weak]}</b>), 행운 숫자(<b>${NUM_EL[weak]}</b>)로 채우면 회사의 기운이 균형을 찾습니다. 새 지점·법인을 낼 때도 이 방위를 참고해주세요.`]};
 }
 function argmax(a){let x=0;for(let i=1;i<a.length;i++)if(a[i]>a[x])x=i;return x;}
 // 일지 12지지별 성정 — 오행 5분류를 넘어 개인화 한 스푼
@@ -562,10 +270,6 @@ function distHtml(c){
   const mx=Math.max(3,...c.dist);
   return radarSvg(EL.map(e=>e), [{values:c.dist,color:'#17181c',name:'대표님'}], mx, {labelColors:EL_HEX, title:'대표님 명식의 오행. 글자 수'});
 }
-function compatHtml(cm,relLabel){
-  const P=a=>a.map(x=>`<p>${x}</p>`).join('');
-  return `<div class="compat"><div class="grade" style="background:${cm.gc}">${cm.score2}</div><div><div class="gt">${cm.grade} · ${cm.score}</div><div class="gs">${relLabel} 일주 <b>${cm.pills}</b></div></div></div>`+P(cm.paras);
-}
 const GAN_ELc=[0,0,1,1,2,2,3,3,4,4];
 const ZHI_ELc=[4,2,0,0,2,1,1,2,3,3,2,4];
 // 궁합 점수 (0~100, 결정론적) — boost는 그해 세운 보정(±)
@@ -585,67 +289,6 @@ function heroFor(c,s){
     : '명리로 보면 <b>준비를 살펴보는</b> 흐름입니다';
   return {score,label:'오늘의 명리 해석 점수',headline,
     sub:'명식과 일진의 참고 점수 · 낙찰 확률이 아닙니다',up};
-}
-// 회사의 대운 (설립일 사주 기준 10년 주기 · 근사)
-function daeun(legalChart,foundYear,curYear){
-  let mi=0;for(let i=0;i<60;i++){if(i%10===legalChart.mGan&&i%12===legalChart.mZhi){mi=i;break;}}
-  const forward=[0,2,4,6,8].includes(legalChart.yGan); // 년간 양 → 순행
-  const age=Math.max(0,curYear-foundYear);
-  const curBlock=Math.min(7,Math.floor(age/10));
-  const list=[];
-  for(let k=0;k<8;k++){
-    const idx=((mi+(forward?(k+1):-(k+1)))%60+60)%60;
-    const g=idx%10,z=idx%12;
-    list.push({from:k*10,to:k*10+9,gan:g,zhi:z,el:GAN_ELc[g],cur:k===curBlock});
-  }
-  return {forward,age,curBlock,list,me:legalChart.dayMasterEl};
-}
-const DAEUN_REL={in:'회사를 밖에서 밀어주는 기운이 드는 시기. 자금·수주·인연이 붙습니다',
- bi:'회사와 같은 기운이 겹치는 시기. 힘은 세나 경쟁·확장 과열을 조심할 때',
- jae:'회사가 결실을 거둬들이는 재물의 시기. 벌이는 것보다 챙기고 굳힐 때',
- sik:'회사가 힘을 밖으로 쏟는 시기. 실적은 나되 소모가 크니 관리가 관건',
- gwan:'회사가 눌리고 조여지는 시기. 무리한 확장보다 내실·시스템을 다질 때'};
-// 세운 — 연도별 큰 흐름. 회사 명식 × 그해 간지 상성으로 8년치를 표로.
-const SEUN_REL={in:['도움운','회사를 밖에서 밀어주는 해입니다. 자금·수주·귀인이 붙어 판을 키우기 좋습니다','#177f5e'],
- bi:['경쟁운','같은 기운이 겹치는 해. 힘은 세나 경쟁·과속 확장을 조심하고 내실을 지킬 때','#6f6a5c'],
- jae:['결실운','거둬들이는 재물의 해. 벌이기보다 챙기고 굳혀 실속을 남길 때','#b58a2f'],
- sik:['소모운','힘을 밖으로 쏟는 해. 실적은 나되 지출·소모가 크니 관리가 관건','#b5402f'],
- gwan:['시련운','눌리고 조여지는 해. 무리한 확장을 접고 시스템·내실을 다질 때','#22406b']};
-function seunYear(y:number){const g=((y-4)%10+10)%10, z=((y-4)%12+12)%12; return {g,z,el:GAN_ELc[g]};}
-// 세운 각 해의 상세 설명 — 그해 간지·오행을 반영해 년마다 구체적으로
-function seunDetail(rel:string, sy:{g:number;z:number;el:number}){
-  const gz=GAN[sy.g]+ZHI[sy.z], en=EL[sy.el];
-  const M:Record<string,string>={
-    in:`${gz}(${en})의 해입니다. ${en} 기운이 회사를 밖에서 밀어줍니다. 자금 조달·수주·귀인이 붙는 흐름이니, 미뤄둔 큰 건과 확장·투자를 이 해에 열면 좋습니다.`,
-    bi:`${gz}(${en})의 해. 같은 ${en}${josa(en, '이')} 겹쳐 힘은 세나 경쟁·내부 분란이 잦습니다. 지분·역할·결정권을 명확히 하고, 과속 확장 대신 실속을 지키는 편이 낫습니다.`,
-    jae:`${gz}(${en})의 해입니다. ${en}${josa(en, '이')} 회사의 재물 자리를 채웁니다. 벌이기보다 굵직한 수금·정산·계약 마무리를 이 해에 몰아 실속을 굳히세요.`,
-    sik:`${gz}(${en})의 해. 회사가 ${en}${josa(en, '으로')} 힘을 밖에 쏟습니다. 실적은 나되 지출·소모가 크니, 마진·원가·현금흐름 관리를 최우선에 두는 편이 낫습니다.`,
-    gwan:`${gz}(${en})의 해입니다. ${en}${josa(en, '이')} 회사를 조입니다. 신규 확장·차입은 미루고 시스템·인력·내실을 다지는 '정비의 해'로 쓰면 다음 상승을 크게 탑니다.`,
-  };
-  return M[rel]||M.bi;
-}
-function seunHtml(d,legalName,curYear){
-  let rows='';
-  for(let i=0;i<8;i++){const y=curYear+i;const sy=seunYear(y);const rel=relation(d.me,sy.el);const info=SEUN_REL[rel];
-    rows+=`<div class="syrow${i===0?' now':''}"><span class="syy">${y}<em>${i===0?'올해':'+' +i}</em></span>`+
-      `<span class="syg" style="color:${EL_HEX[sy.el]}">${GAN[sy.g]}${ZHI[sy.z]}</span>`+
-      `<span class="sytag" style="background:${info[2]}">${info[0]}</span>`+
-      `<span class="syd"><b class="syd1">${info[1]}</b><span class="syd2">${seunDetail(rel,sy)}</span></span></div>`;}
-  const chart=barsSvg(Array.from({length:8},(_,i)=>{const y=curYear+i;const sy=seunYear(y);const rel=relation(d.me,sy.el);const info=SEUN_REL[rel];
-    return {label:`'${String(y).slice(2)}`,v:REL_RANK[rel],color:info[2],tag:info[0].replace('운',''),now:i===0};}),5,
-    {title:'앞으로 8년. 해마다의 흐름',top:'밀어주는 해',bottom:'조이는 해'});
-  return `<div class="seunhd">연도별 큰 흐름. 앞으로 8년 세운</div>${chart}<div class="seun">${rows}</div>`+
-    `<p style="margin-top:11px">위 표는 <b>${legalName||'회사'}</b> 명식에 그해 간지를 대조해, 밀어주는 해와 조여지는 해를 갈라 놓은 것입니다. <b>도움운·결실운</b>의 해에 큰 건과 확장을, <b>시련운</b>의 해엔 내실과 정비를 두시면 회사의 10년이 달라집니다.</p>`;
-}
-function daeunSectionHtml(d,legalName,curYear){
-  const cur=d.list[d.curBlock];
-  const relc=relation(d.me,cur.el);
-  const cells=d.list.slice(0,6).map(b=>`<div class="dcell${b.cur?' cur':''}"><div class="dg" style="color:${EL_HEX[b.el]}">${GAN[b.gan]}${ZHI[b.zhi]}</div><div class="dy">${b.from}~${b.to}년차</div></div>`).join('');
-  return `<div class="daeun">${cells}</div>`+
-    `<p style="margin-top:12px"><b>${legalName||'회사'}</b>${josa(legalName||'회사', '는')} 설립 <b>${d.age}년차</b>: 지금은 <b>${GAN[cur.gan]}${ZHI[cur.zhi]}(${EL[cur.el]})</b> 대운, ${d.forward?'순행':'역행'}${josa(d.forward?'순행':'역행', '으로')} 흐릅니다.</p>`+
-    `<p>${DAEUN_REL[relc]}.</p>`+
-    `<p>다음 10년(<b>${d.list[Math.min(7,d.curBlock+1)].from}년차~</b>)엔 <b>${EL[d.list[Math.min(7,d.curBlock+1)].el]}</b> 기운으로 넘어가니, 그 결에 맞춰 확장·정비의 때를 잡아 두면 좋습니다.</p>`+
-    (curYear?seunHtml(d,legalName,curYear)+daeunDeepHtml(d,legalName,curYear):'');
 }
 // 처방형 결과 (saju.ai식): 시점·주의·대안 3박자 — '맞히기'가 아니라 '의사결정 지침'
 function cheobangHtml(s:Sajeong){
@@ -677,13 +320,6 @@ function gilCount(c:Chart,y:number,m:number,d:number){
 // 조사한 사주 사이트 대부분이 "??점 · ?월 · [?]명" 처럼 답의 모양은 보여 주고 값만 가린다(천명·헬로우봇·청월당).
 // 규칙: 여기서 가리는 값은 모두 결제 후 같은 장에 그대로 나온다. 없는 값을 가려 궁금증만 만들지 않는다.
 const QV=(n=2)=>`<b class="qv" aria-label="결제 후 공개">${'?'.repeat(n)}</b>`;
-// 법인·발주처 풀이에서 사용하는 간단한 월별 표시
-const MONTH_EL=[2,0,0,2,1,1,2,3,3,2,4,4]; // 1~12월 월지 오행 근사
-const REL_RANK:Record<string,number>={in:5,jae:4,sik:3,bi:2,gwan:1};
-// 법인 대운의 월별 설명
-const BY_REL:Record<string,[string,string]>={in:['도움','#177f5e'],jae:['결실','#b58a2f'],bi:['경쟁','#6f6a5c'],sik:['분출','#b5402f'],gwan:['시련','#22406b']};
-const BY_DESC:Record<string,string>={in:'밀어주는 달입니다. 계약·확장에 좋음',jae:'거두는 달입니다. 실속을 챙길 때',bi:'힘 겹치는 달입니다. 경쟁·과속 주의',sik:'쏟는 달입니다. 성과 나되 소모 큼',gwan:'조이는 달입니다. 무리 말고 내실'};
-const BY_DO:Record<string,string>={in:'미뤄둔 계약·투자·신규 수주를 이 달에 걸면 좋습니다',jae:'수금·정산·계약 마무리를 몰아 실속을 굳히세요',bi:'경쟁 입찰은 조건과 서류를 한 끗 앞서 준비하세요',sik:'영업·홍보·제안서를 넓게 뿌리되 원가를 먼저 챙기는 편이 낫습니다',gwan:'신규 확장은 미루고 인력·서류·시스템을 정비하세요'};
 // ── 診 · 대표 유형 진단 (사주아이식 프로파일) — 4유형 + 4축 스펙트럼 + 위기 약점(심리 훅)
 export const TYPE4=['공격형','관계형','안정형','분석형','분석형'];
 // 언락 레벨: 0 무료 · 1 택일팩 · 2 전체
@@ -814,25 +450,11 @@ function secDaepyoStrength(x:any):any[]{
 }
 // [運 법인·대운] 카테고리 섹션 빌더
 function secDaeun(x:any):any[]{
-  const {c,today,s,worryTxt,clientChart,legalChart,partnerChart,allyChart,level,names,daeunMeta,nowYMD,selYear,seunSelf,clientCore,me,gan,sip,dom,strong,weak,zero,P,unlocked,preciseOn,baljuPremium}=x;
-  const out:any[]=[];
-  if(legalChart){const lr=legalReport(c,legalChart);const nm=names.legal?`${names.legal} · `:'';
-    out.push({mk:'法',tier:'full',teaser:`<b>${names.legal||'법인'}</b> 설립일 사주로 본 회사의 그릇과 대표님의 궁합. 지금 회사가 대표님을 받치는지 누르는지가 여기서 드러납니다.`,t:`${nm}법인의 그릇과 대표님의 궁합`,html:
-      `<div class="compat"><div class="grade" data-ink="${lr.strong}">法</div><div><div class="gt">${names.legal||'법인'} 일주 ${lr.pills} · ${EL[lr.strong]} 체질</div><div class="gs">대표님 ${GAN[c.dGan]}(${EL[c.dayMasterEl]})과 ${['비겁','식상','재성','관성','인성'][['bi','sik','jae','gwan','in'].indexOf(lr.rel)]} 관계</div></div></div>`+P(lr.paras)+
-      `<div class="suchik"><div class="sut">이 구조에서 대표님이 할 일 3가지</div>`+(LEG_ROLE[lr.rel]||LEG_ROLE.bi).map((t,i)=>`<div class="surow"><span class="sun">${i+1}</span><span class="sux">${t}</span></div>`).join('')+`</div>`});
-    if(daeunMeta&&daeunMeta.foundYear){const d=daeun(legalChart,daeunMeta.foundYear,daeunMeta.curYear);
-      const curB=d.list[d.curBlock]; const relc=relation(d.me,curB.el);
-      const nextUp=d.list.find((b:any,i:number)=>i>d.curBlock&&['in','jae'].includes(relation(d.me,b.el)));
-      const yrs=Array.from({length:8},(_,i)=>relation(d.me,seunYear(daeunMeta.curYear+i).el));
-      const upN=yrs.filter(r=>r==='in'||r==='jae').length, dnN=yrs.filter(r=>r==='gwan').length;
-      const sy0=seunYear(daeunMeta.curYear); const r0=relation(d.me,sy0.el);
-      out.unshift({mk:'今',tier:'free',t:`${names.legal||'회사'}${josa(names.legal||'회사','는')} 지금 ${curB.from}~${curB.to}년차 구간`,html:P([
-        `설립 <b>${d.age}년차</b>: 지금은 <b>${GAN[curB.gan]}${ZHI[curB.zhi]}</b> 대운입니다. ${DAEUN_REL[relc]}.`,
-        `<b>${daeunMeta.curYear}년</b>은 <b>${SEUN_REL[r0][0]}</b>입니다. ${SEUN_REL[r0][1]}.`,
-        `앞으로 8년 중 회사를 밀어주는 해가 <b>${upN}번</b>, 조이는 해가 <b>${dnN}번</b> 있습니다.`+(nextUp?` 다음에 밀어주는 대운은 설립 ${unlocked ? nextUp.from : QV(2)}년차부터입니다.`:''),
-        unlocked ? '지금 회사가 대표님에게 힘이 되는 부분과 부담이 커지는 시기를 함께 살펴보겠습니다.' : `그 해가 언제인지, 그리고 이 회사가 대표님을 받치는지 누르는지는 아래에서 열립니다.`])});
-      out.push({mk:'運',tier:'full',teaser:`앞으로 8년 중 밀어주는 해 <b>${upN}번</b>: ${yrs.map((r,i)=>(r==='in'||r==='jae')?QV(4)+'년':'').filter(Boolean).slice(0,3).join(' · ')} 그 해가 언제인지와 다음 10년 확장·정비의 때가 여기 있습니다.`,t:`${names.legal||'회사'}의 대운. 지금은 ${d.list[d.curBlock].from}~${d.list[d.curBlock].to}년차`,html:daeunSectionHtml(d,names.legal,daeunMeta.curYear)});}}
-  return out;
+  const {c,legalChart,daeunMeta,nowYMD,level}=x;
+  if(!legalChart || !daeunMeta?.foundYear)return [];
+  const {y,m,d}=nowYMD??kstNow();
+  const date=[y,String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
+  return companyStudy(c,legalChart,daeunMeta.foundYear,daeunMeta.curYear,date,level>=2);
 }
 // [宮 발주처] 카테고리 섹션 빌더
 function secBalju(x:any):any[]{
@@ -842,14 +464,24 @@ function secBalju(x:any):any[]{
 }
 // [合 동업·협정] 카테고리 섹션 빌더
 function secGunghap(x:any):any[]{
-  const {c,today,s,worryTxt,clientChart,legalChart,partnerChart,allyChart,level,names,daeunMeta,nowYMD,selYear,seunSelf,clientCore,me,gan,sip,dom,strong,weak,zero,P,unlocked,preciseOn,baljuPremium}=x;
+  const {c,partnerChart,allyChart,names,nowYMD,seunSelf,level}=x;
+  const from=nowYMD??kstNow();
+  const date=[from.y,String(from.m).padStart(2,'0'),String(from.d).padStart(2,'0')].join('-');
+  const year=seunSelf?.year??sajuYearOf(from.y,from.m,from.d);
   const out:any[]=[];
-  if(partnerChart){const cm=compatWith(c,partnerChart,DONGUP,'대표님','동업 상대',seunSelf);
-    out.push({mk:'同點',tier:'free',t:`${names.partner||'상대 대표'}${josa(names.partner||'상대 대표','과')}의 동업 궁합 · ${cm.score2}점 ${cm.grade}`,html:compatFreeHtml(cm,c,names.partner||'동업 상대','동업',unlocked)});
-    out.push({mk:'同',tier:'full',teaser:`장기 동업 적합도 ${QV(2)} · 역할은 대표님 ${QV(4)} × 상대 ${QV(4)} · 스트레스가 터지는 지점과 깨지지 않게 나누는 3계가 여기 있습니다.`,t:`동업 · ${names.partner||'상대 대표'} · ${cm.t}`,html:compatBlock(cm,c,names.partner||'동업 상대','partner','깨지지 않게 나누는 3계')});}
-  if(allyChart){const cm=compatWith(c,allyChart,HYEOPJEONG,'우리 법인','상대 회사',seunSelf);
-    out.push({mk:'協點',tier:'free',t:`${names.ally||'상대 회사'}${josa(names.ally||'상대 회사','과')}의 협정 궁합 · ${cm.score2}점 ${cm.grade}`,html:compatFreeHtml(cm,c,names.ally||'상대 회사','협정',unlocked)});
-    out.push({mk:'協',tier:'full',teaser:`회사 역할은 우리 ${QV(4)} × 상대 ${QV(4)}, 장기 협정 적합도 ${QV(2)} · 주관사·지분·계약 전 반드시 짚을 3계가 여기 있습니다.`,t:`협정 · ${names.ally||'상대 회사'} · ${cm.t}`,html:compatBlock(cm,c,names.ally||'상대 회사','ally','계약 전 반드시 짚을 3계')});}
+  function add(other:Chart,company:boolean,name:string){
+    const r=relation(c.dayMasterEl,other.dayMasterEl);
+    const score=(s:{tilt:number})=>compatScore(r,other,Math.round(s.tilt*2));
+    const value=score(seunSelf??{tilt:0});
+    const mk=company?'協':'同',kind=company?'협정':'동업';
+    const copy=agreement(c,other,company);
+    out.push({mk:mk+'點',tier:'free',t:name+josa(name,'과')+'의 '+kind+' 궁합 · '+value+'점',
+      html:agreementOpening(c,other,company,value)});
+    out.push({mk,tier:'full',teaser:'양쪽 오행과 3년의 흐름, 여섯 절기월의 조건과 계약 전 질문을 읽습니다.',
+      t:kind+' · '+name+' · '+copy.group,html:level>=2?agreementDetail(c,other,company,year,date,score):''});
+  }
+  if(partnerChart)add(partnerChart,false,names.partner||'동업 상대');
+  if(allyChart)add(allyChart,true,names.ally||'상대 회사');
   return out;
 }
 // [代 方士] 카테고리 섹션 빌더
@@ -912,14 +544,15 @@ export function reportHeroFor(cat:string|undefined, ctx:any):Hero{
       sub:'일간 '+GAN[c.dGan]+'('+EL[me]+') · '+reading.season+' · '+(reading.hourKnown?'시주 포함':'시주 제외'),up:true};
   }
   if(cat==='balju'&&cli)return baljuHero(baljuMatch(c,cli,seunSelf));
-  if(cat==='gunghap'){const oc=partner||ally; const tbl=partner?DONGUP:HYEOPJEONG;
-    if(oc){const cm=compatWith(c,oc,tbl,'대표님',partner?'동업 상대':'상대 회사',seunSelf);
-      return {score:0,big:String(cm.score2),unit:'점',label:partner?'동업 궁합':'협정 궁합',
-        headline:`손잡기 전 궁합은 <b>${cm.grade}</b>`,sub:`${cm.grade} · ${cm.score}`,up:cm.score2>=60};}}
-  if(cat==='daeun'&&legal){const lr=legalReport(c,legal);
-    const relKo=['비겁','식상','재성','관성','인성'][['bi','sik','jae','gwan','in'].indexOf(lr.rel)]||'';
-    return {score:0,big:EL[lr.strong],unit:' 체질',label:'회사의 그릇',
-      headline:`회사가 대표님을 <b>${relKo}</b>${josa(relKo, '으로')} 받칩니다`,sub:`법인 ${EL[lr.strong]} 체질 · ${lr.pills}`,up:true};}
+  if(cat==='gunghap'&&(partner||ally)){
+    const other=partner||ally;
+    const copy=agreement(c,other,!partner);
+    const value=compatScore(relation(c.dayMasterEl,other.dayMasterEl),other,Math.round((seunSelf?.tilt??0)*2));
+    return {score:0,big:String(value),unit:'점',label:partner?'동업 궁합':'협정 궁합',
+      headline:copy.question,sub:partner&&ally?'화면의 점수는 동업 상대 기준입니다. 상대 회사와의 협정은 따로 읽습니다.':
+        (partner?'대표님과 동업 상대의 생년월일':'대표님의 생년월일과 상대 회사의 설립일')+'을 비교했습니다.',up:value>=60};
+  }
+  if(cat==='daeun'&&legal)return companyHero(c,legal);
   return base; // 사정률·전체
 }
 // 레벨(0 무료 · 1 택일팩 · 2 전체)로 섹션 생성. 유료 html은 서버에서 결제 검증 후에만 채워짐.

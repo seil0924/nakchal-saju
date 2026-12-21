@@ -1,4 +1,5 @@
 import 'server-only';
+import {pairDepth} from './business-pair-depth';
 import {chartFromBirth, type Chart} from './engine';
 import {ILGAN,stemStar} from './ilgan';
 import {josa} from './josa';
@@ -100,6 +101,7 @@ export function partnership(chart:Chart,rhythm:OwnerCycle,partner:string|null|un
   if(!partner||relatedDateError(partner)||partner>today)throw new Error('동업자의 양력 생년월일을 확인해 주세요.');
   const a=threePillars(chart),b=chartFromBirth(partner,null);
   const ar=interpretChart(a),br=interpretChart(b);
+  const detail=pairDepth(a,b);
   const ai=pick(ar),bi=pick(br),mine=roles[ai],theirs=roles[bi];
   const same=ai===bi;
   const label='대표 '+name(a)+' · 동업자 '+name(b);
@@ -111,7 +113,7 @@ export function partnership(chart:Chart,rhythm:OwnerCycle,partner:string|null|un
     same?'동업자도 같은 질문을 떠올렸다면, 둘이서 한 번도 묻지 않은 조건을 찾아보세요.':'동업자가 먼저 꺼낼 법한 질문은 이렇습니다. '+theirs.ask)+
     block(label,'대표는 '+counts(ar)+', 동업자는 '+counts(br)+'가 두드러집니다. '+
       (common?common+josa(common,'이')+' 두 사람에게 공통으로 나타납니다.':'둘이 가장 먼저 살피는 계열에 차이가 있습니다.'),
-      '대표는 입력하신 사주의 년·월·일주를, 동업자는 양력 생일을 기준으로 봤습니다. 두 사람 모두 시주와 일간을 뺀 다섯 자리의 분포를 비교합니다. 실제 신뢰도나 동업의 성패를 판별할 수는 없습니다.');
+      '대표는 입력하신 사주의 연주·월주·일주를, 동업자는 양력 생일을 기준으로 봤습니다. 두 사람 모두 시주와 일간을 뺀 다섯 자리의 분포를 비교합니다. 실제 신뢰도나 동업의 성패를 판별할 수는 없습니다.');
 
   const assignment=same?mine.shared:'대표는 '+mine.job+', 동업자는 '+theirs.job+'부터 맡아 보세요.';
   // 고객에게 단가를 전하는 역할은 영업을 맡은 쪽, 없으면 원가를 계산한 쪽부터 시험한다.
@@ -128,8 +130,8 @@ export function partnership(chart:Chart,rhythm:OwnerCycle,partner:string|null|un
     block('서로에게 기대하는 일',direction('대표의 '+ILGAN[a.dGan].slug,'동업자의 '+ILGAN[b.dGan].slug,starA),
       starA===starB?'반대로 보아도 '+starB+'입니다. 서로 같은 역할을 기대할수록 “그쪽에서 하고 있는 줄 알았다”는 말이 나오기 쉽습니다.':
         direction('동업자의 '+ILGAN[b.dGan].slug,'대표의 '+ILGAN[a.dGan].slug,starB),
-      '태어난 달의 중심 기운인 월지 본기는 대표 '+ar.monthStar+', 동업자 '+br.monthStar+'입니다. '+
       (ar.leaders.length>1||br.leaders.length>1?'가장 많은 계열이 여럿이면 월지 본기와 같은 계열을, 여기에 없으면 앞에 쓴 계열을 예로 들었습니다.':'역할은 각 명식에서 가장 많이 나온 계열에 맞춰 골랐습니다.'))+
+    detail.jobs+
     block('일주일 뒤 한 번만 바꿔 보세요',
       '비슷한 규모의 다른 주문을 골라 역할을 바꿔 보세요. 손님이 다시 전화한 횟수, 한 사람이 답을 기다리느라 멈춘 시간, 빼먹은 비용을 두 번에 걸쳐 적습니다.',
       '첫 주문은 한 번에 끝났는데 두 번째에 세 번 더 전화가 왔다면 어디서 말이 달라졌는지 찾아보세요. 견적 내용이 문제였다면 가격 설명만 첫 담당자에게 돌려주면 됩니다.');
@@ -144,10 +146,11 @@ export function partnership(chart:Chart,rhythm:OwnerCycle,partner:string|null|un
       '외주비와 보수로 나갈 420만 원에도 20만 원이 모자랍니다. 두 사람이 동의해 한 명이 20만 원을 먼저 냈다고 가정해 볼게요.',
       '뒤늦게 잔금 200만 원이 입금되면 그 사람에게 20만 원을 돌려주고 60만 원을 반품에 대비해 남깁니다. 둘이 나눌 돈은 처음과 같은 120만 원입니다.',
       '나머지 200만 원을 끝내 받지 못하면 어떨까요? 추가 비용 없이 마쳤고 부족분 20만 원을 반씩 부담하기로 따로 약속했다면, 먼저 낸 사람에게 다른 사람이 10만 원을 돌려줘야 각자 10만 원씩 부담하게 됩니다.',
-      '“먼저 낸 돈은 언제까지 얼마를 돌려주고, 끝내 못 받은 돈은 어떻게 나눌까요? 이익을 나누는 비율과 손실을 부담하는 비율을 각각 적어 두죠.”');
+      '“먼저 낸 돈은 언제까지 얼마를 돌려주고, 끝내 못 받은 돈은 어떻게 나눌까요? 이익을 나누는 비율과 손실을 부담하는 비율을 각각 적어 두죠.”')+detail.money;
 
   const [title,reading,offer]=agreement(a,b);
   const conflict=block(title,reading,offer)+
+    detail.conflict+
     block('고객이 조건을 바꿀 때 남길 말',
       '“금요일까지 하려면 운송료가 추가됩니다. 같은 금액을 원하시면 다음 주 월요일에 마칠 수 있어요. 어느 쪽으로 진행할까요?”',
       '두 일정 모두 가능한 경우의 예시입니다. 한 사람은 바뀐 조건을 보내고, 다른 한 사람은 고객의 회신과 최종 금액을 주문 기록에 남깁니다.')+
@@ -163,6 +166,7 @@ export function partnership(chart:Chart,rhythm:OwnerCycle,partner:string|null|un
     return block(y.year+'년 '+y.name+' · '+milestones[i][0],
       period+'대표의 '+y.star+' · '+annualRoles[y.star][0],
       '동업자의 '+peer.star+' · '+annualRoles[peer.star][1],
+      detail.yearLine(y.year,i),
       (y.star===peer.star?'두 분의 세운에 같은 십성이 듭니다. ':'')+milestones[i][1]);
   }).join('');
   const reply=priceOwner && !same ? priceOwner : '처음 전화를 받은 사람';

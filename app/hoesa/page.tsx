@@ -118,7 +118,7 @@ export default function Hoesa({ searchParams }: { searchParams: { d?: string; n?
 function Result({ ch, label, curYear, raw, name }: {
   ch: NonNullable<ReturnType<typeof companyChart>>; label: string; curYear: number; raw: string; name: string;
 }) {
-  const d = companyDaeun(ch, curYear);
+  const d = companyDaeun(ch, Math.max(ch.foundYear,curYear),true);
   const s = companySeun(ch, curYear);
   const b = elBalance(ch);
   const cur = d.list[d.curBlock];
@@ -154,17 +154,17 @@ function Result({ ch, label, curYear, raw, name }: {
           <div className="v">{PHASE_LABEL[d.phase]}</div>
           <div className="d">{DAEUN_LINE[d.rel]}</div>
           <div className="d" style={{ marginTop: 6, fontWeight: 'var(--krds-font-weight-bold)' }}>{PHASE_HINT[d.phase]}</div>
-          <div className="age">설립 {d.age}년차 · {cur.from}~{cur.to}년차 구간 ({ganjaOf(cur.gan, cur.zhi)})</div>
+          <div className="age">설립 연도부터 {d.age+1}년째 · {ch.foundYear+cur.from}~{ch.foundYear+cur.to}년 구간 ({ganjaOf(cur.gan, cur.zhi)})</div>
         </div>
-        <p className="note">계절을 거스르면 탈이 납니다. 겨울의 무리한 확장과 봄의 과한 몸사림, 둘 다 손해입니다.</p>
+        <p className="note">회사 대운은 설립 연도부터 열 해씩 읽습니다. 실제 투자나 채용 계획은 수주 잔액과 고정비를 함께 보고 판단하세요.</p>
       </div>
 
       <div className="card">
         <div className="st"><span className="b" />{label}의 10년 구간표</div>
         <div className="hsblocks">
-          {d.list.map((bl, i) => (
+          {d.list.map((bl, i) => i<d.list.length-8?null:(
             <div key={i} className={'hb ' + phases[i] + (bl.cur ? ' cur' : '')}>
-              <span className="yr">{bl.from}~{bl.to}년차</span>
+              <span className="yr">{bl.from+1}~{bl.to+1}년차</span>
               <b>{PHASE_LABEL[phases[i]].replace(' 구간', '')}</b>
               <span className="gz">{ganjaOf(bl.gan, bl.zhi)}</span>
             </div>

@@ -238,7 +238,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
                 if (locked && isCatKey(res.cat)) {
                   if (!first) return null;
                   const list=readingOrder(res.sections,level);
-                  return <PaidReadingPreview key={i} cat={res.cat} excerptShown={!!answer}
+                  return <PaidReadingPreview key={i} pillars={res.wonguk} cat={res.cat} excerptShown={!!answer}
                     question={res.focus?.open ? undefined : res.focus?.question} hasFree={list.some(x=>x.access==='free')} chapters={list.filter(x=>x.access==='locked').map(x=>x.sec.t)}
                     journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy || checking}
                     onOpen={()=>openModal()} />;
@@ -270,7 +270,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
               );
             })}
             {res.cat==='balju' && offerPurchase && res.sections.some(s=>s.passLock) &&
-              <PaidReadingPreview cat="balju" busy={busy || checking} onOpen={()=>openModal()} />}
+              <PaidReadingPreview pillars={res.wonguk} cat="balju" busy={busy || checking} onOpen={()=>openModal()} />}
             {level >= 1 && res.sections?.some((s: any) => s.mk === "率") && <div className="unlocked-note">✓ 결제 확인됨 · 오늘부터 30일 투찰 길일과 유리한 시진이 전부 열렸습니다</div>}
             {/* 본인 리포트에서만 후기를 청한다: 공유받은 사람은 아직 써 본 게 아니다 */}
             {res.mine && (

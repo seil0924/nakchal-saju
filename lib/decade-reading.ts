@@ -1,6 +1,8 @@
 import 'server-only';
 
 import type { Chart } from './engine';
+import {annualLedger,compareLedgers} from './decade-ledger';
+import {completedTrios} from './newyear-trios';
 import { ILGAN, stemStar } from './ilgan';
 import { josa } from './josa';
 import { EL, GAN, GAN_EL, ZHI, yearGanji } from './manse-core';
@@ -390,11 +392,6 @@ function opening(ctx: Context) {
   ];
 }
 
-// 지지는 원국에 실재하는 글자를 각각 한 번만 본다. 삼합은 빠져 있던 한 글자가 그해에 와서 완성되는 경우로 한정한다.
-const trios = [
-  {set:[8,0,4], name:'신자진', el:4}, {set:[11,3,7], name:'해묘미', el:0},
-  {set:[2,6,10], name:'인오술', el:1}, {set:[5,9,1], name:'사유축', el:3},
-];
 const connection = ['갑기합','을경합','병신합','정임합','무계합'];
 const clashes = ['자오충','축미충','인신충','묘유충','진술충','사해충'];
 const unions = ['자축합','인해합','묘술합','진유합','사신합','오미합'];
@@ -431,8 +428,7 @@ function meeting(c: Chart,y:Annual) {
     {name:'일',g:c.dGan,z:c.dZhi, subject:'내가 매일 지키고 싶은 생활과 가까운 관계'},
   ];
   if (c.hGan!==null && c.hZhi!==null) houses.push({name:'시',g:c.hGan,z:c.hZhi,subject:'후배에게 물려주거나 오래 키우고 싶은 일'});
-  const z = houses.map(h=>h.z);
-  const tri = trios.find(t=>t.set.includes(y.z) && !z.includes(y.z) && t.set.every(n=>n===y.z || z.includes(n)));
+  const trios=completedTrios(c,y.z);
   const both = houses.filter(h=>h.g===y.g && h.z===y.z);
   const hit = houses.filter(h=>isClash(h.z,y.z));
   const link = houses.filter(h=>isUnion(h.z,y.z));
@@ -440,11 +436,12 @@ function meeting(c: Chart,y:Annual) {
   const stemHap = houses.filter(h=>Math.abs(h.g-y.g)===5);
   const place = (hs: typeof houses) => hs.map(h=>h.name+'지').join('·');
   const lines: string[] = [];
-  if (tri) {
-    const duo = tri.set.filter(n=>n!==y.z).map(n=>branch(n)).join('·');
+  for(const tri of trios){
+    const duo = tri.branches.filter(n=>n!==y.z).map(n=>place(houses.filter(h=>h.z===n))+' '+branch(n)).join('·');
     const power = pathways[groupOf(c,tri.el)];
-    lines.push(`원국의 ${duo}에 세운의 ${branch(y.z)}${josa(ZHI[y.z],'이')} 더해져 ${tri.name} 삼합의 세 글자가 갖춰져요. ${elementName(tri.el)} 쪽으로 뜻이 모이는 관계라 대표님에게는 ${power}${josa(power,'을')} 더 눈여겨봅니다.`);
-  } else if (both.length) {
+    lines.push(`원국의 ${duo}에 세운의 ${branch(y.z)}${josa(ZHI[y.z],'이')} 더해져 ${tri.name} ${tri.kind}의 세 글자가 갖춰져요. ${elementName(tri.el)} 쪽으로 뜻이 모이는 관계라 대표님에게는 ${power}${josa(power,'을')} 더 눈여겨봅니다.`);
+  }
+  if (both.length) {
     lines.push(`태어난 사주의 ${both.map(h=>h.name+'주').join('·')}와 같은 ${pillar(y.g,y.z)} 기둥이 다시 와요. 이런 겹침을 복음이라고 합니다. 예전의 일이 되풀이된다고 정하기보다 ${both[0].subject}에 다시 마음이 쓰이는 때로 읽어요.`);
   }
   if (hit.length) {
@@ -634,7 +631,7 @@ const turnOfYear: Record<Star, [string,string]> = {
 function annualBody(ctx:Context, y:Annual, previous?:Annual) {
   const voice = voices[y.star];
   const start = previous ? turnOfYear[y.star][groups[previous.star]===groups[y.star]?0:1] : voice.start;
-  return [start, heavens(ctx.c,y), pairs[y.star][y.base], meeting(ctx.c,y), overlay(ctx,y), voice.question];
+  return [start, heavens(ctx.c,y), pairs[y.star][y.base], meeting(ctx.c,y), overlay(ctx,y), voice.question, ...annualLedger(ctx.c,y.year,y.star)];
 }
 
 const earning:Record<Star,string> = {
@@ -754,6 +751,7 @@ function closing(ctx:Context) {
     retaining(years),
     `돈을 낳는 쪽까지 보면 ${craft.label}의 식신도 눈에 들어옵니다. ${elementName((c.dayMasterEl+1)%5)}의 식상이 ${elementName(wealthEl(c))}의 재성을 생하는 이치를 식상생재라고 합니다. 일이 내 손에 익어서 생긴 여유가 같은 품으로 한 사람을 더 돌볼 힘이 되기도 하지요.`,
     second ? `대표님의 지장간에는 ${second}도 있어요. 겉으로 드러난 재성과 별개로, 익숙한 관계 안에 숨어 있던 대가를 살필 단서입니다.` : '',
+    ...compareLedgers(c,live.year,steady.year),
     {heading:'타고난 사주에서 나를 받치는 자리'},
     ...support(c,chart),
     '한때 크게 벌었던 일과 오래도록 나를 먹여 살려 준 일을 하나씩 떠올려 보세요. 두 일이 달랐다면 그동안 무엇을 잘못해 온 걸까 자책하실 필요는 없습니다. 대표님 손으로 지켜 온 약속과 다시 찾아온 사람도 그 세월이 남긴 몫이니까요.',

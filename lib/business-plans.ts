@@ -1,7 +1,8 @@
 import 'server-only';
 import type { Chart } from './engine';
 import type { OwnerCycle } from './owner-cycle';
-import { ownerStory, storyBlock as block } from './owner-story';
+import { ownerStory } from './owner-story';
+import { ninetyDays } from './business-ninety';
 import { annualReading } from './business-annual';
 import { partnership } from './business-partnership';
 import type { Section, Hero } from './report-copy';
@@ -15,10 +16,8 @@ export function businessPlan(key:DeepKey,chart:Chart,rhythm:OwnerCycle,partner:s
   const hero:Hero={score:0,big:key==='duo'?'두 사람':key==='annual'?'열두 달':'90일',unit:'',up:true,
     headline:key==='duo'?'같이 일하면 누가 무엇을 맡을까요?':key==='annual'?'이번 절기부터 한 해의 사업 계획':'대표와 동업자가 같이 실행할 계획',
     label:owner.title,sub:owner.story};
-  let assignment='';
   if(key!=='annual') {
     const pair=partnership(chart,rhythm,partner,today);
-    assignment=pair.assignment;
     if(key==='duo'){
       hero.label=pair.label;
       if(paid) hero.headline=pair.paidHeadline;
@@ -41,10 +40,9 @@ export function businessPlan(key:DeepKey,chart:Chart,rhythm:OwnerCycle,partner:s
     year.periods.forEach((p,i)=>add('年'+'一二三四'[i],p.title,p.html,p.teaser));
     add('年策','남길 현금과 재계약 날짜',year.closing,'입금이 늦어진 달의 현금과 재계약 60일·30일·7일 전의 할 일을 짚습니다.');
   }
-  if(key==='strategy'){
-    add('策','두 사람이 함께 실행할 90일',block('30일 · 첫 유료 실험',owner.test,assignment,'각자 쓴 시간을 기록하고, 공짜로 넘긴 일까지 포함해 다음 단가를 정하세요.')+
-      block('60일 · 회수와 권한',owner.money,owner.trial,'웹 리포트 부록의 ‘운영 자금 계산하기’에 실제 예정 금액을 넣고, 입금이 늦어질 때에도 두 사람이 감당할 금액을 정하세요.')+
-      block('90일 · 같은 조건으로 다시 할 수 있을까요?',owner.terms,'한 번 더 팔렸는지, 실제 입금 뒤 두 사람의 시간을 뺀 몫이 남았는지, 한 명이 비워도 납품이 되는지 대조하세요. 해결되지 않은 항목이 있다면 다음 한 건은 규모를 유지하고 그 조건만 바꿔 보세요.'),'세 풀이에서 확인한 조건에 맞춘 실행안과 입금 지연 계산표입니다.');
+  if(key==='strategy' && partner){
+    add('策','두 사람이 함께 실행할 90일',ninetyDays(chart,rhythm,partner,today),
+      '오늘부터 30일씩 두 사람의 역할을 나누고 입금이 한 달씩 늦어진 경우까지 계산합니다.');
   }
   return {hero,chapters};
 }

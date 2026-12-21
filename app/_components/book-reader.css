@@ -1,0 +1,115 @@
+/* 구매 본문의 목차와 글자 크기. 본문 안에서만 이동하며 브라우저의 뒤로 가기를 보존한다. */
+.paid-book .br-tools{
+  container:br-bar / inline-size;position:sticky;top:0;z-index:8;display:flex;
+  align-items:center;justify-content:space-between;gap:6px;padding:4px 0;
+  background:#fff;box-shadow:0 12px 18px -18px #172d4f55;border-bottom:1px solid var(--bk-line);
+  color:#163860;font-size:var(--krds-mobile-font-size-body-medium);font-weight:700;line-height:1.4;
+}
+.paid-book .br-tools>span,.paid-book .br-tools .br-size[aria-pressed=true]{color:var(--bk-red)}
+.paid-book .br-tools .bk-menu{margin:0;border:0}
+.paid-book .br-tools :is(.bk-menu summary,.br-size){
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:6px 9px;min-height:46px;min-width:72px;cursor:pointer;color:inherit;
+  background:none;font:inherit;word-break:keep-all;overflow-wrap:anywhere;border:0;list-style:none;
+}
+.paid-book .br-tools .bk-menu summary::-webkit-details-marker{display:none}
+.paid-book .br-tools .bk-menu[open] summary{background:#17385e;color:#fff;border-radius:10px}
+.paid-book .br-tools .bk-menu[open] summary span:first-of-type,
+.paid-book .br-tools .bk-menu:not([open]) summary span:last-of-type{display:none}
+.paid-book .br-tools .br-panel{
+  position:absolute;inset:100% 0 auto;display:flex;flex-direction:column;
+  max-height:min(72vh,650px);max-height:min(72dvh,650px);
+  background:white;border-radius:0 0 16px 16px;
+  box-shadow:0 15px 32px #132c5133;border:1px solid #b2c0d0;
+}
+.paid-book .br-tools .br-shortcuts{
+  display:flex;flex-wrap:wrap;background:#17385e;gap:1px;
+}
+.paid-book .br-tools .br-shortcuts button{
+  flex:1 0 auto;justify-content:center;align-items:center;width:auto;
+  margin:0;padding:7px 6px;color:white;border:0;line-height:1.3;
+}
+.paid-book .br-tools .br-shortcuts button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.paid-book .br-tools .bk-menu nav{
+  display:block;overflow:auto;overscroll-behavior:contain;padding:0 clamp(14px,4vw,24px) 20px;
+}
+.paid-book .br-tools .bk-menu nav h2{
+  color:var(--bk-red);font-size:var(--krds-mobile-font-size-body-large);padding:24px 0 8px;
+}
+.paid-book .br-tools .bk-menu nav h3{color:#153b65;font-size:inherit;margin:8px 0;padding:8px 0}
+.paid-book .br-tools .bk-menu nav button{
+  padding:12px 0;word-break:keep-all;overflow-wrap:anywhere;
+  text-wrap:pretty;font-weight:500;scroll-margin:6px;
+}
+.paid-book .br-tools .bk-menu nav button[aria-current]{
+  color:#932b13;font-weight:700;text-decoration:underline;text-underline-offset:4px;
+}
+.paid-book #rep:has(.br-tools) :is(.bk-chapter,.bk-original h3,.bk-year h3,h2,.bk-extra details,.bk-questions details,.bk-save button,.bk-end a,summary,[tabindex]){
+  scroll-margin-top:max(76px,5rem);
+}
+.paid-book .br-tools~.bk-chapter{padding-top:28px;border-top:2px solid #254669}
+.paid-book .br-tools~.bk-chapter .bk-original p{margin-block:16px;text-wrap:pretty}
+.paid-book .br-tools~.bk-chapter .bk-original .interpretation-cards+.interpretation-cards{border-top:1px solid var(--bk-line)}
+.paid-book .br-tools~.bk-chapter .bk-original h3{margin-block:32px 12px}
+.paid-book .br-tools~.bk-chapter .bk-original .interpretation-cards:first-child h3{margin-top:0}
+.paid-book .br-tools[data-large=true]~:is(.bk-intro,.bk-chapter,.bk-closing,.bk-questions,.bk-extra) :is(.bk-answer p,.bk-original,p,blockquote,.bk-dates,summary){
+  font-size:calc(var(--krds-mobile-font-size-body-large)*1.2);line-height:1.8;
+}
+.paid-book .br-tools[data-large=true]~:is(.bk-intro,.bk-chapter,.bk-questions,.bk-extra) :is(h3,.bk-answer h2){
+  font-size:calc(var(--krds-mobile-font-size-heading-medium)*1.15);
+}
+@container br-bar (max-width:24rem){
+  .paid-book .br-tools :is(.bk-menu summary,.br-size){padding-inline:4px}
+  .paid-book .br-tools .br-shortcuts button{padding-inline:3px}
+}
+@container br-bar (max-width:18rem){
+  .paid-book .br-tools>span,.paid-book .br-tools svg{display:none}
+}
+@media(max-width:359px){
+  .paid-book .br-tools svg{display:none}
+  .paid-book .br-tools~.bk-intro h1{font-size:var(--krds-mobile-font-size-heading-large)}
+}
+@media(max-height:480px){
+  .paid-book .br-tools .br-panel{max-height:calc(100dvh - 100% - 6px)}
+}
+@media print{.paid-book .br-tools{display:none!important}}
+
+/* 도표의 숫자와 소제목은 가로 공간이 좁아지면 다음 줄로 함께 내린다. */
+.paid-book .br-tools~.yearbar .ybrow{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,5.6rem),1fr));gap:6px;
+}
+.paid-book .br-tools~.yearbar .ybchip{
+  font-size:var(--krds-mobile-font-size-body-medium);white-space:nowrap;
+}
+.paid-book .br-tools~.yearbar .ybt{font-size:var(--krds-mobile-font-size-body-medium)}
+.paid-book .br-tools~.bk-chapter{--br-detail:var(--krds-mobile-font-size-body-medium)}
+.paid-book .br-tools[data-large=true]~.bk-chapter{--br-detail:calc(var(--krds-mobile-font-size-body-medium)*1.2)}
+.paid-book .br-tools~.bk-chapter[data-place] .bk-original>.ssrow{
+  display:block;line-height:1.7;margin-block:10px;padding:14px;
+}
+.paid-book .br-tools~.bk-chapter[data-place] .bk-original>.ssrow span{
+  display:block;margin-top:6px;color:#425168;font-size:var(--br-detail);
+}
+.paid-book .br-tools~.bk-chapter .bk-original :is(
+  .tkrow .tktx,.prhd,.prline,.bzsh,.tkt,.sut,.sux,.crhd,.byhd,.cbv,.cbt,.ilk,.glt,.gilhd,
+  .syd,.syd1,.syd2,.myd,.myd em,.bztbd b,.bztbd em,.bzwkbd b,.bzwkbd em,.seunhd,
+  .bghd em,.bgrow span,.bghr,.bgchk li,.bgnote,.gilrow,.gs,.cyd
+){
+  font-size:var(--br-detail);line-height:1.65;
+}
+.paid-book .br-tools~.bk-chapter .bk-original :is(.bgrow b,.bghd b){font-size:inherit}
+.paid-book .br-tools~.bk-chapter .bgchk li{padding-left:2.8em}
+.paid-book .br-tools~.bk-chapter .bgchk li::before{font-size:.9em}
+.paid-book .br-tools~.bk-chapter .bghd em{margin-left:0}
+.paid-book .br-tools~.bk-chapter .bk-original .bgno{background:#17385e;color:white;font-size:var(--br-detail)}
+@media(max-width:540px){
+  .paid-book .br-tools~.bk-chapter .bk-original :is(.syrow,.myrow,.bgrow){flex-wrap:wrap;gap:8px}
+  .paid-book .br-tools~.bk-chapter .bk-original :is(.syrow .syd,.myrow .myd,.bgrow span){flex-basis:100%}
+}
+/* 투찰 화면의 작은 고정 글자 규칙을 읽기 화면에서만 해제한다. */
+.paid-book .br-tools~.bk-chapter .bk-original .gbridge{
+  font-size:inherit!important;line-height:1.8!important;
+}
+.paid-book .br-tools~.bk-chapter .bk-original .gverdict .gvb{
+  font-size:var(--br-detail);line-height:1.65;
+}

@@ -163,5 +163,10 @@ describe('카드 승인 이후 주문 복구', () => {
     await confirmOrder(paymentId, amount);
     expect(await paymentBlock({ passKey, buyerKey: key })).toBeNull();
     expect(await (await order('', 'baljuPass')).json()).toEqual({ error: 'already_paid' });
+    // 패스를 활성화하기 전에 열어 둔 다른 기관의 단건 주문도 막는다.
+    const saved=await saveReport({cat:'balju',birth:'1972-10-08',client:'2004-04-21'});
+    const duplicate=await order(saved.id);
+    expect(duplicate.status).toBe(409);
+    expect(await duplicate.json()).toEqual({error:'already_paid'});
   });
 });

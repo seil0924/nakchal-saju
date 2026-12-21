@@ -1,9 +1,11 @@
 import 'server-only';
-import { EL, GAN, SIP, relation, type Chart } from './engine';
+import { compute, EL, GAN, SIP, relation, type Chart } from './engine';
 import { founderCases } from './founder-cases';
 import { josa } from './josa';
 import type { OwnerStage } from './owner-stage';
-import { GAN_KO } from './siksin';
+import { GAN_KO, ZHI_KO, type Star } from './siksin';
+import { ILGAN, stemStar } from './ilgan';
+import { HIDDEN_STEMS } from './saju-interpretation';
 import { shortlist, threePillars, type TraitRow, type TyPick } from './tycoon';
 
 const elements: Record<string, string> = {
@@ -146,6 +148,37 @@ function contrast(c: Chart, pick: TyPick) {
   return { text: `${other} 내 사업에 옮기기 전에 한 가지 물어보세요.`, question: check };
 }
 
+// 기존 여섯 항목의 순위 계산과 분리한다. 두 명식 모두 실제 일간으로 월지 본기를 읽는다.
+const firstLook:Record<Star,string>={
+  비견:'누구의 판단으로 일을 시작할지',겁재:'누구와 손을 잡아야 길이 열릴지',
+  식신:'두 번째에도 같은 품질을 낼 수 있을지',상관:'어떤 불편을 가장 먼저 고쳐 볼지',
+  편재:'첫 손님 너머에 다른 판로가 보이는지',정재:'이번에 받는 값으로 다음에도 해 줄 수 있을지',
+  편관:'이 일이 틀어지면 누가 수습할지',정관:'누가 확인해야 일이 끝나는지',
+  편인:'왜 지금까지 다른 방법이 통하지 않았는지',정인:'어떻게 알려 줘야 다음 사람이 해낼지',
+};
+
+function workingStyle(c:Chart,pick:TyPick) {
+  const [y,m,d]=pick.tycoon.born.split('-').map(Number);
+  const peer=compute(y,m,d,null);
+  const note=(p:Chart)=>{
+    const g=HIDDEN_STEMS[p.mZhi].at(-1)!;
+    const star=stemStar(p.dGan,g);
+    return {star,body:ZHI_KO[p.mZhi]+' 속 '+ILGAN[g].slug+'의 '+star};
+  };
+  const a=note(c),b=note(peer);
+  const intro='순위와 별개로, 둘이 같은 주문을 받는다면 어디부터 볼까요? 일터에 빗대는 월지의 중심 글자를 각자의 일간으로 읽으면 대표님은 '+a.body+', '+pick.name+josa(pick.name,'은')+' '+b.body+'입니다.';
+  if(a.star!==b.star) {
+    return [intro,'대표님 쪽에서는 '+firstLook[a.star]+', 상대 명식에서는 '+firstLook[b.star]+' 먼저 묻는다고 상상해 보세요. 두 번째 질문까지 답해 보면 내 눈에 익숙해서 지나쳤던 조건이 보일 수 있어요.'];
+  }
+  const dayStar=(p:Chart)=>stemStar(p.dGan,HIDDEN_STEMS[p.dZhi].at(-1)!);
+  const me=dayStar(c),them=dayStar(peer);
+  const same='두 명식에서 모두 '+firstLook[a.star]+' 묻게 됩니다. ';
+  if(me===them) {
+    return [intro,same+'가까이 두고 싶은 일에 빗대는 일지의 본기도 둘 다 '+me+'입니다. 같은 생각이 두 번 겹쳤으니, 이번에는 손님이 실제로 두 번 값을 치른 일이 무엇인지 살펴보세요.'];
+  }
+  return [intro,same+'그런데 일지의 중심은 대표님에게 '+me+', 상대에게 '+them+'입니다. 오래 맡을지 결정할 때 대표님 쪽에서는 '+firstLook[me]+', 상대 쪽에서는 '+firstLook[them]+' 따져 보는 겁니다.'];
+}
+
 // 무료 화면에는 7장의 제목과 실제 질문만 보내고 인물별 사례와 해석은 유료 본문에 남긴다.
 export function founderTeaser(c: Chart, pick: TyPick) {
   return { title: founderCases[pick.tycoon.en].title, question: contrast(c, pick).question };
@@ -169,6 +202,7 @@ export function founderChapter(c: Chart, stage?: OwnerStage) {
       ...(common ? [common] : []),
       ...(sip.same ? [commonRole(c, pick, sip.me)] : []),
       `${text} “${question}”`,
+      ...workingStyle(c,pick),
       ...(stage ? [example[stage]] : ['창업을 준비 중이라면 · ' + example.starting, '이미 사업을 운영 중이라면 · ' + example.running]),
     ],
   };

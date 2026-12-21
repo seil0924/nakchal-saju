@@ -64,14 +64,16 @@ const PHASE_OF: Record<string, Phase> = {
 };
 
 /** 회사 대운: 설립 후 10년 단위 구간. curYear 기준으로 지금 어느 칸인지 표시한다. */
-export function companyDaeun(ch: CompanyChart, curYear: number): CompanyDaeun {
+export function companyDaeun(ch: CompanyChart, curYear: number, includeNext = false): CompanyDaeun {
   let mi = 0;
   for (let i = 0; i < 60; i++) { if (i % 10 === ch.mGan && i % 12 === ch.mZhi) { mi = i; break; } }
   const forward = [0, 2, 4, 6, 8].includes(ch.yGan);   // 년간이 양이면 순행
   const age = Math.max(0, curYear - ch.foundYear);
-  const curBlock = Math.min(7, Math.floor(age / 10));
+  // 옛 8칸 표를 쓰는 호출은 유지하고 상세 보고서에는 다음 전환까지 계산한다.
+  const curBlock = includeNext ? Math.floor(age / 10) : Math.min(7, Math.floor(age / 10));
+  const blocks = Math.max(8,curBlock+(includeNext?2:1));
   const list: DaeunBlock[] = [];
-  for (let k = 0; k < 8; k++) {
+  for (let k = 0; k < blocks; k++) {
     const idx = ((mi + (forward ? (k + 1) : -(k + 1))) % 60 + 60) % 60;
     const g = idx % 10, z = idx % 12;
     list.push({ from: k * 10, to: k * 10 + 9, gan: g, zhi: z, el: GAN_EL[g], cur: k === curBlock });

@@ -1,4 +1,6 @@
 'use client';
+import {readingExample} from '@/lib/reading-example';
+import type {Pillar} from './WonGuk';
 import ReadingClue from './ReadingClue';
 import ReadingHistory from './ReadingHistory';
 import FunnelObserver from './FunnelObserver';
@@ -11,13 +13,14 @@ import { purchaseGuide } from '@/lib/purchase-guide';
 import { won } from '@/lib/constants';
 import './purchase-guide.css';
 
-export default function PaidReadingPreview({ preview, question, benefit, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
-  journey?: Journey | null; admin?: boolean; excerptShown?: boolean; hasFree?: boolean;
+export default function PaidReadingPreview({ pillars, preview, question, benefit, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
+  pillars?: Pillar[]; journey?: Journey | null; admin?: boolean; excerptShown?: boolean; hasFree?: boolean;
   benefit?:string; question?:string; preview?: PaidPreview | null; cat?: CatKey; chapters?:string[]; onOpen:()=>void; busy?:boolean;
 }) {
   const id=useId();
   const key=cat ?? preview?.cat;
   if(!key) return null;
+  const example=preview ? null : readingExample(key,pillars);
   const contents=key==='daepyo'?ownerContents:chapters;
   const product=CAT_INFO[key], guide=purchaseGuide[key], price=won(product.price);
   return <FunnelObserver journey={journey} event="preview_view" admin={admin}>
@@ -28,7 +31,13 @@ export default function PaidReadingPreview({ preview, question, benefit, cat, ch
       </div>}
       {preview?.timing && <ReadingClue timing={preview.timing}/>}
       {preview && !excerptShown && !preview.advice && <div className="unlock-advice"><b>{preview.excerptTitle}</b><p>{preview.excerpt}</p></div>}
-      {hasFree && <div className="free-stop"><b>여기까지 무료</b><span>기본 풀이는 결제 없이 다시 볼 수 있어요.</span></div>}
+      {example && <div className="unlock-advice" data-personal-example>
+        <b>내 사주로 먼저 보기 · 무료</b>
+        <h3>{example.title}</h3>
+        <p>{example.scene}</p>
+        <p>{example.basis}</p>
+      </div>}
+      {(hasFree || example) && <div className="free-stop"><b>여기까지 무료</b><span>기본 풀이는 결제 없이 다시 볼 수 있어요.</span></div>}
       <div className="unlock-box">
         <div className="unlock-heading chapter-locked">
           <div><small>유료 상세 풀이 · 선택 구매</small><h2 id={id}>{product.name}</h2></div>
@@ -54,7 +63,7 @@ export default function PaidReadingPreview({ preview, question, benefit, cat, ch
         <p className="unlock-note">카드 승인 즉시 열려요. <a href="/vault">내 사주 보관함</a>에서 다시 읽거나 PDF로 저장하세요.</p>
         <a className="unlock-return"  href="/find">결제한 사주 다시 찾기</a>
       </div>
-      {hasFree && <button type="button" className="simple-return" onClick={()=>{
+      {(hasFree || example) && <button type="button" className="simple-return" onClick={()=>{
         const top=document.querySelector<HTMLElement>('#owner-answer,#rd-result-title,.rhero');
         if(top){top.tabIndex=-1;top.focus({preventScroll:true});top.scrollIntoView({block:'start'});}
         else window.scrollTo(0,0);

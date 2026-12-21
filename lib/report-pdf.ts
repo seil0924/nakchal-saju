@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import PDFDocument from 'pdfkit';
 import { Parser } from 'htmlparser2';
-import { consultChapters } from './consult-chapters';
+import { readingPassages } from './report-pdf-flow';
 import { bookOrder } from './book-order';
-import { CAT_INFO, isCatKey } from './report-categories';
+import { CAT_INFO, catUI, isCatKey } from './report-categories';
 import { GAN_KO,ZHI_KO } from './siksin';
 import { GAN, ZHI, yearGanji } from './manse-core';
 import { HIDDEN_STEMS } from './saju-interpretation';
@@ -132,12 +132,14 @@ export function annualPageStarts(rows:AnnualRow[],capacity:number) {
 const ink='#18283E',red='#AE3D20',muted='#496077',blue='#174977';
 export async function reportPdf(data:Source) {
   const product=isCatKey(data.cat)?CAT_INFO[data.cat].name:'사주 리포트';
-  const {book,rhythm,months,wonguk,hero,level,consultation}=data;
+  const {book,wonguk,hero,level,consultation}=data;
   const {chapters,more}=bookOrder(data.sections,level,!!book);
   const font=join(process.cwd(),'public/fonts/report-kr.ttf');
   const tiger=readFileSync(join(process.cwd(),'public/brand/pwa-192.png'));
   const annual=data.cat==='newyear' && level>=2 && !book && wonguk.length>=3;
-  const indexed=!!book || data.cat==='decade' || data.cat==='newyear';
+  // 발주처 패스는 단건 결제 레벨이 없어도 서버에서 상세 원문이 열려 있다.
+  const pass=data.cat==='balju' && chapters.some(c=>c.mk==='處' && c.passLock===false);
+  const indexed=level>0 || pass || !!book || data.cat==='decade' || data.cat==='newyear';
   const doc=new PDFDocument({font,bufferPages:indexed,size:'A4',margin:0,autoFirstPage:false,info:{Title:'낙찰사주 · '+product,Author:'낙찰사주'}});
   const pieces:Buffer[]=[];
   const done=new Promise<Buffer>((resolve,reject)=>{
@@ -164,39 +166,15 @@ export async function reportPdf(data:Source) {
     doc.addNamedDestination('contents','XYZ',0,0,null);
     page();
   }
-  function fillContents(){
-    if(!contents)return;
-    doc.switchToPage(contents-1);
-    label('목차',left,78,22,ink);
-    label('제목을 누르면 해당 쪽으로 이동합니다.',left,116,11,muted);
-    label('쪽',left+width-18,116,11,muted);
-    // 한 페이지 안에 본문 여덟 장, 일곱 고민과 수첩까지 들어간다.
-    const groups=new Set(entries.map(e=>e.group)).size;
-    const step=Math.min(38,Math.floor((bottom-147-groups*27)/entries.length));
-    let top=143,previous='';
-    for(const {group,title,dest,page:target} of entries){
-      if(group!==previous){
-        previous=group;
-        label(group,left,top,11,red);
-        top+=27;
-      }
-      let size=13;
-      while(size>9 && doc.fontSize(size).widthOfString(title)>width-55)size--;
-      label(title,left,top,size,blue);
-      label(String(target),left+width-19,top,12,blue);
-      doc.rect(left,top+step-3,width,.5).fill('#DAE3EB');
-      doc.goTo(left,top-3,width,step,dest);
-      top+=step;
-    }
-  }
   function label(t:string,x:number,top:number,size:number,color:string){
     doc.fontSize(size).fillColor(color).text(t,x,top,{lineBreak:false});
   }
   function page(continuation=''){
     doc.addPage();num++;
-    if(!annual||num!==1){
+    if(!indexed||num!==1){
       doc.image(tiger,left,23,{width:26,height:26});
-      const running='낙찰사주    /    '+(continuation?continuation+'   ·   계속':product);
+      const part=continuation.length>25?continuation.slice(0,24)+'…':continuation;
+      const running='낙찰사주    /    '+(part?part+'   ·   계속':product);
       const size=continuation?Math.min(11,11*316/doc.fontSize(11).widthOfString(running)):11;
       label(running,left+33,28,size,blue);
       label(date,483,28,10,muted);
@@ -211,48 +189,90 @@ export async function reportPdf(data:Source) {
     label(String(num),526,798,11,ink);
     y=79;
   }
+  const navy='#11213E',gold='#FBD58F',pale='#E2E8EF';
+  const center=(s:string,x:number,top:number,size:number,color:string)=>{
+    label(s,x-doc.fontSize(size).widthOfString(s)/2,top,size,color);
+  };
+  // 문단 전체에 먼저 줄바꿈을 확정해 문장을 렌더링할 때 측정값이 달라지지 않게 한다.
+  // 한국어 어절을 우선 보존하되, 공백 없는 긴 단어도 자르지 않고 다음 줄에 이어 쓴다.
+  function wrap(text:string,size:number,w:number){
+    doc.fontSize(size);
+    const lines:string[]=[];
+    let line='';
+    for(const word of text.trim().split(/\s+/)){
+      const together=line?line+' '+word:word;
+      if(doc.widthOfString(together)<=w){line=together;continue;}
+      if(line)lines.push(line);
+      if(doc.widthOfString(word)<=w){line=word;continue;}
+      line='';
+      for(const ch of word){
+        if(doc.widthOfString(line+ch)>w){lines.push(line);line='';}
+        line+=ch;
+      }
+    }
+    if(line)lines.push(line);
+    // 긴 제목은 가운데쯤에서 끊고, 본문 끝의 짧은 낱말도 앞 어절과 이어 읽도록 한다.
+    if(lines.length>1){
+      const last=lines.pop()!,before=lines.pop()!,words=before.split(' ');
+      let tail=last;
+      while(words.length>1 && (size>=16 || doc.widthOfString(tail)<w*.24)){
+        const joined=words.at(-1)+' '+tail;
+        if(doc.widthOfString(joined)>w || doc.widthOfString(joined)>doc.widthOfString(words.join(' ')))break;
+        tail=joined;
+        words.pop();
+      }
+      lines.push(words.join(' '),tail);
+    }
+    return lines;
+  }
+  function linesAt(lines:string[],x:number,top:number,size:number,lead:number,color:string){
+    lines.forEach((s,i)=>label(s,x,top+i*lead,size,color));
+  }
+  function drawBanner(subtitle:string){
+    doc.rect(0,0,596,165).fill(navy);
+    doc.rect(0,165,596,3).fill(gold);
+    doc.save().circle(65,43,17).clip().image(tiger,48,26,{width:34,height:34}).restore();
+    label('낙찰사주',92,33,14,gold);
+    label('목차로',418,32,12,gold);
+    doc.goTo(408,22,54,35,'contents');
+    label(date,481,34,11,'#F2F5FA');
+    const titleSize=Math.min(31,31*332/doc.fontSize(31).widthOfString(product));
+    label(product,left,67,titleSize,'#FFFFFF');
+    const subSize=Math.min(15,15*337/doc.fontSize(15).widthOfString(subtitle));
+    label(subtitle,left,120,subSize,gold);
+    const stars=[[0,32],[21,8],[53,16],[78,29],[89,59],[125,59],[132,31]];
+    for(let i=0;i<stars.length;i++){
+      const [x,v]=stars[i],x0=401+x,y0=75+v;
+      if(i){
+        const [a,b]=stars[i-1];
+        doc.moveTo(401+a,75+b).lineTo(x0,y0).lineWidth(.7).stroke('#75819C');
+      }
+    }
+    doc.moveTo(479,104).lineTo(533,106).lineWidth(.7).stroke('#75819C');
+    for(const [x,v] of stars)doc.circle(401+x,75+v,2.7).fill(gold);
+  }
+  function drawChart(){
+    entry('첫 풀이','내 사주 원국');
+    label('내 사주 원국',left,y,17,ink);
+    label(wonguk.length===4?'태어난 시각까지 반영한 여덟 글자':'태어난 시각을 제외한 여섯 글자',left+278,y+4,12,muted);
+    y+=36;
+    doc.rect(left,y,width,1).fill(navy);
+    doc.rect(left,y+113,width,1).fill(pale);
+    for(let i=0;i<4;i++){
+      const x=left+width*(i+.5)/4,p=wonguk[i],color=i===2?red:ink;
+      if(i)doc.rect(left+width*i/4,y+12,.75,90).fill(pale);
+      center(['년주','월주','일주','시주'][i],x,y+9,12,i===2?red:muted);
+      if(p){
+        center(GAN[p.gan]+ZHI[p.zhi],x,y+30,22,color);
+        center(GAN_KO[p.gan]+ZHI_KO[p.zhi],x,y+63,15,color);
+        center(p.sip,x,y+87,11.5,muted);
+      }else center('시간 모름',x,y+48,13,muted);
+    }
+    y+=139;
+  }
   // 유료 신년운세는 원국과 해의 관계를 표지에서 먼저 읽고 월별로 다시 찾는다.
   // 이 판의 기준 연도는 조회일의 세운(data.selYear)이 아닌 2027년이다.
   function drawAnnual(){
-    const navy='#11213E',gold='#FBD58F',pale='#E2E8EF';
-    const center=(s:string,x:number,top:number,size:number,color:string)=>{
-      label(s,x-doc.fontSize(size).widthOfString(s)/2,top,size,color);
-    };
-    // 문단 전체에 먼저 줄바꿈을 확정해 문장을 렌더링할 때 측정값이 달라지지 않게 한다.
-    // 한국어 어절을 우선 보존하되, 공백 없는 긴 단어도 자르지 않고 다음 줄에 이어 쓴다.
-    function wrap(text:string,size:number,w:number){
-      doc.fontSize(size);
-      const lines:string[]=[];
-      let line='';
-      for(const word of text.trim().split(/\s+/)){
-        const together=line?line+' '+word:word;
-        if(doc.widthOfString(together)<=w){line=together;continue;}
-        if(line)lines.push(line);
-        if(doc.widthOfString(word)<=w){line=word;continue;}
-        line='';
-        for(const ch of word){
-          if(doc.widthOfString(line+ch)>w){lines.push(line);line='';}
-          line+=ch;
-        }
-      }
-      if(line)lines.push(line);
-      // 긴 제목은 가운데쯤에서 끊고, 본문 끝의 짧은 낱말도 앞 어절과 이어 읽도록 한다.
-      if(lines.length>1){
-        const last=lines.pop()!,before=lines.pop()!,words=before.split(' ');
-        let tail=last;
-        while(words.length>1 && (size>=16 || doc.widthOfString(tail)<w*.24)){
-          const joined=words.at(-1)+' '+tail;
-          if(doc.widthOfString(joined)>w || doc.widthOfString(joined)>doc.widthOfString(words.join(' ')))break;
-          tail=joined;
-          words.pop();
-        }
-        lines.push(words.join(' '),tail);
-      }
-      return lines;
-    }
-    function linesAt(lines:string[],x:number,top:number,size:number,lead:number,color:string){
-      lines.forEach((s,i)=>label(s,x,top+i*lead,size,color));
-    }
     // 원국은 년·월·일·시 순서다. 모르는 시각은 간지를 추정하지 않는다.
     const day=wonguk[2].gan;
     const rows:(AnnualRow & {lines:string[];size:number;lead:number;title:string;month:number})[]=[];
@@ -279,25 +299,7 @@ export async function reportPdf(data:Source) {
     y=0;
     doc.outline.addItem(product);
     entry('첫 풀이',product);
-    doc.rect(0,0,596,165).fill(navy);
-    doc.rect(0,165,596,3).fill(gold);
-    doc.save().circle(65,43,17).clip().image(tiger,48,26,{width:34,height:34}).restore();
-    label('낙찰사주',92,33,14,gold);
-    label('목차로',418,32,12,gold);
-    doc.goTo(408,22,54,35,'contents');
-    label(date,481,34,11,'#F2F5FA');
-    label(product,left,67,31,'#FFFFFF');
-    label(hero.label,left,120,15,gold);
-    const stars=[[0,32],[21,8],[53,16],[78,29],[89,59],[125,59],[132,31]];
-    for(let i=0;i<stars.length;i++){
-      const [x,v]=stars[i],x0=401+x,y0=75+v;
-      if(i){
-        const [a,b]=stars[i-1];
-        doc.moveTo(401+a,75+b).lineTo(x0,y0).lineWidth(.7).stroke('#75819C');
-      }
-    }
-    doc.moveTo(479,104).lineTo(533,106).lineWidth(.7).stroke('#75819C');
-    for(const [x,v] of stars)doc.circle(401+x,75+v,2.7).fill(gold);
+    drawBanner(hero.label);
     const headline=paragraphs(hero.headline).map(x=>x.text).join(' ');
     let size=21;
     const opening=()=>[
@@ -312,23 +314,7 @@ export async function reportPdf(data:Source) {
       linesAt(p.lines,left,y,p.size,p.lead,p.color);y+=p.lines.length*p.lead+10;
     }
     y=Math.max(y+12,403);
-    entry('첫 풀이','내 사주 원국');
-    label('내 사주 원국',left,y,17,ink);
-    label(wonguk.length===4?'태어난 시각까지 반영한 여덟 글자':'태어난 시각을 제외한 여섯 글자',left+278,y+4,12,muted);
-    y+=36;
-    doc.rect(left,y,width,1).fill(navy);
-    doc.rect(left,y+113,width,1).fill(pale);
-    for(let i=0;i<4;i++){
-      const x=left+width*(i+.5)/4,p=wonguk[i],color=i===2?red:ink;
-      if(i)doc.rect(left+width*i/4,y+12,.75,90).fill(pale);
-      center(['년주','월주','일주','시주'][i],x,y+9,12,i===2?red:muted);
-      if(p){
-        center(GAN[p.gan]+ZHI[p.zhi],x,y+30,22,color);
-        center(GAN_KO[p.gan]+ZHI_KO[p.zhi],x,y+63,15,color);
-        center(p.sip,x,y+87,11.5,muted);
-      }else center('시간 모름',x,y+48,13,muted);
-    }
-    y+=139;
+    drawChart();
     label('입춘을 지나며 달라지는 두 기운',left,y,17,ink);
     label('일간을 기준으로 해의 천간과 지지 속 중심 기운을 차례로 읽습니다.',left,y+34,13,muted);
     [2026,2027].forEach((year,i)=>{
@@ -394,165 +380,156 @@ export async function reportPdf(data:Source) {
     doc.end();
     return done;
   }
-  function ensure(h:number){if(!num || y+h>bottom)page();}
-  function print(text:string,size=12,color=ink,gap=10,reserve=0) {
-    let clean=text.replace(/⚠️?/g,'주의 ').replace(/[\u0000-\u001F\uFE0F]/g,' ').trim();
-    if(!clean)return;
-    const opts={width,lineGap:3,paragraphGap:0};
-    doc.fontSize(size);
-    if(size>=16 && doc.widthOfString(clean)>width) {
-      const words=clean.split(' ');
-      const mid=clean.length/2;
-      const splits=words.slice(1).map((_,i)=>words.slice(0,i+1).join(' ').length);
-      const br=splits.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid))[0];
-      if(br && doc.widthOfString(clean.slice(0,br))<width && doc.widthOfString(clean.slice(br+1))<width)
-        clean=clean.slice(0,br)+'\n'+clean.slice(br+1);
-    }
-    const h=doc.heightOfString(clean,opts);
-    ensure(Math.min(690,h+reserve));
-    if(h>690){
-      const mid=Math.floor(clean.length/2);
-      const split=clean.lastIndexOf(' ',mid);
-      const at=split>mid/2?split:mid;
-      print(clean.slice(0,at),size,color,0);
-      print(clean.slice(at),size,color,gap,reserve);
-      return;
-    }
-    doc.fontSize(size).fillColor(color).text(clean,left,y,opts);
-    y+=h+gap;
-  }
-  function heading(text:string){ensure(87);y+=8;print(text,16,blue,11,46);}
-  function chapter(t:string,tag?:string,group?:string,indexTitle=t){
-    ensure(134);
-    if(group)entry(group,indexTitle);
-    doc.outline.addItem((tag?tag+'   ':'')+t);
-    if(y>79)y+=14;
-    if(tag)print(tag,11,red,4,96);
-    print(t,19,ink,14,55);
-  }
-  function printAnswer(id:NonNullable<ReportResult['consultation']>['current']['id'],lines:string[]) {
-    for(const part of consultChapters(id,lines)){
-      if(part.title)heading(part.title);
-      part.paragraphs.forEach(p=>print(p));
-    }
-  }
+  const parts=chapters.map(s=>({mk:s.mk,title:s.t,rows:paragraphs(s.html)}));
+  const appendix=book?appendixForPrint(book,more):[];
+  const question=consultation?.current.question || book?.question || paragraphs(hero.headline).map(x=>x.text).join(' ');
+  const main=consultation?.current.opening || book?.answer || hero.sub;
+  const clean=(s:string)=>s.replace(/⚠️?/g,'주의 ').replace(/[\u0000-\u001F\uFE0F]/g,' ').trim();
+  const passages=readingPassages(data,parts,appendix);
+  const subtitle=book?.title || (data.cat==='calendar'?hero.label:hero.label+'   ·   '+(hero.big ?? hero.score)+(hero.unit ?? '점'));
+  const rows:(AnnualRow & {lines:string[];size:number;lead:number;color:string;label?:string;
+    index?:string;title?:string;aside?:boolean})[]=[];
+  // 일주와 첫 질문은 목차를 열기 전에도 바로 보이도록 앞장에 둔다.
   page();
   doc.outline.addItem(product);
-  entry('첫 풀이',consultation?.current.question || book?.title || product);
-  print(data.title,12,red,10,88);
-  print(consultation?.current.question || book?.title || product,23,ink,18,76);
-  if(book){
-    if(consultation?.answer){
-      heading(consultation.current.paidTitle);
-      printAnswer(consultation.current.id,consultation.answer);
-      ensure(100);
-      entry('첫 풀이','처음 읽은 기본 풀이');
-      heading('처음 읽은 기본 풀이');
-      const {opening,basis,past,now,clue}=consultation.current;
-      [opening,basis,past,now,clue].forEach(p=>print(p));
-    }else{
-      if(book.question)heading(book.question);
-      print(book.answer,14,blue,16);
-      if(book.advice){
-        heading(book.advice.preview.question);
-        book.advice.steps.forEach(step=>print(step));
+  if(indexed){
+    y=0;
+    entry('첫 풀이',product);
+    drawBanner(subtitle);
+    y=193;
+  }else{
+    label(product+'   /   기본 풀이',left,y,19,ink);
+    y+=40;
+  }
+  const year=catUI(data.cat??'').yearBar?'   /   '+data.selYear+'년 기준':'';
+  let size=21;
+  const front=()=>[
+    {text:data.title+year,size:14,lead:22,color:red},
+    {text:question,size,lead:size*1.45,color:ink},
+    {text:main,size:size*.69,lead:size*1.12,color:ink},
+  ].filter(row=>row.text).map(row=>({...row,lines:wrap(clean(row.text),row.size,width)}));
+  let intro=front();
+  const height=()=>intro.reduce((h,p)=>h+p.lines.length*p.lead+10,0);
+  while(size>17 && height()>265){size--;intro=front();}
+  for(const p of intro){
+    if(y+p.lines.length*p.lead>bottom)page();
+    linesAt(p.lines,left,y,p.size,p.lead,p.color);
+    y+=p.lines.length*p.lead+10;
+  }
+  if(wonguk.length>=3){
+    if(y+289>bottom)page();
+    else if(indexed)y=Math.max(415,y+10);
+    drawChart();
+    const day=wonguk[2].gan;
+    const firstStar=stemStar(day,wonguk[1].gan);
+    const monthRoot=HIDDEN_STEMS[wonguk[1].zhi].at(-1)!;
+    const dayRoot=HIDDEN_STEMS[wonguk[2].zhi].at(-1)!;
+    label('내 명식에서 다시 찾는 글자',left,y,16,ink);
+    const keys=[
+      ['일간',GAN_KO[day]+'('+GAN[day]+')  ·  나'],
+      ['월간',GAN_KO[wonguk[1].gan]+'('+GAN[wonguk[1].gan]+')  ·  '+firstStar],
+      ['월지 본기',GAN_KO[monthRoot]+'('+GAN[monthRoot]+')  ·  '+stemStar(day,monthRoot)],
+      ['일지 본기',GAN_KO[dayRoot]+'('+GAN[dayRoot]+')  ·  '+stemStar(day,dayRoot)],
+    ];
+    keys.forEach(([k,v],i)=>{
+      const x=left+125*i;
+      doc.rect(x,y+37,119,70).fill(i===0?navy:'#EFF4F8');
+      label(k,x+10,y+46,11,i===0?gold:muted);
+      label(v,x+10,y+69,13,i===0?'#FFFFFF':ink);
+    });
+    label('본기는 지지 속 중심 기운입니다. 십성은 일간과 각 글자의 관계를 나타냅니다.',left,y+119,12,muted);
+    y+=148;
+  }
+  // 각 문단은 PDFKit에 넘기기 전 한 번만 분할한다. 본문과 색이 다른 인용문,
+  // 날짜 행도 같은 기준으로 재서 중간에 잘리거나 제목만 남는 쪽을 피한다.
+  for(const p of passages){
+    const big=p.kind==='chapter',sub=p.kind==='heading',aside=p.kind==='quote',line=p.kind==='line';
+    const text=clean(p.text);
+    if(!text)continue;
+    const [size,lead,gap]=big?[19,29,24]:sub?[15,24,18]:line?[12.4,20,6]:[13,21,9];
+    const lines=wrap(text,size,width-(aside?16:0));
+    const batch=Math.ceil(lines.length/Math.ceil(lines.length/15));
+    for(let i=0;i<lines.length;i+=batch){
+      const chunk=lines.slice(i,i+batch);
+      const label=i?undefined:p.label;
+      rows.push({kind:i?'text':big?'chapter':sub?'heading':'text',lines:chunk,
+        size,lead,gap:i?0:gap,monthly:p.monthly,aside,label,
+        index:i?undefined:p.index,title:!i&&(big||sub)?text:undefined,
+        height:chunk.length*lead+(label?23:0)+(big?10:0),
+        color:big?ink:sub||aside?blue:ink});
+    }
+  }
+  // 목차 수는 실제 생성한 대목 수로 정한다. 종합판은 두 단으로 나누고
+  // 다음 목차로 가는 버튼을 둔다. 이어진 쪽의 머릿글에서는 첫 목차로 돌아간다.
+  const links=entries.length+rows.filter(r=>r.index).length;
+  const columns=links>17?2:1;
+  const perPage=columns===1?17:32;
+  const contentsPages=Math.ceil(links/perPage);
+  if(indexed){
+    contents=num+1;
+    for(let i=0;i<contentsPages;i++){
+      page();
+      doc.outline.addItem(i?'목차 '+(i+1):'목차');
+      doc.addNamedDestination(i?'contents-'+i:'contents','XYZ',0,0,null);
+    }
+  }
+  const firstY=79;
+  const starts=annualPageStarts(rows,bottom-firstY);
+  let lastTitle='';
+  starts.forEach((start,k)=>{
+    page(rows[start].kind==='text'?lastTitle:'');
+    const end=starts[k+1]??rows.length;
+    for(let i=start;i<end;i++){
+      const row=rows[i];
+      if(i!==start)y+=row.gap;
+      if(row.index)entry(row.label??'소제목',clean(row.index));
+      if(row.title){
+        lastTitle=row.title;
+        doc.outline.addItem(row.title);
+      }
+      if(row.label){
+        label(row.label,left,y,11.5,red);
+        y+=23;
+      }
+      if(row.aside)doc.rect(left,y+2,2,row.height-4).fill('#C69248');
+      linesAt(row.lines,left+(row.aside?14:0),y,row.size,row.lead,row.color);
+      y+=row.height-(row.label?23:0);
+      if(row.kind==='chapter')doc.rect(left,y-5,width,.8).fill(pale);
+    }
+  });
+  if(indexed)for(let i=0;i<contentsPages;i++){
+    doc.switchToPage(contents-1+i);
+    label('목차',left,77,22,ink);
+    label('제목을 누르면 해당 쪽으로 이동합니다.',left,114,12,muted);
+    if(contentsPages>1){
+      label((i+1)+' / '+contentsPages,left+79,86,14,muted);
+      if(i+1<contentsPages){
+        label('다음 목차로   →',left+width-101,85,13,blue);
+        doc.goTo(left+width-117,75,117,40,'contents-'+(i+1));
       }
     }
-    reserveContents();
-    book.chapters.forEach((c,i)=>{
-      chapter(c.title,'0'+(i+1)+'    '+c.label,'본문',(i+1)+'장    '+c.label);
-      c.paragraphs.forEach(p=>print(p,12,p.startsWith('“')?blue:ink));
-      c.years?.forEach(y=>{heading(y.title);y.body.forEach(p=>print(p));});
-    });
-  }else if(data.cat!=='ijeon'){
-    print(paragraphs(hero.headline).map(x=>x.text).join(' '),16,blue);
-    if(data.cat!=='calendar')print(hero.label+'  ·  '+(hero.big ?? hero.score)+(hero.unit ?? '점'));
-    print(hero.sub);
-    if(consultation){
-      const {opening,basis,past,now,clue}=consultation.current;
-      [opening,basis,past,now,clue].forEach(p=>print(p));
-    }
-  }
-  function include(list:typeof chapters){
-    for(const [i,s] of list.entries()) {
-      chapter(s.t,undefined,book ? i===0?'본문':undefined : '본문',book ? '함께 담긴 상세 풀이' : s.t);
-      paragraphs(s.html).forEach(p=>p.heading ? heading(p.text) : print(p.text));
-    }
-  }
-  function printChart(){
-    if(wonguk.length){
-      chapter('내 사주 원국','사주 구성',book?'부록':'첫 풀이');
-      print(wonguk.map((p,i)=>['년주','월주','일주','시주'][i]+' '+(GAN_KO[p.gan]??'')+(ZHI_KO[p.zhi]??'')+' '+p.sip).join('    /    '));
-    }
-  }
-  const chartFirst=data.cat==='newyear' || data.cat==='decade';
-  if(chartFirst)printChart();
-  if(!book)reserveContents();
-  include(chapters);
-  if(book){heading('대표님 사주에 오래 남는 힘');print(book.closing);}
-  const included=consultation?.others??data.included;
-  if(included?.length){
-    page();
-    const label=consultation?'나머지 여섯 고민':'일곱 가지 사업 고민';
-    doc.outline.addItem(label);
-    print(label,22,blue,12);
-    included.forEach(q=>{
-      chapter(q.question,undefined,label);
-      [q.opening,q.basis,q.past,q.now,q.clue].forEach(line=>print(line));
-      heading(q.paidTitle);
-      printAnswer(q.id,q.answer);
+    const count=Math.ceil(links/contentsPages);
+    const items=entries.slice(i*count,(i+1)*count);
+    const colWidth=columns===1?width:(width-23)/2;
+    const perCol=Math.ceil(items.length/columns);
+    const step=Math.min(52,Math.floor((bottom-148)/perCol));
+    if(columns===2)doc.rect(left+width/2,148,.6,step*perCol).fill(pale);
+    items.forEach(({title,dest,page:target,group},n)=>{
+      const x=left+Math.floor(n/perCol)*(colWidth+23),top=149+(n%perCol)*step;
+      const child=group==='소제목',limit=colWidth-41-(child?9:0);
+      let size=columns===1?14:12.5;
+      let lines=wrap(title,size,limit);
+      while(size>10 && lines.length>(columns===1?1:2)){size-=.5;lines=wrap(title,size,limit);}
+      if(lines.length>2)lines=[lines[0],lines[1].slice(0,-2)+'…'];
+      const lead=size*1.5;
+      const mid=top+(step-lead*lines.length)/2;
+      if(child)doc.rect(x,mid+8,3,3).fill('#AA7129');
+      linesAt(lines,x+(child?9:0),mid,size,lead,child?muted:blue);
+      label(target+'쪽',x+colWidth-32,top+(step-17)/2,11.5,muted);
+      doc.rect(x,top+step-1,colWidth,.6).fill(pale);
+      doc.goTo(x,top,colWidth,step,dest);
     });
   }
-  if(book?.extraAnswers?.length){
-    page();
-    entry('사례','내 일에 대입해 보는 사례');
-    doc.outline.addItem('같은 사주로 읽는 다른 질문');
-    print('같은 사주로 읽는 다른 질문',22,blue,12);
-    if(consultation && book.advice){
-      chapter(book.advice.preview.question);
-      print(book.answer);
-      book.advice.steps.forEach(line=>print(line));
-    }
-    book.extraAnswers.forEach(q=>{
-      chapter(q.question,q.topic);
-      print(q.answer);
-      heading(q.caseQuestion);
-      q.steps.forEach(line=>print(line));
-    });
-  }
-  if(!chartFirst)printChart();
-  if(rhythm){
-    if(rhythm.cycle){
-      heading('대운의 흐름');
-      print(rhythm.timeNote,11,muted);
-      for(const b of rhythm.cycle.blocks)print(b.from.y+'년 '+b.from.m+'월경  ·  '+b.ganjiKo+' 대운  ·  '+b.star+'  /  '+b.title,11);
-    }
-    heading('해마다 달라지는 사업운');
-    for(const a of rhythm.years)print(a.year+'년 '+a.name+'  ·  '+a.star+'  /  '+a.tip);
-  }
-  if(months?.length){
-    page();
-    chapter('12개월 사업 수첩','사업운  ·  금전운  ·  계약운  ·  동업운','부록');
-    months.forEach(m=>{
-      ensure(267);
-      heading(m.from+' ~ '+m.to+'   '+m.term+'  ·  '+m.title);
-      print(m.name+'월  /  '+m.star+'  ·  '+m.meaning+'  /  확인할 점은 '+m.check+'입니다.',11,muted);
-      for(const [key,name] of [['business','사업운'],['money','금전운'],['contract','계약운'],['partner','동업운']] as const)
-        print(name+'    '+m.actions[key],11,ink,7);
-    });
-  }
-  const appendix=book ? appendixForPrint(book,more) : [];
-  if(appendix.length){
-    page();
-    entry('부록','명리 근거와 추가 사례');
-    doc.outline.addItem('명리 근거와 추가 사례');
-    print('명리 근거와 추가 사례',22,blue,12);
-    for(const a of appendix){
-      chapter(a.title);
-      a.rows.forEach(p=>p.heading ? heading(p.text) : print(p.text));
-    }
-  }
-  fillContents();
   doc.end();
   return done;
 }

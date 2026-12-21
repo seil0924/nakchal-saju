@@ -11,6 +11,7 @@ import {bookOpening} from './owner-opening';
 import {characterChapter,businessChapter} from './owner-character';
 import {moneyChapter,contractChapter,partnerChapter} from './owner-cases';
 import {founderChapter} from './founder-chapter';
+import {ownerLedger,ownerYearCheck} from './owner-ledger';
 import {readTiming} from './owner-timing';
 import {ownerTopics,topicFocus} from './owner-topics';
 import type {Star} from './siksin';
@@ -100,6 +101,15 @@ export function ownerBook(c:Chart,rhythm:OwnerCycle,focus:Focus|null,stage?:Owne
         :'사람을 더 뽑을지 고민이라면 가장 바빴던 주와 한가했던 주를 나란히 보세요. 두 주 모두 밀린 일이 있다면 그 일부터 누구에게 맡길지 정해 볼 만합니다.',
     ],years:timing.three},
   ];
+  // 같은 거래가 장마다 다른 질문으로 이어진다. 기존 무료 발췌와 구매자의 질문은 그대로 둔다.
+  const ledger=ownerLedger(c,rhythm,stage);
+  chapters[0].paragraphs.splice(-1,0,ledger.mind);
+  chapters[1].paragraphs.push(ledger.work);
+  chapters[2].paragraphs.push(ledger.money);
+  chapters[3].paragraphs.push(ledger.timing);
+  chapters[4].paragraphs.push(ledger.bill);
+  chapters[5].paragraphs.splice(-1,0,ledger.partner);
+  chapters[7].years?.forEach((y,i)=>y.body.push(ownerYearCheck(c,rhythm.years[i])));
   const closing=`${reading.day} 일주인 대표님에게서 읽은 강점은 ${strength[reading.seat]}입니다. ${lastWord(id,starting)}`;
   return {advice,title,question,answer,chapters,extraAnswers,closing};
 }

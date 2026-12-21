@@ -89,7 +89,7 @@ export function bigyoFreeHtml(purpose: BigyoPurpose, dates: string[]): string {
   }).join('');
   return `<div class="bglist">${rows}</div>` +
     `<p>위 칸은 그날 자체의 성질(건제십이신)만 본 것이라, 같은 날을 고른 다른 업체 대표님도 똑같이 봅니다.</p>` +
-    `<p>대표님 일간을 살리는 날인지, 대표님 일지와 부딪히는 날인지까지 따지면 순서가 바뀔 수 있습니다. 그 순위와 날마다 맞는 시간은 아래에 있습니다.</p>`;
+    `<p>대표님 일간을 살리는 날인지, 대표님 일지와 부딪히는 날인지까지 따지면 순서가 바뀔 수 있습니다. 개인별 순위와 참고 시간대는 상세 풀이에서 다룹니다.</p>`;
 }
 
 export function bigyoPaidHtml(c: Chart, purpose: BigyoPurpose, dates: string[]): string {

@@ -1,4 +1,6 @@
 import 'server-only';
+import {annualDepth} from './business-annual-depth';
+import {interests,name,root} from './business-contacts';
 import {stages} from './annual-cases';
 import {decisionMonths,type DecisionMonths} from './decision-months';
 import type {Chart} from './engine';
@@ -83,13 +85,13 @@ function relationship(m:Month){
   if(m.relation==='같은 지지')return '대표의 일지와 이달의 지지가 모두 ‘'+m.dayBranch+'’입니다. 늘 그래 왔다는 이유로 이번에도 넘겨짚은 조건을 찾아보세요.';
   return '';
 }
-function monthReading(m:Month,i:number){
+function monthReading(m:Month,i:number,notes:string[]){
   const [scene,...questions]=stages[i].scenes[m.star];
   const year=(Number(m.from.slice(0,4))>m.year?'입춘 전이라 전년의 기운을 봅니다. ':'')+m.year+'년 '+m.annual+' 세운의 주제는 ‘'+m.annualTitle+'’';
   const basis=(m.annual===m.star?year+'입니다. 이달에도 '+m.star+' 흐름이 이어집니다.':
     year+', 이달 '+m.star+'의 주제는 ‘'+m.title+'’입니다.')+' 월지 본기는 '+m.branch+'입니다.';
   return block(span(m)+' · '+m.term+' '+m.name+'월',
-    scene,basis,relationship(m),...questions.map((q,j)=>topics[j]+' · '+q));
+    scene,basis,relationship(m),...notes,...questions.map((q,j)=>topics[j]+' · '+q));
 }
 function recurringMonths(months:DecisionMonths){
   // 12개 연속 월간에는 열 십성이 모두 나타난다. 같은 십성이 두 번이면 둘 다 남긴다.
@@ -127,20 +129,25 @@ export function annualReading(chart:Chart,rhythm:OwnerCycle,today:string){
     (rhythm.cycle.estimated?' 태어난 시각을 몰라 대운 전환 시기는 대략으로 보세요.':''):
     !rhythm.cycle?'성별을 입력하지 않아 개인 대운은 계산하지 않았습니다. 세운과 월운은 그대로 읽을 수 있습니다.':'';
   const label=current.year+'년 '+current.name+' · '+ILGAN[chart.dGan].slug+' 일간';
-  const opening=block(question,answer,
+  const seat=root(chart,chart.dZhi);
+  const natal='평소 일터를 보여 주는 '+name(chart.mGan,chart.mZhi)+'월의 중심은 '+reading.monthStar+', 나를 가까이서 받치는 '+name(chart.dGan,chart.dZhi)+' 일주에서 일지의 본기는 '+seat+'입니다. '+
+    (seat===reading.monthStar?'두 자리에 함께 들어 있는 ‘'+interests[seat]+'’부터 떠올려 보세요.':
+     '현장에서는 ‘'+interests[reading.monthStar]+'’에 신경 쓰다가도 혼자 돌아보면 ‘'+interests[seat]+'’ 쪽에 마음이 더 쓰이는지 살펴보세요.');
+  const opening=block(question,answer,natal,
     (current.year<Number(today.slice(0,4))?'아직 입춘 전이라 전년의 기운으로 읽습니다. ':'')+
       current.year+'년('+current.name+')의 천간은 대표님에게 '+first.annual+', 지지의 중심 기운은 '+current.branchStar+'입니다.',
     start?'이 흐름은 '+longDate(start.from)+' 입춘부터 바뀝니다. '+start.annual+' 기운이 들어 ‘'+start.annualTitle+'’에 초점이 맞춰집니다.':'',timing)+
     block('지금부터 살필 열두 절기월',
       '이번 풀이의 기간은 '+longDate(first.from)+'부터 '+longDate(last.to)+'까지입니다. 한국에서 절기가 드는 날부터 새 달로 봅니다. 다음 절기월에 열면 시작과 끝이 한 달씩 이동합니다.',
       '현재 흐름은 '+first.term+'에 시작됐습니다. '+first.star+'의 ‘'+first.title+'’에 주목하세요. '+first.meaning+josa(first.meaning,'을')+' 살펴볼 때입니다. 먼저 확인할 대목은 '+first.check+'입니다.');
+  const depth=annualDepth(chart,rhythm,months,today);
   const periods=stages.map(({title,goal,stop},i)=>{
     const group=months.slice(i*3,i*3+3);
     const stem=i===0?'시주를 '+(reading.hourKnown?'포함한':'제외한')+' 원국에서 일간을 뺀 뒤 가장 많이 나타나는 계열은 '+
       reading.leaders.map(n=>GROUPS[n]+' '+reading.counts[n]+'자리').join(' · ')+'입니다. '+
       (reading.leaders.length>1?'이번에는 '+(lead===reading.monthGroup?'태어난 달의 중심과 겹치는 ':'첫 번째 계열인 ')+focus+' 쪽을 예로 들었습니다.':''):'';
-    const html=(i===0?recurringMonths(months):'')+block('이 석 달에 해 볼 일',goal,stem,personalTrials[focus][i],stop)+
-      group.map(m=>monthReading(m,i)).join('');
+    const html=(i===0?recurringMonths(months):'')+block('이 석 달에 해 볼 일',goal,stem,personalTrials[focus][i],depth.trial(group,i),stop)+
+      group.map(m=>monthReading(m,i,depth.month(m,i))).join('');
     return {
       title:(i+1)+'구간 · '+title,html,
       teaser:group[0].term+'부터 '+group[2].term+'까지, ‘'+title+'’에 관한 달별 사례와 네 가지 질문을 담았습니다.',
@@ -155,6 +162,6 @@ export function annualReading(chart:Chart,rhythm:OwnerCycle,today:string){
   const paidSub=steadyFirst
     ?span(collect)+'은 정재가 드는 달입니다. 단골의 대금에서 매번 더 해 준 일의 비용을 빼 보세요. '+longDate(expand.from)+'부터 편재가 들 때 새 거래에 얼마를 쓸 수 있는지 보입니다.'
     :span(expand)+'은 편재가 드는 달입니다. 재료를 먼저 사야 한다면 '+longDate(collect.from)+'에 시작하는 정재의 달까지 기다리지 않고 일부라도 미리 받을 수 있는지 물어보세요.';
-  return {label,opening,periods,closing:renewal(last.to),paidHeadline,paidSub,headline:emphasis[first.annual],
+  return {label,opening,periods,closing:depth.close()+renewal(last.to),paidHeadline,paidSub,headline:emphasis[first.annual],
     sub:longDate(first.from)+' ~ '+longDate(last.to)+' · 첫 달의 주제는 ‘'+first.title+'’입니다.'};
 }

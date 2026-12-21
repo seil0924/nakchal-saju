@@ -54,7 +54,7 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other}
     {data.rhythm && <details className="basic-note"><summary>대운과 해마다 달라지는 사업 흐름</summary>
       <OwnerRhythm rhythm={data.rhythm} focus={focus?.id}/>
     </details>}
-    {sections.some(s=>!s.free && !s.html) && <PaidReadingPreview cat={cat} excerptShown={!!answer}
+    {sections.some(s=>!s.free && !s.html) && <PaidReadingPreview cat={cat} pillars={data.wonguk} excerptShown={!!answer}
       benefit={reading?insideConcern[reading.id]:undefined} question={reading?.paidTitle ?? data.calendarQuestion ?? (focus?.open ? undefined : focus?.question)} hasFree={free.length>0 || !!answer}
       chapters={sections.filter(s=>!s.free && !s.html).map(s=>s.t)}
       journey={data.journey} admin={data.admin} preview={reading?null:preview} busy={busy} onOpen={onOpen}/>}

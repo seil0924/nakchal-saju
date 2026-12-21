@@ -25,9 +25,10 @@ export async function POST(req: Request) {
   if (bq.ok === false) return NextResponse.json({ error: bq.error, message: bq.message }, { status: 400 });
   const buyer = { name: bq.name, phone: bq.phone, key: bq.key };
   // 발주처 프리미엄 패스 — 회원이면 계정에, 아니면 구매자(이름+번호)에 붙는다. 로그인을 요구하지 않는다.
+  const passOwned = async () => await hasBaljuPass(uid,buyer.key) || await hasBaljuPass(null,buyerKeyFromCookie());
   if (sku === 'baljuPass') {
     // 이미 산 패스를 또 사지 않게(이 번호로 산 것, 이 브라우저에 심긴 것, 회원 것).
-    if ((await hasBaljuPass(uid, buyer.key)) || (await hasBaljuPass(null, buyerKeyFromCookie()))) return NextResponse.json({ error: 'already_paid' }, { status: 409 });
+    if (await passOwned()) return NextResponse.json({ error: 'already_paid' }, { status: 409 });
     const passKey = uid ? BALJU_PASS_KEY(uid) : BALJU_PASS_BUYER_KEY(buyer.key);
     const blocked = await paymentBlock({ passKey, buyerKey: buyer.key });
     if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
@@ -50,6 +51,8 @@ export async function POST(req: Request) {
   // 동일 주문의 미확정 승인이 다른 리포트의 재열람 안내보다 우선한다.
   if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
   if (!cat) return NextResponse.json({ error: 'category_required' }, { status: 400 });
+  // 다른 탭이나 기기에서 패스를 산 뒤 예전에 열어 둔 단건 주문으로 돌아온 경우.
+  if (cat==='balju' && await passOwned()) return NextResponse.json({ error: 'already_paid' }, { status:409 });
   const c = CAT_INFO[cat];
   if (!hasProductInputs(cat, input)) {
     if (cat === 'decade') return NextResponse.json({

@@ -1,3 +1,6 @@
+import {dateDepth} from './date-depth';
+import {relationshipDepth} from './relationship-depth';
+import {dirOf,DIR8} from './taek-map';
 import {ownerConsult,includedConsults} from './owner-consult';
 import {concernOf, concernQuestion, type OwnerConcern, type Consultation} from './owner-concern';
 import {decadeReading} from './decade-reading';
@@ -108,7 +111,9 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const now=typeof viewDay==='string' && viewDay===kstYmd(new Date(clock.getTime()-86400000))?viewDay:current;
   const [ky, km, kd] = now.split('-').map(Number);
   // 연도를 고르지 않았으면 입춘 기준 '사주의 올해' (1월 초~입춘 전은 아직 지난해다).
-  const selYear = (year && year >= 1900 && year <= 2100) ? Math.floor(year) : sajuYearOf(ky, km, kd);
+  const requestedYear = (year && year >= 1900 && year <= 2100) ? Math.floor(year) : sajuYearOf(ky, km, kd);
+  const selYear=input.cat==='daeun' && input.legal && /^\d{4}-/.test(input.legal)
+    ? Math.max(requestedYear,Number(input.legal.slice(0,4))) : requestedYear;
   const seunSelf: Seun = seunOf(c, selYear);
   const today = todayPillar(ky, km, kd);
   const s = sajeong(c, today);
@@ -179,8 +184,8 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
     }
   }
   const personal=input.cat==='daepyo' || input.cat==='strategy';
-  const rhythm = personal ? ownerCycle(input, c, now) : undefined;
-  const plan=isDeep(input.cat)?businessPlan(input.cat,c,rhythm??ownerCycle(input,c,now),input.partner,now,level>=2):null;
+  const rhythm = personal ? ownerCycle(input, c, now, input.cat==='strategy'?ky+1:undefined) : undefined;
+  const plan=isDeep(input.cat)?businessPlan(input.cat,c,rhythm??ownerCycle(input,c,now,ky+1),input.partner,now,level>=2):null;
   const periodReading=input.cat==='decade'?decadeReading:input.cat==='newyear'?newYearReading:undefined;
   const throughYear=input.cat==='newyear'?2027:sajuYearOf(ky,km,kd)+10;
   const periodCycle=periodReading?ownerCycle(input,c,now,throughYear):undefined;
@@ -211,6 +216,23 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
     }
   }
   const growthFocus = focusId === 'card-growth' ? expansion?.preview : undefined;
+  // 상세 사례는 해당 상품의 장에만 넣는다. 패스는 level 0이어도 발주처 한 장에만 적용된다.
+  // 통합 보고서의 일부 장이나 다른 사람에게 공유된 기본 풀이로 넘어가지 않게 한다.
+  if(isCatKey(input.cat)){
+    const dates=dateDepth(input,c,now,selYear);
+    const cases=relationshipDepth(input,c,now,selYear);
+    function deepen(chapters:Section[],full:boolean){
+      for(const ch of chapters){
+        if(!ch.html || !mks?.includes(ch.mk))continue;
+        if(ch.mk==='處'){
+          if(ch.passLock!==false || (!full&&!premium))continue;
+        }else if(ch.tier==='free' || (!full && level<(ch.tier==='taekil'?1:2)))continue;
+        ch.html=(cases[ch.mk]??'')+ch.html+(dates[ch.mk]??'');
+      }
+    }
+    deepen(fullSecs,true);
+    deepen(sections,false);
+  }
   const items = fullSecs.reduce((n, sec) => n + (sec.html.match(/<p|<div class="cbrow|<div class="ssrow/g) || []).length, 0);
   const meta = { chapters: fullSecs.length, items };
 
@@ -223,10 +245,23 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   if (growthFocus) hero = { ...hero, headline: growthFocus.question };
   // 후보 날짜 비교: 순위는 잠긴 칸이라 1순위 날짜를 히어로에 쓰지 않는다. 충 걸린 날 수만.
   if (bigyo) {
-    const ch = rankCands(c, purpose, cands).filter(r => r.chung).length;
+    const ranked=rankCands(c, purpose, cands);
+    const ch = ranked.filter(r => r.chung).length;
     hero = { score: 0, big: String(cands.length), unit: '개', label: BIGYO_LABEL[purpose] + ' 후보 날짜',
       headline: '고르신 날 가운데 <b>대표님께 맞는 날</b>을 가립니다',
       sub: ch ? '대표님 일지와 충하는 날 ' + ch + '개' : '대표님 일지와 충하는 날 없음', up: ch === 0 };
+    const best=ranked[0];
+    if(level>=2)hero={...hero,headline:best.label+' · '+BIGYO_LABEL[purpose]+' 후보 1순위',
+      sub:'세 조건 중 '+best.passed+'개가 맞습니다. '+(best.weekend||best.holiday?'휴무일이라면 먼저 실제 접수 가능일을 확인하세요.':'약속한 마감일과 상대가 가능한 시간을 먼저 확인하세요.')};
+  }
+  if(input.cat==='ijeon'){
+    const room=input.jari??{};
+    const move=room.deg!=null && Number.isFinite(room.deg);
+    const office=room.door!=null && room.desk!=null;
+    const basis=office?'출입문 '+DIR8[room.door!]+'쪽 · 대표 자리 '+DIR8[room.desk!]+'쪽':'대표님 일지 '+ZHI_KO[c.dZhi];
+    hero={score:0,big:move?dirOf(room.deg!).name:'자리',unit:move?'쪽':'',up:true,
+      label:move?'이전 방향':'업무 공간',headline:move?'새 자리에서 매일 달라질 일은 무엇일까요?':'대표님의 일이 자주 끊기는 곳은 어디일까요?',
+      sub:basis+' · '+(move?'이전 방향과 석 달간 이사 후보일을 살펴봅니다.':'배치와 일하는 동선을 살펴봅니다.')};
   }
   if(plan) hero=plan.hero;
   if(dated) hero=dated.hero;

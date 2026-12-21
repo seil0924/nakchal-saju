@@ -35,6 +35,10 @@ async function readPaid(req: Request) {
   }
   const input = await getReport(id);
   if (!input) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  // 발주처 패스는 발주처 또는 발주처가 포함된 구형 통합 보고서에만 적용한다.
+  if (level < 1 && !(input.client && (input.cat==='balju' || !input.cat))) {
+    return NextResponse.json({ error: 'payment_required' }, { status: 402 });
+  }
   const year = Number(new URL(req.url).searchParams.get('year')) || undefined;
   const full = computeReport(input, level, year, bpass); // 결제된 레벨 + 패스만큼 공개
   return NextResponse.json({ ...full, level, admin }, { headers: { 'Cache-Control': 'private, no-store' } });

@@ -777,7 +777,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           </div></>}
           </div>)}
           </div>
-          {cat==='newyear' && f.cal==='lunar' && <NewYearLunar birth={f.birth} leap={f.leap} choose={birth=>{
+          {isCatKey(cat) && f.cal==='lunar' && <NewYearLunar birth={f.birth} leap={f.leap} choose={birth=>{
             const [y,m,d]=birth.split('-').map(Number);
             setF(s=>({...s,birth,cal:'solar',leap:false}));
             setBp({y,m,d}); setBirthDraft(null); setErr(''); setFieldErrors(e=>({...e,birth:''}));
@@ -1005,7 +1005,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                 if (locked && isCatKey(cat)) {
                   if (!first) return null;
                   const list=readingOrder(res.sections,level);
-                  return <PaidReadingPreview key={i} cat={cat} excerptShown={!!answer}
+                  return <PaidReadingPreview key={i} pillars={res.wonguk} cat={cat} excerptShown={!!answer}
                     question={res.focus?.open ? undefined : res.focus?.question} hasFree={list.some(x=>x.access==='free')} chapters={list.filter(x=>x.access==='locked').map(x=>x.sec.t)}
                     journey={res.journey} admin={res.admin} preview={res.purchasePreview} busy={busy}
                     onOpen={()=>{ if (!recovery) setErr(''); setModal(true); }} />;
@@ -1060,7 +1060,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               {cat === 'balju' && catInfo && level < 2 && <p>한 곳만 볼지, 여러 발주처를 비교할지 선택하세요. 두 상품을 모두 살 필요는 없어요.</p>}
               {/* 대상 한 곳과 목록 전체를 보는 패스는 별도 상품이다. */}
               {cat === 'balju' && catInfo && level < 2 && (
-                <PaidReadingPreview cat="balju" busy={busy} onOpen={()=>{ setErr(''); setPassMode(false); setSku('full'); setModal(true); }} />
+                <PaidReadingPreview pillars={res.wonguk} cat="balju" busy={busy} onOpen={()=>{ setErr(''); setPassMode(false); setSku('full'); setModal(true); }} />
               )}
               <p>여러 곳을 비교한다면 패스 한 번으로 목록의 발주처 {CLIENTS.length}곳을 각각 선택해 상세 풀이를 볼 수 있어요.</p>
               <button type="button" className={cat === 'balju' && catInfo && level < 2 ? 'cta sub' : 'cta'} onClick={() => { setErr(''); setPassMode(true); setModal(true); }}>
