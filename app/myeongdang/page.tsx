@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import SiteTop from '@/app/_components/SiteTop';
+import { ogCard, ogCardUrl } from '@/lib/og';
 import { places } from '@/lib/lucky-places';
 import MySpots from './MySpots';
 import './spots.css';
 
 const title='개운 명당 지도 · 내 사주에 맞는 장소와 방문일';
 const description='생년월일로 오행을 살펴보고 전국 '+places.length+'곳 중 가까운 숲, 사찰, 물가와 방문하기 좋은 날을 무료로 찾아보세요.';
+const card={seal:'吉',k:'개운 명당 지도',t:'내 사주에 맞는 곳,\n언제 가면 좋을까?',s:'전국 '+places.length+'곳 · 가까운 명당과 방문일 무료 추천'};
 export const metadata:Metadata={title,description,alternates:{canonical:'/myeongdang'},
-  openGraph:{title,description,url:'https://nakchalsaju.com/myeongdang',locale:'ko_KR',type:'website'}};
+  openGraph:{title,description,url:'https://nakchalsaju.com/myeongdang',locale:'ko_KR',type:'website',siteName:'낙찰사주',images:ogCard(card)},
+  twitter:{card:'summary_large_image',title,description,images:[ogCardUrl(card)]}};
 export default function SpotsPage(){
   return <div className="app md-page">
     <SiteTop/>
