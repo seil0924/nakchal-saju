@@ -25,7 +25,7 @@ export default function SpotsPage(){
         </svg>
         <small>전국 {places.length}곳 · 모두 무료</small>
         <h1>개운 명당 지도</h1>
-        <p>내 사주에 어울리는 풍경을 찾아<br/>언제, 어디로 떠날지 골라보세요.</p>
+        <p>무슨 소원을 어디서 빌면 좋을까요?<br/>명당마다 깃든 이야기와 내 오행에 맞는 풍경을 찾아보세요.</p>
       </header>
       <MySpots/>
       <footer className="md-end">

@@ -38,6 +38,9 @@
 .md-reasons{background:#f5f6f0;border-radius:15px;padding:16px;margin:14px 0}
 .md-reasons p{margin-bottom:0}
 .md-reasons>div+div{border-top:1px solid #ccd8d2;padding-top:12px;margin-top:12px}
+.md-wishes{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 8px}
+.md-wishes button{border-radius:24px;font-size:16px;font-weight:650;padding:7px 13px}
+.md-wishes button[aria-pressed=true]{background:#125848;border-color:#125848;color:white}
 .md-location{margin-top:16px}
 .md-location button{flex:2 1 auto;color:var(--pine);background:#edf6f1;border-color:#a2c2b7}
 .md-location select{flex:1 1 90px;max-width:100%}
@@ -53,10 +56,20 @@
 .md-marker span{border:2px solid white;border-radius:50%;display:grid;place-items:center;color:white;font:700 14px/1 var(--sans);width:30px;height:30px;box-shadow:0 1px 5px #122a37a0}
 .md-marker.md-group span{background:#103f38;font-size:15px}
 .md-marker.md-active span{outline:3px solid #102f23;box-shadow:0 0 0 6px #f5ca70;transform:scale(1.12)}
-.md-picked{padding:15px 17px;background:#f6faf7}
+.md-picked{scroll-margin-top:12px;padding:15px 17px;background:#f6faf7}
 .md-picked small{margin:0;color:var(--pine);font-weight:700}
 .md-picked h3{font-size:23px;margin-top:4px}
 .md-wrap em{font-style:normal;color:var(--pine);font-size:15px;font-weight:700;white-space:nowrap}
+.md-story{margin:13px 0 16px;line-height:1.7}
+.md-story>b{display:inline-block;border-radius:6px;padding:2px 9px;font-size:15px;color:#78470e;background:#ffebbf}
+.md-story h4{font-size:21px;line-height:1.42;margin:7px 0 18px;color:#153b30}
+.md-story strong{display:block;color:#125848;font-size:17px}
+.md-story p{margin:4px 0 8px}
+.md-story>a{font-size:15px;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;color:#36564d;text-underline-offset:4px}
+.md-symbol{margin:12px 0 18px;padding:13px 15px;background:#e5f1e8;border-radius:12px}
+.md-symbol p:last-child{margin:0}
+.md-symbol b{color:#124c3d}
+.md-story small{margin-top:16px;border-top:1px solid #cadbd1;padding-top:12px;font-size:15px;font-weight:500}
 .md-links{gap:6px}
 .md-links :is(a,button){display:inline-flex;align-items:center;color:var(--pine);font-size:15px;min-height:44px;padding:7px 9px;background:white;border:1px solid #b2c6bb;border-radius:10px;font-weight:650;text-decoration:none}
 .md-links a:first-child{background:#fee991;color:#382a0d;border-color:#fee991}

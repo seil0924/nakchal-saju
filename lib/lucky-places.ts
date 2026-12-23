@@ -1,5 +1,7 @@
 // 좌표는 각 위키백과 문서에 표시된 대표 위치. 방문 지점이나 출입구가 아닐 수 있다.
 // 장소명, 지역, 오행과 감상 포인트(자체 분류), 위도, 경도, 출처 문서.
+import {guides,references} from './lucky-guides';
+
 const rows: [string,string,string,string,number,number,string][] = [
   ["서울숲","서울 성동구","목수","나무 그늘과 연못을 잇는 산책길",37.54463,127.03984,"ko/서울숲"],
   ["경복궁","서울 종로구","토수","궁궐의 넓은 마당과 경회루 연못",37.57861,126.97722,"ko/경복궁"],
@@ -163,7 +165,7 @@ const prayerSites = new Set([
 
 export const places = rows.map(([name,area,tags,note,lat,lng,article])=>{
   const [lang,slug]=article.split('/');
-  return {name,area,prayer:prayerSites.has(name),region:area.split(' ')[0],tags,note,lat,lng,
+  return {name,area,guide:guides[name],reference:references[name],prayer:prayerSites.has(name),region:area.split(' ')[0],tags,note,lat,lng,
     source:'https://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(slug),
     map:'https://map.kakao.com/link/search/'+encodeURIComponent(area+' '+name)};
 });

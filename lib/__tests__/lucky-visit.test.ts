@@ -1,5 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {balance,visitDays,findSpots,elements} from '../lucky-visit';
+import {guides,references,wishes} from '../lucky-guides';
 import {places,regions} from '../lucky-places';
 import {chartFromInput} from '../preview';
 import {chartFromBirth,todayPillar} from '../engine';
@@ -19,6 +20,23 @@ describe('개운 명당',()=>{
       expect(p.source).toMatch(/^https:\/\/(ko|en)\.wikipedia\.org\/wiki\//);
       expect(decodeURIComponent(p.map)).toContain(p.name);
     }
+  });
+  it('모든 장소에 각자의 이야기와 오행별 풍경이 있고 실제 전승은 출처로 연결한다',()=>{
+    expect(Object.keys(guides).sort()).toEqual(places.map(p=>p.name).sort());
+    expect(Object.keys(references).length).toBeGreaterThanOrEqual(20);
+    for(const p of places){
+      expect(Object.keys(p.guide.sights).sort()).toEqual(p.tags.split('').sort());
+      expect(p.guide.why.length).toBeGreaterThan(30);
+      expect(wishes).toContain(p.guide.wish);
+      if(p.reference)expect(new URL(p.reference.url).protocol).toBe('https:');
+    }
+    for(const k of ['title','why','tryIt'] as const)expect(new Set(places.map(p=>p.guide[k])).size).toBe(places.length);
+    for(const w of wishes)expect(findSpots('','','',null,false,w).length).toBeGreaterThan(0);
+    const legends=findSpots('','','',null,false,'',true);
+    expect(legends).toHaveLength(Object.keys(references).length);
+    expect(legends[0].name).toBe('팔공산 갓바위');
+    expect(findSpots('경북','금','복 돼지',null,true,'재물운').map(p=>p.name)).toEqual(['불국사']);
+    expect(findSpots('경북','금','복돼지',null,true,'합격운')).toEqual([]);
   });
   it('공백 검색, 오행과 거리순을 함께 적용하며 기준 위치를 바꾸어도 원본 순서를 보존한다',()=>{
     const p=places.find(x=>x.name==='해동용궁사')!;

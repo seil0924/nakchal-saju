@@ -13,6 +13,15 @@ export const elements = [
   { name:'수', hanja:'水', kind:'강과 호수, 바닷길', text:'물은 쉬어 가며 다른 길을 찾는 지혜를 상징해요. 물가에서 서두르던 결정을 잠시 내려놓고 다른 방법도 생각해 보세요.', color:'#1b5c96' },
 ];
 
+// 풍경에 연결한 상징적 의미. 실제 장소의 효험을 나타내지 않는다.
+export const symbols:Record<string,string>={
+  목:'싹이 가지를 뻗듯, 작게 시작한 일을 꾸준히 키우는 힘',
+  화:'빛이 주위를 밝히듯, 내 생각을 드러내고 첫발을 내딛는 힘',
+  토:'흙이 뿌리를 받치듯, 흔들릴 때도 생활과 일의 바탕을 지키는 힘',
+  금:'돌의 윤곽이 선명하듯, 기준을 세우고 결정을 내리는 힘',
+  수:'물길이 굽어 흐르듯, 한숨 돌리고 다른 길을 찾는 여유',
+};
+
 export function balance(chart:ElChart) {
   const counts=elCounts(chart);
   const first=weakElOf(chart);
@@ -21,12 +30,19 @@ export function balance(chart:ElChart) {
 }
 export type Point={lat:number;lng:number};
 export type Listed=Place & {km:number|null};
-export function findSpots(region:string,tag:string,query:string,origin:Point|null,prayerOnly=false) {
+// 거리를 정하기 전에는 유래가 있는 장소부터 소개한다. 순서는 효험과 무관하다.
+const featured=['팔공산 갓바위','불국사','남해 보리암','칠장사','해동용궁사','향일암','낙산사','사성암','문경새재'];
+function order(p:Place){
+  const i=featured.indexOf(p.name);
+  return i>=0?i:p.reference?featured.length:featured.length+1;
+}
+export function findSpots(region:string,tag:string,query:string,origin:Point|null,prayerOnly=false,wish='',storiesOnly=false) {
   const q=query.replace(/\s/g,'');
   return places.filter(p=>(!prayerOnly||p.prayer) && (!region||p.region===region) && p.tags.includes(tag)
-    && (p.area+p.name+p.note).replace(/\s/g,'').includes(q))
+    && (!wish||p.guide.wish===wish) && (!storiesOnly||p.reference)
+    && (p.area+p.name+p.note+p.guide.wish+p.guide.title+p.guide.why+p.guide.tryIt).replace(/\s/g,'').includes(q))
     .map(p=>({...p,km:origin?distanceKm(origin,p):null}))
-    .sort((a,b)=>origin?a.km!-b.km!:0);
+    .sort((a,b)=>origin?a.km!-b.km!:order(a)-order(b));
 }
 
 // 한국 달력의 내일부터 30일. 파·위·폐와 일지 충을 제외하고 일간, 일지, 상생 순으로 본다.
