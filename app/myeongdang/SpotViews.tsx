@@ -1,0 +1,199 @@
+'use client';
+import dynamic from 'next/dynamic';
+import {useEffect,useMemo,useRef,useState} from 'react';
+import {places,regions,type Place} from '@/lib/lucky-places';
+import {wishes,type Wish} from '@/lib/lucky-guides';
+import {wishNote} from '@/lib/lucky-fit';
+import {grades} from '@/lib/lucky-ratings';
+import {photos} from '@/lib/lucky-photos';
+import {distanceKm} from '@/lib/taek-map';
+import {elements,elementFor,findSpots,national,symbols,visitDays,type Reading,type Listed,type Point} from '@/lib/lucky-visit';
+
+const SpotMap=dynamic(()=>import('./SpotMap'),{ssr:false,loading:()=> <div className="md-leaf">지도를 불러오는 중…</div>});
+export type Origin=Point & {label:string};
+type Topic=Wish|'';
+export type OpenPlace=(p:Place,w:Topic,primary?:number)=>void;
+const distance=(km:number)=>km<0.1?'100m 이내':km.toFixed(1)+'km';
+const tier=(p:Place)=>p.grade==='L'?grades.L:p.grade+'급 · '+grades[p.grade];
+const dateText=(day:ReturnType<typeof visitDays>[number])=>day.ymd.slice(5).replace('-','.')+' ('+day.dow+')';
+
+export function Photo({p,eager=false}:{p:Place;eager?:boolean}){
+  return <img src={'/myeongdang/'+photos[p.name].file} alt={p.name+(p.name==='금강공원'?' 인근 금정산':p.name==='하조대'?' 주변 해변':'')} loading={eager?'eager':'lazy'} decoding="async"/>;
+}
+export function Credit({p}:{p:Place}){
+  const c=photos[p.name];
+  return <small className="md-credit"><a target="_blank" rel="noreferrer" href={c.source}>{p.name} 사진</a> · {c.author} · <a target="_blank" rel="noreferrer" href={c.terms}>{c.license}</a></small>;
+}
+export function Scoring(){
+  return <div className="md-method">
+    <p>낙찰사주가 전승의 구체성과 장소 고유의 상징을 기준으로 매긴 여행 추천 등급입니다. 소원 성취 확률이나 방문자 수를 뜻하지 않아요.</p>
+    <ul>{(Object.keys(grades) as Array<keyof typeof grades>).map((k,i)=><li key={k}>
+      <b>{k==='L'?'':k+'급 '}{grades[k]} · {places.filter(p=>p.grade===k).length}곳</b>
+      <span>{['23~25점 · 전국을 대표할 만한 기도 전통과 뚜렷한 상징이 있는 곳','19~22점 · 특정 소원과 관련된 풍습·설화·유래가 있는 곳','15~18점 · 지역의 역사나 자연경관에 고유한 의미가 있는 곳','7~9점 · 일상에서 쉽게 찾는 휴식과 산책 공간'][i]}</span>
+    </li>)}</ul>
+    <p>전국 종합 순위는 장소 평가 순입니다. 소원별 순위는 대표 주제 30점, 연관 주제 26점을 더합니다. 동점이면 방문이 수월한 곳, 이후 가나다순입니다.</p>
+    <p>맞춤 순위는 해당 소원과 보완할 오행이 모두 맞는 곳에서 오행 35점, 소원 30점, 장소 25점, 접근성 10점을 합산해요. 오행은 기본 30점에 다른 풍경의 오행도 부족할수록 최대 5점을 더합니다. 방문 조건은 일반 10점, 경사·관람 조건 7점, 산행·긴 계단·배편 4점입니다. 보완할 오행이 여럿이면 각 오행의 대표 장소를 먼저 한 곳씩 뽑고, 남은 자리는 총점순으로 채웁니다.</p>
+  </div>;
+}
+type RowProps={p:Place;focus?:number;n:number;open:OpenPlace;w:Topic;km?:number|null;reading?:Reading;today?:string;mode?:'best'|'ranking'|'list'};
+export function RankRow({p,n,open,w,km,reading,today,focus,mode='list'}:RowProps){
+  const best=mode==='best';
+  const primary=focus??(reading?elementFor(p,reading):0);
+  const name=elements[primary].name;
+  const day=reading&&today?visitDays(today,reading.branch,primary)[0]:null;
+  const note=wishNote(p,w);
+  return <button className={'md-row '+(best?'md-recommend':'md-mini')} onClick={()=>open(p,w,focus)}>
+    {mode!=='list'&&<span className="md-place-no">{n}<span>위</span></span>}
+    <span className="md-preview"><Photo p={p} eager={n<=3}/></span>
+    <span className="md-rowcopy">
+      <span className="md-area">{p.area} · {p.grade==='L'?grades.L:p.grade+'급'}{km!=null?' · '+distance(km):''}</span>
+      <b>{p.name}</b>
+      {best&&<span className="md-focus">{name} 기운 · {p.guide.sights[name]}</span>}
+      <span className="md-reason">{note||(w&&mode!=='ranking'?p.guide.title:p.basis)}</span>
+      {day&&<span className="md-date">추천일 {dateText(day)}</span>}
+      {best&&<span className="md-link">선정 이유와 방문일 보기 →</span>}
+    </span>
+    {!best&&<span aria-hidden="true" className="md-arrow">›</span>}
+  </button>;
+}
+
+type LocationProps={origin:Origin|null;locate:()=>void;message:string;locating:boolean;changeOrigin:(o:Origin|null)=>void};
+export function LocationChoice({origin,locate,message,locating,changeOrigin}:LocationProps){
+  return <div className="md-position">
+    {origin&&<div className="md-line"><strong>{origin.label} 기준</strong><button className="md-text" onClick={()=>changeOrigin(null)}>위치 해제</button></div>}
+    {!!message&&<p role="status">{message}</p>}
+    <div className="md-next">
+      <button disabled={locating} onClick={locate}>{locating?'찾는 중…':'◎ 현재 위치 사용'}</button>
+      <select aria-label="거리 기준 지역과 장소" value={origin?.label??''} onChange={e=>{
+        const p=places.find(p=>p.name===e.target.value);
+        changeOrigin(p?{label:p.name,lat:p.lat,lng:p.lng}:null);
+      }}>
+        <option value="">지역·기준점 선택</option>
+        {origin?.label==='현재 위치'&&<option>현재 위치</option>}
+        {regions.map(r=><optgroup label={r} key={r}>{places.filter(p=>p.region===r).map(p=><option key={p.name} value={p.name}>{p.area} · {p.name}</option>)}</optgroup>)}
+      </select>
+    </div>
+    {!origin&&<small>위치 허용 없이도 가까운 지역의 명소를 기준으로 거리를 볼 수 있어요.</small>}
+  </div>;
+}
+export function NearMap({items,open,w}:{items:Listed[];open:OpenPlace;w:Topic}){
+  return <SpotMap items={items} selected="" tag="" choose={n=>open(items.find(p=>p.name===n)!,w)}/>;
+}
+type BrowserProps={tab:'ranking'|'map';around:Place|null;open:OpenPlace;locationProps:LocationProps};
+export function BrowserView({tab,open,around,locationProps}:BrowserProps){
+  const isMap=tab==='map';
+  const [wish,setWish]=useState<Topic>('');
+  const [region,setRegion]=useState('');
+  const [grade,setGrade]=useState('');
+  const [tag,setTag]=useState('');
+  const [search,setSearch]=useState('');
+  const [prayer,setPrayer]=useState(false);
+  const [stories,setStories]=useState(false);
+  const [count,setCount]=useState(10);
+  const [selected,choose]=useState('');
+  const {origin}=locationProps;
+  useEffect(()=>{setCount(10);choose('');},[wish,region,grade,tag,search,prayer,stories,origin]);
+  useEffect(()=>{if(around){setRegion('');setTag('');setGrade('');setSearch('');setPrayer(false);setStories(false);setWish('');}},[around]);
+  const filter=(p:Place)=>!grade||p.grade===grade;
+  const items=useMemo(()=>findSpots(region,tag,search,origin,prayer,wish,stories).filter(p=>(!grade||p.grade===grade)&&p.name!==around?.name),[origin,region,tag,search,wish,grade,prayer,stories,around]);
+  const ranks=national(wish,region).filter(filter);
+  const display=isMap?items:ranks;
+  const current=items.find(p=>p.name===selected)??items[0];
+  const limit=region?5:10;
+  return <section className="md-browser">
+    <span className="md-kicker">{isMap?'지도에서 찾아보기':'낙찰사주 선정 · 전국 '+places.length+'곳 평가'}</span>
+    <h2>{isMap?'전국 명당 지도':!ranks.length?'명당 순위':(region||'전국')+' '+(wish||'명당')+' TOP '+Math.min(ranks.length,limit)}</h2>
+    {!isMap&&<details><summary>등급과 순위는 어떻게 정했나요?</summary><Scoring/></details>}
+    {isMap&&<><input type="search" placeholder="명당 이름, 지역, 복돼지, 입찰 등" aria-label="명당 검색" value={search} onChange={e=>setSearch(e.target.value)}/>
+    <LocationChoice {...locationProps}/></>}
+    <div className="md-selects">
+      <select value={wish} aria-label="소원별 보기" onChange={e=>setWish(e.target.value as Topic)}><option value="">모든 소원</option>{wishes.map(w=><option key={w}>{w}</option>)}</select>
+      <select value={region} aria-label="방문 지역" onChange={e=>setRegion(e.target.value)}><option value="">전국</option>{regions.map(r=><option key={r}>{r}</option>)}</select>
+      <select value={grade} aria-label="명당 등급" onChange={e=>setGrade(e.target.value)}><option value="">모든 등급</option>{Object.entries(grades).map(([k,v])=><option key={k} value={k}>{k==='L'?v:k+'급 '+v}</option>)}</select>
+    </div>
+    {isMap&&<details className="md-options"><summary>상세 조건 · 오행과 장소 유형</summary>
+      <div className="md-tags">{['',...elements.map(e=>e.name)].map(t=><button key={t} aria-pressed={tag===t} onClick={()=>setTag(t)}>{t||'전체'}</button>)}</div>
+      <label className="md-check"><input type="checkbox" checked={prayer} onChange={e=>setPrayer(e.target.checked)}/>사찰·기도처만 보기</label>
+      <label className="md-check"><input type="checkbox" checked={stories} onChange={e=>setStories(e.target.checked)}/>전설·유래가 있는 곳만 보기</label>
+    </details>}
+    <div className="md-line"><span aria-live="polite">{display.length}곳{isMap&&origin?' · 직선거리순':''}</span>
+      <button className="md-text" onClick={()=>{setSearch('');setWish('');setGrade('');setRegion('');setTag('');setPrayer(false);setStories(false);if(isMap)locationProps.changeOrigin(null);}}>전체 초기화</button></div>
+    {isMap&&current&&<>
+      <div className="md-frame"><SpotMap items={items} tag={tag} selected={selected} choose={choose}/>
+        <RankRow n={0} p={current} km={current.km} w={wish} open={open}/></div>
+      <small>숫자를 누르면 확대되고 오행 글자를 누르면 장소가 바뀝니다. 지도 아래 장소 이름을 눌러 상세 내용을 확인하세요.</small>
+    </>}
+    {!display.length?<p role="status">조건에 맞는 장소가 없어요. 전체 초기화로 다시 찾아보세요.</p>:
+    <div className="md-ranking">{display.slice(0,isMap?count:Math.min(count,limit)).map((p,i)=><RankRow key={p.name} p={p} n={i+1} mode={isMap?'list':'ranking'} km={isMap?items[i].km:null} w={wish} open={open}/>)}</div>}
+    {isMap&&items.length>count&&<button className="md-more" onClick={()=>setCount(v=>v+10)}>더 보기 · {count} / {items.length}</button>}
+  </section>;
+}
+
+type DetailProps={p:Place;primary?:number;w:Topic;origin:Origin|null;reading:Reading|null;today:string;close:()=>void;nearby:()=>void;start:()=>void};
+export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby,start}:DetailProps){
+  const ref=useRef<HTMLDialogElement>(null);
+  const [weekend,setWeekend]=useState(false);
+  const [copyFallback,setCopyFallback]=useState('');
+  const [copied,setCopied]=useState('');
+  const matched=primary??reading?.tied.find(i=>active.tags.includes(elements[i].name));
+  const el=matched??reading?.first??0;
+  const focus=matched===undefined?active.tags[0]:elements[matched].name;
+  const note=wishNote(active,w);
+  const days=reading&&today?visitDays(today,reading.branch,el,weekend):[];
+  useEffect(()=>{
+    const d=ref.current!,before=document.body.style.overflow;
+    d.showModal();document.body.style.overflow='hidden';
+    return ()=>{d.close();document.body.style.overflow=before;};
+  },[]);
+  return <dialog className="md-dialog" aria-labelledby="md-name" ref={ref} onCancel={e=>{e.preventDefault();close();}}
+    onClick={e=>{if(e.target===ref.current)close();}}>
+    <div className="md-paper">
+      <div className="md-bar"><b>{tier(active)}</b><button onClick={close} aria-label="상세 닫기">닫기 ×</button></div>
+      <div className="md-mainpic"><Photo p={active} eager/></div>
+      <article className="md-picked">
+        <small>{active.area} · {w||active.guide.wish}{origin?' · '+origin.label+'에서 직선 '+distance(distanceKm(origin,active)):''}</small>
+        <h2 id="md-name">{active.name}</h2>
+        <p>{active.basis}</p>
+        <div className="md-links"><a href={active.map} target="_blank" rel="noopener noreferrer">카카오맵 열기 ↗</a>
+        <button onClick={nearby}>이곳 주변 보기</button>
+        </div>
+        <div className="md-story">
+          <h3>{note?w+' · 이곳에서 해볼 일':active.guide.title}</h3>
+          {note&&<p>{note}</p>}
+          <strong>{active.reference?.label??'이곳을 고른 이유'}</strong>
+          <p>{active.guide.why}</p>
+          {active.reference&&<a href={active.reference.url} target="_blank" rel="noopener noreferrer">이야기 출처 보기 ↗</a>}
+          <div className="md-symbol">
+            <strong>{matched!==undefined?'내 사주와 만나는 풍경':'오행으로 보는 풍경'}</strong>
+            <p>{matched!==undefined && reading && <>내 사주에서 {focus} 기운은 {reading.counts[matched]}개로 가장 적어요. </>}
+              여기서는 <b>{active.guide.sights[focus]}</b>에 눈길을 줘 보세요.</p>
+            <p>오행에서 {focus} 기운은 {symbols[focus]}{focus==='수'?'를':'을'} 상징해요.</p>
+          </div>
+          {!note&&<><strong>여기서 해볼 일 · 낙찰사주 제안</strong><p>{active.guide.tryIt}</p></>}
+          <small>찾아갈 때 · {active.note} · {active.visit}</small>
+        </div>
+        {reading?<div className="md-when">
+          <div className="md-line"><h3>방문하기 좋은 날</h3><label className="md-check"><input type="checkbox" checked={weekend} onChange={e=>setWeekend(e.target.checked)}/> 주말만</label></div>
+          <p>{matched!==undefined?'이곳의 풍경과 어울리고 내 사주에서 보완할 ': '선택한 풍경과 별개로 내 사주에서 보완할 '}{elements[el].name} 기운을 기준으로 날짜를 골랐어요.</p>
+          <ul>{days.map(day=><li key={day.ymd}><time dateTime={day.ymd}>{day.ymd.replaceAll('-','.')} ({day.dow})</time><span>{day.ganji} · {day.reason}</span></li>)}</ul>
+          {!days.length && <p>이 기간에는 조건에 맞는 주말이 없어요. 평일도 함께 확인하세요.</p>}
+          <details><summary>어떻게 고른 날인가요?</summary><p>한국 시간으로 내일부터 30일 중 내 일지와 충하는 날, 전통 택일에서 피하는 파·위·폐일을 뺐습니다. 보완할 오행이 일간이나 일지에 있는 날, 그 오행을 돕는 날 순으로 최대 세 날을 골라 날짜순으로 표시해요. 같은 오행이면 장소가 달라도 날짜가 같습니다.</p></details>
+          <small>휴무·예약·날씨는 반영되지 않아요. 방문 전 운영 여부를 확인하세요.</small>
+
+        </div>:<button className="md-primary" onClick={start}>내 생년월일로 방문일 찾기</button>}
+        <details><summary>사진과 위치 정보</summary><Credit p={active}/><a href={active.source} target="_blank" rel="noopener noreferrer">대표 좌표 출처 ↗</a></details>
+        <div className="md-links">
+              <a href={'#spot='+encodeURIComponent(active.name)} onClick={async e=>{
+                if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+                e.preventDefault();
+                const url=location.origin+'/myeongdang'+e.currentTarget.hash;
+                try{await navigator.clipboard.writeText(url);setCopied(active.name);}
+                catch{setCopyFallback(decodeURIComponent(url));}
+              }}>{copied===active.name?'명당 주소 복사 완료':'이 명당 주소 복사'}</a>
+              {copyFallback && <label>길게 눌러 주소를 복사하세요<input readOnly value={copyFallback} onFocus={e=>e.currentTarget.select()}/></label>}
+
+        </div>
+      </article>
+    </div>
+  </dialog>;
+}

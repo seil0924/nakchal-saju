@@ -1,3 +1,5 @@
+import { fits, wishPoints } from './lucky-fit';
+import type { Wish } from './lucky-guides';
 import { GAN_EL, ZHI_EL, jdn, pil } from './manse-core';
 import { AVOID, officerOf } from './daypicker-en';
 import { elCounts, weakElOf, type ElChart } from './taek-house';
@@ -30,19 +32,56 @@ export function balance(chart:ElChart) {
 }
 export type Point={lat:number;lng:number};
 export type Listed=Place & {km:number|null};
-// 거리를 정하기 전에는 유래가 있는 장소부터 소개한다. 순서는 효험과 무관하다.
-const featured=['팔공산 갓바위','불국사','남해 보리암','칠장사','해동용궁사','향일암','낙산사','사성암','문경새재'];
-function order(p:Place){
-  const i=featured.indexOf(p.name);
-  return i>=0?i:p.reference?featured.length:featured.length+1;
-}
-export function findSpots(region:string,tag:string,query:string,origin:Point|null,prayerOnly=false,wish='',storiesOnly=false) {
+export function findSpots(region:string,tag:string,query:string,origin:Point|null,prayerOnly=false,wish:Wish|''='',storiesOnly=false) {
   const q=query.replace(/\s/g,'');
   return places.filter(p=>(!prayerOnly||p.prayer) && (!region||p.region===region) && p.tags.includes(tag)
-    && (!wish||p.guide.wish===wish) && (!storiesOnly||p.reference)
+    && fits(p,wish) && (!storiesOnly||p.reference)
     && (p.area+p.name+p.note+p.guide.wish+p.guide.title+p.guide.why+p.guide.tryIt).replace(/\s/g,'').includes(q))
     .map(p=>({...p,km:origin?distanceKm(origin,p):null}))
-    .sort((a,b)=>origin?a.km!-b.km!:order(a)-order(b));
+    .sort((a,b)=>origin?a.km!-b.km!:b.heritage-a.heritage);
+}
+
+export type Reading=ReturnType<typeof balance>;
+export function elementFor(p:Place,r:Reading){
+  return r.tied.find(i=>p.tags.includes(elements[i].name))??r.first;
+}
+
+export function national(wish:Wish|''='',region=''){
+  return places.filter(p=>fits(p,wish)&&(!region||p.region===region))
+    .sort((a,b)=>(b.heritage+wishPoints(b,wish))-(a.heritage+wishPoints(a,wish))
+      ||b.access-a.access||a.name.localeCompare(b.name,'ko'));
+}
+
+// 동률인 최저 오행은 모두 후보로 삼고, 두 번째 풍경도 부족한 쪽을 우선한다.
+export function topThree(r:Reading,wish:Wish){
+  const sorted=national(wish).filter(p=>r.tied.some(i=>p.tags.includes(elements[i].name)))
+    .map(p=>{
+      const primary=elementFor(p,r);
+      const other=elements.flatMap((e,i)=>i!==primary&&p.tags.includes(e.name)?[r.counts[i]]:[]);
+      const support=other.length?Math.max(0,5-2*(Math.min(...other)-r.counts[primary])):3;
+      const element=30+support;
+      const relevance=wishPoints(p,wish);
+      return {...p,primary,element,relevance,total:element+relevance+p.heritage+p.access};
+    }).sort((a,b)=>b.total-a.total||b.element-a.element||b.heritage-a.heritage||a.name.localeCompare(b.name,'ko'));
+  // 동률이면 대표 풍경을 한 곳씩 우선 배정하고 남은 자리를 총점 순으로 채운다.
+  const pending=new Set(r.tied);
+  const picked:typeof sorted=[];
+  for(const p of sorted){
+    if(!pending.size||picked.length===3)break;
+    const index=r.tied.find(i=>pending.has(i)&&p.tags.includes(elements[i].name));
+    if(index===undefined)continue;
+    picked.push({...p,primary:index});
+    pending.delete(index);
+  }
+  for(const p of sorted){
+    if(picked.length===3)break;
+    if(!picked.some(q=>q.name===p.name))picked.push(p);
+  }
+  return picked.sort((a,b)=>b.total-a.total||b.element-a.element||b.heritage-a.heritage||a.name.localeCompare(b.name,'ko'));
+}
+
+export function closest(origin:Point,wish:Wish|'',exclude=''){
+  return findSpots('','','',origin,false,wish).filter(p=>p.name!==exclude).slice(0,3);
 }
 
 // 한국 달력의 내일부터 30일. 파·위·폐와 일지 충을 제외하고 일간, 일지, 상생 순으로 본다.

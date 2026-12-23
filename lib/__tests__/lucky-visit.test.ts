@@ -1,6 +1,8 @@
 import {describe,it,expect} from 'vitest';
-import {balance,visitDays,findSpots,elements} from '../lucky-visit';
+import {balance,visitDays,findSpots,elements,national,topThree,closest} from '../lucky-visit';
 import {guides,references,wishes} from '../lucky-guides';
+import {photos} from '../lucky-photos';
+import {existsSync} from 'node:fs';
 import {places,regions} from '../lucky-places';
 import {chartFromInput} from '../preview';
 import {chartFromBirth,todayPillar} from '../engine';
@@ -37,6 +39,43 @@ describe('개운 명당',()=>{
     expect(legends[0].name).toBe('팔공산 갓바위');
     expect(findSpots('경북','금','복 돼지',null,true,'재물운').map(p=>p.name)).toEqual(['불국사']);
     expect(findSpots('경북','금','복돼지',null,true,'합격운')).toEqual([]);
+  });
+  it('150곳을 개별 평가하고 사진, 사용 조건, 등급 근거를 모두 제공한다',()=>{
+    expect(places.map(p=>p.name).sort()).toEqual(Object.keys(photos).sort());
+    for(const p of places){
+      expect(p.basis.length).toBeGreaterThan(8);
+      if(p.grade==='A'||p.grade==='S')expect(p.reference).toBeTruthy();
+      const photo=photos[p.name];
+      expect(existsSync('public/myeongdang/'+photo.file)).toBe(true);
+      expect(photo.author).toBeTruthy();
+      expect(new URL(photo.source).hostname).toBe('commons.wikimedia.org');
+      expect(photo.terms).toMatch(/^https:/);
+    }
+    expect(['S','A','B','L'].map(g=>places.filter(p=>p.grade===g).length)).toEqual([5,15,99,31]);
+    expect(national().every((p,i,a)=>!i||p.heritage<=a[i-1].heritage)).toBe(true);
+    for(const r of regions)expect(national('',r).every(p=>p.region===r)).toBe(true);
+  });
+  it('8가지 소원과 모든 오행 조합에서 추천 세 곳과 거리순 세 곳을 구분한다',()=>{
+    for(const w of wishes){
+      expect(national(w).length).toBeGreaterThanOrEqual(10);
+      const tied=topThree({first:0,tied:[0,1],counts:[0,0,2,3,1],branch:0},w);
+      expect(new Set(tied.map(p=>p.primary)).size).toBe(2);
+      expect(tied.every(p=>p.tags.includes(elements[p.primary].name))).toBe(true);
+      const winners=new Set();
+      for(let first=0;first<5;first++){
+        const counts=elements.map((_,i)=>i===first?0:2);
+        const result=topThree({first,tied:[first],counts,branch:0},w);
+        expect(new Set(result.map(p=>p.name)).size).toBe(3);
+        expect(result.every((p,i)=>p.tags.includes(elements[first].name)&&p.total<=100&&(!i||result[i-1].total>=p.total))).toBe(true);
+        winners.add(result[0].name);
+      }
+      expect(winners.size).toBeGreaterThan(1);
+      const near=closest(places[0],w);
+      expect(near.length).toBe(3);
+      expect(near.every((p,i)=>!i||near[i-1].km!<=p.km!)).toBe(true);
+    }
+    expect(closest(places[0],'')[0].km).toBe(0);
+    expect(closest(places[0],'',places[0].name).some(p=>p.name===places[0].name)).toBe(false);
   });
   it('공백 검색, 오행과 거리순을 함께 적용하며 기준 위치를 바꾸어도 원본 순서를 보존한다',()=>{
     const p=places.find(x=>x.name==='해동용궁사')!;

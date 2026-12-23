@@ -1,6 +1,6 @@
 // 소원 분류, 오행에 비춰 볼 풍경과 방문 제안은 낙찰사주가 작성한 해석이다.
 // 전승·유래를 소개하는 곳에는 본문에서 확인할 수 있는 별도 출처를 둔다.
-export const wishes=['재물운','사업운','합격운','인연운','가족운','소원성취','마음정리'] as const;
+export const wishes=['재물운','사업운','계약·낙찰운','합격운','인연운','가족운','소원성취','마음정리'] as const;
 export type Wish=typeof wishes[number];
 type Guide={
   wish:Wish;

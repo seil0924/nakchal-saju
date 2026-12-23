@@ -75,8 +75,8 @@ export default function Home() {
       <section className="h6-sec" aria-labelledby="h6-spots">
         <span className="home-tag">무료 · 개운 명당 지도</span>
         <h2 className="h6-h" id="h6-spots">내 사주에 어울리는 곳은 어디일까요?</h2>
-        <p className="h6-note">숲과 산사부터 해돋이 명소까지, 가까운 곳과 찾아가기 좋은 날을 함께 살펴보세요.</p>
-        <MenuLink className="h6-cta" href="/myeongdang">내 오행과 명당 찾기 <span aria-hidden="true">→</span></MenuLink>
+        <p className="h6-note">소원 하나를 고르면 사주에 맞는 명당 세 곳과 가까운 세 곳, 방문하기 좋은 날을 알려드려요.</p>
+        <MenuLink className="h6-cta" href="/myeongdang">내 명당 TOP 3 찾기 <span aria-hidden="true">→</span></MenuLink>
       </section>
       <section className="h6-sec h6-gray h6-owner" aria-labelledby="h6-when">
         <span className="home-tag">무료 미리보기</span>

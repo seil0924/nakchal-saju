@@ -1,46 +1,53 @@
 'use client';
-import dynamic from 'next/dynamic';
-import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import BirthCity from '@/app/_components/BirthCity';
 import SavedBirth from '@/app/_components/SavedBirth';
 import {readBirthPass,type BirthPass} from '@/lib/birth-pass';
 import {birthDateError,readNumericBirth,relatedSolarDate,validBirthTime} from '@/lib/reading-input';
 import {chartFromInput} from '@/lib/preview';
 import {kstYmd} from '@/lib/kst';
-import {wishes} from '@/lib/lucky-guides';
-import {places,regions} from '@/lib/lucky-places';
-import {balance,elements,findSpots,symbols,visitDays,type Point} from '@/lib/lucky-visit';
 
-const SpotMap=dynamic(()=>import('./SpotMap'),{ssr:false,loading:()=> <div className="md-leaf">지도를 불러오는 중…</div>});
-const topics=['성장','새 출발','기반 다지기','결단','휴식'];
-const distance=(n:number|null)=>n===null?'':n<0.1?'100m 이내':n.toFixed(1)+'km';
+import {wishes,type Wish} from '@/lib/lucky-guides';
+import {wishesText} from '@/lib/lucky-fit';
+import {places,type Place} from '@/lib/lucky-places';
+import {balance,closest,elements,topThree,type Reading} from '@/lib/lucky-visit';
+import {BrowserView,NearMap,LocationChoice,SpotDialog,RankRow,Scoring,Photo,Credit,type Origin,type OpenPlace} from './SpotViews';
+
 const clean:BirthPass={birth:'',cal:'solar',leap:false};
+type Tab='mine'|'ranking'|'map';
+type Pick={p:Place;w:Wish|'';primary?:number};
+const hero=places.find(p=>p.name==='남해 보리암')!;
 
 export default function MySpots(){
+  const [tab,setTab]=useState<Tab>('mine');
   const [form,setForm]=useState(clean);
-  const [reading,setReading]=useState<ReturnType<typeof balance>|null>(null);
+  const [editing,setEditing]=useState(false);
+  const [reading,setReading]=useState<Reading|null>(null);
   const [error,setError]=useState('');
   const [today,setToday]=useState('');
-  const [tag,setTag]=useState('');
-  const [region,setRegion]=useState('');
-  const [stories,setStories]=useState(false);
-  const [wish,setWish]=useState('');
-  const [prayer,setPrayer]=useState(false);
-  const [search,setSearch]=useState('');
-  const [origin,setOrigin]=useState<(Point & {label:string})|null>(null);
+  const [wish,setWish]=useState<Wish|''>('');
+  const [origin,setOrigin]=useState<Origin|null>(null);
   const [locating,setLocating]=useState(false);
   const [message,setMessage]=useState('');
-  const [copyFallback,setCopyFallback]=useState('');
-  const [copied,setCopied]=useState('');
-  const [selection,setSelection]=useState('');
-  const [count,setCount]=useState(8);
-  const [weekend,setWeekend]=useState(false);
-  const [editing,setEditing]=useState(false);
+  const [pick,setPick]=useState<Pick|null>(null);
+  const [around,setAround]=useState<Place|null>(null);
+  const [any,setAny]=useState(false);
+  const [showMap,setShowMap]=useState(false);
+  const [useGPS,setGPS]=useState(true);
   const request=useRef(0);
-  const result=useRef<HTMLElement>(null);
-  const mapTop=useRef<HTMLDivElement>(null);
+  const stage=useRef<HTMLDivElement>(null);
   const auto=useRef(false);
-  const detail=useRef<HTMLElement>(null);
+  function focusStage(){
+    requestAnimationFrame(()=>{stage.current?.focus({preventScroll:true});stage.current?.scrollIntoView({block:'start'});});
+  }
+  function navigate(t:Tab){
+    setTab(t);setPick(null);setAround(null);
+    history.replaceState(history.state,'',location.pathname+(t==='mine'?'':'#'+t));
+    focusStage();
+  }
+  function edit(){
+    setReading(null);setWish('');setEditing(true);setError('');navigate('mine');
+  }
   function show(p:BirthPass,scroll=true){
     const problem=birthDateError(p.birth,p.cal,p.leap);
     if(problem||relatedSolarDate(p.birth,p.cal,p.leap)>kstYmd()){
@@ -51,8 +58,8 @@ export default function MySpots(){
     if(!chart){setError('생년월일을 확인해 주세요.');return;}
     const next=balance(chart);
     setForm(p);setError('');setToday(kstYmd());setReading(next);setEditing(false);
-    setTag(elements[next.first].name);setSearch('');setSelection('');setCount(8);
-    if(scroll) requestAnimationFrame(()=>{result.current?.focus({preventScroll:true});result.current?.scrollIntoView({block:'start'});});
+    setWish('');
+    if(scroll)focusStage();
   }
   useEffect(()=>{
     if(!auto.current){
@@ -60,58 +67,74 @@ export default function MySpots(){
       const carried=readBirthPass(location.search);
       if(carried)show(carried,false);
     }
-    // 공유 링크에는 공개 장소명만 둔다. 입력값, 위치와 필터는 공유하지 않는다.
-    function openSharedSpot(){
-      const name=new URLSearchParams(location.hash.slice(1)).get('spot');
-      if(!name||!places.some(p=>p.name===name))return;
-      setRegion('');setTag('');setPrayer(false);setStories(false);setSearch('');setWish('');
-      setSelection(name);
-      requestAnimationFrame(()=>detail.current?.scrollIntoView({block:'start'}));
-    }
-    openSharedSpot();
-    window.addEventListener('hashchange',openSharedSpot);
+    const sync=()=>{
+      const hash=location.hash.slice(1);
+      const target=new URLSearchParams(hash).get('spot');
+      const p=places.find(place=>place.name===target);
+      if(p){setPick({p,w:''});return;}
+      setPick(null);
+      setTab(hash==='ranking'?'ranking':hash==='map'||hash==='spot-guide'?'map':'mine');
+    };
+    sync();
     const refresh=()=>setToday(kstYmd());
+    refresh();
     const id=setInterval(refresh,60000);
+    window.addEventListener('hashchange',sync);
     window.addEventListener('focus',refresh);
-    return ()=>{window.removeEventListener('hashchange',openSharedSpot);clearInterval(id);window.removeEventListener('focus',refresh);};
+    return ()=>{clearInterval(id);window.removeEventListener('focus',refresh);window.removeEventListener('hashchange',sync);};
   },[]);
-  const items=useMemo(()=>findSpots(region,tag,search,origin,prayer,wish,stories),[region,tag,search,origin,prayer,wish,stories]);
-  const active=items.find(p=>p.name===selection)??items[0];
-  useEffect(()=>{
-    if(!copied)return;
-    const timer=setTimeout(()=>setCopied(''),2200);
-    return ()=>clearTimeout(timer);
-  },[copied]);
-  useEffect(()=>setCopyFallback(''),[active?.name]);
-  const choose=useCallback((name:string)=>setSelection(name),[]);
-  const matched=reading?.tied.find(i=>active?.tags.includes(elements[i].name) && (!tag||tag===elements[i].name));
-  const el=matched??reading?.first??-1;
-  const focus=tag||(matched!==undefined?elements[matched].name:active?.tags[0]);
-  const days=reading && today?visitDays(today,reading.branch,el,weekend):[];
-  function resetChoice(){setSelection('');setCount(8);}
-  function clearLocation(){++request.current;setOrigin(null);setMessage('');setLocating(false);resetChoice();}
-  function nearby(){
-    if(!navigator.geolocation){setMessage('위치 기능을 사용할 수 없어요. 지역을 고른 뒤 장소에서 주변을 찾아보세요.');return;}
+  function changeOrigin(p:Origin|null){
+    ++request.current;setLocating(false);setOrigin(p);setMessage('');setAround(null);
+  }
+  function locate(){
     const key=++request.current;
+    const fail=()=>{
+      if(key!==request.current)return;
+      setGPS(false);setLocating(false);
+      setMessage('현재 위치를 확인하지 못했어요. 가까운 지역이나 장소를 기준으로 골라 주세요.');
+    };
+    if(!navigator.geolocation)return fail();
     setLocating(true);setMessage('');
     navigator.geolocation.getCurrentPosition(pos=>{
       if(key!==request.current)return;
-      setOrigin({label:'현재 위치',lat:pos.coords.latitude,lng:pos.coords.longitude});
-      setRegion('');setSearch('');resetChoice();setLocating(false);
-    },()=>{
-      if(key!==request.current)return;
-      setLocating(false);setMessage('현재 위치를 확인하지 못했어요. 지역을 고르고 원하는 장소에서 ‘이곳 주변 보기’를 누르세요.');
-    },{enableHighAccuracy:false,timeout:9000,maximumAge:120000});
+      changeOrigin({label:'현재 위치',lat:pos.coords.latitude,lng:pos.coords.longitude});
+    },fail,{enableHighAccuracy:false,timeout:9000,maximumAge:120000});
   }
+  function decide(w:Wish){
+    setWish(w);setAny(false);setAround(null);setShowMap(false);
+    if(!origin && useGPS && !locating)locate();
+    focusStage();
+  }
+  const open:OpenPlace=(p,w,primary)=>setPick({p,w,primary});
+  const locationProps={origin,locate,locating,message,changeOrigin};
+  const best=reading&&wish?topThree(reading,wish):[];
+  const near=origin?closest(origin,any?'':wish,origin.label):[];
+  const local=useRef<HTMLElement>(null);
+  const matches=reading?.tied.map(i=>elements[i].name).join('·');
   return <>
-    {!reading ? <section className="md-box md-start">
-      <h2>내게 필요한 오행 찾기</h2>
-      <SavedBirth skip={editing} onNew={()=>setEditing(true)} action="내 명당 무료로 보기" onUse={p=>{setEditing(true);show(p);}}>
+    <div className="md-title"><h1>개운 명당</h1><span>전국 {places.length}곳 · 무료</span></div>
+    <nav className="md-nav" aria-label="개운 명당 둘러보기">
+      {(['mine','ranking','map'] as const).map((t,i)=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>navigate(t)}>{['내 명당 찾기','전국 순위','전국 지도'][i]}</button>)}
+    </nav>
+    <div ref={stage} className="md-stage" tabIndex={-1}>
+    {tab==='mine' ? !reading ? <div className="md-intro">
+      <div className="md-hero">
+        <Photo p={hero} eager/>
+        <div><span>나를 위한 명당 여행</span>
+          <h2>내 소원과 사주에 맞는<br/>명당은 어디일까요?</h2>
+          <p>나에게 맞는 세 곳과 가까운 세 곳,<br/>방문하기 좋은 날까지 찾아드려요.</p>
+        </div>
+        <span className="md-caption">경남 남해 · 보리암</span>
+      </div>
+      <section className="md-start">
+        <span className="md-kicker">첫 번째 · 내 사주</span>
+        <h2>생년월일을 알려주세요</h2>
+      <SavedBirth skip={editing} onNew={()=>setEditing(true)} action="이 생일로 소원 고르기" onUse={p=>{setEditing(true);show(p);}}>
         <form onSubmit={e=>{e.preventDefault();show({...form,birth:readNumericBirth(form.birth).date});}}>
           <div className="md-line"><label htmlFor="md-birth">생년월일</label>
             <div className="md-toggle">{(['solar','lunar'] as const).map(c=><button type="button" key={c} aria-pressed={c===form.cal} onClick={()=>{setForm({...form,cal:c,leap:false});setError('');}}>{c==='solar'?'양력':'음력'}</button>)}</div>
           </div>
-          <input id="md-birth" inputMode="numeric" autoComplete="bday" placeholder="예시 19800804" value={form.birth}
+          <input id="md-birth" disabled={!today} inputMode="numeric" autoComplete="bday" placeholder="예시 19800804" value={form.birth}
             onChange={e=>{setError('');setForm({...form,birth:readNumericBirth(e.target.value).digits});}}/>
           {form.cal==='lunar' && <label className="md-check"><input type="checkbox" checked={form.leap} onChange={e=>setForm({...form,leap:e.target.checked})}/> 음력 윤달에 태어났어요</label>}
           <details open={form.time?true:undefined}><summary>태어난 시간과 출생지 입력 (선택)</summary>
@@ -119,102 +142,67 @@ export default function MySpots(){
             {form.time && <BirthCity city={form.city} onChange={city=>setForm({...form,city})}/>}
           </details>
           {error && <p role="alert">{error}</p>}
-          <button className="md-primary" type="submit">내 명당과 방문일 무료로 보기 →</button>
+          <button className="md-primary" type="submit" disabled={!today}>내 사주로 소원 고르기 →</button>
           <small>생년월일은 이 화면에서만 계산해요. 시간을 모르면 여섯 글자로 봅니다.</small>
         </form>
       </SavedBirth>
-      <a className="md-skip" href="#spot-guide">생년월일 없이 전국 지도 보기 ↓</a>
-    </section> : <section className="md-box" ref={result} tabIndex={-1}>
-      <div className="md-line"><h2>내 사주에서 보완할 오행</h2>
-        <button className="md-text" onClick={()=>{setReading(null);setTag('');setEditing(true);resetChoice();}}>다시 입력</button></div>
-      <div className="md-counts">{elements.map((e,i)=><button key={e.name} style={{color:e.color}}
-        aria-pressed={tag===e.name} onClick={()=>{setTag(e.name);setSearch('');resetChoice();}}>
-        <b>{e.hanja}</b>{e.name} {reading.counts[i]}</button>)}</div>
-      <p>사주 {reading.counts.reduce((a,b)=>a+b)}글자에서 <strong>{reading.tied.map(i=>elements[i].name).join('·')} 기운</strong>이 {reading.counts[reading.first]}개로 가장 적어요. {reading.tied.length>1?'동률이라 목·화·토·금·수 순서로 첫 오행을 먼저 보여드려요.':''}</p>
-      <div className="md-reasons">{reading.tied.map(i=><div key={i}><h3 style={{color:elements[i].color}}>{elements[i].name} · {elements[i].kind}</h3>
-        <p>{elements[i].text}</p></div>)}</div>
-      <small>원국에 드러난 오행 개수로 고른 나들이 제안입니다. 용신 판정과는 달라요.</small>
-    </section>}
-    <section id="spot-guide" className="md-box">
-      <h2>어떤 소원을 빌고 싶으세요?</h2>
-      <div className="md-wishes" role="group" aria-label="소원별 장소">
-        {['',...wishes].map(w=><button key={w} aria-pressed={wish===w}
-          onClick={()=>{setWish(w);resetChoice();}}>{w==='마음정리'?'마음 정리':w||'모든 소원'}</button>)}
-      </div>
-      <small>소원과 오행을 함께 고르면 두 가지가 모두 맞는 곳을 찾아요. 소원 분류는 낙찰사주의 나들이 제안이에요.</small>
-      <div className="md-location">
-        <button type="button" disabled={locating} onClick={nearby}>{locating?'위치 확인 중…':'◎ 내 위치에서 가까운 순'}</button>
-        <select aria-label="방문 지역" value={region} onChange={e=>{setRegion(e.target.value);setSearch('');resetChoice();setMessage('');}}>
-          <option value="">전국</option>{regions.map(r=><option key={r}>{r}</option>)}</select>
-      </div>
-      <small>위치는 버튼을 눌러 허용할 때만 기기에서 거리 계산에 쓰며 저장하지 않아요. 지도 제공자에게는 표시한 지도 영역이 전달돼요.</small>
-      {message && <p role="status">{message}</p>}
-      {origin && <div className="md-line"><strong>{origin.label} 기준 · 직선거리</strong><button className="md-text" onClick={clearLocation}>기준 해제</button></div>}
-      <div className="md-tags" role="group" aria-label="오행별 장소">
-        <button aria-pressed={!tag} onClick={()=>{setTag('');resetChoice();}}>전체</button>
-        {elements.map((e,i)=><button key={e.name} aria-pressed={tag===e.name} onClick={()=>{setTag(e.name);resetChoice();}}>
-          {reading?.tied.includes(i)?'★ ':''}{e.name} · {topics[i]}</button>)}
-      </div>
-      <label className="md-check"><input type="checkbox" checked={prayer} onChange={e=>{setPrayer(e.target.checked);resetChoice();}}/> 사찰·기도처만 보기</label>
-      <div><label className="md-check"><input type="checkbox" checked={stories} onChange={e=>{setStories(e.target.checked);resetChoice();}}/> 전설·유래가 있는 곳만 보기</label></div>
-      <input type="search" aria-label="지역 또는 명당 검색" placeholder="예시  복돼지, 입찰, 가족, 소원바위" value={search} onChange={e=>{setSearch(e.target.value);resetChoice();}}/>
-      <div className="md-line"><b aria-live="polite">{items.length}곳 {tag?'· '+elements.find(e=>e.name===tag)?.kind:''}</b>
-        <button className="md-text" onClick={()=>{setSearch('');setTag('');setRegion('');setPrayer(false);setStories(false);setWish('');clearLocation();}}>전체 초기화</button></div>
-      {active ? <>
-        <small>지도에서 숫자를 누르면 확대되고, 오행 글자를 누르면 장소가 열려요.</small>
-        <div ref={mapTop} className="md-frame">
-          <SpotMap items={items} selected={selection} choose={choose} tag={tag}/>
-          <article ref={detail} className="md-picked" aria-live="polite">
-            <small>{active.area}　{active.tags.split('').join(' · ')} {matched!==undefined?' · 내 오행과 맞아요':''}</small>
-            <h3>{active.name} {active.km!==null && <em>{distance(active.km)}</em>}</h3>
-            <div className="md-story">
-              <b>{active.guide.wish==='마음정리'?'마음 정리':active.guide.wish}</b>
-              <h4>{active.guide.title}</h4>
-              <strong>{active.reference?.label??'이곳을 고른 이유'}</strong>
-              <p>{active.guide.why}</p>
-              {active.reference && <a href={active.reference.url} target="_blank" rel="noopener noreferrer">이야기 출처 보기 ↗</a>}
-              <div className="md-symbol">
-                <strong>{matched!==undefined?'내 사주와 만나는 풍경':'오행으로 보는 풍경'}</strong>
-                <p>{matched!==undefined && <>내 사주에서 {focus} 기운은 {reading!.counts[matched]}개로 가장 적어요. </>}
-                  여기서는 <b>{active.guide.sights[focus]}</b>에 눈길을 줘 보세요.</p>
-                <p>오행에서 {focus} 기운은 {symbols[focus]}{focus==='수'?'를':'을'} 상징해요.</p>
-              </div>
-              <strong>여기서 해볼 일 · 낙찰사주 제안</strong>
-              <p>{active.guide.tryIt}</p>
-              <small>찾아갈 때 · {active.note}</small>
-              <a href={'#spot='+encodeURIComponent(active.name)} onClick={async e=>{
-                if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-                e.preventDefault();
-                const url=location.origin+'/myeongdang'+e.currentTarget.hash;
-                try{await navigator.clipboard.writeText(url);setCopied(active.name);}
-                catch{setCopyFallback(decodeURIComponent(url));}
-              }}>{copied===active.name?'명당 주소 복사 완료':'이 명당 주소 복사'}</a>
-              {copyFallback && <label>길게 눌러 주소를 복사하세요<input readOnly value={copyFallback} onFocus={e=>e.currentTarget.select()}/></label>}
-            </div>
-            <div className="md-links">
-              <a href={active.map} target="_blank" rel="noopener noreferrer">카카오맵 검색 ↗</a>
-              <button onClick={()=>{clearLocation();setOrigin({...active,label:active.name});setPrayer(false);setStories(false);setWish('');setSearch('');setRegion('');setTag('');}}>이곳 주변 보기</button>
-              <a href={active.source} target="_blank" rel="noopener noreferrer">좌표 출처 ↗</a>
-            </div>
-          </article>
+
+        <button className="md-skip" onClick={()=>navigate('ranking')}>생년월일 없이 전국 순위 보기 →</button>
+      </section>
+    </div> : !wish ? <section className="md-box md-intent">
+      <div className="md-line"><span className="md-kicker">두 번째 · 소원 선택</span><button className="md-text" onClick={edit}>생년월일 수정</button></div>
+      <h2>지금 가장 바라는 것은 무엇인가요?</h2>
+      <p>하나만 고르면 내 사주에서 보완할 <strong>{matches} 기운</strong>에 맞춰 추천해요.</p>
+      <label className="md-check"><input type="checkbox" checked={!!origin||useGPS} onChange={e=>{if(!e.target.checked)changeOrigin(null);setGPS(e.target.checked)}}/> {origin?origin.label+' 기준으로 가까운 곳도 보기':'위치를 허용해 가까운 명당도 함께 보기'}</label>
+      {!origin&&<small>소원을 고를 때 위치 권한을 요청해요. 위치는 이 화면에서만 사용하며, 허용하지 않아도 지역을 고를 수 있어요.</small>}
+      <div className="md-wishes">{wishes.map(w=><button key={w} onClick={()=>decide(w)}>
+        <i aria-hidden="true">{wishesText[w][0]}</i>
+        <span><b>{w==='마음정리'?'마음 정리':w}</b><small>{wishesText[w][1]}</small></span>
+      </button>)}</div>
+    </section> : <>
+      <section className="md-report">
+        <div className="md-line"><span className="md-kicker">{wish} · 나의 명당 여행</span>
+          <button className="md-text" onClick={()=>{setWish('');focusStage();}}>소원 변경</button></div>
+        <h2>내 사주에 맞는 명당 TOP 3</h2>
+        <p>사주에서 <strong>{matches} 기운</strong>이 {reading.counts[reading.first]}개로 가장 적어요. {Array.from(new Set(best.map(p=>elements[p.primary].kind))).join(', ')}에서 보완할 기운을 찾아보세요.</p>
+        <button className="md-jump" onClick={()=>local.current?.scrollIntoView({block:'start'})}>
+          <span>{origin?origin.label+'에서 가까운 3곳':locating?'가까운 명당 찾는 중…':'가까운 명당 3곳 찾기'}</span>
+          <b>{near[0]?near[0].name+' · '+near[0].km!.toFixed(1)+'km ':''}↓</b>
+        </button>
+        <div className="md-deck" data-group="best">{best.map((p,i)=>
+          <RankRow key={p.name} p={p} focus={p.primary} n={i+1} w={wish} open={open} reading={reading} today={today} mode="best"/>)}</div>
+        <div className="md-line md-explain">
+          <details><summary>내 오행과 추천 기준</summary>
+            <p>{elements.map((e,i)=>e.name+' '+reading.counts[i]).join(' · ')}</p>
+            <p>입력한 사주 {reading.counts.reduce((a,b)=>a+b)}글자에 드러난 오행 개수로 풍경을 골랐어요. 동률은 모두 반영해요. 용신을 판정하는 방식과는 달라요.</p>
+            {reading.tied.map(i=><p key={i}><b>{elements[i].name} 기운</b> · {elements[i].text}</p>)}
+            <Scoring/>
+          </details><button className="md-text" onClick={edit}>생년월일 수정</button>
         </div>
-        {reading?<div className="md-when">
-          <div className="md-line"><h3>방문하기 좋은 날</h3><label className="md-check"><input type="checkbox" checked={weekend} onChange={e=>setWeekend(e.target.checked)}/> 주말만</label></div>
-          <p>{matched!==undefined?'이곳의 풍경과 어울리고 내 사주에서 보완할 ': '선택한 풍경과 별개로 내 사주에서 보완할 '}{elements[el].name} 기운을 기준으로 날짜를 골랐어요.</p>
-          <ul>{days.map(day=><li key={day.ymd}><time dateTime={day.ymd}>{day.ymd.replaceAll('-','.')} ({day.dow})</time><span>{day.ganji} · {day.reason}</span></li>)}</ul>
-          {!days.length && <p>이 기간에는 조건에 맞는 주말이 없어요. 평일도 함께 확인하세요.</p>}
-          <details><summary>어떻게 고른 날인가요?</summary><p>한국 시간으로 내일부터 30일 중 내 일지와 충하는 날, 전통 택일에서 피하는 파·위·폐일을 뺐습니다. 보완할 오행이 일간이나 일지에 있는 날, 그 오행을 돕는 날 순으로 최대 세 날을 골라 날짜순으로 표시해요. 같은 오행이면 장소가 달라도 날짜가 같습니다.</p></details>
-          <small>휴무·예약·날씨는 반영되지 않아요. 방문 전 운영 여부를 확인하세요.</small>
-        </div>:<a className="md-skip" href="#md-birth" onClick={()=>setEditing(true)}>내 생년월일로 방문일 추천받기 ↑</a>}
-        <h3 className="md-listlabel">{origin?'가까운 순으로 보기':'명당 목록에서 고르기'}</h3>
-        <div className="md-list">{items.slice(0,count).map(p=><button key={p.name} aria-pressed={active.name===p.name}
-          onClick={()=>{choose(p.name);mapTop.current?.scrollIntoView({block:'start'});}}>
-          <small>{p.guide.wish==='마음정리'?'마음 정리':p.guide.wish} · {p.area} · {p.tags.split('').join('·')}</small><b>{p.name} <em>{distance(p.km)}</em></b><span>{p.guide.title}</span></button>)}</div>
-        {count<items.length && <button className="md-more" onClick={()=>setCount(c=>c+12)}>더 보기 · {count} / {items.length}</button>}
-      </>:<div role="status"><p>이 조건을 모두 만족하는 곳이 없어요.</p>
-        {search && (wish||region||tag||prayer||stories) && <button onClick={()=>{setWish('');setTag('');setRegion('');setPrayer(false);setStories(false);resetChoice();}}>검색어만으로 전국에서 찾기</button>}
-        {wish && <button onClick={()=>{setTag('');setRegion('');setPrayer(false);setStories(false);setSearch('');resetChoice();}}>{wish}에 맞는 전국 명당 보기</button>}
-        {!wish && <p>지역이나 오행을 바꾸거나 전체 초기화를 눌러 주세요.</p>}</div>}
-    </section>
+      </section>
+      <section ref={local} className="md-local">
+        <span className="md-kicker">멀리 가기 어렵다면</span>
+        <h2>가까운 명당 TOP 3</h2>
+        <LocationChoice {...locationProps}/>
+        {origin&&<>
+          <div className="md-line"><span>{any?'전체 장소':wish+' 명당'} 중 직선거리순</span>
+            <button className="md-text" onClick={()=>setAny(v=>!v)}>{any?wish+'만 보기':'소원 관계없이 보기'}</button></div>
+          <div className="md-localrows" data-group="near">{near.map((p,i)=><RankRow key={p.name} p={p} km={p.km} n={i+1} w={any?'':wish} open={open} reading={reading} today={today}/>)}</div>
+          <button className="md-skip" onClick={()=>setShowMap(x=>!x)}>{showMap?'지도 접기':'가까운 세 곳 지도에서 보기'}</button>
+          {showMap&&<NearMap items={near} open={open} w={any?'':wish}/>}
+        </>}
+      </section>
+      <div className="md-next"><button onClick={()=>navigate('ranking')}>전국 순위 보기</button><button onClick={()=>navigate('map')}>전국 지도 보기</button></div>
+    </> : <BrowserView key={tab} tab={tab} open={open} around={around} locationProps={locationProps}/>}
+    </div>
+    {pick && <SpotDialog key={pick.p.name} {...pick} reading={reading} today={today} origin={origin}
+      close={()=>{setPick(null);if(location.hash.startsWith('#spot='))history.replaceState(history.state,'',location.pathname);}}
+      start={()=>navigate('mine')} nearby={()=>{
+        navigate('map');changeOrigin({...pick.p,label:pick.p.name});setAround(pick.p);
+      }}/>}
+    <details className="md-credits"><summary>사진 출처와 이용 조건</summary>
+      <p>위키미디어 공용 사진과 축소본을 사용했습니다. 사진마다 제공자의 이용 조건이 적용됩니다. 화면 비율에 따라 일부가 잘려 보여요.</p>
+      {places.map(p=><Credit key={p.name} p={p}/>)}
+    </details>
   </>;
 }
