@@ -12,4 +12,7 @@ html body .app .personal-opening b,.personal-questions>b {color:var(--c-accent);
 .personal-questions {margin:var(--krds-gap-4) 0}
 html body .personal-questions>ul {display:grid;gap:var(--krds-gap-3);margin:var(--krds-gap-3) 0;padding:0;list-style:none}
 html body .personal-questions>ul>li {display:grid;grid-template-columns:1.3em minmax(0,1fr);gap:var(--krds-gap-2);margin:0;padding:0;list-style:none;background:none;text-align:left;border:none;color:var(--tiger-ink);font:inherit}
-html body .personal-questions>ul>li>span {display:grid;place-items:center;margin-top:.2em;font-weight:700;color:var(--tiger-blue);border:1px solid currentColor;height:1.3em;width:1.3em;border-radius:50%;line-height:1}
+html body .personal-questions>ul>li>.pq-num {display:grid;place-items:center;margin-top:.2em;font-weight:700;color:var(--tiger-blue);border:1px solid currentColor;height:1.3em;width:1.3em;border-radius:50%;line-height:1}
+/* 유료 카드(.simple-paid li:before)의 ✓가 그리드 첫 칸을 차지하면 본문이 1.3em 칸으로 밀려 한 글자씩 세로로 깨진다. */
+html body .personal-questions>ul>li::before {content:none;display:none}
+html body .personal-questions>ul>li>.pq-text {min-width:0}
