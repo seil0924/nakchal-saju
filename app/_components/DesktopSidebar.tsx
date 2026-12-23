@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import MenuLink from '@/app/_components/MenuLink';
 import { bizFooterLine } from '@/lib/bizinfo';
 import { usePathname } from 'next/navigation';
 import BrandMark from './BrandMark';
@@ -78,9 +79,9 @@ export default function DesktopSidebar() {
           <details key={path + g.key} className="dnav-group" open={g.items.some(n => active(n.href)) || (path === '/' && g.key === 'boss')}>
             <summary>{g.title}</summary>
             {g.items.map(n => (
-              <Link key={n.href} href={n.href} className={'dnavi' + (active(n.href) ? ' on' : '')} aria-current={active(n.href) ? 'page' : undefined}>
+              <MenuLink key={n.href} href={n.href} className={'dnavi' + (active(n.href) ? ' on' : '')} aria-current={active(n.href) ? 'page' : undefined}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.d} /></svg>{n.label}
-              </Link>
+              </MenuLink>
             ))}
           </details>
         ))}

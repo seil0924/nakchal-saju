@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import MenuLink from '@/app/_components/MenuLink';
 import LogoutButton from '@/app/mypage/LogoutButton';
 import ServiceShelf from '@/app/_components/ServiceShelf';
 import SiteTop from '@/app/_components/SiteTop';
@@ -8,10 +9,10 @@ import './menu.css';
 
 function MenuLinks({ items }: { items: NavItem[] }) {
   return <ul className="menu-links">{items.map(n => (
-    <li key={n.href}><Link href={n.href}>
+    <li key={n.href}><MenuLink href={n.href}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.d} /></svg>
       <span><b>{n.label}</b><small>{n.sub}</small></span><span className="menu-arrow" aria-hidden="true">→</span>
-    </Link></li>
+    </MenuLink></li>
   ))}</ul>;
 }
 

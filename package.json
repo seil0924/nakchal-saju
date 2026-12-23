@@ -17,6 +17,7 @@
     "gray-matter": "^4.0.3",
     "htmlparser2": "^10.0.0",
     "krds-uiux": "1.1.0",
+    "leaflet": "1.9.4",
     "marked": "^14.1.4",
     "next": "^14.2.35",
     "pdfkit": "^0.17.2",
@@ -25,6 +26,7 @@
     "server-only": "0.0.1"
   },
   "devDependencies": {
+    "@types/leaflet": "1.9.20",
     "@types/node": "20.14.10",
     "@types/pdfkit": "^0.17.7",
     "@types/react": "18.3.3",

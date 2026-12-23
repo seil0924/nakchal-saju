@@ -3,6 +3,7 @@ import {publicPassages} from '@/lib/owner-consult';
 import ServiceShelf from '@/app/_components/ServiceShelf';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import MenuLink from '@/app/_components/MenuLink';
 import './home6.css';
 import { GUIDES, REGIONS, INDUSTRIES } from '@/lib/seo-landings';
 import { CONCEPTS } from '@/lib/seo-concepts';
@@ -20,8 +21,8 @@ import { BRAND } from '@/lib/brand';
 import DayPlate from '@/app/_components/DayPlate';
 import { kstYmd } from '@/lib/kst';
 
-// 무료 도구 여섯. 칸마다 그 도구가 다루는 것을 한 글자로 적는다: 명식, 날, 띠(지지), 해, 달력, 궁합.
-const TOOL_GLYPH: Record<string, string> = { '/manse': '命', '/fortune/today': '日', '/fortune/zodiac': '支', '/fortune/2027': '年', '/calendar': '曆', '/compatibility': '合' };
+// 무료 도구마다 주제를 한 글자로 적는다.
+const TOOL_GLYPH: Record<string, string> = { '/myeongdang': '吉', '/manse': '命', '/fortune/today': '日', '/fortune/zodiac': '支', '/fortune/2027': '年', '/calendar': '曆', '/compatibility': '合' };
 
 export const metadata: Metadata = {
   keywords:['2027년 신년운세','2027년 운세','정미년 사업운','금전운','계약운','대표 사주','닮은 사업가','낙찰사주'],
@@ -71,6 +72,12 @@ export default function Home() {
         <Link className="h6-cta" href="/fortune/2027#my-fortune">내 일간과 열두 달 무료로 보기 <span aria-hidden="true">→</span></Link>
         <Link className="h6-year-essay" href="/column/2027-jeongminyeon-saeopun">생년월일 없이 열 가지 일간 이야기 읽기 →</Link>
       </section>
+      <section className="h6-sec" aria-labelledby="h6-spots">
+        <span className="home-tag">무료 · 개운 명당 지도</span>
+        <h2 className="h6-h" id="h6-spots">내 사주에 어울리는 곳은 어디일까요?</h2>
+        <p className="h6-note">숲과 산사부터 해돋이 명소까지, 가까운 곳과 찾아가기 좋은 날을 함께 살펴보세요.</p>
+        <MenuLink className="h6-cta" href="/myeongdang">내 오행과 명당 찾기 <span aria-hidden="true">→</span></MenuLink>
+      </section>
       <section className="h6-sec h6-gray h6-owner" aria-labelledby="h6-when">
         <span className="home-tag">무료 미리보기</span>
         <div className="h6-section-head"><h2 id="h6-when" className="h6-h">네 가지 운으로 나눠 보기</h2><Link href="/samples?product=daepyo#sample-report">리포트 예시 →</Link></div>
@@ -82,7 +89,7 @@ export default function Home() {
       <section className="h6-day" aria-label="오늘 일진과 무료 도구">
         <DayPlate ymd={kstYmd()} />
         <nav className="h6-tools" aria-label="무료 도구">
-          {tools.map(n => <Link key={n.href} href={n.href}><b aria-hidden="true">{TOOL_GLYPH[n.href]}</b><span>{n.label}</span></Link>)}
+          {tools.map(n => <MenuLink key={n.href} href={n.href}><b aria-hidden="true">{TOOL_GLYPH[n.href]}</b><span>{n.label}</span></MenuLink>)}
         </nav>
       </section>
       <nav className="h6-intro-links" aria-label="낙찰사주 이용 안내">

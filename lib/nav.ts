@@ -62,6 +62,7 @@ export const GROUPS: NavGroup[] = [
   ] },
   // 2026-12-08 낙찰사주 2.0: 누구나 쓰는 무료 도구 묶음. 기획서 순서대로 여기에 하나씩 더한다(만세력 → 운세 → 궁합 …).
   { key: 'free', title: '무료 만세력·운세', sub: '내 사주 여덟 글자와 오늘, 새해가 궁금할 때', items: [
+    { href: '/myeongdang', label: '개운 명당 지도', sub: '내 오행에 맞는 장소와 가까운 명당, 방문일', d: IC.compass },
     { href: '/manse', label: '무료 만세력', sub: '사주 여덟 글자와 오행, 계산 근거까지', d: IC.cal },
     { href: '/fortune/today', label: '오늘의 운세', sub: '내 일간과 일지로 보는 오늘·내일·이번 주', d: IC.sun },
     { href: '/fortune/zodiac', label: '띠별 운세', sub: '열두 띠의 오늘을 매일', d: IC.compass },
