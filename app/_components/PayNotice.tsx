@@ -15,7 +15,9 @@ function ReturnNotice() {
   const [dismissed, setDismissed] = useState<string | null>(null);
   const state = paymentReturnState(search.get('paid'), search.get('why'));
   // These pages verify access or show their own payment guidance.
-  if (!state || dismissed === key || pathname.startsWith('/report/') || pathname === '/thanks' || pathname === '/bokchae') return null;
+  if (!state || dismissed === key || pathname.startsWith('/report/') || pathname === '/thanks' || pathname === '/bokchae'
+    // 명당 1위 열람권은 명당 화면이 권한을 다시 확인해 결과를 직접 알린다.
+    || (pathname === '/myeongdang' && search.get('paid') === '1')) return null;
   // Keep callback parameters: reloading must not erase an unresolved result.
   return <div className="paytoast">
     <PaymentReturnNotice state={state} onClose={() => setDismissed(key)} />

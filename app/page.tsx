@@ -73,9 +73,9 @@ export default function Home() {
         <Link className="h6-year-essay" href="/column/2027-jeongminyeon-saeopun">생년월일 없이 열 가지 일간 이야기 읽기 →</Link>
       </section>
       <section className="h6-sec" aria-labelledby="h6-spots">
-        <span className="home-tag">무료 · 개운 명당 지도</span>
+        <span className="home-tag">개운 명당 지도</span>
         <h2 className="h6-h" id="h6-spots">내 사주에 어울리는 곳은 어디일까요?</h2>
-        <p className="h6-note">소원 하나를 고르면 사주에 맞는 명당 세 곳과 가까운 세 곳, 방문하기 좋은 날을 알려드려요.</p>
+        <p className="h6-note">2027년 명당자리 TOP 5와 가까운 세 곳은 무료예요. 나에게 맞는 2027년 최고의 자리는 열람권으로 엽니다.</p>
         <MenuLink className="h6-cta" href="/myeongdang">내 명당 TOP 3 찾기 <span aria-hidden="true">→</span></MenuLink>
       </section>
       <section className="h6-sec h6-gray h6-owner" aria-labelledby="h6-when">

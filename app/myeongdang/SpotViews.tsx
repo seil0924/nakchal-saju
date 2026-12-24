@@ -32,7 +32,7 @@ export function Scoring(){
       <span>{['23~25점 · 전국을 대표할 만한 기도 전통과 뚜렷한 상징이 있는 곳','19~22점 · 특정 소원과 관련된 풍습·설화·유래가 있는 곳','15~18점 · 지역의 역사나 자연경관에 고유한 의미가 있는 곳','7~9점 · 일상에서 쉽게 찾는 휴식과 산책 공간'][i]}</span>
     </li>)}</ul>
     <p>전국 종합 순위는 장소 평가 순입니다. 소원별 순위는 대표 주제 30점, 연관 주제 26점을 더합니다. 동점이면 방문이 수월한 곳, 이후 가나다순입니다.</p>
-    <p>맞춤 순위는 해당 소원과 보완할 오행이 모두 맞는 곳에서 오행 35점, 소원 30점, 장소 25점, 접근성 10점을 합산해요. 오행은 기본 30점에 다른 풍경의 오행도 부족할수록 최대 5점을 더합니다. 방문 조건은 일반 10점, 경사·관람 조건 7점, 산행·긴 계단·배편 4점입니다. 보완할 오행이 여럿이면 각 오행의 대표 장소를 먼저 한 곳씩 뽑고, 남은 자리는 총점순으로 채웁니다.</p>
+    <p>맞춤 순위는 해당 소원과 보완할 오행이 모두 맞는 곳에서 오행 35점, 소원 30점, 장소 25점, 접근성 10점을 합산해요. 오행은 기본 30점에 다른 풍경의 오행도 부족할수록 최대 5점을 더합니다. 방문 조건은 일반 10점, 경사·관람 조건 7점, 산행·긴 계단·배편 4점입니다. 보완할 오행이 여럿이면 각 오행의 대표 장소를 먼저 한 곳씩 뽑고, 남은 자리는 총점순으로 채웁니다. 이렇게 뽑은 세 곳은 등급이 높은 순으로, 등급이 같으면 총점순으로 보여 드려요.</p>
   </div>;
 }
 type RowProps={p:Place;focus?:number;n:number;open:OpenPlace;w:Topic;km?:number|null;reading?:Reading;today?:string;mode?:'best'|'ranking'|'list'};
@@ -46,7 +46,8 @@ export function RankRow({p,n,open,w,km,reading,today,focus,mode='list'}:RowProps
     {mode!=='list'&&<span className="md-place-no">{n}<span>위</span></span>}
     <span className="md-preview"><Photo p={p} eager={n<=3}/></span>
     <span className="md-rowcopy">
-      <span className="md-area">{p.area} · {p.grade==='L'?grades.L:p.grade+'급'}{km!=null?' · '+distance(km):''}</span>
+      {/* 맞춤 TOP 3는 사주와 소원에 맞는 순서다. 등급을 같이 보이면 순위와 등급이 엇갈려 보이므로 여기서는 뺀다. */}
+      <span className="md-area">{p.area}{best?'':' · '+(p.grade==='L'?grades.L:p.grade+'급')}{km!=null?' · '+distance(km):''}</span>
       <b>{p.name}</b>
       {best&&<span className="md-focus">{name} 기운 · {p.guide.sights[name]}</span>}
       <span className="md-reason">{note||(w&&mode!=='ranking'?p.guide.title:p.basis)}</span>
@@ -99,10 +100,10 @@ export function BrowserView({tab,open,around,locationProps}:BrowserProps){
   const ranks=national(wish,region).filter(filter);
   const display=isMap?items:ranks;
   const current=items.find(p=>p.name===selected)??items[0];
-  const limit=region?5:10;
+  const limit=5;
   return <section className="md-browser">
     <span className="md-kicker">{isMap?'지도에서 찾아보기':'낙찰사주 선정 · 전국 '+places.length+'곳 평가'}</span>
-    <h2>{isMap?'전국 명당 지도':!ranks.length?'명당 순위':(region||'전국')+' '+(wish||'명당')+' TOP '+Math.min(ranks.length,limit)}</h2>
+    <h2>{isMap?'전국 명당 지도':!ranks.length?'명당 순위':'2027년 '+(region?region+' ':'')+(wish?wish+' ':'')+'명당자리 TOP '+Math.min(ranks.length,limit)}</h2>
     {!isMap&&<details><summary>등급과 순위는 어떻게 정했나요?</summary><Scoring/></details>}
     {isMap&&<><input type="search" placeholder="명당 이름, 지역, 복돼지, 입찰 등" aria-label="명당 검색" value={search} onChange={e=>setSearch(e.target.value)}/>
     <LocationChoice {...locationProps}/></>}
@@ -148,7 +149,7 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
   return <dialog className="md-dialog" aria-labelledby="md-name" ref={ref} onCancel={e=>{e.preventDefault();close();}}
     onClick={e=>{if(e.target===ref.current)close();}}>
     <div className="md-paper">
-      <div className="md-bar"><b>{tier(active)}</b><button onClick={close} aria-label="상세 닫기">닫기 ×</button></div>
+      <div className="md-bar"><b>{primary!==undefined?'내 사주 맞춤 추천':tier(active)}</b><button onClick={close} aria-label="상세 닫기">닫기 ×</button></div>
       <div className="md-mainpic"><Photo p={active} eager/></div>
       <article className="md-picked">
         <small>{active.area} · {w||active.guide.wish}{origin?' · '+origin.label+'에서 직선 '+distance(distanceKm(origin,active)):''}</small>

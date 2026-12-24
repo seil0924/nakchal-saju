@@ -10,6 +10,8 @@ import { AVOID, officerOf } from './daypicker-en';
 import { localYmd } from './kst';
 import { elements, elementFor, national, type Reading } from './lucky-visit';
 
+export const GRADE_ORDER='SABL';
+
 // 동률인 최저 오행은 모두 후보로 삼고, 두 번째 풍경도 부족한 쪽을 우선한다.
 export function topThree(r:Reading,wish:Wish){
   const sorted=national(wish).filter(p=>r.tied.some(i=>p.tags.includes(elements[i].name)))
@@ -35,7 +37,10 @@ export function topThree(r:Reading,wish:Wish){
     if(picked.length===3)break;
     if(!picked.some(q=>q.name===p.name))picked.push(p);
   }
-  return picked.sort((a,b)=>b.total-a.total||b.element-a.element||b.heritage-a.heritage||a.name.localeCompare(b.name,'ko'));
+  // 뽑힌 세 곳은 등급이 높은 순으로 세운다. 1위는 결제해야 열리므로, 무료로 보이는 2위와 3위보다 등급이 낮으면 안 된다.
+  // 어느 세 곳을 뽑는지는 위의 총점이 정하고, 여기서는 그 셋의 순서만 정한다.
+  return picked.sort((a,b)=>GRADE_ORDER.indexOf(a.grade)-GRADE_ORDER.indexOf(b.grade)
+    ||b.total-a.total||b.element-a.element||b.heritage-a.heritage||a.name.localeCompare(b.name,'ko'));
 }
 
 // 한 해 열두 달에서 달마다 하루씩. 가리는 기준은 visitDays 와 같다(파·위·폐일과 일지 충을 빼고 일간, 일지, 상생 순).

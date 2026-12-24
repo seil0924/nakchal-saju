@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   // 복채(福債) — 리포트와 무관한 자율 감사·기원 결제. 서버가 금액 범위만 clamp.
   if (bokchae) {
     const amt = Math.max(1000, Math.min(1000000, Math.round(Number(amount) || 0)));
-    const order = await createOrder(reportId || 'bokchae', amt, 0, uid, '복채');   // level 0: 언락과 무관
+    const order = await createOrder(typeof reportId === 'string' && reportId && !reportId.startsWith('pass:') ? reportId : 'bokchae', amt, 0, uid, '복채');   // level 0: 언락과 무관
     return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: '낙찰사주 복채(福債)', sku: 'bokchae' });
   }
   // 리포트·패스 결제는 성함·휴대폰 번호·개인정보 동의를 받는다(2026-10-23, 로그인 대신). 복채는 위에서 따로.

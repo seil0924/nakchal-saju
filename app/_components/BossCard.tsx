@@ -521,7 +521,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
           </div>}
           <h2 className="easy-more">더 볼 수 있는 무료 운세</h2>
           {!sample && <a className="tiger-ceo" href="/myeongdang?bp=1" onClick={carry}>
-            <TigerScene mood="read"/><span><small>무료 · 개운 명당 지도</small><b>내 오행에 맞는 장소와 방문일</b></span><strong>→</strong>
+            <TigerScene mood="read"/><span><small>개운 명당 지도</small><b>내 오행에 맞는 장소와 방문일</b></span><strong>→</strong>
           </a>}
           <div className="bc-free-more">
               <div className="easy-today">

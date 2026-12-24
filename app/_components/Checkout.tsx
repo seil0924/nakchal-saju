@@ -265,7 +265,7 @@ export default function Checkout(p: Props) {
       <button className="checkout-back" type="button" disabled={p.busy} onClick={() => close()}>
         {recovery || !guide ? '이전 화면으로 돌아가기' : '무료 풀이로 돌아가기'}
       </button>
-      {!recovery && !possiblePurchase && !p.busy && (!bundle || !!quote?.credit) && <Link className="checkout-find" href="/find">이미 구매했다면 결제한 사주 다시 찾기</Link>}
+      {!recovery && !possiblePurchase && !p.busy && (!bundle || !!quote?.credit) && <Link className="checkout-find" href="/find">{guide?'이미 구매했다면 결제한 사주 다시 찾기':'이미 구매했다면 구매 기록 찾기'}</Link>}
     </div>
   </div>, document.body);
 }

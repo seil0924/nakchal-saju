@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { CAT_INFO, type CatKey } from '@/lib/report-categories';
 import { purchaseGuide } from '@/lib/purchase-guide';
 import { productPageByKey } from '@/lib/product-pages';
-import { PRICE_BALJU_PASS, won } from '@/lib/constants';
+import { PRICE_BALJU_PASS, PRICE_MYEONGDANG_TOP, won } from '@/lib/constants';
 import { bizFooterLine } from '@/lib/bizinfo';
 import { CARD_START } from '@/lib/nav';
 import { ogCard } from '@/lib/og';
@@ -21,7 +21,7 @@ export const metadata = {
   openGraph: { url: 'https://nakchalsaju.com/pricing', type: 'website', locale: 'ko_KR', siteName: '낙찰사주', images: ogCard({ seal: '案', k: '처음 이용 가이드', t: '이용안내 · 요금', s: '무료 시작부터 결제한 사주 다시 보기까지' }) },
 };
 
-type PriceKey = CatKey | 'pass';
+type PriceKey = CatKey | 'pass' | 'top1';
 const GROUPS: {key:string; title:string; sub:string; items:PriceKey[]; compare?:string}[] = [
   { key:'owner', title:'대표와 동업자', sub:'네 가지 운 · 10년 재물운 · 동업자', items:['daepyo','decade','duo'], compare:'대표 사주와 10년 재물운은 처음 3년이 겹칩니다. 두 사람의 사주를 나란히 보려면 동업자 심층 궁합을 고르세요.' },
   { key:'deep', title:'신년과 연간 계획', sub:'2027년 고정판 · 지금부터 1년 · 종합', items:['newyear','annual','strategy'], compare:'양력 2027년을 보고 싶다면 신년 사업운을, 지금부터 열두 달의 거래 사례와 질문 48개를 원한다면 연간 사업운 분석을 고르세요. 일부 기간이 겹칠 수 있습니다.' },
@@ -29,9 +29,18 @@ const GROUPS: {key:string; title:string; sub:string; items:PriceKey[]; compare?:
   { key:'company', title:'일정과 회사', sub:'이달 계약운 · 연간 일정 · 회사 대운과 자리', items:['calendar','calendar_year','daeun','ijeon'] },
   { key:'date', title:'입찰과 발주처', sub:'투찰 택일 · 날짜 비교 · 발주처 한 곳', items:['sajeong','bigyo','balju'] },
   { key:'pass', title:'발주처 전용 패스', sub:'목록의 발주처 전체 상세 풀이', items:['pass'] },
+  { key:'spot', title:'개운 명당', sub:'나에게 맞는 2027년 최고의 자리', items:['top1'] },
 ];
 
 function PriceRow({item}:{item:PriceKey}) {
+  if (item === 'top1') return <div className="guide-price-row">
+    <dt>개운 명당 1위 열람권</dt>
+    <dd className="guide-price">{won(PRICE_MYEONGDANG_TOP)}<span className="guide-price-meta">1회 결제</span></dd>
+    <dd className="guide-desc">
+      내 사주와 소원에 맞춰 뽑은 명당 세 곳 중 1위와 2027년 열두 달의 방문일을 엽니다. 소원 여덟 가지에 모두 적용되고, 2위와 3위는 무료예요.
+      <div className="guide-price-links"><Link href="/myeongdang">개운 명당 보기</Link></div>
+    </dd>
+  </div>;
   const page = item === 'pass' ? null : productPageByKey(item);
   const {name,price} = item === 'pass' ? {name:'발주처 프리미엄 패스',price:PRICE_BALJU_PASS} : CAT_INFO[item];
   const desc = item === 'pass' ? '목록에 있는 여러 발주처의 상세 풀이를 한 곳씩 볼 수 있습니다. 한 곳 요금은 추가로 내지 않아요.' : purchaseGuide[item].benefit;

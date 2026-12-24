@@ -4,6 +4,7 @@ import { POST as top } from '@/app/api/myeongdang/top/route';
 import { yearDays, topThree } from '../lucky-top';
 import { balance } from '../lucky-visit';
 import { chartFromInput } from '../preview';
+import { wishes } from '../lucky-guides';
 import { requireUser, isAdmin } from '../supabase/server';
 import { buyerKey } from '../buyer';
 import { payReturnDest } from '../pay-return';
@@ -31,6 +32,18 @@ describe('yearDays', () => {
   });
   it('보완할 오행이 일간에 든 날을 먼저 고른다', () => {
     for (let el = 0; el < 5; el++) expect(yearDays(2027, 3, el).filter(d => d.reason.startsWith('일간에')).length).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe('topThree 순서', () => {
+  it('1위는 2위와 3위보다 등급이 낮지 않다', () => {
+    const order = 'SABL';
+    for (let y = 1950; y < 2010; y += 2) for (const md of ['-01-20', '-04-09', '-08-04', '-10-30']) for (const w of wishes) {
+      const t = topThree(balance(chartFromInput(y + md, null, 'solar', false)!), w);
+      expect(t).toHaveLength(3);
+      expect(order.indexOf(t[0].grade)).toBeLessThanOrEqual(order.indexOf(t[1].grade));
+      expect(order.indexOf(t[1].grade)).toBeLessThanOrEqual(order.indexOf(t[2].grade));
+    }
   });
 });
 

@@ -67,7 +67,7 @@ describe('개운 명당',()=>{
         const counts=elements.map((_,i)=>i===first?0:2);
         const result=topThree({first,tied:[first],counts,branch:0},w);
         expect(new Set(result.map(p=>p.name)).size).toBe(3);
-        expect(result.every((p,i)=>p.tags.includes(elements[first].name)&&p.total<=100&&(!i||result[i-1].total>=p.total))).toBe(true);
+        expect(result.every((p,i)=>p.tags.includes(elements[first].name)&&p.total<=100&&(!i||'SABL'.indexOf(result[i-1].grade)<'SABL'.indexOf(p.grade)||(result[i-1].grade===p.grade&&result[i-1].total>=p.total)))).toBe(true);
         winners.add(result[0].name);
       }
       expect(winners.size).toBeGreaterThan(1);

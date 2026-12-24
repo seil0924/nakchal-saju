@@ -195,6 +195,8 @@
 .md-heronote{margin-top:8px;font-size:14px;opacity:.92}
 .md-toploading,.md-topfail{margin:16px 0;padding:18px;border:1px solid #d8ded1;border-radius:16px;background:#fff;font-size:16px}
 .md-topfail p{margin:0 0 8px;color:#8f2d1f}
+.md-paid{margin:16px 0;padding:16px 18px;border:1px solid #b9cdb4;border-radius:16px;background:#f1f7ee;font-size:16px;font-weight:700;color:#173f35}
+.md-paid button{margin-left:10px}
 .md-after{margin-top:22px;padding:22px 18px;border:1px solid #d8ded1;border-radius:16px;background:#fff}
 .md-after h2{margin:6px 0 8px}
 .md-after h3{margin:26px 0 8px;font-size:19px;line-height:1.45}

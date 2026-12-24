@@ -25,6 +25,7 @@ export default function Refund() {
         <article className="refund-case"><span className="case-label">이미 유료 내용을 봤어요</span><h3>열람 후에는 청약철회가 제한될 수 있습니다</h3><p>유료 리포트는 디지털 콘텐츠입니다. 제공·열람이 시작된 경우 단순 변심에 따른 취소가 제한될 수 있습니다. 결제 전에 무료 미리보기와 상품 범위를 확인해주세요.</p></article>
         <article className="refund-case"><span className="case-label">결제했지만 오류로 이용하지 못했어요</span><h3>열람 여부와 관계없이 확인을 요청하세요</h3><p>시스템 오류 등 회사의 귀책으로 정상 제공되지 않았거나 표시·광고와 현저히 다른 경우에는 관련 법령에 따라 환불해 드립니다. 다시 결제하지 말고 문제가 생긴 화면과 결제 내역을 알려주세요.</p></article>
       </div>
+      <p className="support-caption">개운 명당 1위 열람권은 결제가 승인되면 바로 1위가 열리는 디지털 콘텐츠입니다. 열린 뒤에는 단순 변심에 따른 청약철회가 제한될 수 있고, 오류로 열리지 않았다면 열람 여부와 관계없이 확인을 요청하세요.</p>
       <p className="support-caption">무료 결과를 본 것과 구매한 유료 내용을 본 것은 구분합니다. 열람 여부를 모르겠다면 문의에 ‘모름’이라고 적어주세요. 위 안내와 관계없이 법령에 따른 권리는 보장됩니다.</p>
       <Link href="/contact?topic=refund#write" className="ct-go">환불 요청 내용 작성하기 →</Link>
     </section>

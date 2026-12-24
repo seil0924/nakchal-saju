@@ -5,9 +5,9 @@ import { places } from '@/lib/lucky-places';
 import MySpots from './MySpots';
 import './spots.css';
 
-const title='개운 명당 지도 · 맞춤 TOP 3와 전국 명당 순위';
-const description='재물운, 사업운, 계약·낙찰운 등 소원을 고르면 전국 '+places.length+'곳에서 내 사주에 맞는 명당 세 곳과 가까운 세 곳, 방문일을 찾아드려요. 전국 순위와 선정 이유도 무료로 확인하세요.';
-const card={seal:'吉',k:'개운 명당 지도',t:'내 사주에 맞는 곳,\n언제 가면 좋을까?',s:'전국 '+places.length+'곳 · 가까운 명당과 방문일 무료 추천'};
+const title='개운 명당 지도 · 2027년 명당자리 TOP 5와 내 사주 맞춤 명당';
+const description='재물운, 사업운, 계약·낙찰운 등 소원을 고르면 전국 '+places.length+'곳에서 내 사주에 맞는 명당과 가까운 세 곳, 방문일을 찾아드려요. 2027년 명당자리 TOP 5와 맞춤 2위, 3위는 무료이고 맞춤 1위는 열람권으로 엽니다.';
+const card={seal:'吉',k:'개운 명당 지도',t:'내 사주에 맞는 곳,\n언제 가면 좋을까?',s:'전국 '+places.length+'곳 · 2027년 명당자리 TOP 5와 내 사주 맞춤 명당'};
 export const metadata:Metadata={title,description,alternates:{canonical:'/myeongdang'},
   openGraph:{title,description,url:'https://nakchalsaju.com/myeongdang',locale:'ko_KR',type:'website',siteName:'낙찰사주',images:ogCard(card)},
   twitter:{card:'summary_large_image',title,description,images:[ogCardUrl(card)]}};

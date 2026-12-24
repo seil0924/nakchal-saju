@@ -11,7 +11,7 @@ import {wishes,type Wish} from '@/lib/lucky-guides';
 import {wishesText} from '@/lib/lucky-fit';
 import {places,type Place} from '@/lib/lucky-places';
 import {balance,closest,elements,type Reading} from '@/lib/lucky-visit';
-import {loadTop,TopLock,TopAfter,type TopData} from './TopPick';
+import {loadTop,TopLock,TopAfter,type TopData,takeTopReturn} from './TopPick';
 import {BrowserView,NearMap,LocationChoice,SpotDialog,RankRow,Scoring,Photo,Credit,type Origin,type OpenPlace} from './SpotViews';
 
 const clean:BirthPass={birth:'',cal:'solar',leap:false};
@@ -37,6 +37,7 @@ export default function MySpots(){
   const [useGPS,setGPS]=useState(true);
   const [top,setTop]=useState<TopData|null>(null);
   const [topError,setTopError]=useState('');
+  const [paid,setPaid]=useState<''|'restored'|'empty'>('');
   const asked=useRef(0);
   const request=useRef(0);
   const stage=useRef<HTMLDivElement>(null);
@@ -64,12 +65,18 @@ export default function MySpots(){
     setForm(p);setError('');setToday(kstYmd());setReading(next);setEditing(false);
     setWish('');
     if(scroll)focusStage();
+    return true;
   }
   useEffect(()=>{
     if(!auto.current){
       auto.current=true;
       const carried=readBirthPass(location.search);
       if(carried)show(carried,false);
+      // 열람권 결제를 마치고 돌아온 경우: 떠나기 전의 생년월일과 소원으로 같은 화면을 다시 연다.
+      const paid=new URLSearchParams(location.search).get('paid');
+      const back=paid?takeTopReturn():null;
+      if(back&&show(back.birth,false)){setWish(back.wish);void fetchTop(back.wish,back.birth);}
+      if(paid==='1')setPaid(back?'restored':'empty');
     }
     const sync=()=>{
       const hash=location.hash.slice(1);
@@ -133,6 +140,7 @@ export default function MySpots(){
   const matches=reading?.tied.map(i=>elements[i].name).join('·');
   return <>
     <div className="md-title"><h1>개운 명당</h1><span>전국 {places.length}곳 · 순위와 지도 무료</span></div>
+    {paid==='empty'&&!wish&&<p className="md-paid" role="status">결제가 끝났어요. 생년월일과 소원을 다시 고르면 나에게 맞는 최고의 자리가 열립니다.</p>}
     <nav className="md-nav" aria-label="개운 명당 둘러보기">
       {(['mine','ranking','map'] as const).map((t,i)=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>navigate(t)}>{['내 명당 찾기','전국 순위','전국 지도'][i]}</button>)}
     </nav>
@@ -143,7 +151,7 @@ export default function MySpots(){
         <div><span>나를 위한 명당 여행</span>
           <h2>내 소원과 사주에 맞는<br/>명당은 어디일까요?</h2>
           <p>나에게 맞는 세 곳과 가까운 세 곳,<br/>방문하기 좋은 날까지 찾아드려요.</p>
-          <p className="md-heronote">맞춤 2위와 3위, 가까운 곳은 무료예요. 맞춤 1위만 열람권으로 엽니다.</p>
+          <p className="md-heronote">2027년 명당자리 TOP 5와 맞춤 2위, 3위는 무료예요. 나에게 맞는 2027년 최고의 자리만 열람권으로 엽니다.</p>
         </div>
         <span className="md-caption">경남 남해 · 보리암</span>
       </div>
@@ -190,11 +198,12 @@ export default function MySpots(){
           <span>{origin?origin.label+'에서 가까운 3곳':locating?'가까운 명당 찾는 중…':'가까운 명당 3곳 찾기'}</span>
           <b>{near[0]?near[0].name+' · '+near[0].km!.toFixed(1)+'km ':''}↓</b>
         </button>
+        {paid==='restored'&&top&&<p className="md-paid" role="status">{top.open?'결제가 끝났어요. 나에게 맞는 '+top.year+'년 최고의 자리가 열렸습니다.':'결제 결과를 아직 확인하지 못했어요. 다시 결제하지 말고 잠시 뒤 [다시 불러오기]를 누르거나 구매 기록 찾기에서 확인해 주세요.'}{!top.open&&<button className="md-text" onClick={()=>void fetchTop(wish)}>다시 불러오기</button>}</p>}
         {topError&&<div className="md-topfail" role="alert"><p>{topError}</p><button className="md-text" onClick={()=>void fetchTop(wish)}>다시 불러오기</button></div>}
         {!top&&!topError&&<p className="md-toploading" role="status">내 사주에 맞는 세 곳을 고르는 중…</p>}
         {top&&<div className="md-deck" data-group="best">
           {first?<RankRow p={first} focus={first.primary} n={1} w={wish} open={open} reading={reading} today={today} mode="best"/>
-            :<TopLock top={top} wish={wish} reload={()=>fetchTop(wish)}/>}
+            :<TopLock top={top} wish={wish} birth={form} reload={()=>fetchTop(wish)}/>}
           {rest.map((p,i)=><RankRow key={p.name} p={p} focus={p.primary} n={i+2} w={wish} open={open} reading={reading} today={today} mode="best"/>)}
         </div>}
         {top&&first&&<TopAfter top={top} place={first.name} birth={form}/>}
