@@ -2,10 +2,11 @@
 import { passBirth, type BirthPass } from '@/lib/birth-pass';
 import SavedBirth from '@/app/_components/SavedBirth';
 // 자리 사주(宅) — ① 지금 앉은 자리를 보고 ② 옮길 자리를 견준다.
-// 지도 타일 대신 나침반을 그린다. 좌표는 방위와 거리를 내는 데만 쓰고 저장하지 않는다
-// (브이월드 이용조건상 응답을 저장할 수 없다).
+// 문과 책상은 나침반으로, 옮길 자리는 지도로 보여 준다. 좌표는 방위와 거리를 내고 지도에 그리는 데만 쓰고
+// 저장하지 않는다(브이월드 이용조건상 응답을 저장할 수 없다).
 import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { chartFromInput } from '@/lib/preview';
 import { DIR8, judgeMove, yearCaution, moveDays, type MoveVerdict } from '@/lib/taek-map';
@@ -13,6 +14,9 @@ import { guaOf, houseHarmony, biboFor, weakElOf, deskAdvice, type Harmony } from
 import { OH_HANJA, OH_NAME, OH_TEXT } from '@/lib/balju-map';
 import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
+
+// 지도는 주소 두 곳을 잰 뒤에만 받는다. 문과 책상만 보는 손님에게는 내려보내지 않는다.
+const JariLeaflet = dynamic(() => import('./JariLeaflet'), { ssr: false, loading: () => <div className="jr-map">지도를 불러오는 중…</div> });
 
 const VB = 400, C = 200;
 const rad = (d: number) => ((d - 90) * Math.PI) / 180;   // 0도 = 북 = 위
@@ -224,6 +228,15 @@ export default function JariMap() {
             <em>대장군방·삼살방은 예부터 조심하라 본 자리일 뿐, 못 간다는 뜻이 아닙니다. 판단은 대표님 몫으로 남깁니다.</em>
           </div>
         )}
+
+        {verdict && ptA && ptB && (
+          <figure className="jr-fig">
+            <JariLeaflet from={ptA} to={ptB} verdict={verdict} caution={caution} />
+            <figcaption>
+              지금 사무실을 가운데 두고 여덟 방위를 나눴습니다. 붉은 칸이 {year}년에 조심하라 본 방면이고, 굵은 선이 옮길 곳으로 가는 방향입니다.
+            </figcaption>
+          </figure>
+        )}
       </section>
 
       {/* ── ③ 이사 택일 ── */}
@@ -254,7 +267,8 @@ export default function JariMap() {
 
       <p className="jr-disc">
         방위는 지구를 둥글게 놓고 두 지점 사이의 각을 재서 냅니다. 날은 절기로 잡은 달과 그날의 간지를 맞춰 가립니다.
-        주소와 좌표는 방위를 재는 그 순간에만 쓰고 어디에도 저장하지 않습니다.
+        주소와 좌표는 방위를 재고 지도에 그리는 그 순간에만 쓰고 어디에도 저장하지 않습니다.
+        지도를 그릴 때 지도 제공자에게는 화면에 보이는 영역만 전달됩니다.
       </p>
     </div>
   );

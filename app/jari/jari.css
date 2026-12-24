@@ -91,6 +91,34 @@
 
 .jr-disc{margin:0;font-size:var(--krds-pc-font-size-body-xsmall);line-height:var(--krds-line-height-base);color:var(--krds-color-light-gray-50)}
 
+/* ── 옮길 자리 지도 ── */
+.jr-fig{margin:var(--krds-gap-4) 0 0}
+.jr-fig figcaption{margin-top:var(--krds-gap-3);font-size:var(--krds-pc-font-size-body-xsmall);line-height:var(--krds-line-height-base);color:var(--krds-color-light-gray-60)}
+.jr-geo{position:relative;isolation:isolate;border:1px solid var(--krds-color-light-gray-20);border-radius:var(--krds-radius-small1);overflow:hidden}
+.jr-map{display:grid;place-items:center;height:clamp(280px,46vh,420px);width:100%;background:var(--krds-color-light-gray-5);
+  font-size:var(--krds-pc-font-size-body-xsmall);color:var(--krds-color-light-gray-60)}
+.jr-geo .leaflet-tile{max-width:none}
+.jr-geo .leaflet-control-attribution{font-size:11px;letter-spacing:0}
+.jr-geo .leaflet-control-zoom a{height:38px;width:38px;line-height:38px}
+.jr-fit{position:absolute;z-index:900;top:10px;right:10px;min-height:38px;padding:6px 12px;border:1px solid var(--krds-color-light-gray-20);border-radius:var(--krds-radius-medium3);
+  background:var(--krds-color-light-gray-0);font-family:inherit;font-size:var(--krds-pc-font-size-body-xsmall);font-weight:var(--krds-font-weight-bold);color:var(--krds-color-light-gray-90);cursor:pointer}
+.jr-mapfail{margin:0;padding:var(--krds-padding-4) var(--krds-padding-5);background:var(--krds-color-light-danger-5);font-size:var(--krds-pc-font-size-body-xsmall);color:var(--krds-color-light-danger-70)}
+/* 칸과 선은 리플렛이 그린 SVG다. 색은 나침반과 같은 값으로 맞춘다. */
+/* 리플렛이 칸마다 fill-opacity 0.2 를 속성으로 박는다. 1로 돌려놓아야 아래 색 농도가 그대로 나온다. */
+.jr-geo path.jr-zone{stroke:rgba(40,36,30,.55);stroke-width:1;fill:rgba(255,255,255,.3);fill-opacity:1}
+.jr-geo path.jr-zone.warn{fill:rgba(179,56,44,.34);stroke:rgba(179,56,44,.85)}
+.jr-geo path.jr-zone.goal{stroke-width:2.4;stroke:rgba(40,36,30,.8)}
+.jr-geo path.jr-zone.goal.warn{stroke:rgb(179,56,44)}
+.jr-geo path.jr-path{stroke:var(--krds-color-light-secondary-60);stroke-width:4;fill:none}
+/* 표시 글자는 점 하나(0x0)에서 가운데로 펼친다. */
+.jr-dir span,.jr-pin span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-align:center;font-family:var(--sans);line-height:1.2}
+.jr-dir span{padding:2px 6px;border-radius:var(--krds-radius-xsmall1);background:rgba(255,255,255,.86);font-size:13px;font-weight:var(--krds-font-weight-bold);color:var(--krds-color-light-gray-90)}
+.jr-dir.warn span{color:var(--krds-color-light-danger-70)}
+.jr-dir small{display:block;font-size:11px;font-weight:var(--krds-font-weight-bold)}
+.jr-pin span{padding:4px 9px;border:2px solid #fff;border-radius:var(--krds-radius-max);font-size:13px;font-weight:var(--krds-font-weight-bold);color:#fff;box-shadow:0 1px 5px rgba(18,42,55,.6)}
+.jr-pin.now span{background:var(--krds-color-light-gray-90)}
+.jr-pin.next span{background:var(--krds-color-light-secondary-60)}
+
 @media (min-width:560px){
   .jr-pbtns{grid-template-columns:repeat(8,1fr)}
   .jr-bibo{grid-template-columns:1fr 1fr}

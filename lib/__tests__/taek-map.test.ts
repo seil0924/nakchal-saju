@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   bearing, dirOf, distanceKm, yearCaution, nextClearYear,
-  favorDir, moveDays, judgeMove, DIR8, DIR8_HANJA,
+  favorDir, moveDays, judgeMove, destination, sector, DIR8, DIR8_HANJA,
 } from '@/lib/taek-map';
 
 const DJ = { lat: 36.3504, lng: 127.3845 };
@@ -180,3 +180,37 @@ describe('judgeMove', () => {
     expect(v.clearYear).toBeNull();
   });
 });
+
+describe('destination / sector', () => {
+  it('간 방향과 거리를 다시 재면 넣은 값이 나온다', () => {
+    for (const deg of [0, 45, 90, 200, 337.5]) for (const km of [0.4, 12, 180]) {
+      const p = destination(DJ, deg, km);
+      const back = bearing(DJ, p);
+      expect(Math.min(Math.abs(back - deg), 360 - Math.abs(back - deg))).toBeLessThan(0.01);
+      expect(distanceKm(DJ, p)).toBeCloseTo(km, 3);
+    }
+  });
+
+  it('칸 안쪽 점은 그 칸의 방위로 읽힌다', () => {
+    for (let i = 0; i < 8; i++) {
+      const ring = sector(DJ, i, 30);
+      expect(ring[0]).toEqual(DJ);
+      expect(ring).toHaveLength(8);
+      for (const off of [-20, 0, 20]) expect(dirOf(bearing(DJ, destination(DJ, i * 45 + off, 20))).idx).toBe(i);
+    }
+  });
+
+  it('칸의 양 끝은 옆 칸과 맞닿는다', () => {
+    const a = sector(DJ, 2, 30), b = sector(DJ, 3, 30);
+    expect(a[a.length - 1].lat).toBeCloseTo(b[1].lat, 9);
+    expect(a[a.length - 1].lng).toBeCloseTo(b[1].lng, 9);
+  });
+
+  it('옮길 곳은 판정이 가리킨 칸 안에 그려진다', () => {
+    const v = judgeMove(DJ, SEOUL, 0, 2027);
+    const reach = v.km * 1.5;
+    expect(distanceKm(DJ, SEOUL)).toBeLessThan(reach);
+    expect(dirOf(bearing(DJ, SEOUL)).idx).toBe(v.dir);
+  });
+});
+

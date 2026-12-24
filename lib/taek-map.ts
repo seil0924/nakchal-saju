@@ -37,6 +37,23 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
   return 2 * R * Math.asin(Math.sqrt(s));
 }
 
+// 한 지점에서 방위각(도)으로 km 만큼 간 지점. bearing 과 같은 둥근 지구 계산이라
+// 지도에 그린 칸과 위에서 낸 방위가 어긋나지 않는다.
+export function destination(from: { lat: number; lng: number }, deg: number, km: number): { lat: number; lng: number } {
+  const r = Math.PI / 180, d = km / 6371, b = deg * r;
+  const f1 = from.lat * r, l1 = from.lng * r;
+  const f2 = Math.asin(Math.sin(f1) * Math.cos(d) + Math.cos(f1) * Math.sin(d) * Math.cos(b));
+  const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(f1), Math.cos(d) - Math.sin(f1) * Math.sin(f2));
+  return { lat: f2 / r, lng: l2 / r };
+}
+
+// 8방위 한 칸의 테두리. 지금 자리에서 시작해 바깥 호를 따라 돈다.
+export function sector(from: { lat: number; lng: number }, idx: number, km: number, steps = 6): { lat: number; lng: number }[] {
+  const ring = [from];
+  for (let s = 0; s <= steps; s++) ring.push(destination(from, idx * 45 - 22.5 + (45 * s) / steps, km));
+  return ring;
+}
+
 // ── 그해 조심하는 방면 ────────────────────────────────
 // 년지 12개가 4개 조로 묶여 3년씩 같은 방면을 가리킨다.
 const DAEJANGGUN: Record<string, number> = {
