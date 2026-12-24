@@ -397,3 +397,7 @@ html body .shell .home6 .home-index a:last-child { background:var(--tiger-blue);
   .home6 .bc .tiger-controls .h6-year-front{gap:5px;padding-right:8px}
 }
 @media(prefers-reduced-motion:reduce){.h6-year-front img{animation:none}}
+/* 신년운세 배너 바로 아래, 개운 명당으로 가는 두 번째 배너 */
+.home6 .bc .tiger-controls .h6-spot-front{margin-top:8px;background:linear-gradient(135deg,#173f35,#255a49)}
+.home6 .h6-spot-front::before{display:none}
+.home6 .h6-spot-front i{flex-shrink:0;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#ffdf99;color:#173f35;font:700 24px/1 var(--tiger-type);font-style:normal}

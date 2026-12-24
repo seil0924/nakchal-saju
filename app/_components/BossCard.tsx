@@ -425,6 +425,11 @@ export default function BossCard({ total, place = 'home', head, passages,landing
             <span><small>정미년 · 붉은 양의 해</small><b>2027년 신년운세</b></span>
             <strong>무료 <span aria-hidden="true">→</span></strong>
           </Link>
+          <Link className="h6-year-front h6-spot-front" href="/myeongdang">
+            <i aria-hidden="true">吉</i>
+            <span><small>2027년 · 내 사주에 맞는 곳</small><b>개운 명당 TOP 5</b></span>
+            <strong>보기 <span aria-hidden="true">→</span></strong>
+          </Link>
           <div className="concern-head">
             <h2>고민별 무료 풀이</h2>
             <button type="button" className="tiger-link" disabled={busy} onClick={() => {setPicked(storyTopic);void run(demoOwner,true);}}>
