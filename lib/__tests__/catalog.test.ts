@@ -71,7 +71,7 @@ describe('주문하는 상품과 소개하는 상품이 같은지 확인한다',
     const html = renderToStaticMarkup(createElement(Pricing));
     const rows = [...html.matchAll(/<dt>([^<]+)<\/dt><dd class="guide-price">([^<]+)/g)].map(m=>[m[1],m[2]]);
     expect(rows).toHaveLength(Object.keys(CAT_INFO).length + 2);
-    expect(rows).toContainEqual(['개운 명당 1위 열람권', '990원']);
+    expect(rows).toContainEqual(['개운 명당 1위 열람권', '1,900원']);
     for (const {name,price} of Object.values(CAT_INFO)) expect(rows).toContainEqual([name,won(price)]);
     expect(rows).toContainEqual(['발주처 프리미엄 패스', won(PRICE_BALJU_PASS)]);
     for (const id of ['paid-services','prices','prices-owner','prices-deep','single-products','steps','free-paid','reopen']) {
