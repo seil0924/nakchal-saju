@@ -1,7 +1,7 @@
 // POST /api/myeongdang/top — 내 사주에 맞는 명당 TOP 3.
 // 2위와 3위는 누구에게나 주고, 1위는 '개운 명당 1위 열람권'을 산 손님(과 관리자)에게만 준다.
 // 잠긴 응답에는 1위의 이름·지역·사진을 싣지 않는다. 화면에서 가리는 것이 아니라 보내지 않는다.
-// 생년월일은 순위를 계산하는 데만 쓰고 저장하지 않는다.
+// 생년월일은 순위를 계산하는 데만 쓰고 저장하지 않는다. 열람권에는 되돌릴 수 없는 표식만 남는다(lib/store top1BirthTag).
 import { NextResponse } from 'next/server';
 import { chartFromInput } from '@/lib/preview';
 import { birthDateError, relatedSolarDate, validBirthTime } from '@/lib/reading-input';
@@ -9,7 +9,7 @@ import { kstYmd } from '@/lib/kst';
 import { wishes, type Wish } from '@/lib/lucky-guides';
 import { balance, elements } from '@/lib/lucky-visit';
 import { topThree, yearDays } from '@/lib/lucky-top';
-import { hasTop1Pass } from '@/lib/store';
+import { hasTop1Pass, top1BirthTag } from '@/lib/store';
 import { buyerKeyFromCookie } from '@/lib/buyer';
 import { authEnabled, isAdmin, requireUser } from '@/lib/supabase/server';
 import { PRICE_MYEONGDANG_TOP } from '@/lib/constants';
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   try {
     const admin = authEnabled() && await isAdmin();
     const user = admin ? null : await requireUser().catch(() => null);
-    const open = admin || await hasTop1Pass(user?.id, buyerKeyFromCookie());
+    const open = admin || await hasTop1Pass(user?.id, buyerKeyFromCookie(), top1BirthTag(birth, cal, leap));
     return NextResponse.json({
       open, ...(admin && { admin: true }), price: PRICE_MYEONGDANG_TOP, year: TOP_YEAR,
       rest: rest.map(p => ({ name: p.name, primary: p.primary })),

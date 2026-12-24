@@ -172,7 +172,7 @@ export default function MySpots(){
           </details>
           {error && <p role="alert">{error}</p>}
           <button className="md-primary" type="submit" disabled={!today}>내 사주로 소원 고르기 →</button>
-          <small>생년월일은 추천 순위를 계산하는 데만 쓰고 저장하지 않아요. 시간을 모르면 여섯 글자로 봅니다.</small>
+          <small>생년월일은 추천 순위를 계산하는 데만 쓰고 저장하지 않아요. 열람권을 사면 알아볼 수 없게 바꾼 표식만 남깁니다. 시간을 모르면 여섯 글자로 봅니다.</small>
         </form>
       </SavedBirth>
 

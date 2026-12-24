@@ -37,7 +37,7 @@ function PriceRow({item}:{item:PriceKey}) {
     <dt>개운 명당 1위 열람권</dt>
     <dd className="guide-price">{won(PRICE_MYEONGDANG_TOP)}<span className="guide-price-meta">1회 결제</span></dd>
     <dd className="guide-desc">
-      내 사주와 소원에 맞춰 뽑은 명당 세 곳 중 1위와 2027년 열두 달의 방문일을 엽니다. 소원 여덟 가지에 모두 적용되고, 2위와 3위는 무료예요.
+      내 사주와 소원에 맞춰 뽑은 명당 세 곳 중 1위와 2027년 열두 달의 방문일을 엽니다. 소원 여덟 가지에 모두 적용되고, 2위와 3위는 무료예요. 생년월일 한 명분이라 다른 사주는 따로 결제합니다.
       <div className="guide-price-links"><Link href="/myeongdang">개운 명당 보기</Link></div>
     </dd>
   </div>;

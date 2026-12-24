@@ -1,17 +1,18 @@
 // POST /api/payment/prepare — 결제 사전등록
 // 서버가 금액을 확정합니다. 카테고리 리포트면 카테고리 개별가, 아니면 sku(택일팩/전체).
 import { NextResponse } from 'next/server';
-import { checkoutReport, createOrder, confirmOrder, paymentBlock, hasBaljuPass, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY, hasTop1Pass, TOP1_PASS_KEY, TOP1_PASS_BUYER_KEY } from '@/lib/store';
+import { checkoutReport, createOrder, confirmOrder, paymentBlock, hasBaljuPass, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY, hasTop1Pass, TOP1_PASS_KEY, TOP1_PASS_BUYER_KEY, top1BirthTag } from '@/lib/store';
 import { strategyQuote } from '@/lib/strategy-price';
 import { purchaseMatch } from '@/lib/matching-purchase';
 import { checkBuyer, buyerKeyFromCookie } from '@/lib/buyer';
 import { PRICE_BALJU_PASS, PRICE_MYEONGDANG_TOP } from '@/lib/constants';
 import { isCatKey, CAT_INFO, canSellCat, hasProductInputs } from '@/lib/report-categories';
 import { requireUser } from '@/lib/supabase/server';
+import { birthDateError } from '@/lib/reading-input';
 
 export async function POST(req: Request) {
  try {
-  const { reportId, t, sku, bokchae, amount, cat: pickedCat, buyerName, buyerPhone, agree, differentSubject, strategyAmount } = await req.json();
+  const { reportId, t, sku, bokchae, amount, cat: pickedCat, buyerName, buyerPhone, agree, differentSubject, strategyAmount, birth, cal, leap } = await req.json();
   // 로그인한 손님이면 결제에 회원을 붙인다(비회원 결제는 그대로 된다)
   const uid = (await requireUser().catch(() => null))?.id ?? null;
   // 복채(福債) — 리포트와 무관한 자율 감사·기원 결제. 서버가 금액 범위만 clamp.
@@ -38,8 +39,12 @@ export async function POST(req: Request) {
   }
   // 개운 명당 1위 열람권. 리포트 없이 사는 이용권이라 발주처 패스와 같은 길로 간다.
   if (sku === 'myeongdangTop') {
-    if (await hasTop1Pass(uid, buyer.key) || await hasTop1Pass(null, buyerKeyFromCookie())) return NextResponse.json({ error: 'already_paid' }, { status: 409 });
-    const passKey = uid ? TOP1_PASS_KEY(uid) : TOP1_PASS_BUYER_KEY(buyer.key);
+    // 열람권은 사주 한 명분이라 어느 생년월일의 것인지 함께 받는다.
+    const topCal = cal === 'lunar' ? 'lunar' : 'solar', topLeap = topCal === 'lunar' && leap === true;
+    if (typeof birth !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(birth) || birthDateError(birth, topCal, topLeap)) return NextResponse.json({ error: 'bad_birth' }, { status: 400 });
+    const tag = top1BirthTag(birth, topCal, topLeap);
+    if (await hasTop1Pass(uid, buyer.key, tag) || await hasTop1Pass(null, buyerKeyFromCookie(), tag)) return NextResponse.json({ error: 'already_paid' }, { status: 409 });
+    const passKey = uid ? TOP1_PASS_KEY(uid, tag) : TOP1_PASS_BUYER_KEY(buyer.key, tag);
     const blocked = await paymentBlock({ passKey, buyerKey: buyer.key });
     if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
     const order = await createOrder(passKey, PRICE_MYEONGDANG_TOP, 1, uid, '개운 명당 1위 열람권', buyer);

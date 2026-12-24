@@ -57,7 +57,7 @@ export function TopLock({top,wish,birth,reload}:{top:TopData;wish:Wish;birth:Bir
     let confirmed=false,leaving=false;
     try{
       keepTopReturn(birth,wish);
-      const outcome=await startPurchase({sku:'myeongdangTop',buyerName:buyer.name,buyerPhone:buyer.phone,agree:buyer.agree},null,top.price);
+      const outcome=await startPurchase({sku:'myeongdangTop',birth:birth.birth,cal:birth.cal,leap:birth.leap,buyerName:buyer.name,buyerPhone:buyer.phone,agree:buyer.agree},null,top.price);
       if(outcome==='redirect'){leaving=true;return;}
       if(outcome==='cancelled'){setError('결제창을 닫았습니다. 2위와 3위는 그대로 볼 수 있어요.');return;}
       confirmed=true;
@@ -78,13 +78,13 @@ export function TopLock({top,wish,birth,reload}:{top:TopData;wish:Wish;birth:Bir
         <span className="md-area">{top.tease.element} 기운 · {top.tease.kind}</span>
         <b>나에게 맞는 {top.year}년 최고의 자리</b>
         <span className="md-reason">내 사주에서 가장 적은 {top.tease.element} 기운을 채울 {top.tease.kind} 가운데 내 사주와 {wish}에 맞춰 뽑은 세 곳 중 첫째 자리입니다.</span>
-        <span className="md-gives">열면 1위 장소와 선정 이유, {top.year}년 열두 달의 방문하기 좋은 날을 함께 보여 드려요. 소원을 바꿔도 다시 결제하지 않아요.</span>
+        <span className="md-gives">열면 1위 장소와 선정 이유, {top.year}년 열두 달의 방문하기 좋은 날을 함께 보여 드려요. 소원을 바꿔도 다시 결제하지 않아요. 열람권은 이 생년월일 한 명분입니다.</span>
         <button className="md-primary" onClick={()=>{if(!recovery)setError('');setModal(true);}}>{won(top.price)}에 내 최고의 자리 열기</button>
         <Link className="md-find" href="/find">이미 구매하셨나요? 구매 기록 찾기</Link>
       </span>
     </div>
     {modal&&<Checkout name={TOP_PRODUCT} price={top.price} subject="입력한 생년월일과 고른 소원 기준"
-      details={['내 사주에 맞는 명당 1위와 선정 이유',top.year+'년 열두 달의 방문하기 좋은 날','소원 여덟 가지 모두의 1위 (추가 결제 없음)']}
+      details={['내 사주에 맞는 명당 1위와 선정 이유',top.year+'년 열두 달의 방문하기 좋은 날','소원 여덟 가지 모두의 1위 (추가 결제 없음)','이 생년월일 한 명분 (다른 사주는 따로 결제)']}
       buyer={buyer} setBuyer={p=>setBuyer(v=>({...v,...p}))} consent={consent} setConsent={setConsent} busy={busy}
       error={error} recovery={recovery} onPay={()=>pay()} onClose={()=>setModal(false)} onCheck={check}/>}
   </>;

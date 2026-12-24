@@ -10,7 +10,7 @@ import { buyerKey } from '../buyer';
 import { payReturnDest } from '../pay-return';
 import { payItemName } from '../admin-format';
 import { PRICE_MYEONGDANG_TOP } from '../constants';
-import { confirmOrder, failOrder, hasTop1Pass, hasBaljuPass, paymentBlock, TOP1_PASS_BUYER_KEY, TOP1_PASS_KEY, BALJU_PASS_BUYER_KEY } from '../store';
+import { confirmOrder, failOrder, hasTop1Pass, hasBaljuPass, paymentBlock, TOP1_PASS_BUYER_KEY, TOP1_PASS_KEY, BALJU_PASS_BUYER_KEY, top1BirthTag } from '../store';
 
 vi.mock('../supabase/server', () => ({
   requireUser: vi.fn(async () => null), isAdmin: vi.fn(async () => false), authEnabled: () => true,
@@ -19,7 +19,8 @@ vi.mock('../supabase/server', () => ({
 const origin = 'https://test.invalid';
 const birth = { birth: '1980-08-04', cal: 'solar', leap: false };
 const ask = (body: unknown) => top(new Request(origin + '/api/myeongdang/top', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }));
-const order = (buyer: object) => prepare(new Request(origin + '/api/payment/prepare', { method: 'POST', body: JSON.stringify({ sku: 'myeongdangTop', agree: true, ...buyer }) }));
+const order = (buyer: object) => prepare(new Request(origin + '/api/payment/prepare', { method: 'POST', body: JSON.stringify({ sku: 'myeongdangTop', agree: true, birth: '1980-08-04', cal: 'solar', leap: false, ...buyer }) }));
+const TAG = top1BirthTag('1980-08-04', 'solar', false);
 
 beforeEach(() => { vi.mocked(requireUser).mockResolvedValue(null as any); vi.mocked(isAdmin).mockResolvedValue(false); });
 
@@ -78,7 +79,7 @@ describe('POST /api/myeongdang/top', () => {
     expect(orderName).toContain('개운 명당 1위');
     expect((await (await ask({ ...birth, wish: '합격운' })).json()).open).toBe(false);
     await confirmOrder(paymentId, amount);
-    expect(await hasTop1Pass('top-member')).toBe(true);
+    expect(await hasTop1Pass('top-member', null, TAG)).toBe(true);
     expect(await hasBaljuPass('top-member')).toBe(false);
     for (const wish of ['합격운', '재물운']) {
       const data = await (await ask({ ...birth, wish, time: '07:30', city: '서울' })).json();
@@ -87,6 +88,12 @@ describe('POST /api/myeongdang/top', () => {
       expect(data.rest.some((p: any) => p.name === data.first.name)).toBe(false);
     }
     expect(await (await order({ buyerName: '명당회원', buyerPhone: '01011112222' })).json()).toEqual({ error: 'already_paid' });
+    // 열람권은 사주 한 명분이다. 생년월일을 바꾸면 1위가 다시 잠기고, 새로 결제할 수 있다.
+    const other = await (await ask({ birth: '1975-03-02', wish: '재물운' })).json();
+    expect(other.open).toBe(false);
+    expect(other.first).toBeUndefined();
+    expect((await (await order({ buyerName: '명당회원', buyerPhone: '01011112222', birth: '1975-03-02' })).json()).amount).toBe(PRICE_MYEONGDANG_TOP);
+    expect((await order({ buyerName: '명당회원', buyerPhone: '01011112222', birth: '1980-13-40' })).status).toBe(400);
   });
 
   it('관리자는 결제 없이 열리고 그 사실이 응답에 실린다', async () => {
@@ -113,9 +120,11 @@ describe('개운 명당 1위 열람권 결제', () => {
     // 명당 열람권의 보류가 발주처 패스 결제를 막지 않는다.
     expect(await paymentBlock({ passKey: BALJU_PASS_BUYER_KEY(key), buyerKey: key })).toBeNull();
     await confirmOrder(paymentId, amount);
-    expect(await hasTop1Pass(null, key)).toBe(true);
+    expect(await hasTop1Pass(null, key, TAG)).toBe(true);
+    expect(await hasTop1Pass(null, key, top1BirthTag('1980-08-05', 'solar', false))).toBe(false);
     expect(await (await order(buyer)).json()).toEqual({ error: 'already_paid' });
-    expect(TOP1_PASS_BUYER_KEY(key)).not.toBe(TOP1_PASS_KEY(key));
+    expect(TOP1_PASS_BUYER_KEY(key, TAG)).not.toBe(TOP1_PASS_KEY(key, TAG));
+    expect(TOP1_PASS_BUYER_KEY(key, TAG)).not.toContain('1980');
   });
 
   it('구매자 정보가 없으면 주문을 만들지 않는다', async () => {

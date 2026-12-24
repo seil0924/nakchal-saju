@@ -2,6 +2,7 @@
 // 환경변수(SUPABASE_URL + SERVICE_ROLE_KEY)가 있으면 Supabase를,
 // 없으면 인메모리(데모/로컬)를 자동 선택합니다. 둘 다 같은 async API.
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { CAT_INFO, type CatKey, isCatKey } from './report-categories';
 import type { ReportInput } from './report';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -434,12 +435,17 @@ export async function hasEntitlement(key: string): Promise<boolean> {
   return memPasses.has(key);
 }
 // 개운 명당 1위 열람권. 발주처 패스와 같은 방식으로 회원이면 계정에, 아니면 구매자 열쇠에 붙는다.
-export const TOP1_PASS_KEY = (userId?: string | null) => 'pass:top1:' + uid(userId);
-export const TOP1_PASS_BUYER_KEY = (buyerKey: string) => 'pass:top1:b:' + buyerKey;
-export async function hasTop1Pass(userId?: string | null, buyerKey?: string | null): Promise<boolean> {
-  if (buyerKey && (await hasEntitlement(TOP1_PASS_BUYER_KEY(buyerKey)))) return true;
+// 열람권은 사주 한 명분이다. 생년월일이 바뀌면 다른 열람권이라, 키 끝에 생년월일 표식을 붙인다.
+// 표식은 생년월일을 되돌릴 수 없게 바꾼 값이고 생년월일 자체는 저장하지 않는다.
+export const top1BirthTag = (birth: string, cal: string, leap: boolean) =>
+  createHash('sha256').update(['top1', birth, cal === 'lunar' ? 'lunar' : 'solar', cal === 'lunar' && leap ? 1 : 0].join('|')).digest('hex').slice(0, 16);
+export const TOP1_PASS_KEY = (userId: string | null | undefined, tag: string) => 'pass:top1:' + uid(userId) + ':' + tag;
+export const TOP1_PASS_BUYER_KEY = (buyerKey: string, tag: string) => 'pass:top1:b:' + buyerKey + ':' + tag;
+export async function hasTop1Pass(userId: string | null | undefined, buyerKey: string | null | undefined, tag: string): Promise<boolean> {
+  // 표식 없는 키는 생년월일로 나누기 전(2026-12-24 첫 배포 직후)에 팔린 열람권이다. 그대로 열어 준다.
+  if (buyerKey && ((await hasEntitlement(TOP1_PASS_BUYER_KEY(buyerKey, tag))) || (await hasEntitlement('pass:top1:b:' + buyerKey)))) return true;
   if (!userId && sb()) return false;
-  return hasEntitlement(TOP1_PASS_KEY(userId));
+  return (await hasEntitlement(TOP1_PASS_KEY(userId, tag))) || (!!userId && (await hasEntitlement('pass:top1:' + userId)));
 }
 export async function hasBaljuPass(userId?: string | null, buyerKey?: string | null): Promise<boolean> {
   if (buyerKey && (await hasEntitlement(BALJU_PASS_BUYER_KEY(buyerKey)))) return true;
