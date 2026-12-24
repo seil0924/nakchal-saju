@@ -9,7 +9,7 @@ import { buyerInputError } from '@/lib/buyer-input';
 import { requestJSON } from '@/lib/purchase-client';
 import '@/app/_components/checkout.css';
 
-type Found = { reports: { id: string; item: string; paidAt: string | null; token?: string }[]; pass: boolean; passAction?: 'login' | 'review' };
+type Found = { reports: { id: string; item: string; paidAt: string | null; token?: string }[]; pass: boolean; passAction?: 'login' | 'review'; top1?: boolean };
 const day = (iso: string | null) => (iso ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(iso)) : '');
 
 export default function FindClient() {
@@ -57,13 +57,14 @@ export default function FindClient() {
 
       {found && (
         <div className="card fd-res" aria-live="polite" ref={results} tabIndex={-1}>
-          {found.reports.length === 0 && !found.pass && !found.passAction ? (
+          {found.reports.length === 0 && !found.pass && !found.passAction && !found.top1 ? (
             <><h2>일치하는 구매 기록을 찾지 못했습니다</h2><p>풀이 대상의 성함이 아니라 결제할 때 입력한 구매자 성함과 번호인지 확인해주세요. 결제 직후라면 잠시 후 다시 찾아주세요.</p><p>카드 승인 내역은 있는데 계속 보이지 않으면 <Link href="/contact">결제 내역 문의하기</Link>를 이용해주세요. 다시 결제할 필요는 없습니다.</p></>
           ) : (
             <>
               <h2>구매 기록을 찾았습니다</h2>
               {found.passAction==='login' && <p className="fd-pass">발주처 프리미엄 패스는 구매한 계정으로 로그인해야 열립니다. 다시 결제할 필요는 없어요. <Link href="/login?next=%2Fbalju">구매 계정으로 로그인하기 →</Link></p>}
               {found.passAction==='review' && <p className="fd-pass">발주처 패스 구매 기록은 있지만 현재 이용 권한을 확인하지 못했습니다. 다시 결제하지 말고 <Link href="/contact">결제 내역을 문의해 주세요.</Link></p>}
+              {found.top1 && <p className="fd-pass">개운 명당 1위 열람권을 찾았습니다. <Link href="/myeongdang">내 명당 1위 보러 가기 →</Link></p>}
               {found.pass && <p className="fd-pass">발주처 프리미엄 패스를 찾았습니다. <Link href="/balju">발주처 상세 보러 가기 →</Link></p>}
               {found.reports.length > 0 && <>
               <p>아래 항목을 누르면 열립니다. {stored ? '찾은 사주는 이 기기의 보관함에도 남습니다.' : '이 기기에는 기록을 저장하지 못했습니다. 다음에도 여기에서 다시 찾을 수 있어요.'}</p>

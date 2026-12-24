@@ -287,6 +287,9 @@ export async function getOrder(paymentId: string): Promise<Order | null> {
   return memOrders.get(paymentId) ?? null;
 }
 
+// 이용권 종류('pass:balju:' 등). 보류 주문은 같은 종류 안에서만 찾는다. 다른 이용권의 보류가 이 결제를 막으면 안 된다.
+const passKind = (key: string) => key.split(':').slice(0, 2).join(':') + ':';
+
 // 패스의 만료·환불 여부는 활성 이용권으로 판단한다. 과거 완료 주문만으로 새 패스를 막지 않는다.
 export async function paymentBlock(target: { reportId: string } | { passKey: string; buyerKey: string }): Promise<'already_paid' | 'payment_pending' | null> {
   const c = sb();
@@ -295,13 +298,13 @@ export async function paymentBlock(target: { reportId: string } | { passKey: str
     const query = c.from('payments').select('status, fail_reason');
     // 패스 구매 사이에 로그인 상태가 바뀌어도 이전 보류 주문을 찾는다. 두 키 모두 서버가 만든다.
     const { data, error } = await ('passKey' in target
-      ? query.like('pass_key', 'pass:balju:%').or(`pass_key.eq.${target.passKey},buyer_key.eq.${target.buyerKey}`)
+      ? query.like('pass_key', passKind(target.passKey) + '%').or(`pass_key.eq.${target.passKey},buyer_key.eq.${target.buyerKey}`)
       : query.eq('report_id', target.reportId));
     if (error) throw error; // 조회 장애를 미결제로 간주하면 재청구될 수 있다.
     orders = (data ?? []).map(r => ({ status: r.status, ...(needsPaymentReview(r.fail_reason) && { needsReview: true as const }) }));
   } else {
     orders = [...memOrders.values()].filter(o => 'passKey' in target
-      ? o.reportId.startsWith('pass:balju:') && (o.reportId === target.passKey || memBuyer.get(o.paymentId)?.key === target.buyerKey)
+      ? o.reportId.startsWith(passKind(target.passKey)) && (o.reportId === target.passKey || memBuyer.get(o.paymentId)?.key === target.buyerKey)
       : o.reportId === target.reportId);
   }
   if ('reportId' in target && orders.some(o => o.status === 'paid')) return 'already_paid';
@@ -429,6 +432,14 @@ export async function hasEntitlement(key: string): Promise<boolean> {
     return !!data;
   }
   return memPasses.has(key);
+}
+// 개운 명당 1위 열람권. 발주처 패스와 같은 방식으로 회원이면 계정에, 아니면 구매자 열쇠에 붙는다.
+export const TOP1_PASS_KEY = (userId?: string | null) => 'pass:top1:' + uid(userId);
+export const TOP1_PASS_BUYER_KEY = (buyerKey: string) => 'pass:top1:b:' + buyerKey;
+export async function hasTop1Pass(userId?: string | null, buyerKey?: string | null): Promise<boolean> {
+  if (buyerKey && (await hasEntitlement(TOP1_PASS_BUYER_KEY(buyerKey)))) return true;
+  if (!userId && sb()) return false;
+  return hasEntitlement(TOP1_PASS_KEY(userId));
 }
 export async function hasBaljuPass(userId?: string | null, buyerKey?: string | null): Promise<boolean> {
   if (buyerKey && (await hasEntitlement(BALJU_PASS_BUYER_KEY(buyerKey)))) return true;

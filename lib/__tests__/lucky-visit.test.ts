@@ -1,5 +1,6 @@
 import {describe,it,expect} from 'vitest';
-import {balance,visitDays,findSpots,elements,national,topThree,closest} from '../lucky-visit';
+import {balance,visitDays,findSpots,elements,national,closest} from '../lucky-visit';
+import {topThree} from '../lucky-top';
 import {guides,references,wishes} from '../lucky-guides';
 import {photos} from '../lucky-photos';
 import {existsSync} from 'node:fs';

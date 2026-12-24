@@ -3,7 +3,7 @@
 // 같은 곳에서 한 시간에 10번까지 — 그 이상은 남의 번호를 두드려 보는 것이다(창업레이더와 같은 선).
 // 찾으면 이 브라우저에 구매자 열쇠를 심어, 패스가 있으면 이 기기에서도 열리게 한다.
 import { NextResponse } from 'next/server';
-import { purchasesOf, findTooMany, getReportAccess, hasEntitlement, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY } from '@/lib/store';
+import { purchasesOf, findTooMany, getReportAccess, hasEntitlement, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY, TOP1_PASS_BUYER_KEY } from '@/lib/store';
 import { buyerKey, normName, normPhone, validPhone, ipHash, BUYER_COOKIE, BUYER_COOKIE_OPTS } from '@/lib/buyer';
 import { requireUser } from '@/lib/supabase/server';
 
@@ -48,7 +48,9 @@ async function find(req: Request) {
   const state = await passState(list.flatMap(x => x.passKey?.startsWith('pass:balju:') ? [x.passKey] : []), key);
   const pass = state === 'account' || state === 'device';
   const passAction = state === 'review' || state === 'login' ? state : undefined;
-  const res = NextResponse.json({ reports, pass, passAction }, { headers: { 'Cache-Control': 'no-store' } });
-  if (reports.length || state === 'device') res.cookies.set(BUYER_COOKIE, key, BUYER_COOKIE_OPTS);
+  // 명당 1위 열람권도 이 성함과 번호에 붙어 있으면 이 기기에서 열리게 한다.
+  const top1 = list.some(x => x.passKey === TOP1_PASS_BUYER_KEY(key)) && await hasEntitlement(TOP1_PASS_BUYER_KEY(key));
+  const res = NextResponse.json({ reports, pass, passAction, ...(top1 && { top1 }) }, { headers: { 'Cache-Control': 'no-store' } });
+  if (reports.length || state === 'device' || top1) res.cookies.set(BUYER_COOKIE, key, BUYER_COOKIE_OPTS);
   return res;
 }

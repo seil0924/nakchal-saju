@@ -1,0 +1,66 @@
+// lib/lucky-top.ts — 내 사주에 맞는 명당 순위. 서버에서만 계산한다.
+//
+// 1위는 결제한 손님에게만 보낸다. 순위를 화면(브라우저)에서 계산하면 1위가 그대로 실려 나가므로
+// 계산을 여기로 옮겼다. 화면은 /api/myeongdang/top 이 준 결과만 그린다.
+import 'server-only';
+import type { Wish } from './lucky-guides';
+import { wishPoints } from './lucky-fit';
+import { GAN_EL, ZHI_EL, jdn, pil } from './manse-core';
+import { AVOID, officerOf } from './daypicker-en';
+import { localYmd } from './kst';
+import { elements, elementFor, national, type Reading } from './lucky-visit';
+
+// 동률인 최저 오행은 모두 후보로 삼고, 두 번째 풍경도 부족한 쪽을 우선한다.
+export function topThree(r:Reading,wish:Wish){
+  const sorted=national(wish).filter(p=>r.tied.some(i=>p.tags.includes(elements[i].name)))
+    .map(p=>{
+      const primary=elementFor(p,r);
+      const other=elements.flatMap((e,i)=>i!==primary&&p.tags.includes(e.name)?[r.counts[i]]:[]);
+      const support=other.length?Math.max(0,5-2*(Math.min(...other)-r.counts[primary])):3;
+      const element=30+support;
+      const relevance=wishPoints(p,wish);
+      return {...p,primary,element,relevance,total:element+relevance+p.heritage+p.access};
+    }).sort((a,b)=>b.total-a.total||b.element-a.element||b.heritage-a.heritage||a.name.localeCompare(b.name,'ko'));
+  // 동률이면 대표 풍경을 한 곳씩 우선 배정하고 남은 자리를 총점 순으로 채운다.
+  const pending=new Set(r.tied);
+  const picked:typeof sorted=[];
+  for(const p of sorted){
+    if(!pending.size||picked.length===3)break;
+    const index=r.tied.find(i=>pending.has(i)&&p.tags.includes(elements[i].name));
+    if(index===undefined)continue;
+    picked.push({...p,primary:index});
+    pending.delete(index);
+  }
+  for(const p of sorted){
+    if(picked.length===3)break;
+    if(!picked.some(q=>q.name===p.name))picked.push(p);
+  }
+  return picked.sort((a,b)=>b.total-a.total||b.element-a.element||b.heritage-a.heritage||a.name.localeCompare(b.name,'ko'));
+}
+
+// 한 해 열두 달에서 달마다 하루씩. 가리는 기준은 visitDays 와 같다(파·위·폐일과 일지 충을 빼고 일간, 일지, 상생 순).
+// 같은 등급이면 주말을 앞에 두고, 그다음 이른 날을 고른다.
+export type YearDay={ymd:string;dow:string;ganji:string;reason:string};
+export function yearDays(year:number,branch:number,element:number):YearDay[]{
+  const name=elements[element].name;
+  const out:YearDay[]=[];
+  for(let m=0;m<12;m++){
+    let best:(YearDay&{rank:number;weekend:boolean})|null=null;
+    for(let d=1;d<=new Date(year,m+1,0).getDate();d++){
+      const date=new Date(year,m,d,12);
+      const n=(jdn(year,m+1,d)+49)%60;
+      const g=n%10,z=n%12;
+      if(Math.abs(z-branch)===6||AVOID.includes(officerOf(date)))continue;
+      const tone=GAN_EL[g];
+      const rank=tone===element?0:ZHI_EL[z]===element?1:(tone+1)%5===element?2:3;
+      const dow=date.getDay();
+      const weekend=dow===0||dow===6;
+      if(best&&(best.rank<rank||(best.rank===rank&&(best.weekend||!weekend))))continue;
+      const reason=rank===0?'일간에 '+name+' 기운':rank===1?'일지에 '+name+' 기운':
+        rank===2?name+' 기운을 돕는 '+elements[tone].name+'의 날':'내 일지와 충이 없는 날';
+      best={ymd:localYmd(date),dow:'일월화수목금토'[dow],ganji:pil(g,z),reason,rank,weekend};
+    }
+    if(best)out.push({ymd:best.ymd,dow:best.dow,ganji:best.ganji,reason:best.reason});
+  }
+  return out;
+}

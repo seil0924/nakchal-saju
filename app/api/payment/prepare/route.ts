@@ -1,11 +1,11 @@
 // POST /api/payment/prepare — 결제 사전등록
 // 서버가 금액을 확정합니다. 카테고리 리포트면 카테고리 개별가, 아니면 sku(택일팩/전체).
 import { NextResponse } from 'next/server';
-import { checkoutReport, createOrder, confirmOrder, paymentBlock, hasBaljuPass, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY } from '@/lib/store';
+import { checkoutReport, createOrder, confirmOrder, paymentBlock, hasBaljuPass, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY, hasTop1Pass, TOP1_PASS_KEY, TOP1_PASS_BUYER_KEY } from '@/lib/store';
 import { strategyQuote } from '@/lib/strategy-price';
 import { purchaseMatch } from '@/lib/matching-purchase';
 import { checkBuyer, buyerKeyFromCookie } from '@/lib/buyer';
-import { PRICE_BALJU_PASS } from '@/lib/constants';
+import { PRICE_BALJU_PASS, PRICE_MYEONGDANG_TOP } from '@/lib/constants';
 import { isCatKey, CAT_INFO, canSellCat, hasProductInputs } from '@/lib/report-categories';
 import { requireUser } from '@/lib/supabase/server';
 
@@ -35,6 +35,15 @@ export async function POST(req: Request) {
     if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
     const order = await createOrder(passKey, PRICE_BALJU_PASS, 1, uid, '발주처 프리미엄 패스', buyer);
     return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: '낙찰사주 발주처 프리미엄 패스', sku: 'baljuPass' });
+  }
+  // 개운 명당 1위 열람권. 리포트 없이 사는 이용권이라 발주처 패스와 같은 길로 간다.
+  if (sku === 'myeongdangTop') {
+    if (await hasTop1Pass(uid, buyer.key) || await hasTop1Pass(null, buyerKeyFromCookie())) return NextResponse.json({ error: 'already_paid' }, { status: 409 });
+    const passKey = uid ? TOP1_PASS_KEY(uid) : TOP1_PASS_BUYER_KEY(buyer.key);
+    const blocked = await paymentBlock({ passKey, buyerKey: buyer.key });
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
+    const order = await createOrder(passKey, PRICE_MYEONGDANG_TOP, 1, uid, '개운 명당 1위 열람권', buyer);
+    return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: '낙찰사주 개운 명당 1위 열람권', sku: 'myeongdangTop' });
   }
   const report = typeof reportId === 'string' && reportId ? await checkoutReport(reportId) : null;
   if (!report?.input) {

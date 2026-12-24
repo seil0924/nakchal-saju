@@ -10,7 +10,8 @@ import {kstYmd} from '@/lib/kst';
 import {wishes,type Wish} from '@/lib/lucky-guides';
 import {wishesText} from '@/lib/lucky-fit';
 import {places,type Place} from '@/lib/lucky-places';
-import {balance,closest,elements,topThree,type Reading} from '@/lib/lucky-visit';
+import {balance,closest,elements,type Reading} from '@/lib/lucky-visit';
+import {loadTop,TopLock,TopAfter,type TopData} from './TopPick';
 import {BrowserView,NearMap,LocationChoice,SpotDialog,RankRow,Scoring,Photo,Credit,type Origin,type OpenPlace} from './SpotViews';
 
 const clean:BirthPass={birth:'',cal:'solar',leap:false};
@@ -34,6 +35,9 @@ export default function MySpots(){
   const [any,setAny]=useState(false);
   const [showMap,setShowMap]=useState(false);
   const [useGPS,setGPS]=useState(true);
+  const [top,setTop]=useState<TopData|null>(null);
+  const [topError,setTopError]=useState('');
+  const asked=useRef(0);
   const request=useRef(0);
   const stage=useRef<HTMLDivElement>(null);
   const auto=useRef(false);
@@ -100,19 +104,35 @@ export default function MySpots(){
       changeOrigin({label:'현재 위치',lat:pos.coords.latitude,lng:pos.coords.longitude});
     },fail,{enableHighAccuracy:false,timeout:9000,maximumAge:120000});
   }
+  // 맞춤 순위는 서버가 계산한다. 1위는 열람권이 있을 때만 응답에 실린다.
+  async function fetchTop(w:Wish,birth=form){
+    const key=++asked.current;
+    setTopError('');
+    try{
+      const data=await loadTop(birth,w);
+      if(key===asked.current)setTop(data);
+      return data;
+    }catch(e){
+      if(key===asked.current)setTopError(e instanceof Error?e.message:'추천 결과를 불러오지 못했어요.');
+      return null;
+    }
+  }
   function decide(w:Wish){
-    setWish(w);setAny(false);setAround(null);setShowMap(false);
+    setWish(w);setAny(false);setAround(null);setShowMap(false);setTop(null);void fetchTop(w);
     if(!origin && useGPS && !locating)locate();
     focusStage();
   }
   const open:OpenPlace=(p,w,primary)=>setPick({p,w,primary});
   const locationProps={origin,locate,locating,message,changeOrigin};
-  const best=reading&&wish?topThree(reading,wish):[];
+  const spot=(x:{name:string;primary:number})=>({...places.find(p=>p.name===x.name)!,primary:x.primary});
+  const first=top?.first?spot(top.first):null;
+  const rest=top?top.rest.map(spot):[];
+  const kinds=top?Array.from(new Set([top.tease.kind,...rest.map(p=>elements[p.primary].kind)])):[];
   const near=origin?closest(origin,any?'':wish,origin.label):[];
   const local=useRef<HTMLElement>(null);
   const matches=reading?.tied.map(i=>elements[i].name).join('·');
   return <>
-    <div className="md-title"><h1>개운 명당</h1><span>전국 {places.length}곳 · 무료</span></div>
+    <div className="md-title"><h1>개운 명당</h1><span>전국 {places.length}곳 · 순위와 지도 무료</span></div>
     <nav className="md-nav" aria-label="개운 명당 둘러보기">
       {(['mine','ranking','map'] as const).map((t,i)=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>navigate(t)}>{['내 명당 찾기','전국 순위','전국 지도'][i]}</button>)}
     </nav>
@@ -123,6 +143,7 @@ export default function MySpots(){
         <div><span>나를 위한 명당 여행</span>
           <h2>내 소원과 사주에 맞는<br/>명당은 어디일까요?</h2>
           <p>나에게 맞는 세 곳과 가까운 세 곳,<br/>방문하기 좋은 날까지 찾아드려요.</p>
+          <p className="md-heronote">맞춤 2위와 3위, 가까운 곳은 무료예요. 맞춤 1위만 열람권으로 엽니다.</p>
         </div>
         <span className="md-caption">경남 남해 · 보리암</span>
       </div>
@@ -143,7 +164,7 @@ export default function MySpots(){
           </details>
           {error && <p role="alert">{error}</p>}
           <button className="md-primary" type="submit" disabled={!today}>내 사주로 소원 고르기 →</button>
-          <small>생년월일은 이 화면에서만 계산해요. 시간을 모르면 여섯 글자로 봅니다.</small>
+          <small>생년월일은 추천 순위를 계산하는 데만 쓰고 저장하지 않아요. 시간을 모르면 여섯 글자로 봅니다.</small>
         </form>
       </SavedBirth>
 
@@ -164,13 +185,19 @@ export default function MySpots(){
         <div className="md-line"><span className="md-kicker">{wish} · 나의 명당 여행</span>
           <button className="md-text" onClick={()=>{setWish('');focusStage();}}>소원 변경</button></div>
         <h2>내 사주에 맞는 명당 TOP 3</h2>
-        <p>사주에서 <strong>{matches} 기운</strong>이 {reading.counts[reading.first]}개로 가장 적어요. {Array.from(new Set(best.map(p=>elements[p.primary].kind))).join(', ')}에서 보완할 기운을 찾아보세요.</p>
+        <p>사주에서 <strong>{matches} 기운</strong>이 {reading.counts[reading.first]}개로 가장 적어요. {kinds.length?kinds.join(', ')+'에서 보완할 기운을 찾아보세요.':''}</p>
         <button className="md-jump" onClick={()=>local.current?.scrollIntoView({block:'start'})}>
           <span>{origin?origin.label+'에서 가까운 3곳':locating?'가까운 명당 찾는 중…':'가까운 명당 3곳 찾기'}</span>
           <b>{near[0]?near[0].name+' · '+near[0].km!.toFixed(1)+'km ':''}↓</b>
         </button>
-        <div className="md-deck" data-group="best">{best.map((p,i)=>
-          <RankRow key={p.name} p={p} focus={p.primary} n={i+1} w={wish} open={open} reading={reading} today={today} mode="best"/>)}</div>
+        {topError&&<div className="md-topfail" role="alert"><p>{topError}</p><button className="md-text" onClick={()=>void fetchTop(wish)}>다시 불러오기</button></div>}
+        {!top&&!topError&&<p className="md-toploading" role="status">내 사주에 맞는 세 곳을 고르는 중…</p>}
+        {top&&<div className="md-deck" data-group="best">
+          {first?<RankRow p={first} focus={first.primary} n={1} w={wish} open={open} reading={reading} today={today} mode="best"/>
+            :<TopLock top={top} wish={wish} reload={()=>fetchTop(wish)}/>}
+          {rest.map((p,i)=><RankRow key={p.name} p={p} focus={p.primary} n={i+2} w={wish} open={open} reading={reading} today={today} mode="best"/>)}
+        </div>}
+        {top&&first&&<TopAfter top={top} place={first.name} birth={form}/>}
         <div className="md-line md-explain">
           <details><summary>내 오행과 추천 기준</summary>
             <p>{elements.map((e,i)=>e.name+' '+reading.counts[i]).join(' · ')}</p>

@@ -26,7 +26,8 @@ export async function kcpReturn(origin: string, f: KcpFields): Promise<{ url: st
   // 구매자 칸(0011)이 없는 DB 여도 비회원 패스는 열려야 한다. 패스 키 끝에 같은 열쇠가 들어 있다.
   if (paid && !buyerKey && f.paymentId) {
     const k = String((await getOrder(f.paymentId).catch(() => null))?.reportId ?? '');
-    if (k.startsWith('pass:balju:b:')) buyerKey = k.slice('pass:balju:b:'.length);
+    const m = /^pass:(?:balju|top1):b:(.+)$/.exec(k);
+    if (m) buyerKey = m[1];
   }
   return { url, buyerKey };
 }

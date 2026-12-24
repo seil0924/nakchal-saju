@@ -9,6 +9,7 @@ export const PRICE_NEWYEAR = 9900;
 export const PRICE_ANNUAL = 9900;
 export const PRICE_STRATEGY = 14900;
 export const STRATEGY_SEPARATE_TOTAL = PRICE_OWNER + PRICE_DUO + PRICE_ANNUAL;
+export const PRICE_MYEONGDANG_TOP = 990; // 개운 명당 1위 열람권: 내 사주에 맞는 명당 1위와 2027년 방문일을 연다
 export const PRICE_BALJU_PASS = 9900; // 발주처 프리미엄 패스: 한 번 결제로 모든 발주처 상세 열람
 
 // 언락 레벨: 0 무료 · 1 택일팩 · 2 전체

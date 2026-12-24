@@ -47,6 +47,7 @@ export function payerOf(p: PayRow, reportOwner: Record<string, string | null | u
 // 결제 상품명
 export function payItemName(p: PayRow, reportCat?: string | null): string {
   const amount = p.amount ?? 0;
+  if (p.pass_key?.startsWith('pass:top1:')) return '개운 명당 1위 열람권';
   if (p.pass_key) return '발주처 프리미엄 패스';
   if (!p.report_id && (p.level ?? 2) === 0) return '복채';
   if (p.item) return p.item;                       // 0009 이후: 결제 때 서버가 적어 둔 상품 이름

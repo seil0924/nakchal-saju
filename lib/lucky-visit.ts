@@ -52,34 +52,7 @@ export function national(wish:Wish|''='',region=''){
       ||b.access-a.access||a.name.localeCompare(b.name,'ko'));
 }
 
-// 동률인 최저 오행은 모두 후보로 삼고, 두 번째 풍경도 부족한 쪽을 우선한다.
-export function topThree(r:Reading,wish:Wish){
-  const sorted=national(wish).filter(p=>r.tied.some(i=>p.tags.includes(elements[i].name)))
-    .map(p=>{
-      const primary=elementFor(p,r);
-      const other=elements.flatMap((e,i)=>i!==primary&&p.tags.includes(e.name)?[r.counts[i]]:[]);
-      const support=other.length?Math.max(0,5-2*(Math.min(...other)-r.counts[primary])):3;
-      const element=30+support;
-      const relevance=wishPoints(p,wish);
-      return {...p,primary,element,relevance,total:element+relevance+p.heritage+p.access};
-    }).sort((a,b)=>b.total-a.total||b.element-a.element||b.heritage-a.heritage||a.name.localeCompare(b.name,'ko'));
-  // 동률이면 대표 풍경을 한 곳씩 우선 배정하고 남은 자리를 총점 순으로 채운다.
-  const pending=new Set(r.tied);
-  const picked:typeof sorted=[];
-  for(const p of sorted){
-    if(!pending.size||picked.length===3)break;
-    const index=r.tied.find(i=>pending.has(i)&&p.tags.includes(elements[i].name));
-    if(index===undefined)continue;
-    picked.push({...p,primary:index});
-    pending.delete(index);
-  }
-  for(const p of sorted){
-    if(picked.length===3)break;
-    if(!picked.some(q=>q.name===p.name))picked.push(p);
-  }
-  return picked.sort((a,b)=>b.total-a.total||b.element-a.element||b.heritage-a.heritage||a.name.localeCompare(b.name,'ko'));
-}
-
+// 맞춤 TOP 3(topThree)는 lib/lucky-top.ts 로 옮겼다. 1위를 결제한 손님에게만 보내려고 서버에서만 계산한다.
 export function closest(origin:Point,wish:Wish|'',exclude=''){
   return findSpots('','','',origin,false,wish).filter(p=>p.name!==exclude).slice(0,3);
 }

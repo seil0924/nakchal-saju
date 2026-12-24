@@ -7,6 +7,7 @@
 //  · 패스·복채 결제창을 닫으면 아무 말 없이 홈으로 갔다. 산 곳으로 돌려보내고 PayNotice 가 알린다.
 export function payReturnDest(origin: string, ok: boolean, reportId?: string | null): string {
   const rid = reportId ? String(reportId) : '';
+  if (rid.startsWith('pass:top1:')) return `${origin}/myeongdang`;                    // 명당 1위 열람권: 성공·실패 모두 명당 화면으로
   if (rid.startsWith('pass:')) return ok ? `${origin}/thanks` : `${origin}/balju`;   // 발주처 패스 등 이용권
   if (!rid) return ok ? `${origin}/thanks?kind=bokchae` : `${origin}/bokchae`;  // 복채 등 리포트와 무관한 결제
   return `${origin}/report/${rid}`;                                            // 리포트 결제: 성공·실패 모두 그 리포트로
