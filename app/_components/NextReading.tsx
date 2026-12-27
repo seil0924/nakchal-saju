@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {CAT_INFO,type CatKey} from '@/lib/report-categories';
 import {nextChoices,nextOffer,nextTurningPoint,type NextProduct,type NextTip} from '@/lib/next-reading';
 import type {OwnerCycle} from '@/lib/owner-cycle';
-import type {OwnerConcern} from '@/lib/owner-concern';
+import type {ConcernPreview,OwnerConcern} from '@/lib/owner-concern';
 import {won} from '@/lib/constants';
 import {requestJSON} from '@/lib/purchase-client';
 import {gaEvent} from '@/lib/ga';
@@ -17,9 +17,9 @@ import {useOwnerStage} from './OwnerStagePicker';
 import {TigerBusy} from './TigerMotion';
 import './next-reading.css';
 
-type Props={id:string;source:CatKey;token?:string;focus?:string;tip?:NextTip;rhythm?:OwnerCycle;chosenGender?:'M'|'F';concern?:OwnerConcern;continuedFrom?:CatKey};
+type Props={dates?:ConcernPreview["dates"];id:string;source:CatKey;token?:string;focus?:string;tip?:NextTip;rhythm?:OwnerCycle;chosenGender?:'M'|'F';concern?:OwnerConcern;continuedFrom?:CatKey};
 type Issue={message:string;field?:'partner'|'gender'|'consent';recover?:'owned'|'access'|'input'};
-export default function NextReading({source,id,token,focus,tip,rhythm,chosenGender,concern,continuedFrom}:Props) {
+export default function NextReading({dates,source,id,token,focus,tip,rhythm,chosenGender,concern,continuedFrom}:Props) {
   const list=useReports();
   const [choice,setChoice]=useState<NextProduct>();
   const [busy,setBusy]=useState(false);
@@ -70,6 +70,11 @@ export default function NextReading({source,id,token,focus,tip,rhythm,chosenGend
   const sample=tip?.[cat];
   const product=CAT_INFO[cat];
   const turning=cat==='decade'?nextTurningPoint(rhythm):undefined;
+
+  const first=dates?.[0];
+  const reference=first && concern && cat==='calendar' && (concern==='income'||concern==='contracts')
+    ? '앞서 '+Number(first.from.slice(5,7))+'월 '+first.term+'부터는 '+(first.star==='정관'?'서명할 조건을':first.star==='정재'?'받기로 한 대금을':'새 거래를')+' 살폈어요. 당장 일정이 잡혀 있다면 오늘부터 30일 동안의 날짜도 비교해 보세요.'
+    : undefined;
 
   function focusHeading(){
     requestAnimationFrame(()=>{
@@ -136,7 +141,7 @@ export default function NextReading({source,id,token,focus,tip,rhythm,chosenGend
   return <aside className="after-book no-print" aria-label="다른 풀이 미리 보기" ref={aside}>
     <div className="after-label">이어서 읽을 질문</div>
     <h2 tabIndex={-1}>{sample?.question??offer.question}</h2>
-    {(turning||sample?.lead) && <p className="after-why">{turning??sample?.lead}</p>}
+    {(reference||turning||sample?.lead) && <p className="after-why">{reference??turning??sample?.lead}</p>}
     {sample && <blockquote><strong>{sample.label}</strong>{sample.body}</blockquote>}
     <div className="after-title"><strong>{product.name}</strong><span>무료 미리보기</span></div>
     <p className="after-scope">{offer.difference}</p>
@@ -167,7 +172,7 @@ export default function NextReading({source,id,token,focus,tip,rhythm,chosenGend
       <button className="after-go" type="submit" disabled={busy} aria-describedby="after-free">
         {busy?<TigerBusy>기본 풀이를 준비하고 있어요</TigerBusy>:offer.action+' →'}
       </button>
-      <small id="after-free">새 기본 풀이만 열립니다. 결제되는 금액은 0원입니다.</small>
+      <small id="after-free">지금은 기본 풀이만 열려요. 결제되는 금액은 0원입니다.</small>
     </form>}
     {issue && <p role="alert" id="next-error" tabIndex={-1}>{issue.message}</p>}
     {recover?<div className="after-recover">

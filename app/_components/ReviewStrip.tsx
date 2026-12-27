@@ -6,11 +6,11 @@
 // 스크롤은 CSS 만으로 한다(scroll-snap). 홈에 자바스크립트를 더 얹을 이유가 없다.
 import Link from 'next/link';
 import { listPublicReviews } from '@/lib/reviews-db';
-import { stars, averageRating } from '@/lib/reviews';
+import { stars, averageRating,type Review } from '@/lib/reviews';
 import './review-strip.css';
 
-export default async function ReviewStrip() {
-  const { rows } = await listPublicReviews(12);
+export default async function ReviewStrip({rows:provided}:{rows?:Review[]}) {
+  const rows=provided??(await listPublicReviews(12)).rows;
   if (!rows.length) return null;
 
   const avg = averageRating(rows);

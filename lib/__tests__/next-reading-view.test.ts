@@ -39,6 +39,14 @@ describe('구매한 본문 뒤 다음 풀이의 첫 화면',()=>{
     expect(markup).toContain('선택 구매 · 상세 풀이 '+price+' 1회');
     expect(markup).not.toMatch(/private-report-id|private-token|결제창 열기|바로 결제|paygo/);
   });
+  it('본문의 절기는 그대로 연결하고 별도 달력의 기간은 오늘부터 30일로 한정한다',()=>{
+    const html=renderToStaticMarkup(createElement(NextReading,{
+      source:'daepyo',id:'abc',concern:'contracts',dates:[{term:'입하',from:'2027-05-06',star:'정관'}],
+    }));
+    expect(html).toContain('5월 입하부터는 서명할 조건을');
+    expect(html).toContain('오늘부터 30일');
+    expect(html).toContain('선택 구매 · 상세 풀이 990원 1회');
+  });
   it('이미 알고 있는 성별은 다시 묻지 않고 저장한 성별이 없을 때만 동의를 받는다',()=>{
     expect(view('continue')).not.toContain('next-gender');
     const markup=view('continue',true);

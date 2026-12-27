@@ -3,6 +3,8 @@ import {insideConcern, type ConcernPreview} from '@/lib/owner-concern';
 import {orderStory} from '@/lib/purchase-story';
 import ReadingHistory from './ReadingHistory';
 import ReadingClue from './ReadingClue';
+import type {Review} from '@/lib/reviews';
+import {ReadingDates} from './ReadingPath';
 import Link from 'next/link';
 import FunnelObserver from './FunnelObserver';
 import type { Journey } from '@/lib/funnel';
@@ -14,7 +16,7 @@ import DirectOrder, { type OrderInput } from './DirectOrder';
 
 const price = won(CAT_INFO.daepyo.price);
 type Props = {
-  founderSample?:React.ReactNode; founderName?:string; id: string; journey: Journey | null; boss: boolean; topic: string;
+  review?:Review; founderSample?:React.ReactNode; founderName?:string; id: string; journey: Journey | null; boss: boolean; topic: string;
   focusId: keyof typeof ENTRY_QUESTIONS; preview: PaidPreview;
   input: OrderInput; reading?:ConcernPreview;
   onReturn: () => void; onEdit?: () => void;
@@ -28,7 +30,7 @@ const continuations: Partial<Record<Props['focusId'], string>> = {
   'ceo-role': '담당자에게 일을 넘기는 방법과 대표님이 다시 나설 순간을 짚어 드려요.',
 };
 
-export default function HomePurchase({ reading,founderSample,founderName,id, journey, input, boss, topic, focusId, preview, onReturn, onEdit }: Props) {
+export default function HomePurchase({ review,reading,founderSample,founderName,id, journey, input, boss, topic, focusId, preview, onReturn, onEdit }: Props) {
   const question = ENTRY_QUESTIONS[focusId];
   const starting=input.ownerStage==='starting';
   const story=orderStory('daepyo',input,{starting,concern:reading?.id,focusId,timing:preview.timing});
@@ -47,7 +49,7 @@ export default function HomePurchase({ reading,founderSample,founderName,id, jou
       {founderSample}
       <p className="simple-stop">여기까지 무료 풀이입니다.</p>
       <FunnelObserver journey={journey} event="preview_view">
-      <div className="tiger-next simple-paid">
+      <div className="tiger-next simple-paid" tabIndex={-1} id={id+"-price"}>
         <header><span>유료 · 대표 사주</span><strong>{price} 한 번만</strong></header>
         <h2>{reading ? (story?.dayName ? story.dayName+' 일주, ' : '')+({
           contracts:'계약과 수금의 시기',income:'매출이 내 몫으로 남는 조건',
@@ -59,6 +61,10 @@ export default function HomePurchase({ reading,founderSample,founderName,id, jou
           : starting && reading.id==='contracts'
           ? '첫 계약과 첫 입금에 해당하는 달을 비교하고, 다음 주문을 위해 손님에게 건넬 말까지 읽어요.'
           : insideConcern[reading.id]) : continuation ?? preview.next.slice(0,2).join(' · ')}</p>
+        {reading?.dates && <>
+          <ReadingDates reading={reading}/>
+          <small>두 절기의 차이를 해석해 드려요. 표시한 날은 절기가 시작되는 날입니다.</small>
+        </>}
         <ReadingHistory cat="daepyo"/>
         <button type="button" className="tiger-follow" onClick={openOrder}>{pending?'결제 상태 확인하기':price+' · 주문 확인하기'} →</button>
         <small>카드 승인 후 전체 풀이가 열려요. 자동 결제는 없어요.</small>
@@ -67,6 +73,11 @@ export default function HomePurchase({ reading,founderSample,founderName,id, jou
           <p>일곱 고민과 올해부터 3년의 사업 흐름, {founderName?'나와 닮은 '+founderName+'의 사례':'닮은 사업가의 사례'}까지 한 권에 담았어요.{!input.gender && ' 성별을 선택하면 대운도 추가 비용 없이 볼 수 있어요.'}</p>
           <p>12개월 사업 수첩과 PDF는 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요.</p>
         </details>
+        {review?.verifiedBuyer && <aside className="verified-note">
+          <b>낙찰사주 리포트 구매 확인 · {review.nickname}</b>
+          <p>{review.body}</p>
+          <Link href="/review">전체 이용 후기 보기 →</Link>
+        </aside>}
         <Link className="simple-find" href="/find">이미 결제한 사주 다시 찾기</Link>
       </div>
       </FunnelObserver>

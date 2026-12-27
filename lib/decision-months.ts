@@ -1,6 +1,6 @@
 import 'server-only';
 import type { Chart } from './engine';
-import { monthsOf, yearGanji } from './saeun-ilgan';
+import { monthsOf, yearGanji, openingTerms } from './saeun-ilgan';
 import { ILGAN, stemStar } from './ilgan';
 import { family } from './concern-years';
 import { GAN_KO, ZHI_KO, type Star } from './siksin';
@@ -359,7 +359,7 @@ const situations:Record<Exclude<Star,Focus>,Record<Group,Scene>>={
   },
 };
 
-const terms = ['대설','소한','입춘','경칩','청명','입하','망종','소서','입추','백로','한로','입동'];
+
 const iso = (ms:number) => new Date(ms).toISOString().slice(0,10);
 
 export function decisionMonths(chart:Chart, today:string) {
@@ -381,7 +381,7 @@ export function decisionMonths(chart:Chart, today:string) {
     const check=`${point} (${ILGAN[chart.dGan].slug} 일간 · 월간 ${GAN_KO[m.g]}의 ${star} · 월지 ${ZHI_KO[m.z]}의 ${branch})`;
     const relation = m.z === chart.dZhi ? '같은 지지' : (m.z+chart.dZhi)%12 === 1 ? '육합' : Math.abs(m.z-chart.dZhi) === 6 ? '충' : null;
     return {
-      from:iso(m.start), to:iso(m.end), term:terms[m.z], name:GAN_KO[m.g]+ZHI_KO[m.z], hanja:GAN[m.g]+ZHI[m.z],
+      from:iso(m.start), to:iso(m.end), term:openingTerms[m.z], name:GAN_KO[m.g]+ZHI_KO[m.z], hanja:GAN[m.g]+ZHI[m.z],
       day:GAN_KO[chart.dGan], dayBranch:ZHI_KO[chart.dZhi], branchName:ZHI_KO[m.z], relation,
       title:titles[star], star, branch, meaning, check, actions,
       year, annual, annualTitle:titles[annual],

@@ -67,15 +67,19 @@ export function readingPassages(data:ReportResult,chapters:PrintSection[],append
   };
   if(!book && consultation){
     const {basis,past,now,clue}=consultation.current;
-    [basis,past,now,clue].forEach(write);
+    [consultation.current.lead,basis,past,now,clue].filter(Boolean).forEach(write);
   }
   if(book){
     if(consultation?.answer){
       part('첫 풀이',consultation.current.paidTitle);
       answer(consultation.current.id,consultation.answer);
+      if(consultation.depth){
+        head('내 사주에서 올해가 다르게 느껴지는 이유');
+        consultation.depth.forEach(write);
+      }
       part('기본 풀이','처음 읽은 기본 풀이');
       const {basis,past,now,clue}=consultation.current;
-      [basis,past,now,clue].forEach(write);
+      [consultation.current.lead,basis,past,now,clue].filter(Boolean).forEach(write);
     }else{
       part('첫 풀이',book.advice.preview.question);
       book.advice.steps.forEach(write);

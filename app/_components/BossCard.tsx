@@ -39,6 +39,9 @@ import ConcernAnswer from './ConcernAnswer';
 import HomePurchase from './HomePurchase';
 import type { PaidPreview } from '@/lib/paid-preview';
 import './easy-reading.css';
+import ReturnMonth from './ReturnMonth';
+import {ReadingPath} from './ReadingPath';
+import type {Review} from '@/lib/reviews';
 
 type Tone = 'go' | 'mid' | 'hold';
 type Card = {
@@ -150,7 +153,7 @@ export function FounderShortcut({total}:{total:number}) {
   </Link>;
 }
 
-export default function BossCard({ total, place = 'home', head, passages,landing }: { landing?:OwnerConcern; total: number; passages?:DemoPassages; place?: string; head?: { eye: string; title: string; sub: string } }) {
+export default function BossCard({ total, place = 'home', head, passages,landing,review }: { review?:Review; landing?:OwnerConcern; total: number; passages?:DemoPassages; place?: string; head?: { eye: string; title: string; sub: string } }) {
   const mode = useOwnerStage();
   const [resultStage,setResultStage] = useState<OwnerStage>();
   const embed = !!head;
@@ -459,6 +462,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
         </div>
         <div className="h6-picker concern-choices">
           <SpotBanner />
+          {!embed && !landing && <ReturnMonth choose={id=>{setPicked(id);switchPerson('me');setManual(false);openForm();}}/>}
           <div className="h6-prompt"><h2>내 고민으로 사주 보기</h2><span>기본 무료</span></div>
           <div className="concern-list" id={birthId+'-choices'} role="group" aria-label="고민을 골라 내 사주 무료로 보기">
             {ownerConcerns.map(({id,label},i)=><button key={id} type="button" data-concern={id}
@@ -500,6 +504,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
               </div>
             </div>
             <div className="tiger-story">
+              {!sample && <ReadingPath cat="daepyo" target={birthId+'-offer-price'}/>}
               <div className="tiger-panel">
                 <label className="concern-change">
                   <span>다른 고민 보기</span>
@@ -550,7 +555,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
               </div>
             </div>
           </div>
-          {!sample && <HomePurchase founderName={res.twin.name} key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
+          {!sample && <HomePurchase review={review} founderName={res.twin.name} key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
             reading={reading} input={{...submitted,ownerStage:resultStage,concern:reading?.id}} journey={journey} boss={boss} focusId={subjects[topic].focus}
             preview={res.examples[subjects[topic].focus]}
             onEdit={embed ? undefined : ()=>editResult(false)}

@@ -13,6 +13,7 @@ import {selectedMonth} from '@/lib/book-position';
 import ReadingFocus from './ReadingFocus';
 import YearBar from './YearBar';
 import TaekilAccess from './TaekilAccess';
+import {ReadingPath} from './ReadingPath';
 import ConcernAnswer from './ConcernAnswer';
 import {insideConcern,type Consultation} from '@/lib/owner-concern';
 import InviteShare from './InviteShare';
@@ -78,6 +79,7 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other,
       <h2 id="rd-result-title" tabIndex={-1}>무료 기본 풀이</h2>
       <InviteShare compact invite={invite} place={onEdit?'reading':'report'} other={other}/>
     </header>
+    {!agency && sections.some(s=>!s.free && !s.html) && <ReadingPath target="reading-price" cat={cat} price={quote?.price}/>}
     {subject && <p className="basic-by">{subject} {onEdit && <button className="no-print" type="button" onClick={onEdit}>입력 내용 수정</button>}</p>}
     {from && <p className="basic-by">{from}에서 사용한 대표님의 출생 정보로 봤어요.</p>}
     {data.selYear && switchYear && ['balju','gunghap','daeun'].includes(cat) && <YearBar year={data.selYear} hanja={data.seun?.hanja} busy={busy} onChange={switchYear}/>}
@@ -104,7 +106,7 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other,
       <OwnerRhythm rhythm={data.rhythm} focus={focus?.id}/>
     </details>}
     </details>}
-    {agency ?? ((cat==='balju'||sections.some(s=>!s.free && !s.html)) && <PaidReadingPreview quote={quote} cat={cat} pillars={data.wonguk} focusId={focus?.id} concern={reading?.id} contextTiming={preview?.timing} starting={preview?.ownerStage==='starting'} excerptShown={!!answer}
+    {agency ?? ((cat==='balju'||sections.some(s=>!s.free && !s.html)) && <PaidReadingPreview quote={quote} cat={cat} pillars={data.wonguk} focusId={focus?.id} reading={reading} concern={reading?.id} contextTiming={preview?.timing} starting={preview?.ownerStage==='starting'} excerptShown={!!answer}
       benefit={reading?insideConcern[reading.id]:undefined} question={reading?.paidTitle ?? data.calendarQuestion ?? (focus?.open ? undefined : focus?.question)} hasFree={free.length>0 || !!answer}
       chapters={sections.filter(s=>!s.free && !s.html).map(s=>s.t)}
       journey={data.journey} admin={data.admin} preview={reading?null:preview} busy={busy} onOpen={onOpen}/>)}

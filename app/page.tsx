@@ -8,6 +8,7 @@ import './home6.css';
 import { GUIDES, REGIONS, INDUSTRIES } from '@/lib/seo-landings';
 import { CONCEPTS } from '@/lib/seo-concepts';
 import LangNudge from '@/app/_components/LangNudge';
+import {listPublicReviews} from '@/lib/reviews-db';
 import ReviewStrip from '@/app/_components/ReviewStrip';
 import { bizFooterLine } from '@/lib/bizinfo';
 import BossCard, { FounderShortcut } from '@/app/_components/BossCard';
@@ -36,7 +37,9 @@ export const revalidate = 600;
 // 대표 유형과 사업가 명식을 펼쳤을 때 보여 줄 여덟 명.
 const FACES = ['정주영', '이병철', '스티브 잡스', '코코 샤넬', '이건희', '존 록펠러', '월트 디즈니', '마쓰시타 고노스케'];
 const TYPE_ORDER = ['bi', 'sik', 'jae', 'gwan', 'in'] as const;
-export default function Home() {
+export default async function Home() {
+  const {rows}=await listPublicReviews(12);
+  const review=rows.find(row=>row.verifiedBuyer);
   const total = TYCOONS.length;
   const tools = GROUPS.find(g => g.key === 'free')?.items.filter(n=>n.href!=='/myeongdang') ?? [];
 
@@ -48,7 +51,7 @@ export default function Home() {
       <main id="main-content" tabIndex={-1}>
       <section className="h6-intro" aria-labelledby="h6-title">
         <h1 className="tiger-title" id="h6-title">사장님, 뭐가 마음에 걸리세요? 2027년 신년운세와 사업운·금전운·계약운·동업운 무료 풀이</h1>
-        <BossCard total={total} passages={publicPassages()} />
+        <BossCard review={review} total={total} passages={publicPassages()} />
       </section>
       <div className="h6-browse">
         <nav className="h6-fast" aria-label="사장님을 위한 바로가기">
@@ -111,7 +114,7 @@ export default function Home() {
         </details>
         <details><summary>유료 풀이와 가격</summary>
           <ServiceShelf compact />
-          <ReviewStrip />
+          <ReviewStrip rows={rows.filter(row=>row.verifiedBuyer)}/>
         </details>
         <details><summary>처음 이용하는 분께</summary>
           <section className="h6-sec h6-faq" aria-labelledby="h6-faq">

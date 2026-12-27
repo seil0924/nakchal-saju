@@ -46,6 +46,7 @@ export function monthsOf(year: number): { start: number; end: number; g: number;
   return out;
 }
 
+export const openingTerms=['대설','소한','입춘','경칩','청명','입하','망종','소서','입추','백로','한로','입동'] as const;
 const MONTH_HEAD: Record<Star, string> = {
   비견: '경쟁이 붙는 달', 겁재: '지출과 동업을 조심할 달', 식신: '꾸준히 납품하고 실적을 쌓을 달', 상관: '제안과 영업이 잘 풀리고 말조심할 달',
   편재: '큰 기회가 보이는 달', 정재: '수금과 계약 이행이 안정되는 달', 편관: '감사·하자·민원에 대비할 달', 정관: '공공 계약과 등록·인증에 좋은 달',

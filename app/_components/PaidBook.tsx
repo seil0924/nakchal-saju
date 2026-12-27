@@ -120,6 +120,10 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         {consultation?.answer ? <div className="bk-answer bk-consult">
           <h2>{consultation.current.paidTitle}</h2>
           <ConsultationText id={consultation.current.id} lines={consultation.answer} resume={!!justPaid && consultation.current.excerpt===consultation.answer[0]}/>
+          {consultation.depth && <div className="bk-part">
+            <h3>내 사주에서 올해가 다르게 느껴지는 이유</h3>
+            {consultation.depth.map(p=><p key={p}>{p}</p>)}
+          </div>}
         </div> : book ? <div className="bk-answer">
           {book.question && <h2>{book.question}</h2>}
           <p>{book.answer}</p>
@@ -192,6 +196,9 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         </details>)}
       </section>}
       <div data-book-block="" aria-label="저장과 부록">
+      {!data.admin && level>0 && <p className="bk-feedback no-print">
+        <Link href="/review#review-write">어떤 대목이 내 이야기 같았나요? 이용 후기 남기기 →</Link>
+      </p>}
       <InviteShare place="finish" invite={data.invite}/>
       <div className="bk-save no-print">
         <ReportDownload {...pdf} />
@@ -203,7 +210,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         </>}
       </div>
       {!data.admin && level>0 && isCatKey(cat) &&
-        <NextReading key={id} id={id} source={cat} continuedFrom={data.continuedFrom} token={data.token} focus={data.focus?.id} tip={data.nextTip} rhythm={rhythm} chosenGender={active?.gender} concern={consultation?.current.id}/>}
+        <NextReading dates={consultation?.current.dates} key={id} id={id} source={cat} continuedFrom={data.continuedFrom} token={data.token} focus={data.focus?.id} tip={data.nextTip} rhythm={rhythm} chosenGender={active?.gender} concern={consultation?.current.id}/>}
       {(consultation || quote || months || rhythm || more.length>0 || wonguk?.length || chapters.some(s=>s.mk==='策')) && <section className="bk-extra app">
         <h2>부록</h2>
         {consultation && <details id="bk-first"><summary>{extras['bk-first']}</summary>

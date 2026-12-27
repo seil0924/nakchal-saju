@@ -27,7 +27,7 @@ describe('고민을 고른 날부터 보관함까지',()=>{
       const free=computeReport(v,0);
       const paid=computeReport({...v,focus:free.focus},2);
       const preview=card.concerns[id];
-      expect(Object.keys(preview).sort()).toEqual(['basis','clue','excerpt','id','now','opening','paidTitle','past','question']);
+      expect(Object.keys(preview).sort()).toEqual(['basis','clue','dates','excerpt','id','lead','now','opening','paidTitle','past','question']);
       expect(free.consultation).toEqual({current:preview});
       expect(free.included).toBeUndefined();
       expect(free.focus?.question).toEqual(concernQuestion(id,ownerStage));
@@ -38,6 +38,11 @@ describe('고민을 고른 날부터 보관함까지',()=>{
       expect(new Set([id,...others!.map(row=>row.id)])).toHaveLength(7);
       expect(others!.flatMap(row=>row.answer).every(Boolean)).toBe(true);
       expect(preview.excerpt).toBe(answer![0]);
+      expect(preview.lead).toContain('일주');
+      expect(free.consultation?.depth).toBeUndefined();
+      expect(paid.consultation?.depth?.join(' ')).toContain('대운');
+      expect(preview.dates).toHaveLength(2);
+      for (const date of preview.dates) expect(answer!.join(' ')).toContain(date.term);
       for (const text of [raw,JSON.stringify(computeReport(v,1)),JSON.stringify(free)]) {
         for(const paragraph of answer!.slice(1)) expect(text).not.toContain(paragraph);
       }

@@ -36,11 +36,14 @@ export type ConcernPreview = {
   clue:string;
   paidTitle:string;
   excerpt:string;
+  lead:string;
+  dates:{from:string;term:string;star:string}[];
 };
 export type ConcernPreviews = Record<OwnerConcern,ConcernPreview>;
 export type Consultation = {
   current:ConcernPreview;
   answer?:string[];
+  depth?:string[];
   others?:Array<ConcernPreview & {answer:string[]}>;
 };
 

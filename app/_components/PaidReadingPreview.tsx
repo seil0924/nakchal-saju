@@ -1,6 +1,7 @@
 'use client';
 import {purchaseStory} from '@/lib/purchase-story';
-import type {OwnerConcern} from '@/lib/owner-concern';
+import {ReadingDates} from './ReadingPath';
+import type {ConcernPreview,OwnerConcern} from '@/lib/owner-concern';
 import ReportCover from './ReportCover';
 import PersonalQuestions from './PersonalQuestions';
 import {readingExample} from '@/lib/reading-example';
@@ -17,8 +18,8 @@ import { purchaseGuide } from '@/lib/purchase-guide';
 import { won } from '@/lib/constants';
 import './purchase-guide.css';
 
-export default function PaidReadingPreview({ quote, pillars, focusId, concern, contextTiming, starting, preview, question, benefit, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
-  quote?:import('@/lib/strategy-price').StrategyQuote; focusId?:string; concern?:OwnerConcern; contextTiming?:PaidPreview['timing']; starting?:boolean;
+export default function PaidReadingPreview({ reading,quote, pillars, focusId, concern, contextTiming, starting, preview, question, benefit, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
+  reading?:ConcernPreview; quote?:import('@/lib/strategy-price').StrategyQuote; focusId?:string; concern?:OwnerConcern; contextTiming?:PaidPreview['timing']; starting?:boolean;
   pillars?: Pillar[]; journey?: Journey | null; admin?: boolean; excerptShown?: boolean; hasFree?: boolean;
   benefit?:string; question?:string; preview?: PaidPreview | null; cat?: CatKey; chapters?:string[]; onOpen:()=>void; busy?:boolean;
 }) {
@@ -51,7 +52,7 @@ export default function PaidReadingPreview({ quote, pillars, focusId, concern, c
         </details>}
       {(hasFree || example) && <div className="free-stop"><b>여기까지 무료</b></div>}
       <FunnelObserver journey={journey} event="preview_view" admin={admin}>
-      <div className="unlock-box">
+      <div id="reading-price" tabIndex={-1} className="unlock-box">
         <div className="unlock-heading chapter-locked">
           <ReportCover item={key}/>
           <div><small>유료 상세 풀이 · 선택 구매</small><h2 id={id}>{product.name}</h2></div>
@@ -60,6 +61,10 @@ export default function PaidReadingPreview({ quote, pillars, focusId, concern, c
         {!!quote?.credit && <p className="unlock-credit">종합 {won(product.price)}에서 기존 구매액 {won(quote.credit)}을 뺐습니다.</p>}
         <h3>{benefit ? '이어서 읽을 내 사주' : preview?.advice?.question || question || preview?.question || guide.question}</h3>
         <p>{benefit ?? (key==='newyear'?'3~12월의 월별 풀이와 계약·수금 시기, 네 분기 흐름을 읽어요.':key==='daepyo'?'사업·금전·계약·동업운과 3년의 흐름을 한 권에 담았어요.':guide.benefit)}</p>
+        {reading?.dates && <>
+          <ReadingDates reading={reading}/>
+          <small>절기 시작일을 기준으로 두 시기의 의미를 비교해요.</small>
+        </>}
         {!quote?.credit && <ReadingHistory cat={key}/>}
         <button type="button" className="prp-open rd-purchase-action" onClick={onOpen} disabled={busy}>{price} {covered?'열람 조건 확인하기':'· 주문 확인하기'} →</button>
         <small className="unlock-note">{covered?'구매자 정보를 확인하면 카드 결제 없이 열려요.':'다음 화면에서 확인 후 결제해요. 자동 갱신은 없어요.'}</small>
