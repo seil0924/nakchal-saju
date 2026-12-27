@@ -86,6 +86,21 @@ async function exercise(width, height, outcome = 'already_paid') {
     await page.fill('.bc-date-input',card);
     await page.click('button.bc-go[type=submit]');
     await page.waitForSelector('.concern-change select');
+    const path = page.locator('.reading-path button');
+    assert.match(await path.innerText(), /3,900원 상세 풀이 안내/);
+    if (width >= 336 && height > 500) {
+      await page.locator('.concern-answer summary').first().click();
+      await page.locator('.personal-excerpt').evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
+      assert(await path.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom < innerHeight && el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+      }), '본문을 읽을 때 상세 풀이 안내가 가려짐');
+    }
+    await path.click();
+    await active('.simple-paid');
+    assert.equal(await page.locator('.reading-dates time').count(), 2);
+    assert(!await panel.isVisible(), '안내만 눌렀는데 주문창이 열림');
+    assert.equal(orders + prepares, 0);
     await open();
     await active('.checkout-panel');
     assert(await page.locator('.shell').evaluate(el => el.inert));

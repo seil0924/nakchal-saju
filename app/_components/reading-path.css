@@ -37,3 +37,9 @@
 .h6-picker .return-month time {font-size:16px;color:#536579}
 .h6-picker .return-month p {margin:3px 0 14px}
 .h6-picker .return-month button {cursor:pointer;background:#143b63;border:0;border-radius:10px;width:100%;padding:12px;font:inherit;color:white;font-weight:700;white-space:normal}
+
+/* 모바일 .app의 overflow:hidden이 가격 안내의 sticky 기준이 되지 않도록 한다. */
+@media screen {
+  .app.home6,.app.reading-page {overflow:clip}
+  .app:has(.basic-reading .reading-path),.app:has(.bc .reading-path) {overflow:clip}
+}
