@@ -117,3 +117,35 @@
 .bc .simple-owner .simple-paid .demo-passage .demo-caption,.bc .tiger-panel .demo-passage .demo-caption {
   font-size:var(--krds-mobile-font-size-body-small);color:#475468;
 }
+
+/* 선택한 고민과 실제 첫 문단을 한 호흡으로 읽는다. */
+.concern-answer .personal-excerpt {
+  border-inline-start:3px solid var(--tiger-red);
+  padding-inline-start:var(--krds-padding-5);
+  margin-block:var(--krds-gap-5);
+}
+.concern-answer .personal-excerpt h4 {color:var(--tiger-red);margin:0 0 var(--krds-gap-2)}
+.bc-out[data-personal] .concern-answer p {margin-block:0;line-height:1.68}
+.bc-out[data-personal] .tiger-panel .concern-change {margin-bottom:var(--krds-gap-3);padding-bottom:var(--krds-gap-2)}
+.bc-out[data-personal] .simple-paid .demo-toggle {margin:var(--krds-gap-3) 0 0}
+.bc-out[data-personal] .simple-paid .demo-toggle summary {cursor:pointer;min-height:44px;padding-block:10px}
+.bc .bc-out details.extra-reading {
+  background:white;border:1px solid var(--tiger-rule);border-radius:14px;
+  padding-inline:var(--krds-padding-5);margin-block:var(--krds-gap-3);
+  color:var(--tiger-ink);min-width:0;
+}
+.bc .bc-out details.extra-reading>summary {
+  list-style:none;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;min-height:60px;padding-block:12px;
+  color:var(--tiger-blue);font-size:18px;line-height:1.45;font-weight:700;cursor:pointer;
+}
+.bc .extra-reading>summary::-webkit-details-marker {display:none}
+.bc .extra-reading>summary::after {content:'＋';font-size:22px}
+.bc .extra-reading[open]>summary::after {content:'−'}
+.bc .extra-reading[open] {padding-bottom:12px}
+.bc .bc-out[data-personal] .simple-owner .simple-paid h2 {text-wrap:balance}
+.bc .bc-out[data-personal] .tiger-panel .personal-excerpt {
+  border:0;padding:0;margin:16px 0;
+}
+.bc .bc-out[data-personal] .tiger-panel .personal-excerpt h4 {margin:0 0 6px}
+.bc .bc-out[data-personal] .tiger-panel .concern-answer p {line-height:1.66;margin:0}

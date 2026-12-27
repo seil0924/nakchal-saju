@@ -8,9 +8,9 @@ import { demoOwner,type DemoPassages, ownerConcerns, concernQuestion, type Consu
 
 function compose(chart:Chart, rhythm:OwnerCycle, today:string, stage:OwnerStage|undefined, id:OwnerConcern) {
   const story=concernStory(chart,rhythm,today,stage,id);
-  // 무료 화면에는 지정된 다섯 단락과 다음 질문만 보낸다.
+  // 첫 문단만 미리 공개한다. 나머지 본문은 승인된 리포트에만 담는다.
   const {opening,basis,past,now,clue,paidTitle}=story;
-  const preview:ConcernPreview={id,question:concernQuestion(id,stage),opening,basis,past,now,clue,paidTitle};
+  const preview:ConcernPreview={id,excerpt:story.paid[0],question:concernQuestion(id,stage),opening,basis,past,now,clue,paidTitle};
   return { preview, answer:story.paid };
 }
 

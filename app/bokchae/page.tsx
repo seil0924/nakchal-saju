@@ -1,4 +1,5 @@
 'use client';
+import {useToolJourney} from '@/app/_components/FunnelObserver';
 import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -26,6 +27,7 @@ function BokchaeForm() {
   const [err, setErr] = useState('');
   const search = useSearchParams();
   const returnState = paymentReturnState(search.get('paid'), search.get('why'));
+  const journey=useToolJourney('bokchae',returnState?null:'form');
   const recovery = returnState === 'pending';
   const paying = useRef(false);
 
@@ -34,7 +36,7 @@ function BokchaeForm() {
     paying.current = true;
     setBusy(true); setErr('');
     try {
-      const outcome = await startPurchase({ bokchae: true, amount }, null, amount);
+      const outcome = await startPurchase({ bokchae: true, amount }, journey, amount);
       if (outcome === 'redirect') return;
       if (outcome === 'cancelled') { setErr('복채 결제창을 닫았습니다. 승인 알림을 받았다면 다시 결제하지 말고 결제 문의를 이용해주세요.'); return; }
       setDone(true);

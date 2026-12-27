@@ -1,8 +1,8 @@
 import { reviewFunnel } from '@/lib/funnel-review';
-import type { aggregateFunnel } from '@/lib/funnel';
+import { type aggregateFunnel, productName, PRODUCTS } from '@/lib/funnel';
 import './review.css';
 
-export const SOURCE = { home: '대표 카드', ceo: '닮은 사업가', sajang: '나의 대표 유형', direct: '직접 진입·기타' };
+export const SOURCE = { home: '대표 카드', ceo: '닮은 사업가', sajang: '나의 대표 유형', direct: '직접 진입·기타', tool:'무료 도구', followup:'구매 후 이어 보기' };
 
 export function percent(value:number|null,total:number) {
   return value===null || !total ? '—' : (100*value/total).toFixed(1)+'%';
@@ -10,10 +10,10 @@ export function percent(value:number|null,total:number) {
 
 export default function Review({ rows,paidReady }: { rows:ReturnType<typeof aggregateFunnel>; paidReady:boolean }) {
   return <div className="funnel-review">
-    {(['daepyo','sajeong'] as const).map(cat=>{
+    {PRODUCTS.filter(cat=>cat!=='bokchae' && rows.some(row=>row.cat===cat)).map(cat=>{
       const r=reviewFunnel(rows,cat,paidReady);
       return <section key={cat}>
-        <h2>{cat==='daepyo'?'대표 사주':'투찰 택일'}</h2>
+        <h2>{productName(cat)}</h2>
         <p>무료 결과를 본 여정 중 구매까지 함께 확인된 비율</p>
         <strong>{percent(r.paid,r.free)}</strong>
         <dl>

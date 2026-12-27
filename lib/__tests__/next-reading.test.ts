@@ -106,6 +106,7 @@ describe('출생 정보로 이어 보는 기본 풀이',()=>{
     expect(await res.json()).toEqual({reportId:'new',token:'new-token',label:expect.any(String)});
     const [input]=vi.mocked(saveReport).mock.calls[0];
     expect(input).toMatchObject({birth:original.birth,cat:'calendar',time:'11:00',city:'안양'});
+    expect(input.journey).toEqual({source:'followup',cat:'calendar',edition:2,id:expect.stringMatching(/^[a-f0-9]{32}$/)});
     for(const key of ['name','partner','worry','amount','buyerPhone','t','id'])expect(input).not.toHaveProperty(key);
     const free=computeReport(input,false);
     expect(free.sections.some(s=>s.free && s.html)).toBe(true);

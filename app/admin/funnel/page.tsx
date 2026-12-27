@@ -1,3 +1,4 @@
+import {productName,PRODUCTS} from '@/lib/funnel';
 import {stageNames} from '@/lib/owner-stage';
 import { getFunnelStats } from '@/lib/admin-funnel';
 import { kstStamp } from '@/lib/admin-format';
@@ -6,25 +7,57 @@ import Link from 'next/link';
 import Review, { SOURCE, percent } from './Review';
 const STAGES = [
   ['entry_result','유입 결과'], ['bridge_click','이어 보기'], ['input_view','정보 확인'], ['free_result','무료 결과'],
-  ['preview_view','미리보기 노출'], ['checkout_open','구매 확인창'], ['payment_start','결제 시도'], ['paid','결제 완료'], ['paid_open','유료 풀이 열림'],
+  ['preview_view','유료 안내 노출'], ['checkout_open','구매 확인창'], ['order_submit','주문 제출'], ['payment_start','결제 준비 요청'], ['paid','결제 완료'], ['paid_open','유료 풀이 열림'],
 ] as const;
 const LABEL: Record<string,string> = Object.fromEntries(STAGES);
 export default async function FunnelPage({searchParams}:{searchParams:{days?:string}}) {
   const days=searchParams.days==='28'?28:7;
   const s = await getFunnelStats(days);
+  const active=s.rows.filter(r=>Object.values(r.counts).some(Boolean));
+  const products=PRODUCTS.filter(cat=>cat!=='bokchae' && active.some(r=>r.cat===cat));
+  const problems=[
+    ['buyer_invalid','성함·번호 입력 오류'],['consent_missing','필수 동의 누락'],['report_error','풀이 생성 오류'],
+    ['duplicate','기존 구매 확인'],['prepare_error','주문 준비 실패'],['window_error','카드창 호출 실패'],
+    ['approval_error','승인 응답 미확인'],['payment_cancel','취소'],['payment_pending','승인 확인 중'],
+    ['payment_error','결제 오류'],['checkout_close','주문창 닫음'],['covered','0원 열람'],
+  ];
   return <><div className="atop"><div><h1>구매 전환 흐름</h1><div className="sub">최근 {days}일 · 같은 풀이 여정의 같은 단계는 한 번만 집계</div></div>
     <nav className="funnel-period" aria-label="전환 집계 기간">{([7,28] as const).map(n=>
       <Link key={n} href={'/admin/funnel?days='+n} prefetch={false} aria-current={n===days?'page':undefined}>최근 {n}일</Link>
     )}</nav></div>
     <div className="abody">
       <div className="acard" style={{padding:20,lineHeight:1.8}}>
-        <p>닮은 CEO·대표 유형에서 시작한 흐름과 직접 들어온 흐름을 나눠 봅니다. 대표 사주와 투찰 택일을 집계합니다.</p>
-        <p>숫자는 사람 수가 아닌 <b>풀이 여정 수</b>입니다. ‘미리보기 노출’은 카드가 화면에 보인 경우이며, 읽었다는 뜻은 아닙니다. 결제 완료는 서버의 실제 결제 기록으로 확인합니다.</p>
-        <p>관리자 기기와 알려진 봇은 제외합니다. 이벤트에는 이름·생년월일·연락처·리포트 접근 토큰을 넣지 않습니다.</p>
+        <p>전체 유료 풀이와 명당·발주처 이용권을 상품별로 봅니다. 복채는 별도 집계합니다. <Link href="/admin/payments">결제 원장 확인 →</Link></p>
+        <p>익명 여정 기준입니다. 유료 안내는 화면에 보인 경우만, 결제 준비 요청은 카드 승인 전 주문을 요청한 경우를 셉니다. 완료는 원장에 연결된 0원 초과 결제 중 점검용으로 확인된 건과 환불을 제외합니다.</p>
         <p>{s.first ? `현재 조회 기간의 첫 기록: ${kstStamp(s.first)}` : s.ready?'아직 관측된 여정이 없습니다.':''}</p>
         {!s.ready && <p role="alert">전환 기록을 읽지 못했습니다. 데이터 연결 상태를 확인해주세요.</p>}
         {!s.paidReady && s.ready && <p role="alert">결제 원장을 읽지 못해 완료 수를 표시하지 않습니다. 0건을 뜻하지 않습니다.</p>}
       </div>
+      {s.ready && products.length>0 && <section className="acard" style={{padding:16,overflowX:'auto'}}>
+        <h2>구매 화면 개편 전후 · 최근 {days}일</h2>
+        <p>무료 결과를 본 같은 여정에서 주문창과 완료까지 확인된 수입니다. 두 화면의 노출 기간과 유입 구성이 달라질 수 있습니다.</p>
+        <table><thead><tr><th>상품</th><th>화면</th><th>무료 결과</th><th>주문창</th><th>완료</th><th>무료 → 완료</th></tr></thead>
+          <tbody>{products.flatMap(cat=>(['before','after'] as const).map(period=>{
+            const group=active.filter(r=>r.cat===cat).map(r=>r[period]);
+            const sum=(name:'free'|'checkout'|'paid')=>group.reduce((n,g)=>n+g[name],0);
+            const free=sum('free');
+            return <tr key={cat+period}><th scope="row">{productName(cat)}</th><td>{period==='before'?'기존':'개편'}</td>
+              <td>{free||'—'}</td><td>{free?sum('checkout'):'—'}</td><td>{free&&s.paidReady?sum('paid'):'—'}</td>
+              <td><b>{percent(s.paidReady?sum('paid'):null,free)}</b></td></tr>;
+          }))}</tbody>
+        </table>
+        <p>기존 화면은 대표 사주와 투찰 택일만 기록했습니다. ‘—’는 비교 자료가 없습니다. 표본이 적거나 구매까지 시간이 걸리면 전환율이 크게 변합니다.</p>
+      </section>}
+      {s.ready && active.length>0 && <section className="acard" style={{padding:16,overflowX:'auto'}}>
+        <h2>주문·결제 중 확인할 항목</h2>
+        <p>결제 요청은 주문 준비 단계입니다. 오류와 취소는 재시도 후 성공한 여정에도 남습니다. 한 여정에서 여러 항목이 잡힐 수 있습니다.</p>
+        <table><thead><tr><th>상품</th><th>경로</th><th>주문창</th><th>결제 요청</th><th>완료</th><th>확인 항목</th></tr></thead>
+        <tbody>{active.map(r=><tr key={r.source+r.cat}>
+          <th scope="row">{productName(r.cat)}</th><td>{SOURCE[r.source]}</td>
+          <td>{r.counts.checkout_open}</td><td>{r.counts.payment_start}</td><td>{s.paidReady?r.counts.paid:'—'}</td>
+          <td style={{whiteSpace:'normal',minWidth:'13em'}}>{problems.filter(([key])=>r.counts[key]).map(([key,title])=>title+' '+r.counts[key]).join(' · ')||'기록 없음'}</td>
+        </tr>)}</tbody></table>
+      </section>}
       {s.ready && <section className="acard" style={{overflowX:'auto',padding:16}}>
         <h2>대표 사주 · 사업 상황별 결제 전환율</h2>
         <p>최근 {days}일 무료 결과를 본 여정 중 같은 기간에 결제가 확인된 비율입니다. 같은 여정의 반복 조회와 결제는 한 번만 셉니다.</p>
@@ -37,10 +70,10 @@ export default async function FunnelPage({searchParams}:{searchParams:{days?:str
         </table>
         <p>선택 기능 도입 전 기록과 상황이 없는 여정은 별도로 표시합니다. 모수가 적으면 한 건으로도 비율이 크게 달라집니다.</p>
       </section>}
-      {s.ready && <Review rows={s.rows} paidReady={s.paidReady} />}
+      {s.ready && <Review rows={active} paidReady={s.paidReady} />}
       {s.ready && <p>같은 기간에 같은 여정으로 기록된 단계만 연결합니다. 전체 매출과 결제 건수는 결제 관리에서 확인하세요.</p>}
-      {s.ready && s.rows.map(row => <details className="funnel-details" key={row.source+row.cat}>
-        <summary>{SOURCE[row.source]} · {row.cat==='daepyo'?'대표 사주':'투찰 택일'} · 무료 {row.freeToPaid.total}건 · 결제 비율 {percent(s.paidReady?row.freeToPaid.advanced:null,row.freeToPaid.total)}</summary>
+      {s.ready && active.map(row => <details className="funnel-details" key={row.source+row.cat}>
+        <summary>{SOURCE[row.source]} · {productName(row.cat)} · 무료 {row.freeToPaid.total}건 · 결제 비율 {percent(s.paidReady?row.freeToPaid.advanced:null,row.freeToPaid.total)}</summary>
         <div className="acard" style={{overflowX:'auto'}}><table><thead><tr>{STAGES.map(([id,label])=><th key={id}>{label}</th>)}</tr></thead>
           <tbody><tr>{STAGES.map(([id])=><td key={id}>{id==='paid'&&!s.paidReady?'확인 불가':row.counts[id]}</td>)}</tr></tbody></table></div>
         <div className="acard"><table><thead><tr><th>단계</th><th>다음 단계 관측</th><th>전환율</th><th>다음 단계 미관측</th></tr></thead><tbody>

@@ -1,6 +1,7 @@
 'use client';
+import FunnelObserver,{useToolJourney} from './FunnelObserver';
 import {orderStory} from '@/lib/purchase-story';
-import PersonalQuestions from './PersonalQuestions';
+
 import ReadingHistory from './ReadingHistory';
 import Link from 'next/link';
 import { CAT_INFO } from '@/lib/report-categories';
@@ -47,26 +48,30 @@ export default function ReadingOffer(props: Props) {
   // 저장한 프로필의 부가 필드가 주문에 섞이지 않도록 허용한 값만 넘긴다.
   const order = input && {birth:input.birth, cal:input.cal, leap:input.leap, time:input.time || undefined,
     city:input.time ? input.city : undefined, gender:input.gender || undefined};
-  if (order && (relatedSolarDate(order.birth,order.cal,order.leap)>kstYmd() ||
-    (kind==='pair' && (!partner || partner>kstYmd())))) return null;
+  const invalid=!!order && (relatedSolarDate(order.birth,order.cal,order.leap)>kstYmd() ||
+    (kind==='pair' && (!partner || partner>kstYmd())));
+  const journey=useToolJourney(offer.cat,order&&!invalid ? JSON.stringify([order,partner]) : null);
+  if(invalid)return null;
   const story=order?orderStory(offer.cat,order,{focusId:focus}):null;
   return <section id="reading-offer" className="reading-offer" aria-label={product.name+' 유료 상세 풀이'}>
     <div className="ro-end">여기까지 무료 풀이입니다</div>
-    <div className="ro-box">
+    <FunnelObserver journey={journey} event="preview_view"><div className="ro-box">
       <div className="ro-price"><span>유료 · {product.name}</span><strong>{price} · 1회</strong></div>
       <h2>{title || (focus==='card-money'?'내게 재물운이 들어오는 해는 언제일까요?':offer.title)}</h2>
-      {story?<PersonalQuestions story={story}/>:<ul>{offer.points.map(p=><li key={p}>{p}</li>)}</ul>}
+      {story && <p><b>{story.dayName} 일주</b> · {story.story}</p>}
+      <p><b>구매 후</b> {kind==='newyear'?'3~12월의 개인 사업운과 분기별 흐름을 읽고 계약·수금 시기를 비교해요.':offer.points.join(' · ')}</p>
       {props.kind==='newyear' && props.children}
       {kind==='annual' && <p>다음 절기월에 다시 열면 분석 기간도 한 달 이동해요. 2027년 1~12월 기본 운세는 계속 무료입니다.</p>}
       {kind==='pair' && <p>동업에 관한 풀이입니다. 상대가 유료 풀이에 생년월일을 쓰는 데 동의한 경우에만 주문해 주세요.</p>}
       <ReadingHistory cat={offer.cat} />
-      {order ? <DirectOrder key={JSON.stringify([order,partner,kind])} cat={offer.cat} input={order} partner={partner}
+      {order ? <DirectOrder journey={journey} key={JSON.stringify([order,partner,kind])} cat={offer.cat} input={order} partner={partner}
         focusId={kind==='owner'?(focus ?? 'card-business'):undefined} onEdit={onEdit}>
-        {(open,pending)=><button className="ro-go" type="button" onClick={open}>{pending?'결제 상태 확인하기':price+' 결제 전 확인하기'} →</button>}
+        {(open,pending)=><button className="ro-go" type="button" onClick={open}>{pending?'결제 상태 확인하기':price+' · 주문 확인하기'} →</button>}
       </DirectOrder> : <Link className="ro-go" href={'/reading?cat='+offer.cat}>생년월일 입력하고 기본 풀이 먼저 보기 →</Link>}
-      <p className="ro-note">{order?'주문 내용을 먼저 확인해요. 바로 결제되지 않아요.':'다음 화면에서 생년월일을 입력해요.'} 카드 승인 후 전체 풀이가 열리고 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요.{kind==='newyear' && ' PDF로도 저장할 수 있어요.'} 자동 결제는 없습니다.</p>
+      <p className="ro-note">{order?'주문 확인 단계에서는 결제되지 않아요.':'다음 화면에서 생년월일을 입력해요.'} 카드 승인 후 전체 풀이가 열리고 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요.{kind==='newyear' && ' PDF로도 저장할 수 있어요.'} 자동 결제는 없습니다.</p>
       <Link className="ro-find" href="/find">이미 결제한 사주 찾기</Link>
     </div>
+    </FunnelObserver>
     {more && <a className="ro-more" href={more.href}>{more.label} ↓</a>}
   </section>;
 }

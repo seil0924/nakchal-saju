@@ -1,23 +1,32 @@
 import { ownerStageOf, type OwnerStage } from './owner-stage';
+import { CAT_INFO, isCatKey } from './report-categories';
+export const EXTRA_PRODUCTS = {myeongdangTop:'개운 명당 1위 열람권',baljuPass:'발주처 프리미엄 패스',bokchae:'복채'} as const;
+export const PRODUCTS = [...Object.keys(CAT_INFO),...Object.keys(EXTRA_PRODUCTS)];
+export function productName(cat:string) {
+  return isCatKey(cat) ? CAT_INFO[cat].name : EXTRA_PRODUCTS[cat as keyof typeof EXTRA_PRODUCTS];
+}
 // 한 번의 풀이 여정만 묶는 무작위 값. 이름·생일·전화번호·접근 토큰은 담지 않는다.
 export const FUNNEL_KIND = 'funnel_v1';
-// 'home' 은 홈 대표 카드(2026-11-30). 맨 뒤에 둔다: 'direct' 뒤에 와도 집계는 이름으로 묶는다.
-export const SOURCES = ['home', 'ceo', 'sajang', 'direct'] as const;
-export const EVENTS = ['entry_result', 'bridge_click', 'input_view', 'free_result', 'preview_view', 'checkout_open', 'checkout_close', 'payment_start', 'payment_cancel', 'payment_pending', 'payment_error', 'paid_open'] as const;
+// 유료 본문에서 새로 시작한 무료 풀이는 원래 주문과 별도로 집계한다.
+export const SOURCES = ['home', 'ceo', 'sajang', 'direct', 'tool', 'followup'] as const;
+export const EVENTS = ['entry_result', 'bridge_click', 'input_view', 'free_result', 'preview_view', 'checkout_open', 'checkout_close', 'buyer_invalid', 'consent_missing', 'order_submit', 'report_error',
+  'prepare_error', 'window_error', 'approval_error', 'duplicate', 'covered', 'payment_start', 'payment_cancel', 'payment_pending', 'payment_error', 'paid_open'] as const;
 export type FunnelEvent = typeof EVENTS[number];
-export type Journey = { id: string; source: typeof SOURCES[number]; cat: string; ownerStage?:OwnerStage };
+export type Journey = { id: string; source: typeof SOURCES[number]; cat: string; edition?:2; ownerStage?:OwnerStage };
 export function cleanJourney(v: any): Journey | null {
   if (!v || typeof v.id !== 'string' || !/^[a-f0-9]{32}$/.test(v.id) || !SOURCES.includes(v.source)
-    || !['daepyo', 'sajeong'].includes(v.cat)) return null;
+    || !PRODUCTS.includes(v.cat)) return null;
   const ownerStage = v.cat==='daepyo' ? ownerStageOf(v.ownerStage) : undefined;
-  return { id: v.id, source: v.source, cat: v.cat, ...(ownerStage && {ownerStage}) };
+  return { id: v.id, source: v.source, cat: v.cat, ...(v.edition===2 && {edition:2 as const}), ...(ownerStage && {ownerStage}) };
 }
-export function encodeEvent(j: Journey, event: FunnelEvent) { return [j.id, j.source, j.cat, event, ...(j.ownerStage ? [j.ownerStage] : [])].join('.'); }
+export function encodeEvent(j: Journey, event: FunnelEvent) { return [j.id, j.source, j.cat, event, ...(j.ownerStage ? [j.ownerStage] : []), ...(j.edition===2 ? ['v2'] : [])].join('.'); }
 export function decodeEvent(slug: unknown) {
   if (typeof slug !== 'string') return null;
   const parts = slug.split('.');
+  const edition = parts.at(-1)==='v2' ? 2 : undefined;
+  if (edition) parts.pop();
   if ((parts.length !== 4 && !(parts.length===5 && parts[2]==='daepyo' && ownerStageOf(parts[4]))) || !EVENTS.includes(parts[3] as FunnelEvent)) return null;
-  const journey = cleanJourney({ id: parts[0], source: parts[1], cat: parts[2], ownerStage:parts[4] });
+  const journey = cleanJourney({ id: parts[0], source: parts[1], cat: parts[2], edition, ownerStage:parts[4] });
   return journey ? { journey, event: parts[3] as FunnelEvent } : null;
 }
 export type FunnelRow = { slug: string | null; created_at: string };
@@ -51,15 +60,28 @@ export function ownerConversions(rows:FunnelRow[], paid:Journey[]) {
 
 export function aggregateFunnel(rows: FunnelRow[], paid: Journey[]) {
   const groups=funnelGroups(rows,paid);
-  return SOURCES.flatMap(source => ['daepyo', 'sajeong'].map(cat => {
-    const journeys = [...groups.values()].filter(g => g.journey.source === source && g.journey.cat === cat);
+  const observed = [...groups.values()];
+  return SOURCES.flatMap(source => PRODUCTS.map(cat => {
+    const journeys = observed.filter(g => g.journey.source === source && g.journey.cat === cat);
     const count = (stage: string) => journeys.filter(g => g.stages.has(stage)).length;
     const next = (from: string, to: string) => {
       const reached = journeys.filter(g => g.stages.has(from));
       const advanced = reached.filter(g => g.stages.has(to)).length;
       return { from, to, total: reached.length, advanced, missing: reached.length - advanced };
     };
-    return { source, cat, freeToPaid: next('free_result','paid'), freeToCheckout: next('free_result','checkout_open'), counts: Object.fromEntries([...EVENTS, 'paid'].map(e => [e, count(e)])),
-      transitions: [...(source === 'direct' ? [] : [next('entry_result', 'bridge_click'), next('bridge_click', 'input_view')]), next('input_view', 'free_result'), next('free_result', 'preview_view'), next('preview_view', 'checkout_open'), next('checkout_open', 'payment_start'), next('payment_start', 'paid'), next('paid', 'paid_open')] };
+    const byEdition = (edition:1|2) => {
+      const cohort=journeys.filter(g=>g.stages.has('free_result') && (g.journey.edition??1)===edition);
+      return {free:cohort.length, checkout:cohort.filter(g=>g.stages.has('checkout_open')).length,
+        paid:cohort.filter(g=>g.stages.has('paid')).length};
+    };
+    const transitions = [];
+    // 홈·CEO·도구는 결과에서 바로 주문한다. 별도 입력 링크를 거치는 대표 유형만 연결한다.
+    if(source==='sajang') transitions.push(next('entry_result','bridge_click'),next('bridge_click','input_view'));
+    if(count('input_view')) transitions.push(next('input_view','free_result'));
+    if(cat!=='bokchae') transitions.push(next('free_result','preview_view'),next('preview_view','checkout_open'));
+    transitions.push(next('checkout_open','payment_start'),next('payment_start','paid'));
+    if(cat!=='bokchae') transitions.push(next('paid','paid_open'));
+    return { source, cat, before:byEdition(1), after:byEdition(2), freeToPaid: next('free_result','paid'), freeToCheckout: next('free_result','checkout_open'),
+      counts: Object.fromEntries([...EVENTS, 'paid'].map(e => [e, count(e)])), transitions };
   }));
 }

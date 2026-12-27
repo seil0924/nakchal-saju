@@ -12,8 +12,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import NextImage from 'next/image';
 import DateSelect from '@/app/_components/DateSelect';
-import { useEntryJourney } from '@/app/_components/FunnelObserver';
-import { trackFunnel } from '@/lib/funnel-client';
+import type {Journey} from '@/lib/funnel';
+import { newJourney, trackFunnel } from '@/lib/funnel-client';
 import { birthDateError, displayBirth, readNumericBirth, relatedSolarDate } from '@/lib/reading-input';
 import { GAN, ZHI } from '@/lib/manse-core';
 import { GAN_KO, ZHI_KO } from '@/lib/siksin';
@@ -172,6 +172,8 @@ export default function BossCard({ total, place = 'home', head, passages,landing
   const [expanded, setExpanded] = useState(false);
   const entry = useRef<HTMLDialogElement>(null);
   const request = useRef(0);
+  const draftJourney=useRef<Journey|null>(null);
+  const [journey,setJourney]=useState<Journey|null>(null);
   const [resultId, setResultId] = useState(0);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
@@ -218,6 +220,11 @@ export default function BossCard({ total, place = 'home', head, passages,landing
       setEditing(null);
       setResultStage(ownerStage); setExpanded(false); setSample(example); setResultId(id); setRes(j);
       if (example) return;
+      const currentJourney=draftJourney.current ?? newJourney('home','daepyo');
+      const resultJourney=currentJourney && {...currentJourney,ownerStage};
+      draftJourney.current=null;
+      setJourney(resultJourney);
+      trackFunnel(resultJourney,'entry_result');
       gaEvent('card_generate', { place, who, boss_type: j.boss.name, twin_level: j.twin.level });
       if (!remember) return;
       if (who === 'boss') sset(BOSS_KEY, JSON.stringify(input));
@@ -261,7 +268,6 @@ export default function BossCard({ total, place = 'home', head, passages,landing
     return () => window.removeEventListener('hashchange', showHome);
   }, [embed, landing]);
 
-  const journey = useEntryJourney('home', res && !sample ? [submitted.birth, submitted.cal, submitted.leap, submitted.time, submitted.gender, submitted.city,resultId].join('|') : null,resultStage);
   const carry = () => passBirth({ ...f, ownerStage:resultStage, skipSave: remember ? undefined : true, other: who === 'boss' ? true : undefined });
   const enc = encodeURIComponent;
   const boss = who === 'boss';
@@ -274,6 +280,8 @@ export default function BossCard({ total, place = 'home', head, passages,landing
     { ...res.partner, detail: res.partner.tip },
   ][topic]);
   function openForm() {
+    draftJourney.current=newJourney('home','daepyo');
+    trackFunnel(draftJourney.current,'input_view');
     ++request.current;
     setBusy(false); setErr(''); setExampleError(''); entry.current?.showModal(); setEntryOpen(true);
   }
@@ -479,7 +487,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
         </div>
       </div>)}
       {res && current && (
-        <div className="bc-out" ref={out} tabIndex={-1}>
+        <div className="bc-out" data-personal={reading && !sample || undefined} ref={out} tabIndex={-1}>
           <div className="tiger-result">
             <div className="tiger-portrait">
               <div className="tiger-identity">
@@ -500,7 +508,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
                   </select>
                 </label>
                 <div className="tiger-flower">✿　{sample ? '무료 풀이 예시' : (resultStage?stageNames[resultStage]+' · ':'')+'무료 기본 풀이'}</div>
-                {reading ? <ConcernAnswer reading={reading}/> : <>
+                {reading ? <ConcernAnswer reading={reading} sample={sample}/> : <>
                 <div aria-live="polite"><h3 key={topic}>{current.question}</h3><p>{current.body}</p></div>
                 <h4>✿　내 사주를 들여다보면</h4>
                 <p>{current.detail}</p>
@@ -543,7 +551,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
             </div>
           </div>
           {!sample && <HomePurchase founderName={res.twin.name} key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
-            reading={reading} passage={passages?.[picked]} input={{...submitted,ownerStage:resultStage,concern:reading?.id}} journey={journey} boss={boss} focusId={subjects[topic].focus}
+            reading={reading} input={{...submitted,ownerStage:resultStage,concern:reading?.id}} journey={journey} boss={boss} focusId={subjects[topic].focus}
             preview={res.examples[subjects[topic].focus]}
             onEdit={embed ? undefined : ()=>editResult(false)}
             onReturn={()=>{out.current?.focus({preventScroll:true});out.current?.scrollIntoView({block:'start'});}}/>}
@@ -555,32 +563,32 @@ export default function BossCard({ total, place = 'home', head, passages,landing
           {!sample && <a className="tiger-ceo" href="/myeongdang?bp=1" onClick={carry}>
             <TigerScene mood="read"/><span><small>개운 명당 지도</small><b>내 오행에 맞는 장소와 방문일</b></span><strong>→</strong>
           </a>}
+          <details className="extra-reading" key={'today'+resultId} open={sample}>
+            <summary>오늘 살펴볼 사업·금전·계약·동업운</summary>
           <div className="bc-free-more">
               <div className="easy-today">
                   <h3>오늘 살펴볼 네 가지</h3>
                   <ul>{subjects.map((x,i)=><li key={x.focus}><b>{x.title}</b><span>{res.brief[0].actions[i]}</span></li>)}</ul>
                 </div>
-              {!sample && <nav className="tiger-jump" aria-label="결과 바로가기">
-                <span>무료 풀이</span>
-                <div>
-                  <a href={`#${birthId}-cycles`}>대운표·올해 운세</a>
-                  <a href={`#${birthId}-match`}>닮은 사업가</a>
-                  <a href={`#${birthId}-flow`}>주간 운세</a>
-                </div>
-              </nav>}
           </div>
+          </details>
           {!sample && <div className="bc-acts">
             <InviteShare place="home" invite={res.twin} other={boss} save={save}/>
           </div>}
+          <details className="extra-reading" key={'years'+resultId} open={sample}>
+          <summary>내 대운표와 올해 운세</summary>
           <div id={birthId + '-cycles'}>
             <OwnerRhythm key={resultId} rhythm={res.rhythm} topic={topic}
               onEdit={!sample && !embed ? () => editResult(false) : undefined}
               birthLabel={sample ? '예시 사주' : displayBirth(submitted.birth, submitted.cal, submitted.leap)} />
           </div>
+          </details>
           {sample ? <p className="bc-note">예시 명식으로 본 풀이입니다. 입력 정보는 저장되지 않습니다.</p> : <>
           <Link id={birthId + '-match'} className="tiger-ceo" href="/ceo?bp=1" onClick={() => { carry(); gaEvent('founder_test_start', { place: 'result' }); }}>
             <TigerScene mood="celebrate"/><span><small>무료 · 나와 사주가 닮은 사업가 3인</small><b>{res.twin.name} 말고 또 누구?</b></span><strong>→</strong>
           </Link>
+          <details className="extra-reading" key={'twin'+resultId}>
+          <summary>나와 {res.twin.name}의 공통점</summary>
           <div className="bc-card">
             <p className="bc-me"><b data-ink={res.el}>{res.pills}</b>{res.ilgan.name} 일간 · {res.ilgan.image}</p>
             <div className="bc-is">
@@ -610,6 +618,11 @@ export default function BossCard({ total, place = 'home', head, passages,landing
               </Link>
             )}
             </div>
+          </div>
+          </details>
+          <details className="extra-reading" key={'week'+resultId}>
+          <summary>주간 운세와 투찰 날짜</summary>
+          <div className="bc-card">
             <div className="bc-flow" id={`${birthId}-flow`}>
             {res.brief && <BusinessWeek key={resultId+"-"+topic} days={res.brief} initial={topic} />}
             <p className="bc-k">{boss ? '우리 대표님의 지금 흐름' : '지금 내 흐름'}</p>
@@ -631,6 +644,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
             </div>
           </div>
 
+          </details>
           <p className="bc-note">전통 명리로 살핀 참고 정보입니다. 실제 낙찰이나 수익을 예측하지 않습니다. 거장은 공개된 출생일 기준입니다.</p>
           </>}
         </div>

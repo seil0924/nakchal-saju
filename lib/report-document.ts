@@ -29,5 +29,5 @@ export async function reportDocument(id:string, t:string|null, year?:number, edi
   // 성별을 생략한 기존 구매 건도 새 주문 없이 대운을 읽을 수 있다. 원래 입력은 바꾸지 않는다.
   const fill=level>=2 && !input.gender && (input.cat==='daepyo'||input.cat==='strategy') && (gender==='M'||gender==='F');
   const rep=computeReport(fill?{...input,gender}:input,level,year,bpass,viewDay);
-  return {status:200,data:{reportId:id,unlocked:level>=1,level,mine,admin,...(mine && input.continuedFrom && {continuedFrom:input.continuedFrom}),cat:input.cat??null,...rep}} as const;
+  return {status:200,data:{reportId:id,unlocked:level>=1,level,mine,admin,...(mine && input.continuedFrom && {continuedFrom:input.continuedFrom}),cat:input.cat??null,...rep,journey:mine&&!admin?rep.journey:null}} as const;
 }

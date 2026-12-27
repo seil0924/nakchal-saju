@@ -1,11 +1,15 @@
 'use client';
-import { cleanJourney, encodeEvent, type Journey, type FunnelEvent } from './funnel';
+import { cleanJourney, PRODUCTS, encodeEvent, type Journey, type FunnelEvent } from './funnel';
 import { SKIP_KEY } from './track';
 import { gaEvent } from './ga';
 const sent = new Set<string>();
 export function newJourney(source: Journey['source'], cat: string, ownerStage?:Journey['ownerStage']): Journey | null {
-  if (typeof window === 'undefined' || !['daepyo', 'sajeong'].includes(cat)) return null;
-  return { id: crypto.randomUUID().replace(/-/g, ''), source, cat, ...(cat==='daepyo' && ownerStage && {ownerStage}) };
+  if (typeof window === 'undefined' || !PRODUCTS.includes(cat)) return null;
+  // 분석이 지원되지 않는 브라우저에서도 주문 자체는 계속할 수 있다.
+  try {
+    const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+    return { id, edition:2, source, cat, ...(cat==='daepyo' && ownerStage && {ownerStage}) };
+  } catch { return null; }
 }
 export function trackFunnel(j: Journey | null | undefined, event: FunnelEvent, admin = false) {
   if (!j || admin || typeof window === 'undefined' || !cleanJourney(j)) return;
@@ -19,4 +23,17 @@ export function trackFunnel(j: Journey | null | undefined, event: FunnelEvent, a
       if (!r.ok) { sent.delete(key); return; }
       try { sessionStorage.setItem('nf:' + key, '1'); } catch { /* optional */ }
     }).catch(() => sent.delete(key));
+}
+
+// 리포트가 없는 이용권은 카드사로 떠난 탭에만 여정을 남긴다.
+// 돌아온 쿼리는 안내용이고, 열람 기록은 서버에서 이용권을 확인한 뒤에만 남긴다.
+export function trackPassReturn(cat:string,event:FunnelEvent) {
+  try {
+    const key='nf:return:'+cat;
+    const j=cleanJourney(JSON.parse(sessionStorage.getItem(key)||'null'));
+    if(j?.cat===cat){
+      trackFunnel(j,event);
+      if(event!=='payment_pending')sessionStorage.removeItem(key);
+    }
+  } catch { /* 저장소 차단 시 생략 */ }
 }

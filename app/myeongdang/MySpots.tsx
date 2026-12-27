@@ -1,4 +1,5 @@
 'use client';
+import {trackPassReturn} from '@/lib/funnel-client';
 import {useEffect,useRef,useState} from 'react';
 import BirthCity from '@/app/_components/BirthCity';
 import SavedBirth from '@/app/_components/SavedBirth';
@@ -42,6 +43,9 @@ export default function MySpots(){
   const request=useRef(0);
   const stage=useRef<HTMLDivElement>(null);
   const auto=useRef(false);
+  useEffect(()=>{
+    if(paid==='restored' && top && !top.admin)trackPassReturn('myeongdangTop',top.open?'paid_open':'payment_pending');
+  },[paid,top]);
   function focusStage(){
     requestAnimationFrame(()=>{stage.current?.focus({preventScroll:true});stage.current?.scrollIntoView({block:'start'});});
   }

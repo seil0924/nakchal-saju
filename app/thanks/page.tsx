@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import PassReceipt from './PassReceipt';
 import SiteTop from '@/app/_components/SiteTop';
 import Mascot from '@/app/_components/Mascot';
 import { hasBaljuPass } from '@/lib/store';
@@ -30,6 +31,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: { kin
   return (
     <div className="app home">
       <SiteTop />
+      {searchParams.paid==='1' && !isBokchae && <PassReceipt ready={passReady}/>}
 
       <div style={{ padding: '40px 22px 24px', textAlign: 'center' }}>
         <Mascot art="milestone" width={300} className="center pagepic" eager />

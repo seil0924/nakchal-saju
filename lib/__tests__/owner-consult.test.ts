@@ -16,7 +16,7 @@ beforeEach(()=>vi.useFakeTimers({toFake:['Date']}).setSystemTime(new Date(day+'T
 afterEach(()=>{vi.useRealTimers();});
 
 describe('고민을 고른 날부터 보관함까지',()=>{
-  it.each(['running','starting'] as const)('홈의 일곱 고민을 무료로 읽고 유료 첫 답은 따로 보낸다 · %s', async ownerStage=>{
+  it.each(['running','starting'] as const)('홈의 일곱 고민을 무료로 읽고 상세 본문의 첫 문단만 공개한다 · %s', async ownerStage=>{
     const response=await homeCard(post({...input,ownerStage}));
     const card=await response.json();
     expect(Object.keys(card.concerns)).toHaveLength(7);
@@ -27,7 +27,7 @@ describe('고민을 고른 날부터 보관함까지',()=>{
       const free=computeReport(v,0);
       const paid=computeReport({...v,focus:free.focus},2);
       const preview=card.concerns[id];
-      expect(Object.keys(preview).sort()).toEqual(['basis','clue','id','now','opening','paidTitle','past','question']);
+      expect(Object.keys(preview).sort()).toEqual(['basis','clue','excerpt','id','now','opening','paidTitle','past','question']);
       expect(free.consultation).toEqual({current:preview});
       expect(free.included).toBeUndefined();
       expect(free.focus?.question).toEqual(concernQuestion(id,ownerStage));
@@ -37,9 +37,10 @@ describe('고민을 고른 날부터 보관함까지',()=>{
       expect(answer!.length).toBeGreaterThanOrEqual(5);
       expect(new Set([id,...others!.map(row=>row.id)])).toHaveLength(7);
       expect(others!.flatMap(row=>row.answer).every(Boolean)).toBe(true);
-      expect(raw).not.toContain(answer![0]);
-      expect(JSON.stringify(computeReport(v,1))).not.toContain(answer![0]);
-      expect(JSON.stringify(free)).not.toContain(answer![0]);
+      expect(preview.excerpt).toBe(answer![0]);
+      for (const text of [raw,JSON.stringify(computeReport(v,1)),JSON.stringify(free)]) {
+        for(const paragraph of answer!.slice(1)) expect(text).not.toContain(paragraph);
+      }
       openings.add(answer![0]);
     }
     expect(openings.size).toBe(7);

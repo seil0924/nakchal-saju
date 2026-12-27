@@ -120,6 +120,7 @@ export default function Checkout(p: Props) {
     const error = inputError || (!p.buyer.agree ? '개인정보 수집·이용 동의를 확인해주세요.' : !p.consent ? '결제 및 이용약관 동의를 확인해주세요.' : '');
     if (error) {
       const id = !normName(p.buyer.name) ? 'by-name' : inputError ? 'by-phone' : !p.buyer.agree ? 'by-agree' : 'by-terms';
+      trackFunnel(p.journey, inputError ? 'buyer_invalid' : 'consent_missing', p.admin);
       setValidation({ id, text: error });
       requestAnimationFrame(() => {
         const target = box.current?.querySelector<HTMLInputElement>('#' + id);
@@ -134,6 +135,7 @@ export default function Checkout(p: Props) {
       return;
     }
     setDifferentSubject(false);
+    trackFunnel(p.journey, 'order_submit', p.admin);
     p.onPay(possiblePurchase && differentSubject,quote?.price);
   }
   useEffect(() => {
@@ -198,9 +200,10 @@ export default function Checkout(p: Props) {
           }}>정보 수정</button>}
         </div>}
         {!recovery && hasPrice && <>
-          {guide ? <p className="checkout-bundle"><b>구매 후 추가</b> {guide.benefit}</p> : includes}
+          {!guide && includes}
           {p.name === '발주처 프리미엄 패스' && <p className="checkout-limit">이미 패스가 있나요? 회원은 구매한 계정으로 로그인하고, 비회원은 <Link href="/find">구매 기록 찾기</Link>에서 확인해 주세요.</p>}
-          {guide && <details className="order-scope"><summary>무료 범위와 구매 항목 비교</summary>
+          {guide && <details className="order-scope"><summary>무료·유료 차이와 상세 목차</summary>
+          <p className="checkout-bundle"><b>구매 후 추가</b> {guide.benefit}</p>
           {guide?.free && <p className="checkout-question"><b>무료 범위</b> {guide.free}</p>}
           {p.focus && <p className="checkout-question"><b>내 질문</b> {p.focus.question}</p>}
           {p.adviceQuestion && p.focus?.question !== p.adviceQuestion && <p className="checkout-question"><b>이어서 볼 질문</b> {p.adviceQuestion}</p>}
@@ -233,10 +236,10 @@ export default function Checkout(p: Props) {
             <input type="checkbox" id="by-terms" aria-required="true" aria-invalid={termError}
               aria-describedby={termError ? 'checkout-error buyer-refund' : 'buyer-refund'} checked={p.consent}
               onChange={e => { setValidation(null); p.setConsent(e.target.checked); }} />
-            <span><b>[필수]</b> 결제 및 <Link href="/terms" className="legal-link" target="_blank" rel="noopener noreferrer">이용약관</Link>·<Link href="/privacy" className="legal-link" target="_blank" rel="noopener noreferrer">개인정보처리방침</Link>에 동의합니다.</span>
+            <span><b>[필수]</b> 결제 및 <Link href="/terms" className="legal-link" target="_blank" rel="noopener noreferrer">이용약관</Link>·<Link href="/privacy" className="legal-link" target="_blank" rel="noopener noreferrer">개인정보처리방침</Link> 동의</span>
           </label>
           {termError && <div id="checkout-error" className="errbox" role="alert">{validation.text}</div>}
-          <p className="checkout-policy" id="buyer-refund">(열람 후 청약철회 제한 · <Link href="/refund" className="legal-link" target="_blank" rel="noopener noreferrer">환불 기준·요청 방법</Link>)</p>
+          <p className="checkout-policy" id="buyer-refund">열람 후 청약철회 제한 · <Link href="/refund" className="legal-link" target="_blank" rel="noopener noreferrer">환불 안내</Link></p>
         </fieldset>
         {possiblePurchase && !p.busy ? <>
           <div className="checkout-notice checkout-recovery" role="alert" tabIndex={-1} ref={notice} id="by-check">
@@ -255,14 +258,14 @@ export default function Checkout(p: Props) {
         </> : p.error && !p.busy && !validation && <div className="checkout-notice" role="alert" tabIndex={-1} ref={notice}>{p.error}</div>}
         {(!possiblePurchase || differentSubject || p.busy) && <div className="checkout-payment">
           <p className="checkout-help" id="checkout-help">
-            {covered?<><b>추가 결제 없음</b>카드 정보를 입력하지 않고 바로 열립니다.</>:<><b>{p.name} · 한 번만 결제</b>
-            다음 화면에서 카드를 승인해야 결제됩니다.</>}
+            {covered?<><b>추가 결제 없음</b>카드 정보를 입력하지 않고 바로 열립니다.</>:<>다음 화면에서 카드를 승인해야 결제됩니다.</>}
           </p>
           <button className="paygo" type="submit" aria-describedby="checkout-help checkout-access" disabled={p.busy}>
             {p.busy ? <TigerBusy>{covered?'풀이를 열고 있습니다…':'결제 처리 중입니다…'}</TigerBusy> : covered?'0원 · 종합 풀이 열기': `${won(price!)} 카드 결제창 열기`}
           </button>
-          <p className="checkout-access" id="checkout-access">{covered?'내 사주 보관함에서 다시 볼 수 있어요.':access}</p>
+
         </div>}
+        <p className="checkout-access" id="checkout-access">{covered?'내 사주 보관함에서 다시 볼 수 있어요.':access}</p>
       </form>}
       <button className="checkout-back" type="button" disabled={p.busy} onClick={() => close()}>
         {recovery || !guide ? '이전 화면으로 돌아가기' : '무료 풀이로 돌아가기'}

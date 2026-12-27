@@ -34,6 +34,7 @@ import {useOwnerStage} from '@/app/_components/OwnerStagePicker';
 import {ownerConcerns, concernQuestion,type OwnerConcern} from '@/lib/owner-concern';
 import {stageNames,stageQuestion} from '@/lib/owner-stage';
 import { cleanJourney, type Journey } from '@/lib/funnel';
+import FunnelObserver from '@/app/_components/FunnelObserver';
 import { newJourney, trackFunnel } from '@/lib/funnel-client';
 import PaidReadingPreview from '@/app/_components/PaidReadingPreview';
 import type { PaidPreview } from '@/lib/paid-preview';
@@ -260,11 +261,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       setFocusId(p.get('q') || undefined);
       const from = p.get('from');
       const source = from === 'home' || from === 'ceo' || from === 'sajang' ? from : 'direct';
-      const storageKey = 'nf:input:' + source + ':' + ct;
-      let incoming = cleanJourney({ id: p.get('j'), source, cat: ct });
-      try { if (!incoming) incoming = cleanJourney(JSON.parse(sessionStorage.getItem(storageKey) || 'null')); } catch {}
-      const nextJourney = ct==='daepyo' && !p.get('j') ? newJourney(source,ct) : incoming ?? newJourney(source, ct || '');
-      try { sessionStorage.setItem(storageKey, JSON.stringify(nextJourney)); } catch {}
+      const nextJourney=cleanJourney({id:p.get('j'), source, cat:ct, edition:2}) ?? newJourney(source,ct||'');
       setJourney(nextJourney); trackFunnel(nextJourney, 'input_view');
       if (isCatKey(ct)) { setCat(ct); if (ct === 'gunghap'||ct==='duo'||ct==='strategy') setAddKind('partner'); }
       // /jari → /reading 핸드오프. 숫자만 받고, 범위를 벗어나면 조용히 버린다.
@@ -424,7 +421,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         client: tg('client')?.date || null, clientName: tg('client')?.name, clientCore: isCoreClient(tg('client')?.name),
         partner: tg('partner')?.date || null, partnerName: tg('partner')?.name,
         ally: tg('ally')?.date || null, allyName: tg('ally')?.name,
-        situation, worry: f.worry, cat: cat || undefined, focusId, concern:cat==='daepyo'&&!focusId?concern:undefined, journey, ownerStage:cat==='daepyo'?mode.stage:undefined,
+        situation, worry: f.worry, cat: cat || undefined, focusId, concern:cat==='daepyo'&&!focusId?concern:undefined, journey:journey?.cat===cat ? journey : newJourney('direct',cat), ownerStage:cat==='daepyo'?mode.stage:undefined,
         jari: jari || undefined,
         cands: bigyo?.cands, purpose: bigyo?.purpose,
       };
@@ -531,17 +528,22 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   }
   const anyPass = !!res && res.sections.some(s => (s as any).passLock);   // 발주처 프리미엄 잠금 존재
 
+  const passJourney=anyPass && res?.journey ? {id:res.journey.id,source:res.journey.source,cat:'baljuPass',edition:2 as const} : null;
+  useEffect(()=>{trackFunnel(passJourney,'free_result',res?.admin);},[passJourney?.id,res?.admin]);
   usePaymentReturn(paying,setBusy,setRecovery);
   async function pay(chosen: 'taekil' | 'full' | 'baljuPass', differentSubject = false, strategyAmount?:number) {
     if (!res || paying.current || recovery) return;
     paying.current = true; setErr(''); setBusy(true);
     let confirmed = false, leaving = false;
     try {
-      const outcome = await startPurchase({ reportId:res.reportId,t:tokParam(res.reportId,res.token),sku: chosen, ...buyerBody(), differentSubject, strategyAmount }, res.journey, strategyAmount ?? (passMode ? PRICE_BALJU_PASS : unlockPrice));
+      const outcome = await startPurchase({ reportId:res.reportId,t:tokParam(res.reportId,res.token),sku: chosen, ...buyerBody(), differentSubject, strategyAmount }, chosen==='baljuPass'?passJourney:res.journey, strategyAmount ?? (passMode ? PRICE_BALJU_PASS : unlockPrice));
       if (outcome === 'redirect') { leaving=true; return; }
       if (outcome === 'cancelled') { setErr('결제창을 닫았습니다. 무료 결과는 그대로 볼 수 있습니다.'); return; }
       confirmed = true;
-      if (chosen === 'baljuPass') { leaving=true; location.assign('/thanks?kind=pass&paid=1'); return; }
+      if (chosen === 'baljuPass') {
+        if(passJourney)try{sessionStorage.setItem('nf:return:baljuPass',JSON.stringify(passJourney));}catch{}
+        leaving=true; location.assign('/thanks?kind=pass&paid=1'); return;
+      }
       const { ok, data: full } = await requestJSON('/api/report/paid?id=' + res.reportId + '&t=' + encodeURIComponent(tokParam(res.reportId, res.token)) + (res.selYear?'&year='+res.selYear:''));
       if (!ok || !(full.level >= (chosen === 'taekil' ? 1 : 2))) throw new PurchaseError(PURCHASE_PENDING, true);
       setRes({ ...res, ...full }); setLevel(full.level); setModal(false); setPurchased(true);
@@ -555,13 +557,15 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               {cat === 'balju' && catInfo && level < 2 && <p>한 곳만 볼지, 여러 발주처를 비교할지 선택하세요. 두 상품을 모두 살 필요는 없어요.</p>}
               {/* 대상 한 곳과 목록 전체를 보는 패스는 별도 상품이다. */}
               {cat === 'balju' && catInfo && level < 2 && (
-                <PaidReadingPreview pillars={res.wonguk} cat="balju" busy={busy} onOpen={()=>{ setErr(''); setPassMode(false); setSku('full'); setModal(true); }} />
+                <PaidReadingPreview journey={res.journey} admin={res.admin} pillars={res.wonguk} cat="balju" busy={busy} onOpen={()=>{ setErr(''); setPassMode(false); setSku('full'); setModal(true); }} />
               )}
+              <FunnelObserver journey={passJourney} event="preview_view" admin={res.admin}>
               <p>여러 곳을 비교한다면 패스 한 번으로 목록의 발주처 {CLIENTS.length}곳을 각각 선택해 상세 풀이를 볼 수 있어요.</p>
               <button type="button" className={cat === 'balju' && catInfo && level < 2 ? 'cta sub' : 'cta'} onClick={() => { setErr(''); setPassMode(true); setModal(true); }}>
                 발주처 프리미엄 패스 구매 확인
                 <small>발주처 {CLIENTS.length}곳 상세 · 1회 결제 {won(PRICE_BALJU_PASS)}</small>
               </button>
+              </FunnelObserver>
               <div className="ctaassure">구매자 성함과 휴대폰 번호로 다른 기기에서도 패스를 찾을 수 있어요.</div>
             </section>);
 
@@ -1106,7 +1110,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
         </div>
       , document.body)}
 
-      {modal && res && mounted && <Checkout adviceQuestion={passMode ? undefined : res.consultation?.current.paidTitle ?? res.purchasePreview?.advice?.question} journey={passMode ? null : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId} reportToken={tokParam(res.reportId,res.token)}
+      {modal && res && mounted && <Checkout adviceQuestion={passMode ? undefined : res.consultation?.current.paidTitle ?? res.purchasePreview?.advice?.question} journey={passMode ? passJourney : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId} reportToken={tokParam(res.reportId,res.token)}
         name={passMode ? '발주처 프리미엄 패스' : catInfo?.name ?? '선택한 풀이'}
         price={passMode ? PRICE_BALJU_PASS : unlockPrice} subject={res.title}
         details={passMode ? [`목록의 발주처 ${CLIENTS.length}곳 상세 풀이`, '한 곳씩 선택해 가상 거래 사례와 서류, 질문 예시 확인'] : ((bidCheck || answer) && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}

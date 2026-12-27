@@ -37,7 +37,7 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
   const question = focusId && ENTRY_QUESTIONS[focusId];
   const subject = [input.ownerStage && stageNames[input.ownerStage],boss ? '우리 대표님' : '', displayBirth(input.birth,input.cal,input.leap),input.time,input.city,
     input.gender==='M'?'남성':input.gender==='F'?'여성':''].filter(Boolean).join(' · ') + (partner ? ' / 동업 상대 '+displayBirth(partner,'solar',false) : '');
-  useEffect(()=>{ trackFunnel(journey,'free_result'); },[journey]);
+  useEffect(()=>{ if(journey?.source!=='tool')trackFunnel(journey,'free_result'); },[journey]);
   useEffect(()=>{
     // When the mobile card page returns through browser history, check the old order first.
     function restored(e: PageTransitionEvent) {
@@ -80,7 +80,10 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
       navigating=true;
     } catch(e) {
       if(e instanceof PurchaseError) {setError(e.message);setPending(e.recover);}
-      else setError('사주를 여는 중 문제가 생겼습니다. 구매 내역을 먼저 확인해 주세요.');
+      else {
+        trackFunnel(journey,'report_error');
+        setError('사주를 여는 중 문제가 생겼습니다. 구매 내역을 먼저 확인해 주세요.');
+      }
     } finally {
       if(!navigating){setBusy(false);submitting.current=false;}
     }

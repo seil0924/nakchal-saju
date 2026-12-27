@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/supabase/server';
 import { buyerCanViewReport } from '@/lib/buyer-report-access';
@@ -50,6 +51,7 @@ async function continueReading(req: Request) {
   }
   const input:ReportInput={
     birth,cal,leap,time,gender,city:time?city:undefined,cat,continuedFrom:original.cat,
+    journey:{id:randomUUID().replace(/-/g,''),source:'followup',edition:2,cat,...(cat==='daepyo'&&{ownerStage})},
     ...(cat==='duo'?{partner}:{}),
     // 관심 분야만 이어 간다. 직접 고르지 않은 고민이나 어려움을 전제하지 않는다.
     ...(cat==='daepyo'?{ownerStage,focusId:nextFocus(original.cat)}:{}),

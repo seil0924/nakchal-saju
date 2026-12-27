@@ -228,3 +228,25 @@ html body .checkout-overlay .checkout-panel .paygo:disabled {
 .checkout-panel form fieldset{padding-top:12px;gap:10px}
 .checkout-panel .buyer .buyer-row{gap:5px 10px}
 @media(min-width:380px){.checkout-panel .buyer .buyer-row{display:grid;grid-template-columns:6em minmax(0,1fr);align-items:center}}
+
+/* 좁은 창에서도 주문 확인, 두 입력란, 두 필수 동의를 한 흐름으로 둔다. */
+.checkout-panel .checkout-order {padding-block:10px 0}
+.checkout-panel .checkout-order .easy-order-once {margin-top:2px;font-size:16px}
+.checkout-panel .checkout-order .order-subject {margin-top:6px;padding:2px 10px;gap:4px 8px}
+.checkout-panel .checkout-order .order-subject span {font-weight:600}
+.checkout-panel .checkout-order .order-scope summary {padding-block:4px;display:flex;gap:10px}
+.checkout-panel form fieldset {padding-top:0}
+.checkout-panel .buyer {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:6px}
+.checkout-panel .buyer h3 {padding-top:8px;font-size:18px}
+.checkout-panel .buyer .buyer-why {font-size:16px;line-height:1.4;margin:0}
+.checkout-panel .buyer .buyer-row {display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:center}
+.checkout-panel .buyer .buyer-row input {min-height:46px;width:100%;padding:8px 10px}
+html body .checkout-panel label.consent {margin:0;min-height:46px;padding-block:5px;gap:10px;align-items:center}
+.checkout-panel .checkout-policy {font-size:16px;line-height:1.5;padding:0}
+.checkout-panel .legal-link {min-height:0;display:inline}
+.checkout-panel .checkout-payment {background:white;margin-top:10px;padding-block:6px 4px;font-size:16px}
+.checkout-panel .checkout-payment .paygo {display:block;width:100%;min-height:52px;padding:10px;margin:4px 0}
+.checkout-panel .checkout-access {text-align:center;margin-top:10px}
+@container (max-width:17rem) {
+  .checkout-panel .buyer .buyer-row {grid-template-columns:minmax(0,1fr)}
+}

@@ -35,6 +35,7 @@ export type ConcernPreview = {
   now:string;
   clue:string;
   paidTitle:string;
+  excerpt:string;
 };
 export type ConcernPreviews = Record<OwnerConcern,ConcernPreview>;
 export type Consultation = {

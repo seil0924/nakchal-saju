@@ -2,6 +2,8 @@
 // 내 사주에 맞는 명당 1위. 순위는 서버가 계산해 주고, 1위는 열람권을 산 뒤에만 내려온다.
 import {useRef,useState} from 'react';
 import Link from 'next/link';
+import {trackFunnel} from '@/lib/funnel-client';
+import FunnelObserver,{useToolJourney} from '@/app/_components/FunnelObserver';
 import Checkout from '@/app/_components/Checkout';
 import type {BuyerState} from '@/app/_components/BuyerFields';
 import {startPurchase,requestJSON,PurchaseError,PURCHASE_PENDING} from '@/lib/purchase-client';
@@ -38,6 +40,7 @@ export async function loadTop(birth:BirthPass,wish:Wish):Promise<TopData>{
 
 // 잠긴 1위 카드와 결제 확인창.
 export function TopLock({top,wish,birth,reload}:{top:TopData;wish:Wish;birth:BirthPass;reload:()=>Promise<TopData|null>}){
+  const journey=useToolJourney('myeongdangTop',top.admin?null:JSON.stringify([birth,wish]));
   const [owned,setOwned]=useState(false);
   const [modal,setModal]=useState(false);
   const [buyer,setBuyer]=useState<BuyerState>({name:'',phone:'',agree:false});
@@ -48,7 +51,7 @@ export function TopLock({top,wish,birth,reload}:{top:TopData;wish:Wish;birth:Bir
   const paying=useRef(false);
   async function check(){
     setBusy(true);
-    try{const next=await reload();if(next?.open){setModal(false);setError('');setRecovery(false);}else setError(owned?'이 성함과 번호로 산 기록이 있어요. 구매 기록 찾기에서 성함과 번호를 확인하면 이 기기에서도 열립니다.':PURCHASE_PENDING);}
+    try{const next=await reload();if(next?.open){trackFunnel(journey,'paid_open');setModal(false);setError('');setRecovery(false);}else setError(owned?'이 성함과 번호로 산 기록이 있어요. 구매 기록 찾기에서 성함과 번호를 확인하면 이 기기에서도 열립니다.':PURCHASE_PENDING);}
     finally{setBusy(false);}
   }
   async function pay(){
@@ -57,12 +60,13 @@ export function TopLock({top,wish,birth,reload}:{top:TopData;wish:Wish;birth:Bir
     let confirmed=false,leaving=false;
     try{
       keepTopReturn(birth,wish);
-      const outcome=await startPurchase({sku:'myeongdangTop',birth:birth.birth,cal:birth.cal,leap:birth.leap,buyerName:buyer.name,buyerPhone:buyer.phone,agree:buyer.agree},null,top.price);
+      const outcome=await startPurchase({sku:'myeongdangTop',birth:birth.birth,cal:birth.cal,leap:birth.leap,buyerName:buyer.name,buyerPhone:buyer.phone,agree:buyer.agree},journey,top.price);
       if(outcome==='redirect'){leaving=true;return;}
       if(outcome==='cancelled'){setError('결제창을 닫았습니다. 2위와 3위는 그대로 볼 수 있어요.');return;}
       confirmed=true;
       const next=await reload();
       if(!next?.open)throw new PurchaseError(PURCHASE_PENDING,true);
+      trackFunnel(journey,'paid_open');
       setModal(false);
     }catch(e){
       setError(e instanceof Error?e.message:PURCHASE_PENDING);
@@ -71,7 +75,7 @@ export function TopLock({top,wish,birth,reload}:{top:TopData;wish:Wish;birth:Bir
     }finally{if(!leaving){setBusy(false);paying.current=false;}}
   }
   return <>
-    <div className="md-row md-recommend md-locked">
+    <FunnelObserver journey={journey} event="preview_view"><div className="md-row md-recommend md-locked">
       <span className="md-place-no">1<span>위</span></span>
       <span className="md-veil" aria-hidden="true"><b>?</b></span>
       <span className="md-rowcopy">
@@ -79,11 +83,12 @@ export function TopLock({top,wish,birth,reload}:{top:TopData;wish:Wish;birth:Bir
         <b>나에게 맞는 {top.year}년 최고의 자리</b>
         <span className="md-reason">내 사주에서 가장 적은 {top.tease.element} 기운을 채울 {top.tease.kind} 가운데 내 사주와 {wish}에 맞춰 뽑은 세 곳 중 첫째 자리입니다.</span>
         <span className="md-gives">열면 1위 장소와 선정 이유, {top.year}년 열두 달의 방문하기 좋은 날을 함께 보여 드려요. 소원을 바꿔도 다시 결제하지 않아요. 열람권은 이 생년월일 한 명분입니다.</span>
-        <button className="md-primary" onClick={()=>{if(!recovery)setError('');setModal(true);}}>{won(top.price)}에 내 최고의 자리 열기</button>
+        <button className="md-primary" onClick={()=>{if(!recovery)setError('');setModal(true);}}>{won(top.price)} · 명당 1위 주문 확인</button>
         <Link className="md-find" href="/find">이미 구매하셨나요? 구매 기록 찾기</Link>
       </span>
     </div>
-    {modal&&<Checkout name={TOP_PRODUCT} price={top.price} subject="입력한 생년월일과 고른 소원 기준"
+    </FunnelObserver>
+    {modal&&<Checkout journey={journey} name={TOP_PRODUCT} price={top.price} subject="입력한 생년월일과 고른 소원 기준"
       details={['내 사주에 맞는 명당 1위와 선정 이유',top.year+'년 열두 달의 방문하기 좋은 날','소원 여덟 가지 모두의 1위 (추가 결제 없음)','이 생년월일 한 명분 (다른 사주는 따로 결제)']}
       buyer={buyer} setBuyer={p=>setBuyer(v=>({...v,...p}))} consent={consent} setConsent={setConsent} busy={busy}
       error={error} recovery={recovery} onPay={()=>pay()} onClose={()=>setModal(false)} onCheck={check}/>}

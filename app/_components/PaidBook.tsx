@@ -39,11 +39,13 @@ type Report = {
   seun?:{hanja:string}; token?:string;
 };
 
-function ConsultationText({id,lines}:{id:Consultation['current']['id'];lines:string[]}) {
+function ConsultationText({id,lines,resume=false}:{resume?:boolean;id:Consultation['current']['id'];lines:string[]}) {
   return consultChapters(id,lines).map(({title,paragraphs},part)=>
     <div className="bk-part" key={part}>
       {title && <h3>{title}</h3>}
-      {paragraphs.map((p,i)=><p key={i}>{p}</p>)}
+      {paragraphs.map((p,i)=>resume && !part && !i
+        ? <details key={i} className="basic-note"><summary>무료로 읽은 첫 문단 다시 보기</summary><p>{p}</p></details>
+        : <p key={i}>{p}</p>)}
     </div>);
 }
 
@@ -117,7 +119,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         <p className="bk-by">{book && !consultation ? data.title.replace(/ · [가-힣]{2} 일주$/, '') : data.title}</p>
         {consultation?.answer ? <div className="bk-answer bk-consult">
           <h2>{consultation.current.paidTitle}</h2>
-          <ConsultationText id={consultation.current.id} lines={consultation.answer}/>
+          <ConsultationText id={consultation.current.id} lines={consultation.answer} resume={!!justPaid && consultation.current.excerpt===consultation.answer[0]}/>
         </div> : book ? <div className="bk-answer">
           {book.question && <h2>{book.question}</h2>}
           <p>{book.answer}</p>

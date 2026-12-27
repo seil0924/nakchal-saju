@@ -81,7 +81,7 @@ async function exercise(width, height, outcome = 'already_paid') {
   }
   try {
     await page.goto(url.origin, {waitUntil:'networkidle', timeout:90000});
-    await page.click('.tiger-controls .tiger-go');
+    await page.click('.h6-picker [data-concern=contracts]');
     await page.click('[data-stage=running]');
     await page.fill('.bc-date-input',card);
     await page.click('button.bc-go[type=submit]');
@@ -91,7 +91,8 @@ async function exercise(width, height, outcome = 'already_paid') {
     assert(await page.locator('.shell').evaluate(el => el.inert));
     assert.match(await panel.innerText(), /현직 대표.*1988년/);
     assert.match(await panel.innerText(), /한 번만 결제 · 부가세 포함 · 자동 갱신 없음/);
-    assert.match(await panel.locator('.checkout-help').innerText(), /대표 사주 · 한 번만 결제[\s\S]*승인해야 결제/);
+    assert.match(await panel.locator('#checkout-product').innerText(), /대표 사주[\s\S]*3,900원/);
+    assert.match(await panel.locator('.checkout-help').innerText(), /승인해야 결제/);
     assert.match(await panel.locator('.checkout-access').innerText(), /승인 즉시[\s\S]*내 사주 보관함/);
     assert.match(await pay.innerText(), /3,900원 카드 결제창 열기/);
     assert.equal(await panel.locator('input:checked').count(), 0);
@@ -141,7 +142,7 @@ async function exercise(width, height, outcome = 'already_paid') {
     await expectError('by-terms');
     await page.check('#by-terms');
     assert.deepEqual(await panel.locator('.legal-link').evaluateAll(els => els.map(el => el.getAttribute('href'))),
-      ['/privacy','/terms','/privacy','/refund']);
+      ['/terms','/privacy','/refund']);
     assert(await panel.locator('.legal-link').evaluateAll(els => els.every(el => el.target === '_blank' && el.rel.includes('noopener'))));
     await page.goBack();
     await panel.waitFor({state:'hidden'});
