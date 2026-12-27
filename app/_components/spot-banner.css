@@ -1,0 +1,30 @@
+html body .shell .app a.spot-banner[href]{
+  display:flex;position:relative;align-items:center;gap:12px;width:100%;padding:7px 13px 7px 9px;
+  text-align:left;text-decoration:none;letter-spacing:-.025em;word-break:keep-all;
+  background:#ffe09c url('/tiger/mist.svg') right bottom / auto 100% no-repeat;
+  border:1px solid #e7b054;border-radius:14px;color:var(--night-ink)!important;
+}
+.spot-picture{position:relative;flex:none;width:clamp(62px,19%,86px)}
+.spot-picture img{display:block;width:100%;height:auto;border-radius:9px}
+.spot-picture svg{position:absolute;right:-6px;top:-5px;filter:drop-shadow(0 2px 1px #63281925)}
+.spot-copy{display:grid;gap:2px}
+.spot-copy b{font:21px/1.26 var(--tiger-type);letter-spacing:-.04em}
+.spot-copy small{font:600 14px/1.45 var(--sans);color:#56381d;letter-spacing:-.035em}
+.spot-go{margin-left:auto;font:700 23px/1 var(--sans);color:#7c2a17}
+.spot-banner:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:4px}
+.menu-portal .spot-banner {margin:16px 0 4px}
+.h6-picker .spot-banner {margin:0 0 14px}
+@container(max-width:339px){
+  html body .shell .app a.spot-banner[href]{gap:10px;padding:7px}
+  .spot-picture{width:54px}
+  .spot-picture svg{width:18px;height:23px}
+  .spot-copy b{font-size:18px}
+  .spot-copy small{font-size:13px}
+  .spot-go{font-size:18px}
+}
+@media(max-width:360px){.menu-portal .spot-picture{width:52px}}
+@media(min-width:720px){.h6-picker .spot-banner{margin-bottom:20px}}
+@container(max-width:310px){
+  .spot-go{display:none}
+  .spot-picture{width:50px}
+}

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect } from 'react';
-import { PRICE_MYEONGDANG_TOP, won } from '@/lib/constants';
+import SpotBanner from '@/app/_components/SpotBanner';
 import type { OwnerConcern } from '@/lib/owner-concern';
 import MenuLink from '@/app/_components/MenuLink';
 import LogoutButton from '@/app/mypage/LogoutButton';
@@ -52,6 +52,7 @@ export default function MoreClient({ initial }: { initial: { loggedIn: boolean; 
           <Image src="/tiger/smile.webp" width={768} height={512} sizes="(max-width: 800px) 55vw, 360px" alt="" priority />
         </header>
         <div className="menu-portal">
+          <SpotBanner />
           <div className="menu-title"><h2>무료로 먼저 보기</h2><Link href="/pricing#prices">유료 가격표 <span aria-hidden="true">›</span></Link></div>
           <nav className="menu-pictures" aria-label="무료 운세 바로가기">
             {shortcuts.map(([id,label,picture])=><Link key={id} href={id==='year'?'/fortune/2027':'/#ask-'+id}>
@@ -61,7 +62,6 @@ export default function MoreClient({ initial }: { initial: { loggedIn: boolean; 
           <nav className="menu-quick" aria-label="자주 찾는 메뉴">
             <Link href="/vault">읽던 풀이 이어보기 <small>내 보관함</small></Link>
             <Link href="/column">사장님 이야기 <small>칼럼</small></Link>
-            <MenuLink href="/myeongdang">개운 명당 지도 <small>맞춤 1위 {won(PRICE_MYEONGDANG_TOP)}</small></MenuLink>
           </nav>
         </div>
         <div className="menu-groups">

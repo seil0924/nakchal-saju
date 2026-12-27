@@ -20,6 +20,7 @@ import { GAN_KO, ZHI_KO } from '@/lib/siksin';
 import { kstYmd } from '@/lib/kst';
 import { sset } from '@/lib/scope';
 import InviteShare from './InviteShare';
+import SpotBanner from './SpotBanner';
 import FortuneArt from './FortuneArt';
 import TigerStory from './TigerStory';
 import {storyFor} from '@/lib/tiger-stories';
@@ -449,6 +450,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
           <NextImage src="/tiger/smile.webp" width={768} height={512} sizes="(max-width: 550px) 96vw, 480px" alt="" priority />
         </div>
         <div className="h6-picker concern-choices">
+          <SpotBanner />
           <div className="h6-prompt"><h2>내 고민으로 사주 보기</h2><span>기본 무료</span></div>
           <div className="concern-list" id={birthId+'-choices'} role="group" aria-label="고민을 골라 내 사주 무료로 보기">
             {ownerConcerns.map(({id,label},i)=><button key={id} type="button" data-concern={id}

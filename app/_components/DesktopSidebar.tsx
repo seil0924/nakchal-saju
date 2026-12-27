@@ -76,13 +76,16 @@ export default function DesktopSidebar() {
       <Link href={CARD_START.href} className="dcta dcta-start">{CARD_START.label}<span aria-hidden="true">→</span></Link>
       <nav className="dnav dnav-g" aria-label="서비스 메뉴">
         <a href="/#home" className={'dnavi' + (path === '/' ? ' on' : '')} aria-current={path === '/' ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={IC.home} /></svg>홈</a>
+        <MenuLink href="/myeongdang" className={'dnavi' + (active('/myeongdang') ? ' on' : '')} aria-current={active('/myeongdang') ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={IC.compass} /></svg>개운 명당 지도
+        </MenuLink>
         {quick.map(n => <Link key={n.href} href={n.href} className={'dnavi' + (active(n.href) ? ' on' : '')} aria-current={active(n.href) ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.d} /></svg>{n.href==='/pricing'?'전체 가격':n.href==='/vault'?'내 보관함':n.label}
         </Link>)}
         {GROUPS.map(g => (
-          <details key={path + g.key} className="dnav-group" open={g.items.some(n => active(n.href))}>
+          <details key={path + g.key} className="dnav-group" open={g.items.some(n => n.href!=='/myeongdang' && active(n.href))}>
             <summary>{g.title}</summary>
-            {g.items.map(n => (
+            {g.items.filter(n=>n.href!=='/myeongdang').map(n => (
               <MenuLink key={n.href} href={n.href} className={'dnavi' + (active(n.href) ? ' on' : '')} aria-current={active(n.href) ? 'page' : undefined}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.d} /></svg>{n.label}
               </MenuLink>

@@ -16,7 +16,7 @@ try {
   const stage=p.locator('.ts-stage');
   await p.goto(url.href,{waitUntil:'networkidle'});
   await p.emulateMedia({reducedMotion:'reduce'});
-  const sizes=[[320,480],[360,640],[390,844],[540,704],[540,736],[650,755],[550,610],[620,640],[768,1024],[900,735],[1280,850]];
+  const sizes=[[320,480],[320,640],[360,640],[390,844],[540,704],[540,736],[650,755],[550,610],[620,640],[768,1024],[900,735],[1280,850]];
   const choices=p.locator('.h6-picker [data-concern]:visible');
   const ids=()=>choices.evaluateAll(nodes=>nodes.map(n=>n.dataset.concern));
   for (const [width,height] of sizes){
@@ -34,6 +34,10 @@ try {
       if(!first.contains(document.elementFromPoint(b.x+b.width/2,b.bottom-5)))return '첫 고민 가림';
       if(el.getAnimations({subtree:true}).length)return '동작 줄이기';
       const bar=document.querySelector('.btab').getBoundingClientRect();
+      const spot=el.querySelector('a.spot-banner[href="/myeongdang"]');
+      if(!spot || spot.offsetHeight<44)return '개운 명당 바로가기 없음';
+      const box=spot.getBoundingClientRect();
+      if(box.top<0 || box.bottom>(bar.top||innerHeight) || !spot.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)))return '개운 명당 가림';
       const year=el.querySelector('a.h6-year-front[href="/fortune/2027"]');
       if(!year || year.offsetHeight<44)return '신년운세 없음';
       if(innerHeight>=640 && year.getBoundingClientRect().bottom>(bar.top || innerHeight)+1)return '신년운세 가림';
@@ -55,6 +59,9 @@ try {
   await p.locator('.h6-more-choices').click();
   assert.deepEqual(await ids(),topics.slice(0,4));
   console.log('홈 4개 + 추가 3개 고민과 '+sizes.length+'개 화면 통과');
+  await p.locator('.spot-banner').click();
+  await p.waitForURL(new URL('myeongdang',url).href);
+  await p.locator('.md-page .md-title h1').waitFor();
   await p.goto(new URL('more#free',url).href,{waitUntil:'networkidle'});
   await p.locator('#free[open]').waitFor();
   await p.locator('#free summary').click();
