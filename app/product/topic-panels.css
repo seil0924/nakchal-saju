@@ -19,3 +19,10 @@
   .catalog-topics>[role=tabpanel][hidden] {display:block}
   .catalog-topics>[role=tabpanel]+[role=tabpanel] {break-before:auto;border-top:2px solid var(--tiger-rule)}
 }
+.catalog-topics>[role=tablist] button{color:#43526b}
+.catalog-topics>[role=tablist] button[aria-selected=true]{color:#a13622}
+@media(max-width:460px) {
+  .catalog-topics>[role=tablist]:has(button:nth-child(4)) {background:#f0f3f8;padding:4px;border:none;border-radius:14px;gap:2px}
+  .catalog-topics>[role=tablist]:has(button:nth-child(4)) button{border:none;border-radius:10px}
+  .catalog-topics>[role=tablist]:has(button:nth-child(4)) button[aria-selected=true]{color:#fff3d7;background:var(--night-ink) var(--night-stars) 35% 20% / 280px auto}
+}

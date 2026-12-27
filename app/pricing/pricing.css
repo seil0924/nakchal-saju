@@ -70,3 +70,27 @@
 @container (max-width:22rem){
   .help-page.pricing-page #prices .guide-price-row {grid-template-columns:minmax(0,1fr)}
 }
+
+/* 가격과 예시 버튼은 모든 책에서 같은 자리에 둔다. */
+.help-page.pricing-page #prices .guide-price-row {
+  --book:clamp(62px,20cqw,98px);position:relative;min-height:calc(var(--book)*1.34 + 42px);
+  padding:20px 0 16px calc(var(--book) + 16px);gap:6px 8px;align-content:center
+}
+.guide-price-row .fortune-book{position:absolute;left:0;top:22px;width:var(--book)}
+.help-page.pricing-page #prices .guide-price-row dt{font:21px/1.3 var(--tiger-type);letter-spacing:-.025em}
+.help-page.pricing-page #prices .guide-price-row .guide-price{font-size:18px;color:#a3351e}
+.help-page.pricing-page #prices .guide-desc{font-size:16px;line-height:1.55;color:#3d4b61}
+.help-page.pricing-page #prices .guide-price-links{gap:6px;margin-top:12px}
+.help-page.pricing-page #prices .guide-price-links a{justify-content:center;font-size:15px;padding:6px 12px;text-decoration:none;border-radius:9px;border:1px solid #bfccd9}
+html body .shell .pricing-page #prices .guide-price-links a:first-child {background:var(--night-ink);border-color:var(--night-ink);color:#fff9f2!important}
+.help-page.pricing-page #prices .guide-price-links a:hover{text-decoration:underline}
+@container(max-width:405px){
+  .help-page.pricing-page #prices .guide-price-row{grid-template-columns:minmax(0,1fr);gap:3px}
+  .help-page.pricing-page #prices .guide-price-row .guide-price{text-align:left;line-height:1.3}
+  .help-page.pricing-page #prices .guide-price-links a{padding:6px 7px}
+}
+@container(max-width:326px){
+  .help-page.pricing-page #prices .guide-price-row{--book:55px;padding-left:67px}
+  .help-page.pricing-page #prices .guide-price-links{margin-left:-67px}
+  .help-page.pricing-page #prices .guide-price-links a{flex:auto}
+}

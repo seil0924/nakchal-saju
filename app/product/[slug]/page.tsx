@@ -1,6 +1,6 @@
 import StrategyPrice from '@/app/_components/StrategyPrice';
 import { purchaseGuide } from '@/lib/purchase-guide';
-import { ReadingArt } from '@/app/_components/Mascot';
+import ReportCover from '@/app/_components/ReportCover';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import './product.css';
@@ -58,7 +58,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <header className="product-heading">
       <div className="moon-cover">
-      <ReadingArt category={p.key} />
+      <ReportCover item={p.key} />
       <h1>{name}</h1><p className="product-lead">{purchaseGuide[p.key].question}</p>
       </div>
       <div className="product-overview"><div><span>무료 · 0원</span><b>{guide.freeSummary.replace(/ 무료$/,'')}</b></div>

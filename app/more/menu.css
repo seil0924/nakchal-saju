@@ -96,3 +96,20 @@ html body .shell .app.menu-page .menu-intro h1 {
   .dmain>.pagein:has(>.menu-page) {width:100%}
   .dmain .app.menu-page {width:100%;max-width:1000px;padding:0}
 }
+
+.menu-page .menu-intro:before {background-size:115px auto,100% 100%;inset:48% 0 0}
+.menu-intro:after {content:'';position:absolute;right:9%;top:10%;height:36%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff9d8,#ffcb71);box-shadow:0 0 0 5px #ffe2a321,0 0 26px #fdd57654;z-index:-1}
+.menu-page .menu-pictures a{gap:8px;letter-spacing:-.025em}
+html body .shell .menu-page .menu-pictures a{color:var(--night-ink)!important}
+.menu-pictures a img{border-radius:50%;background:#fff;aspect-ratio:1;width:82%;max-width:112px;max-height:none;object-fit:cover;outline:1px solid #d8af6b;outline-offset:3px}
+.menu-page .menu-pictures{gap:20px 8px;margin:18px auto 26px}
+.menu-page .menu-quick{border-top:1px solid #ced6e0}
+.menu-page .menu-title a{color:#8a3527;text-decoration:none}
+.menu-page .menu-quick small{font-weight:500}
+@media(prefers-reduced-motion:no-preference){
+  .menu-pictures a img{transition:transform .2s}
+  .menu-pictures a:is(:hover,:focus-visible) img{transform:translateY(-3px) rotate(-4deg)}
+}
+@container(min-width:590px){.menu-intro:after{right:13%;top:7%;height:40%}}
+@media(max-height:750px){.menu-page .menu-pictures{margin:12px auto 18px;gap:14px 8px}.menu-pictures a img{max-width:78px}}
+html body .shell .dmain .app.menu-page .menu-content .menu-pictures a[href] {color:var(--night-ink)!important}

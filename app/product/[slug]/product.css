@@ -143,3 +143,6 @@ html body .shell .dmain .app .product-page .moon-cover > p {font-size:var(--krds
   .product-page .catalog-topics .sample-excerpt-grid {gap:var(--krds-gap-2)}
   .product-page .catalog-topics .sample-excerpt.paid {border-top:2px solid var(--c-accent)}
 }
+
+.product-page .moon-cover .fortune-book{float:right;width:clamp(68px,21%,105px);margin:0 0 6px 18px;border-color:#e0ba77;transform:rotate(4deg)}
+.product-page .moon-cover .product-lead{text-wrap:pretty}

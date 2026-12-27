@@ -1,6 +1,7 @@
 'use client';
 import {purchaseStory} from '@/lib/purchase-story';
 import type {OwnerConcern} from '@/lib/owner-concern';
+import ReportCover from './ReportCover';
 import PersonalQuestions from './PersonalQuestions';
 import {readingExample} from '@/lib/reading-example';
 import type {Pillar} from './WonGuk';
@@ -50,6 +51,7 @@ export default function PaidReadingPreview({ quote, pillars, focusId, concern, c
       {(hasFree || example) && <div className="free-stop"><b>여기까지 무료</b></div>}
       <div className="unlock-box">
         <div className="unlock-heading chapter-locked">
+          <ReportCover item={key}/>
           <div><small>유료 상세 풀이 · 선택 구매</small><h2 id={id}>{product.name}</h2></div>
           <div><strong>{price}</strong><small>{covered?'추가 결제 없음':quote?.credit?'차감 후 금액':'1회 결제'}</small></div>
         </div>

@@ -1,6 +1,7 @@
 'use client';
 import { TigerLoader } from '@/app/_components/TigerMotion';
 import { useState, useEffect } from 'react';
+import ReportCover from '@/app/_components/ReportCover';
 import Link from 'next/link';
 import { CAT_INFO } from '@/lib/report-categories';
 import { listVault, myReports, type VaultItem } from '@/lib/vault';
@@ -53,7 +54,7 @@ export default function Vault() {
       <section className="my-shelf" aria-label="내 풀이 책장">
         <div className="shelf-heading"><h1>내 사주 보관함</h1>{!loading && <span>구매한 책 {paid.length}권</span>}</div>
         {first && <Link className="recent-book" href={'/report/'+encodeURIComponent(first.item.id)}>
-          <span className="shelf-cover">낙찰사주<img alt="" src={first.item.cat==='newyear'?'/tiger/red-sheep.svg':'/tiger/smile.webp'} /></span>
+          <ReportCover item={first.item.cat}/>
           <span><small>{first.pos?('읽던 곳 · '+first.pos.page+' / '+first.pos.total+'쪽'):'결제 완료 · 추가 결제 없음'}</small>
             <strong>{name(first.item)}</strong>
             {first.item.label!==name(first.item)&&<span>{first.item.label}</span>}
@@ -67,7 +68,7 @@ export default function Vault() {
           </div>
           {active==='saved'?saved.slice(start,start+4).map((s,i)=><div key={i} className="shelf-row"><strong>{s.name}</strong><span>{KIND_LABEL[s.kind]||s.kind} · {s.date}</span></div>):
             records.slice(start,start+4).map(it=><Link key={it.id} className="shelf-row" href={'/report/'+encodeURIComponent(it.id)}>
-              <span><strong>{name(it)}</strong>{it.label!==name(it)&&<span>{it.label}</span>}</span>
+              {it.unlocked&&<ReportCover item={it.cat}/>}<span><strong>{name(it)}</strong>{it.label!==name(it)&&<span>{it.label}</span>}</span>
               <b>{it.unlocked?'다시 읽기':'무료 보기'} ›</b>
             </Link>)}
           {!total && <p>{active==='paid'?'위 책을 누르면 추가 결제 없이 열립니다.':active==='free'?'보관된 무료 풀이가 없습니다.':'저장된 정보가 없습니다.'}</p>}

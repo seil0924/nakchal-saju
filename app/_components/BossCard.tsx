@@ -20,6 +20,7 @@ import { GAN_KO, ZHI_KO } from '@/lib/siksin';
 import { kstYmd } from '@/lib/kst';
 import { sset } from '@/lib/scope';
 import InviteShare from './InviteShare';
+import FortuneArt from './FortuneArt';
 import TigerStory from './TigerStory';
 import {storyFor} from '@/lib/tiger-stories';
 import { gaEvent } from '@/lib/ga';
@@ -442,18 +443,19 @@ export default function BossCard({ total, place = 'home', head, passages,landing
         </Link>
       </div> : <div className="h6-door">
         <div className="h6-welcome" aria-hidden="true">
+          <div className="h6-sky"><i/><i/><i/><i/></div>
           <span>사장님</span>
           <p>뭐가 마음에 걸리세요?</p>
           <NextImage src="/tiger/smile.webp" width={768} height={512} sizes="(max-width: 550px) 96vw, 480px" alt="" priority />
         </div>
         <div className="h6-picker concern-choices">
-          <div className="h6-prompt"><h2>고민 하나를 골라 주세요</h2><span>무료</span></div>
+          <div className="h6-prompt"><h2>내 고민으로 사주 보기</h2><span>기본 무료</span></div>
           <div className="concern-list" id={birthId+'-choices'} role="group" aria-label="고민을 골라 내 사주 무료로 보기">
             {ownerConcerns.map(({id,label},i)=><button key={id} type="button" data-concern={id}
               id={i===0?birthId+'-start':undefined}
               hidden={i>=4&&!showMore}
               onClick={()=>{setPicked(id); openForm();}}>
-              {label}<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              <FortuneArt name={id}/><span>{label}</span>
             </button>)}
           </div>
           <button type="button" className="h6-more-choices" aria-controls={birthId+'-choices'} aria-expanded={showMore}

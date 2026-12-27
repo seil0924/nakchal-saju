@@ -7,8 +7,6 @@
 .recent-book small{color:#ffdf9f;font-size:15px;font-weight:700}
 .recent-book strong{font:23px/1.35 var(--tiger-type);margin:6px 0}
 .recent-book b{display:block;margin-top:15px;color:#101c39;background:#ffdc94;padding:11px 8px;text-align:center;border-radius:11px;font:19px/1.4 var(--tiger-type)}
-.shelf-cover{display:flex;flex-direction:column;align-items:center;justify-content:space-between;justify-self:center;width:100%;max-width:144px;aspect-ratio:3/4;padding:13px 3px 10px 7px;border:1px solid #d0a65f;border-radius:4px 9px 9px 4px;background:#172948 url(/tiger/starlight.svg) center/cover;box-shadow:inset 5px 0 #091329,0 4px #ecd5ac,3px 7px 10px #040e22aa;font:18px var(--tiger-type);color:#ffe5ae}
-.shelf-cover img{width:100%;object-fit:contain}
 .shelf-tabs,.shelf-pager{margin:14px 0}
 .my-shelf button{min-height:48px;cursor:pointer;font:inherit;background:white;border:1px solid #c7d0dc;border-radius:10px;color:var(--tiger-ink);font-size:16px;font-weight:700;padding:6px 10px}
 .shelf-tabs button{flex:1;padding-inline:2px}
@@ -19,3 +17,6 @@
 .shelf-row span span,.my-shelf p{color:#455567;font-size:16px}
 .shelf-row b{flex-shrink:0;color:var(--tiger-blue);font-size:16px}
 @media(max-width:370px){.my-shelf .shelf-heading h1{font-size:23px}.my-shelf .recent-book{padding:16px 11px}.shelf-tabs button{font-size:15px}}
+.recent-book .fortune-book{justify-self:center}
+.shelf-row .fortune-book{width:47px;flex:none}
+.shelf-row .fortune-book+span{flex:1}

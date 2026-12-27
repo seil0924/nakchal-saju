@@ -2,6 +2,7 @@ import StrategyPrice from '@/app/_components/StrategyPrice';
 import TopicPanels from '../product/TopicPanels';
 import GuideDetails from './GuideDetails';
 import { bundleComparison } from '@/lib/strategy-info';
+import ReportCover from '@/app/_components/ReportCover';
 import Link from 'next/link';
 import { CAT_INFO, type CatKey } from '@/lib/report-categories';
 import { productPageByKey } from '@/lib/product-pages';
@@ -31,9 +32,9 @@ const GROUPS: {key:string; title:string; items:PriceKey[]; compare?:string}[] = 
 ];
 
 const descriptions:Record<PriceKey,string>={
-  daepyo:'대표 한 분의 일곱 고민과 네 가지 운, 앞으로 3년의 흐름',
+  daepyo:'일곱 고민과 사업·금전·계약·동업운을 앞으로 3년의 흐름과 함께 읽어요.',
   decade:'올해 재물운은 무료예요. 성별을 입력하면 다음 9년과 대운이 바뀌는 때를 비교해요.',
-  duo:'동업자 두 사람의 3년 흐름과 역할 분담, 미수금 정산 사례',
+  duo:'두 사람의 3년 흐름과 역할 분담, 미수금 정산 사례를 봅니다.',
   gunghap:'동업자나 협정 회사와의 관계, 계약 전 질문 다섯 가지',
   newyear:'내 사주로 보는 2027년 1~2월은 무료예요. 3~12월과 네 분기 비교를 추가로 열어요.',
   annual:'이번 절기월부터 열두 달의 거래 사례와 사업 질문 48개',
@@ -58,7 +59,7 @@ function PriceRow({item}:{item:PriceKey}) {
   const anchor=item==='top1'?'prices-spot':item==='gunghap'?'prices-people':item==='pass'?'prices-pass':undefined;
   return <div className="guide-price-row" id={anchor}>
     <dt>{name}</dt><dd className="guide-price">{won(price)}</dd>
-    <dd className="guide-desc">
+    <dd className="guide-desc"><ReportCover item={item}/>
       {descriptions[item]}
       {item==='strategy' && <details><summary>종합 할인과 기존 구매액 차감</summary>
         <p>{bundleComparison} 10년 재물운과 2027년 신년 사업운은 별도예요.</p>
@@ -77,7 +78,7 @@ export default function Pricing() {
     <div id="help-top" />
     <GuideDetails />
     <h1 id="paid-services">유료 풀이 가격표</h1>
-    <p className="support-lead">필요한 풀이만 한 번 결제합니다. 부가세 포함, 자동 갱신은 없습니다.</p>
+    <p className="support-lead">표시된 금액은 부가세 포함입니다. 한 번만 결제하며 자동 갱신되지 않아요.</p>
     <section id="prices" aria-label="상품별 요금과 구매 범위">
       <TopicPanels label="상품 종류" panels={GROUPS.map(g=>({
         id:'prices-'+g.key,label:g.title,content:<div className="guide-group">
