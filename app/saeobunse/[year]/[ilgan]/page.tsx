@@ -87,7 +87,9 @@ export default function SaeunIlgan({ params }: { params: { year: string; ilgan: 
 
       <section className="il-sec">
         <h2 className="il-h">{year}년 열두 달, 절기로 나눈 흐름</h2>
-        <div className="il-scroll">
+        <details>
+          <summary style={{minHeight:48,paddingBlock:12,fontWeight:700,cursor:"pointer"}}>절기별 시작일과 월별 흐름 보기</summary>
+          <div className="il-scroll">
           <table className="il-months">
             <thead><tr><th>시작</th><th>월건</th><th>흐름</th></tr></thead>
             <tbody>
@@ -101,11 +103,13 @@ export default function SaeunIlgan({ params }: { params: { year: string; ilgan: 
             </tbody>
           </table>
         </div>
+        </details>
         <p className="il-disc">사주의 달은 절기에서 바뀝니다. 시작일은 태양황경으로 계산한 절입일입니다.</p>
-        <Link className="il-cta" href="/reading?cat=daepyo">
+        {year===2027?<Link className="il-cta" href="/fortune/2027">내 사주로 2027년 신년운세 보기<small>1·2월 개인 풀이 무료 · 3~12월 선택 구매</small></Link>:<Link className="il-cta" href="/reading?cat=daepyo">
           내 명식 전체로 보기
           <small>월지·일지까지 넣은 대표 사주 · 첫 장은 무료</small>
-        </Link>
+        </Link>}
+        {year===2027 && <p className="il-disc"><Link href="/reading?cat=daepyo">대표 사주 첫 장 무료로 보기</Link></p>}
       </section>
 
       <section className="il-sec">
@@ -123,7 +127,7 @@ export default function SaeunIlgan({ params }: { params: { year: string; ilgan: 
 
       <section className="il-sec il-faq">
         <h2 className="il-h">자주 묻는 질문</h2>
-        {faq.map(f => <div key={f.q}><h3>{f.q}</h3><p>{f.a}</p></div>)}
+        {faq.map(f => <details key={f.q}><summary style={{minHeight:48,paddingBlock:12,fontWeight:700,cursor:"pointer"}}>{f.q}</summary><p>{f.a}</p></details>)}
         <p className="il-disc">일간과 그해·그달 천간의 십성으로 낸 명리 기반 참고 정보입니다. 사업의 성패와 낙찰을 약속하지 않습니다.</p>
       </section>
     </div>

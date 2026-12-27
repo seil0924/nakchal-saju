@@ -1,5 +1,5 @@
 'use client';
-// 휴대폰 하단 탭: 홈·내 사주 보기·내 사주 보관함·전체 메뉴의 네 칸.
+// 휴대폰 하단 탭: 홈·무료 풀이·내 보관함·전체 메뉴의 네 칸.
 // 전에는 홈(nav5)·발주처·자리·보관함·더보기·마이페이지가 저마다 탭을 따로 그렸고,
 // 나머지 화면엔 아예 없었다. 점신·사주나루·천명처럼 어디서든 엄지 자리에 돌아갈 곳이 보이게 한다.
 //
@@ -11,11 +11,11 @@ import { CARD_START, IC } from '@/lib/nav';
 
 const HIDE = ['/admin', '/login', '/auth', '/en', '/zh', '/reading', '/report', '/thanks'];
 
-type Item = { href: string; label: string; prefix?: string; match: (p: string) => boolean; d?: string; dots?: boolean };
+type Item = { href: string; label: string; match: (p: string) => boolean; d?: string; dots?: boolean };
 const ITEMS: Item[] = [
   { href: '/', label: '홈', match: p => p === '/', d: 'M4 10.5 12 4l8 6.5V20H4z' },
-  { href: CARD_START.href, prefix: '내 ', label: '사주 보기', match: () => false, d: IC.boss },
-  { href: '/vault', prefix: '내 사주 ', label: '보관함', match: p => p.startsWith('/vault') || p.startsWith('/mypage') || p === '/find', d: IC.vault },
+  { href: CARD_START.href, label: '무료 풀이', match: p => p.startsWith('/landing/'), d: 'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6V21' },
+  { href: '/vault', label: '내 보관함', match: p => p.startsWith('/vault') || p.startsWith('/mypage') || p === '/find', d: IC.vault },
   { href: '/more', label: '전체 메뉴', match: p => p === '/more', dots: true },
 ];
 
@@ -27,8 +27,14 @@ export default function BottomTab() {
       {ITEMS.map(it => {
         const on = it.match(path);
         return (
-          <Link key={it.href} href={it.href} aria-label={it.prefix ? it.prefix + it.label : undefined} onClick={event=>{
-            if(it.href!==CARD_START.href || (path!=='/'&&!path.startsWith('/landing/')) || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          <Link key={it.href} href={it.href==='/' && path==='/' ? '/#home' : it.href} onClick={event=>{
+            if(path!=='/' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if(it.href==='/'){
+              event.preventDefault();
+              window.location.hash='home';
+              return;
+            }
+            if(it.href!==CARD_START.href) return;
             const choices=document.querySelector<HTMLElement>('#card .concern-choices, #card .concern-change');
             if(choices){
               event.preventDefault();
@@ -41,7 +47,7 @@ export default function BottomTab() {
                 ? <><circle className="dot" cx="5.5" cy="12" r="1.9" /><circle className="dot" cx="12" cy="12" r="1.9" /><circle className="dot" cx="18.5" cy="12" r="1.9" /></>
                 : <path d={it.d} />}
             </svg>
-            <span>{it.prefix && <span className="tab-prefix">{it.prefix}</span>}{it.label}</span>
+            <span>{it.label}</span>
           </Link>
         );
       })}

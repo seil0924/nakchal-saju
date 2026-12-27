@@ -9,6 +9,7 @@ import SiteTop from '@/app/_components/SiteTop';
 import { ogCard } from '@/lib/og';
 import { storyFor } from '@/lib/tiger-stories';
 import ColumnShare from '../ColumnShare';
+import { ColumnReturn } from '../ColumnList';
 import '../column.css';
 
 export const dynamic = 'force-dynamic';
@@ -117,8 +118,8 @@ export default function ColumnPost({ params }: { params: { slug: string } }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:schema(breadcrumbs)}} />
       <SiteTop />
 
-      <article className="colbody">
-        <div className="colmeta"><Link href="/column">사주 칼럼</Link> · <time dateTime={p.publishedAt}>{fmtDate(p.date)}{p.publishedAt.slice(11,16)!=='00:00' && ' '+p.publishedAt.slice(11,16)}</time> · {p.readingMin}분 읽기</div>
+      <article className="colbody" id="main-content" tabIndex={-1}>
+        <div className="colmeta"><ColumnReturn slug={p.slug} /> · <time dateTime={p.publishedAt}>{fmtDate(p.date)}{p.publishedAt.slice(11,16)!=='00:00' && ' '+p.publishedAt.slice(11,16)}</time> · {p.readingMin}분 읽기</div>
         <div className="moon-cover">
           <Mascot className="article-tiger" art="consult" width={135} decorative eager />
           <h1>{p.title}</h1>
@@ -127,6 +128,7 @@ export default function ColumnPost({ params }: { params: { slug: string } }) {
         <div className="rule" />
         <div className="prose" dangerouslySetInnerHTML={{ __html: p.html }} />
         <ColumnShare title={p.title} slug={p.slug}/>
+        <div className="colmeta"><ColumnReturn slug={p.slug} /></div>
         {p.faq && p.faq.length > 0 && (
           <section className="colfaq">
             <h2>자주 묻는 질문</h2>

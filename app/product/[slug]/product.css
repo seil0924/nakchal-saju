@@ -120,3 +120,26 @@ html body .shell .dmain .app .product-page .moon-cover > p {font-size:var(--krds
 }
 
 .product-page .product-faq summary {min-height:var(--krds-size-height-7);}
+
+.product-page .product-heading {padding-bottom:var(--krds-padding-3)}
+.product-page .product-heading .product-overview {margin:0;gap:var(--krds-gap-2)}
+.product-page .product-heading .product-overview > div {padding:var(--krds-padding-4);background:white}
+.product-page .product-heading .product-overview span {font-size:var(--krds-mobile-font-size-body-medium);color:var(--tiger-blue);font-weight:700}
+.product-page .product-heading .product-overview > div + div span {color:var(--c-accent)}
+.product-page .product-heading .product-overview b {font-size:var(--krds-mobile-font-size-body-medium);font-weight:500}
+.product-page .product-heading .product-actions {margin-block:var(--krds-gap-3)}
+.product-page .product-heading .product-caption {margin:0 0 var(--krds-gap-3)}
+.product-page .catalog-topics .product-section {margin:var(--krds-gap-4) 0 0;padding:var(--krds-padding-4) 0;border:0}
+.product-page .catalog-topics .product-section>h2:first-child {margin-top:0}
+.product-page .catalog-topics .product-faq {padding-block:var(--krds-padding-2)}
+.product-page .catalog-topics .product-faq summary {padding-block:10px;font-size:var(--krds-mobile-font-size-body-medium)}
+.product-page .catalog-topics .sample-choices {gap:0 var(--krds-gap-6)}
+.product-page .catalog-topics .sample-choices a {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 5px;border:0;border-bottom:1px solid var(--tiger-rule);border-radius:0;box-shadow:none}
+.product-page .catalog-topics .sample-choices .sample-cost {margin:0;white-space:nowrap}
+.product-page .catalog-topics .sample-choices .sample-choice-name {font-size:var(--krds-mobile-font-size-body-medium)}
+.product-page .sample-compare-card .product-actions {padding-top:var(--krds-padding-3)}
+@media (max-width:899px) {
+  .product-page .catalog-topics .sample-compare-card {grid-row:auto}
+  .product-page .catalog-topics .sample-excerpt-grid {gap:var(--krds-gap-2)}
+  .product-page .catalog-topics .sample-excerpt.paid {border-top:2px solid var(--c-accent)}
+}

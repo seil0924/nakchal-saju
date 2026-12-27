@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useRef,useState} from 'react';
+import {showBookTarget} from './BookPages';
 import {sget,srem,sset} from '@/lib/scope';
 import {featuredMonth2027} from '@/lib/newyear-trios';
 import './annual-reader.css';
@@ -25,6 +26,7 @@ function passages(){
 }
 
 function jump(node:HTMLElement){
+  showBookTarget(node);
   let focus=node;
   if(node instanceof HTMLDetailsElement){
     node.open=true;
@@ -66,20 +68,21 @@ export default function AnnualReader({id,sections,firstVisit,admin,hasChart}:{id
     const key='nk_last_chapter_'+id;
     const prior=admin||firstVisit?null:sget(key);
     // 본문이나 생년월일은 남기지 않고 월·분기 또는 목차 순서만 저장한다.
-    setSaved(prior?list.find(row=>row.key===prior):undefined);
+    setSaved(prior&&!sget('nk_page_'+id)?list.find(row=>row.key===prior):undefined);
     const last=list.at(-1)!.node.closest('.bk-chapter')!;
     let previous:Place|undefined;
     function update(){
       const line=Math.max(86,(bar.current?.offsetHeight??0)+32,Math.min(148,innerHeight/4));
       // DOM 순서대로 정렬된 제목 중 읽기 선을 지난 마지막 제목을 찾는다.
-      let lo=0,hi=list.length;
+      const visible=list.filter(row=>row.node.getClientRects().length);
+      let lo=0,hi=visible.length;
       while(lo<hi){
         const mid=(lo+hi)>>1;
-        if(list[mid].node.getBoundingClientRect().top<=line)lo=mid+1;
+        if(visible[mid].node.getBoundingClientRect().top<=line)lo=mid+1;
         else hi=mid;
       }
-      const done=last.getBoundingClientRect().bottom<line;
-      const place=done?undefined:list[lo-1];
+      const done=last.getClientRects().length && last.getBoundingClientRect().bottom<line;
+      const place=done?undefined:visible[lo-1]??visible[0];
       if(previous===place)return;
       previous=place;
       setCurrent(place);
@@ -87,15 +90,18 @@ export default function AnnualReader({id,sections,firstVisit,admin,hasChart}:{id
       if(done || place?.key==='0')srem(key);
       else if(place)sset(key,place.key);
     }
+    const book=bar.current!.closest('.paid-book');
     let frame=0;
     function onScroll(){
       if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});
     }
+    book?.addEventListener('book:changed',onScroll);
     window.addEventListener('scroll',onScroll,{passive:true});
     window.addEventListener('resize',onScroll);
     window.addEventListener('pagehide',update);
     update();
     return ()=>{
+      book?.removeEventListener('book:changed',onScroll);
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll',onScroll);
       window.removeEventListener('resize',onScroll);

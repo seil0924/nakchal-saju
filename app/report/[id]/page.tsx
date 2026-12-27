@@ -192,7 +192,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
         </div>}
         {err && !res && !payNote && <div className="purchase-notice"><h2>다시 여는 방법을 선택해주세요</h2><p>결제할 때 입력한 성함과 휴대폰 번호로 구매 기록을 찾을 수 있습니다.</p><div className="purchase-actions"><button disabled={checking} onClick={() => load()}>다시 불러오기</button><Link href="/find">결제한 사주 다시 찾기</Link><Link href="/vault">내 사주 보관함</Link></div></div>}
         {payNote?.kind!=='stuck' && <>
-        {res && level===0 && hasBasicReading(res.cat) && <BasicReading cat={res.cat} data={res}
+        {res && level===0 && hasBasicReading(res.cat) && <BasicReading cat={res.cat} data={res} switchYear={switchYear} bidCheck={bidCheck}
           onOpen={()=>openModal()} busy={busy || checking}/>}
         {res && level===0 && !answer && isCatKey(res.cat) && !hasBasicReading(res.cat) && <ReadingOpening cat={res.cat} pillars={res.wonguk}/>}
         {res && !hasBasicReading(res.cat) && answer && <OwnerAnswer preview={answer} focus={res.focus} />}

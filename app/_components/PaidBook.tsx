@@ -1,6 +1,7 @@
 'use client';
 import {consultChapters} from '@/lib/consult-chapters';
 import type {Consultation} from '@/lib/owner-concern';
+import BookPages from './BookPages';
 import BookContents,{BookReturn} from './BookContents';
 import NextReading from './NextReading';
 import type {NextTip} from '@/lib/next-reading';
@@ -188,6 +189,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
           {q.steps.map(line=><p key={line}>{line}</p>)}
         </details>)}
       </section>}
+      <div data-book-block="" aria-label="저장과 부록">
       <InviteShare place="finish" invite={data.invite}/>
       <div className="bk-save no-print">
         <ReportDownload {...pdf} />
@@ -225,6 +227,8 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         <Link href="/vault">내 사주 보관함</Link>
         <Link prefetch={false} href={supportHref('pay',id)}>구매 문의</Link>
       </footer>
+      </div>
     </article>
+    <BookPages key={'pages-'+id} id={id} annual={annual} sections={active?.sections??data.sections} admin={data.admin} firstVisit={justPaid}/>
   </main>;
 }

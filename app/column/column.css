@@ -23,3 +23,21 @@
 .col-share button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;background:white;color:#173559;border:1px solid #8597ae;border-radius:24px;font:var(--krds-mobile-font-size-heading-small)/1.4 var(--tiger-type);padding:8px 20px;cursor:pointer}
 .col-share :is(label,span){display:block;font-size:var(--krds-mobile-font-size-body-medium);color:#173559}
 .col-share input{display:block;width:100%;padding:10px;font:inherit;color:inherit}
+
+.home5.colpage main {max-width:820px;margin-inline:auto}
+html body .shell .dmain .app.colpage main .colhead {padding:var(--krds-padding-5) var(--krds-padding-6)}
+html body .shell .dmain .app.colpage main .colhead h1 {margin:0;font-size:var(--krds-mobile-font-size-heading-large)}
+html body .shell .dmain .app.colpage main .colhead::before {width:56px;height:42px;margin:0}
+.home5.colpage .column-find {padding-top:var(--krds-padding-5);gap:var(--krds-gap-3);font-size:var(--krds-mobile-font-size-body-medium)}
+.home5.colpage .column-find button {padding:6px 12px}
+.home5.colpage .column-find input {font-size:max(16px,1em)}
+.home5.colpage .collist .colcard {margin:0}
+.home5.colpage .collist .colcard>a {border:0;border-top:1px solid var(--tiger-rule);border-radius:0;padding:var(--krds-padding-4) 0;box-shadow:none}
+.home5.colpage .collist .colcard h2 {margin:var(--krds-gap-1) 0 0;font-size:var(--krds-mobile-font-size-body-large)}
+.home5.colpage .collist .colcard .colmeta {font-size:var(--krds-mobile-font-size-body-small)}
+.home5.colpage .column-pages {margin:var(--krds-gap-4) var(--krds-gap-6);display:flex;align-items:center;justify-content:space-between;color:var(--tiger-blue);font-size:var(--krds-mobile-font-size-body-medium);font-weight:700}
+.column-pages :is(a,[aria-disabled]){display:inline-flex;align-items:center;min-height:48px;padding-inline:14px;border-radius:var(--krds-radius-medium2)}
+.home5.colpage .column-pages a {background:var(--tiger-blue);color:#fff;text-decoration:none}
+.column-pages [aria-disabled] {color:var(--krds-color-light-gray-60);background:var(--krds-color-light-gray-5)}
+.colpost .colmeta a,.colpost summary.q {line-height:1.6;min-height:44px;padding-block:10px;cursor:pointer}
+.colpost .colmeta a {display:inline-block}

@@ -34,9 +34,11 @@ export default function TodayHub() {
       <header className="il-hero">
         <p className="il-eye">{rows[0].s.label} · 일진 {rows[0].s.ganji}</p>
         <h1>오늘의 투찰 운세</h1>
-        <p className="il-lead">같은 날이라도 대표님 일간에 따라 넣기 편한 날이 다릅니다. 내 일간을 눌러 보세요.</p>
+        <p className="il-lead">내 일간을 고르면 오늘의 시진과 이번 주 흐름을 볼 수 있어요.</p>
       </header>
       <section className="il-sec">
+        <IlganFinder base="/today" />
+        <h2 className="il-h" style={{marginTop:20}}>일간별 투찰 신호</h2>
         <ul className="il-grid">
           {rows.map(({ x, s }) => (
             <li key={x.slug}>
@@ -47,7 +49,6 @@ export default function TodayHub() {
             </li>
           ))}
         </ul>
-        <IlganFinder base="/today" />
         <Link className="il-cta" href="/reading?cat=sajeong">
           내 생년월일로 오늘 보기
           <small>오늘부터 7일 무료 · 30일 전체는 선택 구매</small>

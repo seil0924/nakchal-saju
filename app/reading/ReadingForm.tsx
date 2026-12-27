@@ -1,4 +1,5 @@
 'use client';
+import {attachMonth} from '@/lib/book-position';
 import BasicReading, {hasBasicReading,ReadingOpening} from '@/app/_components/BasicReading';
 import { readingForYear } from '@/lib/reading-session';
 import { usePaymentReturn } from '@/app/_components/usePaymentReturn';
@@ -437,6 +438,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       // 배지(자물쇠/열림)와 본문이 같은 기준으로 그려진다.
       setLevel(r.level ?? 0);
       // 보관함 기록 (이 기기 · 로그인 시 계정) + 저장된 사주/대상 서버 기록(best-effort)
+      if(cat==='newyear')attachMonth(r.reportId);
       recordReport({ cat:isCatKey(cat)?cat:undefined, id: r.reportId, label: r.label || r.title, when: Date.now(), unlocked: false });
       setSavedResult(listVault().some(item => item.id === r.reportId));
       const signedIn = getScope() !== 'guest';
@@ -474,7 +476,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
       const r = await resp.json();
       setTok(r.reportId, r.token);   // 접근토큰 로컬 보관(비회원 리포트 IDOR 방어)
       setCat(catKey); setLevel(0); setRes(r);
-      recordReport({ cat:isCatKey(cat)?cat:undefined, id: r.reportId, label: r.label || r.title, when: Date.now(), unlocked: false });
+      if(catKey==='newyear')attachMonth(r.reportId);
+      recordReport({ cat:isCatKey(catKey)?catKey:undefined, id: r.reportId, label: r.label || r.title, when: Date.now(), unlocked: false });
       // (스크롤 점프 제거 — 잠긴 항목 클릭 시 화면이 위로 튀지 않도록 제자리 갱신)
       // 버튼에 "열기 · 9,900원" 이라고 적어놓고 누르면 리포트만 다시 뽑고 끝났다 — 결제하려면
       // 새로 생긴 버튼을 또 찾아 눌러야 했다(2026-09-10 60명 점검). 뽑은 그 자리에서 결제창을 연다.
@@ -547,6 +550,20 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     finally { if (!leaving) { setBusy(false); paying.current = false; } }
   }
   const payPass = () => pay('baljuPass');
+  const agencyOffer = res && anyPass && (<section className="agency-offers no-print" aria-labelledby="agency-offers-title">
+              <h3 id="agency-offers-title">발주처 상세 풀이 · 선택 구매</h3>
+              {cat === 'balju' && catInfo && level < 2 && <p>한 곳만 볼지, 여러 발주처를 비교할지 선택하세요. 두 상품을 모두 살 필요는 없어요.</p>}
+              {/* 대상 한 곳과 목록 전체를 보는 패스는 별도 상품이다. */}
+              {cat === 'balju' && catInfo && level < 2 && (
+                <PaidReadingPreview pillars={res.wonguk} cat="balju" busy={busy} onOpen={()=>{ setErr(''); setPassMode(false); setSku('full'); setModal(true); }} />
+              )}
+              <p>여러 곳을 비교한다면 패스 한 번으로 목록의 발주처 {CLIENTS.length}곳을 각각 선택해 상세 풀이를 볼 수 있어요.</p>
+              <button type="button" className={cat === 'balju' && catInfo && level < 2 ? 'cta sub' : 'cta'} onClick={() => { setErr(''); setPassMode(true); setModal(true); }}>
+                발주처 프리미엄 패스 구매 확인
+                <small>발주처 {CLIENTS.length}곳 상세 · 1회 결제 {won(PRICE_BALJU_PASS)}</small>
+              </button>
+              <div className="ctaassure">구매자 성함과 휴대폰 번호로 다른 기기에서도 패스를 찾을 수 있어요.</div>
+            </section>);
 
   const seg = (on: boolean) => 'seg-b' + (on ? ' on' : '');
   const by = bp.y, bm = bp.m, bd = bp.d;
@@ -937,7 +954,8 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <TigerLoader label="명식과 사업 흐름을 살펴보고 있어요" />
           <p className="rd-help">연결 상태에 따라 잠시 걸릴 수 있습니다.</p>
         </section>}
-        {res && level===0 && hasBasicReading(cat) && <BasicReading cat={cat} data={res}
+        {res && level===0 && hasBasicReading(cat) && <BasicReading cat={cat} data={res} switchYear={switchYear} bidCheck={startsBidCheck}
+          agency={cat==='balju'&&anyPass ? agencyOffer : undefined}
           subject={f.name+' · '+displayBirth(f.birth,f.cal,f.leap)} onEdit={editInput} other={otherPerson}
           onOpen={()=>{if (!recovery) setErr('');setModal(true);}} busy={busy}/>}
         {res && !(level===0 && hasBasicReading(cat)) && !purchased && <section className="rd-result-intro" aria-labelledby="rd-result-title">
@@ -1056,20 +1074,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
                 ))}
               </div>
             ) : null)}
-            {anyPass && (<section className="agency-offers no-print" aria-labelledby="agency-offers-title">
-              <h3 id="agency-offers-title">발주처 상세 풀이 · 선택 구매</h3>
-              {cat === 'balju' && catInfo && level < 2 && <p>한 곳만 볼지, 여러 발주처를 비교할지 선택하세요. 두 상품을 모두 살 필요는 없어요.</p>}
-              {/* 대상 한 곳과 목록 전체를 보는 패스는 별도 상품이다. */}
-              {cat === 'balju' && catInfo && level < 2 && (
-                <PaidReadingPreview pillars={res.wonguk} cat="balju" busy={busy} onOpen={()=>{ setErr(''); setPassMode(false); setSku('full'); setModal(true); }} />
-              )}
-              <p>여러 곳을 비교한다면 패스 한 번으로 목록의 발주처 {CLIENTS.length}곳을 각각 선택해 상세 풀이를 볼 수 있어요.</p>
-              <button type="button" className={cat === 'balju' && catInfo && level < 2 ? 'cta sub' : 'cta'} onClick={() => { setErr(''); setPassMode(true); setModal(true); }}>
-                발주처 프리미엄 패스 구매 확인
-                <small>발주처 {CLIENTS.length}곳 상세 · 1회 결제 {won(PRICE_BALJU_PASS)}</small>
-              </button>
-              <div className="ctaassure">구매자 성함과 휴대폰 번호로 다른 기기에서도 패스를 찾을 수 있어요.</div>
-            </section>)}
+            {agencyOffer}
             {level >= 1 && ui.gauge && (
               <div className="unlocked-note">✓ 결제 확인됨 · 오늘부터 30일 투찰 길일과 유리한 시진이 전부 열렸습니다</div>
             )}

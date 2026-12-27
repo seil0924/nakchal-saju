@@ -46,6 +46,7 @@ const LOC: Record<'en' | 'zh', Loc> = {
 
 export default function DesktopSidebar() {
   const path = usePathname() || '/';
+  const quick = MINE.filter(n => ['/vault','/pricing','/more'].includes(n.href));
   const active = (h: string) => path === h || (h !== '/' && path.startsWith(h + '/'));
   const hideShell = path.startsWith('/admin') || path === '/login' || path === '/signup';
   if (hideShell) return null;
@@ -74,9 +75,12 @@ export default function DesktopSidebar() {
       <a href="/#home" className="dbrand"><span className="ds"><BrandMark size={44} /></span><span className="dbt">낙찰사주<small>사업을 하는 사장님의 사주</small></span></a>
       <Link href={CARD_START.href} className="dcta dcta-start">{CARD_START.label}<span aria-hidden="true">→</span></Link>
       <nav className="dnav dnav-g" aria-label="서비스 메뉴">
-        <Link href="/" className={'dnavi' + (path === '/' ? ' on' : '')} aria-current={path === '/' ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={IC.home} /></svg>홈</Link>
+        <a href="/#home" className={'dnavi' + (path === '/' ? ' on' : '')} aria-current={path === '/' ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={IC.home} /></svg>홈</a>
+        {quick.map(n => <Link key={n.href} href={n.href} className={'dnavi' + (active(n.href) ? ' on' : '')} aria-current={active(n.href) ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.d} /></svg>{n.href==='/pricing'?'전체 가격':n.href==='/vault'?'내 보관함':n.label}
+        </Link>)}
         {GROUPS.map(g => (
-          <details key={path + g.key} className="dnav-group" open={g.items.some(n => active(n.href)) || (path === '/' && g.key === 'boss')}>
+          <details key={path + g.key} className="dnav-group" open={g.items.some(n => active(n.href))}>
             <summary>{g.title}</summary>
             {g.items.map(n => (
               <MenuLink key={n.href} href={n.href} className={'dnavi' + (active(n.href) ? ' on' : '')} aria-current={active(n.href) ? 'page' : undefined}>
@@ -86,8 +90,8 @@ export default function DesktopSidebar() {
           </details>
         ))}
         <div className="dgrp">
-          <div className="dgt">내 사주 보관함·도움말</div>
-          {MINE.map(n => <Link key={n.href} href={n.href} className={'dnavi' + (active(n.href) ? ' on' : '')} aria-current={active(n.href) ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.d} /></svg>{n.label}</Link>)}
+          <div className="dgt">구매 내역·도움말</div>
+          {MINE.filter(n=>!quick.includes(n)).map(n => <Link key={n.href} href={n.href} className={'dnavi' + (active(n.href) ? ' on' : '')} aria-current={active(n.href) ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.d} /></svg>{n.label}</Link>)}
         </div>
       </nav>
       <div className="dfoot">

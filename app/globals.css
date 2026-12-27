@@ -1703,3 +1703,25 @@ body:has(#main-content) .site-skip-link:focus{transform:none;outline:3px solid v
 
 /* Fixed-position skip link must remain hidden in reduced-motion mode, including mobile WebKit. */
 body:has(#main-content) .site-skip-link:not(:focus) {clip-path:inset(100%);pointer-events:none}
+
+/* Long indexes keep the same links, one subject or group of dates at a time. */
+.app .short-pages{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:15px auto}
+.app .short-pages button,.app .topic-more>summary{font:700 17px/1.55 var(--sans);cursor:pointer;color:var(--tiger-blue);background:white;border:1px solid #c9d4e0;border-radius:12px;padding:10px 16px;min-height:48px}
+.app .short-pages button:disabled{opacity:.55;cursor:default}
+.app .topic-more{margin:12px 16px}
+.app .topic-more[open]>summary{margin-bottom:15px}
+.app .topic-more .bz-read{padding:0 4px 12px!important}
+.app .glossary-list summary{font-size:18px;color:var(--tiger-blue);font-weight:700;padding:13px 0;border-bottom:1px solid #dee4ea;min-height:48px;cursor:pointer}
+.app .glossary-list p{font-size:17px;line-height:1.65;margin:12px 0}
+.app .glossary-list a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline;color:var(--tiger-blue)}
+@media(min-width:760px){.app .glossary-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}}
+
+.bal-head,.bal-links{margin:16px;font-size:17px;scroll-margin-top:90px}
+.bal-links summary{padding:12px 0;cursor:pointer;font-weight:700}
+.balist .li{padding:6px 8px}
+.balist .favstar{min-width:44px;min-height:44px;background:transparent;border:none}
+.balist .bal-pick{display:flex;align-items:center;min-width:0;text-align:left;flex:1;color:inherit;background:none;border:0;min-height:54px;padding:4px}
+.balist .bal-pick b{overflow-wrap:anywhere}
+.bal-pager{display:flex;justify-content:center;gap:16px;align-items:center}
+.bal-pager button{min-height:46px;padding:0 16px;color:var(--ink);background:white;border:1px solid var(--krds-color-light-gray-30);border-radius:8px;font-weight:700}
+.bal-pager button:disabled{opacity:.45}

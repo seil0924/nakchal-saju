@@ -198,13 +198,15 @@ export default function Checkout(p: Props) {
           }}>정보 수정</button>}
         </div>}
         {!recovery && hasPrice && <>
-          {guide?.free && <p className="checkout-question"><b>무료 범위</b> {guide.free}</p>}
           {guide ? <p className="checkout-bundle"><b>구매 후 추가</b> {guide.benefit}</p> : includes}
           {p.name === '발주처 프리미엄 패스' && <p className="checkout-limit">이미 패스가 있나요? 회원은 구매한 계정으로 로그인하고, 비회원은 <Link href="/find">구매 기록 찾기</Link>에서 확인해 주세요.</p>}
+          {guide && <details className="order-scope"><summary>무료 범위와 구매 항목 비교</summary>
+          {guide?.free && <p className="checkout-question"><b>무료 범위</b> {guide.free}</p>}
           {p.focus && <p className="checkout-question"><b>내 질문</b> {p.focus.question}</p>}
           {p.adviceQuestion && p.focus?.question !== p.adviceQuestion && <p className="checkout-question"><b>이어서 볼 질문</b> {p.adviceQuestion}</p>}
-          {guide?.limit && (bundle?<details><summary>구매액 차감 기준</summary><p className="checkout-limit">{guide.limit}</p></details>:<p className="checkout-limit">{guide.limit}</p>)}
-          {guide && p.details.length > 0 && <details><summary>{covered?'추가 결제 없이 열리는 항목':'카드 승인 후 바로 열리는 항목'}</summary>{includes}</details>}
+          {guide.limit && <p className="checkout-limit">{guide.limit}</p>}
+          {p.details.length>0 && includes}
+          </details>}
         </>}
       </div>
       {recovery ? <>

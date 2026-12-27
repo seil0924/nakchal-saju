@@ -1,3 +1,4 @@
+import TopicPanels from '@/app/product/TopicPanels';
 import Mascot from '@/app/_components/Mascot';
 import type { Metadata } from 'next';
 import { ogCard } from '@/lib/og';
@@ -41,24 +42,15 @@ export default function GlossaryPage() {
           <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 8px' }}>입찰·명리 용어사전</h1>
           <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 16px' }}>공공입찰·조달과 사주명리의 핵심 용어를 한자리에서 명확히 정의합니다. 각 용어를 눌러 자세한 뜻과 연관어를 확인하세요.</p>
         </div>
-        {cats.map(cat => (
-          <section key={cat} style={{ marginBottom: 18 }}>
-            <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', margin: '6px 0 10px' }}>{cat} 용어</div>
-            <dl style={{ margin: 0 }}>
-              {glossaryByCat(cat).map(t => (
-                <div key={t.slug} style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '13px 15px', marginBottom: 9 }}>
-                  <dt style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--ink)', marginBottom: 5 }}>
-                    <Link href={`/glossary/${t.slug}`} style={{ color: 'var(--navy)', textDecoration: 'none' }}>{t.term}{t.hanja && t.hanja !== t.term ? '' : ''}</Link>
-                  </dt>
-                  <dd style={{ margin: 0, fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.72, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)' }}>{t.def}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
-        {/* 일간·오행·십성 풀이 18장. 사이트맵엔 있었지만 사이트 안에서 사람이 닿을 길이 없었다
-            · 서로끼리만 링크돼 고립돼 있었다. 용어사전이 이 개념들의 자연스러운 입구다. */}
-        <section style={{ marginBottom: 18 }}>
+        <TopicPanels label="용어 분류" panels={[
+          ...cats.map((cat,i)=>({id:i?'saju':'bidding',label:cat,content:<div className="glossary-list">
+            {glossaryByCat(cat).map(t=><details key={t.slug}>
+              <summary>{t.term}</summary>
+              <p>{t.def}</p>
+              <Link href={`/glossary/${t.slug}`}>{t.term} 자세히 보기 →</Link>
+            </details>)}
+          </div>})),
+          {id:'concepts',label:'일간·오행',content:        <section style={{ marginBottom: 18 }}>
           <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', margin: '6px 0 6px' }}>일간·오행·십성 풀이</div>
           <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.7, color: 'var(--krds-color-light-gray-60)', margin: '0 0 10px', fontWeight: 'var(--krds-font-weight-regular)' }}>
             내 일간이 무엇이고 어떤 그릇인지, 오행이 치우치면 무엇이 문제인지 낱장으로 풀어 두었습니다.
@@ -70,6 +62,8 @@ export default function GlossaryPage() {
           </div>
         </section>
 
+}
+        ]}/>
         <Link href="/reading?cat=sajeong" style={cta}>오늘의 투찰 택일 무료로 보기 →<span style={{ display: 'block', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', marginTop: 3 }}>오늘부터 7일 무료 · 30일 전체는 선택 구매</span></Link>
         <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.65, margin: '14px 0 22px' }}>※ 명리 용어 해석은 참고·오락용이며, 입찰·조달 용어는 일반적 설명으로 실제 제도는 공고문·관련 법령을 따릅니다.</p>
       </div>

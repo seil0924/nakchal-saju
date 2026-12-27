@@ -1,4 +1,5 @@
 'use client';
+import {attachMonth} from '@/lib/book-position';
 import { useEffect, useRef, useState } from 'react';
 import {concernQuestion,type OwnerConcern} from '@/lib/owner-concern';
 import {stageNames,stageQuestion,type OwnerStage} from '@/lib/owner-stage';
@@ -66,6 +67,7 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
         order={reportId:data.reportId,token:data.token,label:data.label || product.name,key};
         saved.current=order;
         setTok(order.reportId,order.token);
+        if(cat==='newyear')attachMonth(order.reportId);
         recordReport({cat,id:order.reportId,label:order.label,when:Date.now(),unlocked:!!data.level});
         if(data.level>=2) {view(order); navigating=true; return;}
       }

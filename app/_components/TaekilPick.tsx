@@ -39,9 +39,12 @@ export default function TaekilPick({ slug, showTabs = false, todayYmd }: { slug:
   }, [slug]);
   const [month, setMonth] = useState('');
   const months = [...new Set([...good, ...bad].map(day => day.ymd.slice(0, 7)))].sort();
+  const [offset,setOffset]=useState(0);
+  useEffect(()=>setOffset(0),[month,cur,todayKey]);
   const activeMonth = months.includes(month) ? month : '';
   const shownGood = activeMonth ? good.filter(day => day.ymd.startsWith(activeMonth)) : good;
   const shownBad = activeMonth ? bad.filter(day => day.ymd.startsWith(activeMonth)) : bad;
+  const start=offset>=shownGood.length?0:offset;
   const t = taekilBySlug(cur);
   if (!t) return null;
 
@@ -84,7 +87,7 @@ export default function TaekilPick({ slug, showTabs = false, todayYmd }: { slug:
       </p>
       {shownGood.length === 0 && <p className="dp-blurb">이 기간에는 해당하는 날이 없습니다. 다른 달을 골라 보세요.</p>}
       <ul className="dp-days pick">
-        {shownGood.map(d => (
+        {shownGood.slice(start,start+5).map(d => (
           <li key={d.ymd} className={(TONE[d.rank] || 'd') + (sel.includes(d.ymd) ? ' sel' : '')}>
             <time className="dd" dateTime={d.ymd}>{d.month}/{d.day}<em>{dowKo(d.ymd)}</em></time>
             <span className="dh">{OFFICER_KO[d.officer].hanja}</span>
@@ -100,6 +103,11 @@ export default function TaekilPick({ slug, showTabs = false, todayYmd }: { slug:
         ))}
       </ul>
 
+      {shownGood.length>5 && <nav className="short-pages" aria-label="후보 날짜 넘기기">
+        <button type="button" disabled={!start} onClick={()=>setOffset(start-5)}>‹ 이전</button>
+        <span aria-live="polite">{start/5+1} / {Math.ceil(shownGood.length/5)}</span>
+        <button type="button" disabled={start+5>=shownGood.length} onClick={()=>setOffset(start+5)}>다음 ›</button>
+      </nav>}
       {isPurpose(cur) && <BigyoBar purpose={cur} sel={sel} setSel={setSel} />}
 
       <button type="button" className="dp-toggle" onClick={() => setOpenAvoid(v => !v)} aria-expanded={openAvoid} aria-controls="date-picker-avoid">

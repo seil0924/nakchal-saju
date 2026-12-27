@@ -10,6 +10,7 @@ import SavedBirth, { RememberChoice } from './SavedBirth';
 import { rememberBirth } from '@/lib/recent-birth';
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
+import NextImage from 'next/image';
 import DateSelect from '@/app/_components/DateSelect';
 import { useEntryJourney } from '@/app/_components/FunnelObserver';
 import { trackFunnel } from '@/lib/funnel-client';
@@ -141,6 +142,12 @@ function Pillars({ values }: { values: string[] }) {
   })}</dl>;
 }
 
+export function FounderShortcut({total}:{total:number}) {
+  return <Link href="/ceo" onClick={() => gaEvent('founder_test_start', { place:'home' })}>
+    <b>닮은 사업가 찾기</b><small>국내외 {total}명과 무료 비교</small>
+  </Link>;
+}
+
 export default function BossCard({ total, place = 'home', head, passages,landing }: { landing?:OwnerConcern; total: number; passages?:DemoPassages; place?: string; head?: { eye: string; title: string; sub: string } }) {
   const mode = useOwnerStage();
   const [resultStage,setResultStage] = useState<OwnerStage>();
@@ -153,7 +160,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
   const [who, setWho] = useState<Who>('me');
   const [res, setRes] = useState<Card | null>(null);
   const [storyKey,setStoryKey]=useState(0);
-  const [storyTopic,setStoryTopic]=useState<OwnerConcern>(landing??'contracts');
+  const [showMore,setShowMore]=useState(false);
   const [picked,setPicked]=useState<OwnerConcern>(landing??'contracts');
   const [entryOpen,setEntryOpen]=useState(false);
   const story=landing&&storyFor(landing);
@@ -227,7 +234,18 @@ export default function BossCard({ total, place = 'home', head, passages,landing
   useEffect(() => {
     if (embed) return;
     function showHome() {
+      // 전체 메뉴의 그림 바로가기도 같은 입력창과 저장 정보를 사용한다.
+      if (!landing && window.location.hash.startsWith('#ask-')) {
+        const choice = concernOf(window.location.hash.slice(5));
+        if (!choice) return;
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + '#card');
+        setShowMore(ownerConcerns.slice(4).some(c => c.id === choice.id));
+        setPicked(choice.id);
+        openForm();
+        return;
+      }
       if (window.location.hash !== '#home') return;
+      setShowMore(false);
       setManual(false); setEditing(null); entry.current?.close();
       ++request.current;
       setStoryKey(k=>k+1); setRes(null); setSample(false); setExpanded(false);
@@ -236,10 +254,10 @@ export default function BossCard({ total, place = 'home', head, passages,landing
       window.history.replaceState(window.history.state, '', '/');
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-    if (window.location.hash === '#home') showHome();
+    showHome();
     window.addEventListener('hashchange', showHome);
     return () => window.removeEventListener('hashchange', showHome);
-  }, [embed]);
+  }, [embed, landing]);
 
   const journey = useEntryJourney('home', res && !sample ? [submitted.birth, submitted.cal, submitted.leap, submitted.time, submitted.gender, submitted.city,resultId].join('|') : null,resultStage);
   const carry = () => passBirth({ ...f, ownerStage:resultStage, skipSave: remember ? undefined : true, other: who === 'boss' ? true : undefined });
@@ -407,9 +425,9 @@ export default function BossCard({ total, place = 'home', head, passages,landing
       {!embed && <dialog className="tiger-entry" aria-labelledby={birthId + '-title'} ref={entry} onClose={()=>setEntryOpen(false)} onCancel={cancelEntry}>
         {(!res || editing) && form}
       </dialog>}
-      {!res && (embed ? form : <div className="tiger-start">
-        <TigerStory key={storyKey} onStory={setStoryTopic} landing={landing} blocked={entryOpen||busy} onChoose={id=>{setPicked(id);openForm();}}/>
-        {story&&landing?<div className="tiger-controls concern-choices ts-offer">
+      {!res && (embed ? form : story && landing ? <div className="tiger-start">
+        <TigerStory key={storyKey} onStory={setPicked} landing={landing} blocked={entryOpen||busy} onChoose={id=>{setPicked(id);openForm();}}/>
+        <div className="tiger-controls concern-choices ts-offer">
           <h2>{concernQuestion(landing)}</h2>
           <p>{story.detail}</p>
           <button type="button" data-concern={landing} className="tiger-go" onClick={()=>{setPicked(landing);openForm();}}>내 사주 무료로 보기 <span aria-hidden="true">→</span></button>
@@ -418,38 +436,43 @@ export default function BossCard({ total, place = 'home', head, passages,landing
             {busy?<TigerBusy>예시를 불러오는 중</TigerBusy>:'생년월일 없이 예시 읽기'}
           </button>
           {exampleError&&<p role="alert" className="bc-err">{exampleError}</p>}
-        </div>:
-        <div className="tiger-controls concern-choices">
-          <Link className="h6-year-front" href="/fortune/2027">
-            <img src="/tiger/red-sheep.svg" alt="" width="78" height="63"/>
-            <span><small>정미년 · 붉은 양의 해</small><b>2027년 신년운세</b></span>
-            <strong>무료 <span aria-hidden="true">→</span></strong>
-          </Link>
-          <Link className="h6-year-front h6-spot-front" href="/myeongdang">
-            <i aria-hidden="true">吉</i>
-            <span><small>2027년 · 내 사주에 맞는 곳</small><b>개운 명당 TOP 5</b></span>
-            <strong>보기 <span aria-hidden="true">→</span></strong>
-          </Link>
-          <div className="concern-head">
-            <h2>고민별 무료 풀이</h2>
-            <button type="button" className="tiger-link" disabled={busy} onClick={() => {setPicked(storyTopic);void run(demoOwner,true);}}>
-              {busy ? <TigerBusy>예시를 불러오는 중</TigerBusy> : '생년월일 없이 예시 보기'}
-            </button>
-          </div>
-          <div className="concern-list" role="group" aria-label="고민을 골라 내 사주 무료로 보기">
-            {ownerConcerns.map(({id,label},i)=><button key={id} type="button" data-concern={id}
-              id={i===0?birthId+'-start':undefined}
-              className={id===storyTopic?'concern-item tiger-go':'concern-item'}
-              onClick={()=>{setPicked(id); openForm();}}>
-              {label}<span aria-hidden="true">→</span>
-            </button>)}
-          </div>
-          <p className="easy-nojoin">가입 없이 일곱 가지 기본 풀이 모두 무료</p>
-          {exampleError && <p role="alert" className="bc-err">{exampleError}</p>}
-        </div>}
+        </div>
         <Link className="tiger-ceo" href="/ceo" onClick={() => gaEvent('founder_test_start', { place: 'home' })}>
           <TigerScene mood="match"/><span><small>국내외 사업가 {total}명 · 무료 테스트</small><b>내 사주는 누구와 닮았을까?</b></span><strong>→</strong>
         </Link>
+      </div> : <div className="h6-door">
+        <div className="h6-welcome" aria-hidden="true">
+          <span>사장님</span>
+          <p>뭐가 마음에 걸리세요?</p>
+          <NextImage src="/tiger/smile.webp" width={768} height={512} sizes="(max-width: 550px) 96vw, 480px" alt="" priority />
+        </div>
+        <div className="h6-picker concern-choices">
+          <div className="h6-prompt"><h2>고민 하나를 골라 주세요</h2><span>무료</span></div>
+          <div className="concern-list" id={birthId+'-choices'} role="group" aria-label="고민을 골라 내 사주 무료로 보기">
+            {ownerConcerns.map(({id,label},i)=><button key={id} type="button" data-concern={id}
+              id={i===0?birthId+'-start':undefined}
+              hidden={i>=4&&!showMore}
+              onClick={()=>{setPicked(id); openForm();}}>
+              {label}<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>)}
+          </div>
+          <button type="button" className="h6-more-choices" aria-controls={birthId+'-choices'} aria-expanded={showMore}
+            onClick={()=>{
+              setShowMore(!showMore);
+              if (!showMore) requestAnimationFrame(()=>document.querySelector<HTMLElement>('.h6-picker [data-concern="expand"]')?.focus());
+            }}>
+            {showMore?'다른 고민 접기':'다른 고민도 보기'} <span aria-hidden="true">{showMore?'⌃':'⌄'}</span>
+          </button>
+          <Link className="h6-year-front" href="/fortune/2027">
+            <img src="/tiger/red-sheep.svg" alt="" width="78" height="63"/>
+            <span><small>정미년 · 붉은 양의 해</small><b>2027 신년운세</b></span>
+            <strong>무료 맛보기 <span aria-hidden="true">›</span></strong>
+          </Link>
+          <button type="button" className="h6-example" disabled={busy} onClick={() => {setPicked('contracts');void run(demoOwner,true);}}>
+            {busy ? <TigerBusy>예시를 불러오는 중</TigerBusy> : '생년월일 없이 예시 보기'}
+          </button>
+          {exampleError && <p role="alert" className="bc-err">{exampleError}</p>}
+        </div>
       </div>)}
       {res && current && (
         <div className="bc-out" ref={out} tabIndex={-1}>

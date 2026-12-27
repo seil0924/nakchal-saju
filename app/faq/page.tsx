@@ -1,3 +1,4 @@
+import TopicPanels from '@/app/product/TopicPanels';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ogCard } from '@/lib/og';
@@ -38,15 +39,14 @@ export default function FaqPage() {
         <Link href="/pricing#prices"><b>상세 풀이 요금이 궁금해요 →</b><span>상품별 가격과 구매 범위 비교</span></Link>
         <Link href="/find"><b>구매했는데 리포트가 안 보여요 →</b><span>다시 결제하기 전에 구매 기록부터 확인</span></Link>
       </div>
-      <nav className="help-jumps" aria-label="질문 주제 바로가기">{FAQ_GROUPS.map(g => <a href={'#' + g.id} key={g.id}>{g.title}</a>)}</nav>
-      {FAQ_GROUPS.map((group, i) => <section className="support-card faq-group" id={group.id} key={group.id} aria-labelledby={group.id + '-title'}>
+      <TopicPanels label="질문 주제" panels={FAQ_GROUPS.map((group,i)=>({id:group.id,label:['시작','입력','결제','재열람','환불'][i],content:<section className="support-card faq-group" aria-labelledby={group.id + '-title'}>
         <h2 id={group.id + '-title'}><span className="help-number">0{i + 1}</span>{group.title}</h2>
         <p className="support-caption">{group.intro}</p>
         {group.items.map((item, j) => <details key={item.id} id={'question-' + item.id} open={i === 0 && j === 0}>
           <summary>{item.q}</summary><p>{item.a}</p><Link className="faq-next" href={item.href}>{item.label} →</Link>
         </details>)}
         <a className="help-back" href="#help-top">주제 목록으로 ↑</a>
-      </section>)}
+      </section>}) )}/>
       <section className="support-card help-ending"><h2>아직 궁금한 점이 남았나요?</h2><p>문의 유형을 고르면 필요한 정보를 안내해드립니다. 아는 내용만 적어 이메일로 보내주세요.</p><div className="support-actions"><Link href="/contact">문의하기 →</Link><Link href={CARD_START.href}>{CARD_START.label} →</Link></div></section>
     </main>
   </div>;

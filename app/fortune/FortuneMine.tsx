@@ -1,4 +1,6 @@
 'use client';
+import {passBirth} from '@/lib/birth-pass';
+import FortunePicker from './FortunePicker';
 import ReadingOffer from '@/app/_components/ReadingOffer';
 import {annualFocus, months2027, newYear2027, yearScenes} from '@/lib/new-year-2027';
 import { newYearPreview } from '@/lib/newyear-preview';
@@ -21,6 +23,10 @@ import { dayRead, daysFrom, addDays, dayPillar, branchTie, monthRead, yearRead, 
 import { relatedSolarDate, birthDateError, type Calendar } from '@/lib/reading-input';
 import { kstYmd } from '@/lib/kst';
 import { gaEvent } from '@/lib/ga';
+
+function selectCommonMonth(index:number) {
+  try { sessionStorage.setItem('ns:month:2027',String(index+1)); } catch { /* 저장 제한 */ }
+}
 
 type Me = { gender?: 'M'|'F'; city?: string; birth: string; cal: Calendar; leap: boolean; time: string | null; saved: boolean };
 type Props = { mode: 'day'; today: string } | { mode: 'year'; year: number; today: string };
@@ -75,8 +81,8 @@ export default function FortuneMine(props: Props) {
   if (!me || !chart) {
     return (
       <div className="ft-mine">
-        <h2 className="ft-h" ref={heading} tabIndex={-1}>{props.mode==='year'?'내 2027년 운세 무료로 보기':'내 생년월일로 무료 풀이 보기'}</h2>
-        <p className="ft-sub">{props.mode === 'day' ? '오늘, 내일, 이번 주와 이번 달까지 풀어 드려요.' : '일간별 1~12월 운세를 모두 읽고, 그중 한 달은 내 사주와 함께 더 깊이 봅니다. 여기까지 무료예요.'}</p>
+        <h2 className="ft-h" ref={heading} tabIndex={-1}>{props.mode==='year'?'내 일간 찾기 · 무료':'내 생년월일로 무료 풀이 보기'}</h2>
+        <p className="ft-sub">{props.mode === 'day' ? '오늘, 내일, 이번 주와 이번 달까지 풀어 드려요.' : '같은 일간의 공통 운세는 12월까지 무료예요. 내 사주와 겹쳐 본 한 달도 예시로 보여 드려요.'}</p>
         <SavedBirth skip={manual || !!f.birth} action="이 정보로 보기"
           onEdit={props.mode==='year'?({birth,cal,leap,time,city,gender})=>{
             setF({birth,cal,leap,time,city,gender});setOptionsOpen(true);setManual(true);
@@ -97,7 +103,7 @@ export default function FortuneMine(props: Props) {
           </div>
         </details>}
         <label className="ft-cap"><input type="checkbox" checked={save} onChange={e => setSave(e.target.checked)} /> 다음에도 쓸 수 있게 이 기기에 입력 정보 저장</label>
-        <button type="button" className="ft-go" onClick={run}>{props.mode==='year'?'2027년 열두 달 무료로 보기':'내 운세 보기'}</button>
+        <button type="button" className="ft-go" onClick={run}>{props.mode==='year'?'내 일간과 월별 공통 운세 보기':'내 운세 보기'}</button>
         {err && <p className="ft-err" role="alert">{err}</p>}
         </SavedBirth>
         <p className="ft-cap">무료 풀이는 이 기기에서 계산합니다. 유료 주문 시에만 입력 정보를 전송합니다.</p>
@@ -153,30 +159,34 @@ export default function FortuneMine(props: Props) {
           </p>
           <a className={styles.jump} href="#my-month-preview">내 사주로 {preview.month}월 더 깊이 보기 · 무료 ↓</a>
         </section>
-        <nav className="ny-focus" aria-label="관심 있는 달로 바로가기">
+        <h2 className="ft-h" id="my-months">{il.slug} 일간 · 월별 공통 운세</h2>
+        <FortunePicker columns={4} monthList onChoose={selectCommonMonth} label="일간별 공통 운세" choices={months.map((_,i)=>({id:'ny-month-'+(i+1),label:(i+1)+'월'}))}>
+          {months.map((m,i) => <article className="ft-month" key={m.from}>
+            <span>{m.from} {terms[i]}부터 · {m.ganjiKo}월 · {m.star}</span>
+            <h3>{m.title}</h3><p>{m.line} {m.action}</p>
+            {!i && <p className="ft-k">1월 1~4일은 경자월입니다.</p>}
+          </article>)}
+        </FortunePicker>
+        <details className="ft-complement">
+          <summary>돈과 계약을 살필 달 찾기</summary>
+          <nav className="ny-focus" aria-label="관심 있는 달로 바로가기">
           <h2 className="ft-h">2027년, 언제 무엇을 살필까요?</h2>
           <p>입춘 뒤에 각 기운이 달의 윗글자로 나타나는 시기예요. 날짜를 누르면 그달의 풀이로 갑니다.</p>
           {focus.map(f=><div key={f.star}>
             <h3>{f.label} · {f.star}</h3><p>{f.meaning}</p>
             {f.all.map(m=><a key={m.month} href={'#ny-month-'+m.month}>{m.from} {terms[m.month-1]}부터 ↓</a>)}
           </div>)}
-        </nav>
-        <h2 className="ft-h" id="my-months">2027년 월별 무료 풀이 · {il.slug}</h2>
-        <p className="ft-sub">같은 일간에 공통으로 적용되는 열두 달입니다. 한국 시간으로 절기가 드는 날부터 읽으세요. 1월 1~4일은 경자월입니다.</p>
-        <ol className="ny-months">
-          {months.map((m,i) => <li key={m.from} id={'ny-month-'+(i+1)} tabIndex={-1}>
-            <span>{m.from} {terms[i]}부터 · {m.ganjiKo}월 · {m.star}</span>
-            <h3>{m.title}</h3><p>{m.line} {m.action}</p>
-          </li>)}
-        </ol>
+          </nav>
+        </details>
         <section className={styles.preview} id="my-month-preview" aria-labelledby="my-month-heading" tabIndex={-1}>
-          <p className={styles.kicker}>무료 개인 풀이 · {preview.from}부터 {preview.ganji}월</p>
+          <p className={styles.kicker}>한 달 무료 예시 · {preview.from}부터 {preview.ganji}월</p>
           <h2 id="my-month-heading">{preview.question}</h2>
           <p>{preview.basis.split(/([가-힣]\([^)]+\)[과와이가에])/).map((part,i) =>
             i%2 ? <span className={styles.word} key={i}>{part}</span> : part)} {preview.reading}</p>
           <p className={styles.scene}>{preview.scene}</p>
           <p className={styles.note}>위 날짜는 절기월의 시작일입니다. 실제 계약과 입금은 약정한 날짜를 기준으로 보세요.</p>
         </section>
+        <Link className={styles.jump} href="/reading?cat=newyear&bp=1" onClick={()=>passBirth({...order,skipSave:true})}>개인 리포트 1·2월 먼저 읽기 · 무료 →</Link>
         <ReadingOffer kind="newyear" input={order} title={preview.offer} onEdit={editOrder}>
           <div className={styles.scope}>
             <p>
@@ -212,6 +222,8 @@ export default function FortuneMine(props: Props) {
         </dl>
         <p className="ft-ask"><b>스스로 물어볼 것</b>{t.ask}</p>
       </div>
+      <details className="ft-complement" id="my-week">
+        <summary>내일과 이번 주, 이번 달 무료 풀이 보기</summary>
       <div className="ft-card ft-small">
         <p className="ft-k">내일 {tm.label} · 일진 {tm.ganjiKo} · {tm.star}의 날</p>
         <p className="ft-mid">{tm.head}</p>
@@ -219,8 +231,7 @@ export default function FortuneMine(props: Props) {
         <p>{tm.under}</p>
         {tieTm && <p className="ft-note">{tieTm.line}</p>}
       </div>
-      <ReadingOffer kind="dates" input={order} onEdit={editOrder} more={{href:'#my-week',label:'이번 주와 이번 달 무료 풀이'}} />
-      <div className="ft-card ft-small" id="my-week">
+      <div className="ft-card ft-small">
         <p className="ft-k">앞으로 이레</p>
         <ol className="ft-week">
           {week.map((d, i) => { const x = tieOf(d.ymd); return <li key={d.ymd}><span>{i === 0 ? '오늘' : d.label}<small>{d.ganjiKo} · {d.star}</small></span><b>{d.head}{x && x.kind !== 'same' ? <em>{x.kind === 'chung' ? '일지 충' : '일지 합'}</em> : null}</b></li>; })}
@@ -233,6 +244,8 @@ export default function FortuneMine(props: Props) {
           <p>{mo.line}</p>
         </div>
       )}
+      </details>
+      <ReadingOffer kind="dates" input={order} onEdit={editOrder} />
       <p className="ft-cap">일간과 일지로 본 풀이입니다. 여덟 글자 전체는 <Link href="/manse">무료 만세력</Link>에서 볼 수 있습니다.</p>
     </div>
   );

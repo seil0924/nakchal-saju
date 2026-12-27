@@ -1,0 +1,21 @@
+@media screen{
+  .paid-book [data-book-hidden]{display:none!important}
+  .paid-book:has(.bk-turn) {min-height:100dvh;display:flex;flex-direction:column;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .paid-book #rep{flex:1}
+  .paid-book .bk-chapter,.paid-book .bk-questions,.paid-book .bk-closing{margin-top:18px;padding-top:12px}
+  .paid-book #rep>.bk-chapter{border-top:0}
+  .paid-book .bk-turn{margin-top:18px;border-top:1px solid var(--bk-line);padding:14px 0 0}
+  .paid-book .bk-turn>div{display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .paid-book .bk-turn :is(button,a){display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:12px;min-height:48px;cursor:pointer;color:var(--bk-ink);background:white;border:1px solid #c3cdda;font:700 17px/1.4 var(--sans);text-decoration:none;min-width:29%}
+  .paid-book .bk-turn .turn-next{color:white;background:var(--bk-red);border-color:var(--bk-red)}
+  .paid-book .bk-turn span{font-size:16px;color:#445671}
+  .paid-book .bk-turn .bk-options{justify-content:center;flex-wrap:wrap;gap:0 12px;margin-top:4px}
+  .paid-book .bk-options :is(button,a){font-size:15px;padding:6px 2px;min-height:44px;min-width:0;border:none;text-decoration:underline;text-underline-offset:4px}
+  .paid-book .bk-questions details[open]~details{margin-top:10px}
+  .paid-book :is(.bk-part,.bk-year,.interpretation-card){scroll-margin-top:84px}
+  .paid-book :is(.bk-part,.bk-year,.interpretation-card,.bk-intro,.bk-chapter):focus{outline-offset:4px}
+  .paid-book .bk-intro{padding-top:24px}
+  .paid-book .bk-intro h1{margin:10px 0}
+  .paid-book .bk-help + .yr-tools{margin-top:0}
+  @media(max-width:370px){.paid-book .bk-turn :is(button,a){font-size:15px}.paid-book .bk-turn .bk-options{gap:0 9px}}
+}

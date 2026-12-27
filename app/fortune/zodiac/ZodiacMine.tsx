@@ -17,6 +17,7 @@ export default function ZodiacMine({rows,next,nextLabel}:{rows:Rows;next:Rows;ne
     const sync=()=>{
       const match=location.hash.match(/^#zd-([0-9]|1[01])$/);
       setSelected(match?Number(match[1]):null);
+      if(match) requestAnimationFrame(()=>document.getElementById('zd-'+match[1])?.scrollIntoView({block:'start'}));
     };
     sync();
     window.addEventListener('hashchange',sync);
@@ -34,26 +35,25 @@ export default function ZodiacMine({rows,next,nextLabel}:{rows:Rows;next:Rows;ne
         }} /> : <p className="zd-mine">저장한 생년월일로 보면 <b>{rows[saved.idx].animal}띠</b>입니다.</p>}
 
         <nav className="zd-nav" aria-label="열두 띠">
-          {rows.map(r => <a key={r.idx} href={`#zd-${r.idx}`}>{r.animal}띠</a>)}
+          {rows.map(r => <a key={r.idx} aria-current={(selected??0)===r.idx ? "true" : undefined} href={`#zd-${r.idx}`}>{r.animal}띠</a>)}
         </nav>
         <p className="ft-cap">띠는 입춘(양력 2월 4일쯤)에 바뀝니다. 그 전에 태어났다면 앞 해의 띠입니다. <Link href="/manse">무료 만세력</Link>의 년주에서 확인할 수 있습니다.</p>
       </section>
       <section className="il-sec" aria-labelledby="zd-list-h">
-        <h2 id="zd-list-h" className="il-h">열두 띠의 오늘</h2>
+        <h2 id="zd-list-h" className="il-h">{rows[selected??0].animal}띠의 오늘</h2>
         <ul className="ft-list zd-list">
           {rows.map(r => (
-            <li key={r.idx} id={`zd-${r.idx}`}>
+            <li key={r.idx} hidden={r.idx!==(selected??0)} id={`zd-${r.idx}`}>
               <span className="n">{r.animal}띠 {r.zhi} · {r.years.map(yy).join(', ')}년생</span>
               <b>{r.head}</b>
               <p>{r.line}</p>
               <p className="zd-sky">{r.sky}</p>
               <p className="zd-ask">{r.ask}</p>
               <p className="zd-next">내일 {nextLabel} · {next[r.idx].head}</p>
-              {selected===r.idx && <ReadingOffer kind="dates" input={saved?.idx===r.idx?saved.input:undefined} />}
             </li>
           ))}
         </ul>
-        {selected===null && <ReadingOffer kind="dates" />}
+        <ReadingOffer kind="dates" input={saved?.idx===selected?saved?.input:undefined} />
       </section>
   </>;
 }

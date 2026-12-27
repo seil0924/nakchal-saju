@@ -2,7 +2,7 @@ import '@/app/_components/ilgan.css';
 import '../fortune.css';
 // /fortune/zodiac — 띠별 오늘의 운세(2026-12-08, 낙찰사주 2.0 기획서 4단계).
 // 띠(태어난 해의 지지)와 그날 일진의 지지가 어떤 사이인지로 그날의 주제와 질문을 적는다. 점수는 매기지 않는다.
-// 입력이 없다. 열두 띠를 한 장에 다 보여 주고 위의 단추로 내 띠 자리로 내려간다.
+// 입력이 없다. 띠를 선택하면 같은 자리에서 오늘과 내일을 보여 준다.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SiteTop from '@/app/_components/SiteTop';
@@ -59,7 +59,7 @@ export default function FortuneZodiac() {
       <header className="il-hero" data-glyph="支">
         <p className="il-eye">{head.label} · 일진 {head.ganjiKo} {head.ganji}</p>
         <h1>띠별 오늘의 운세</h1>
-        <p className="il-lead">내 띠와 오늘 일진이 어떤 사이인지로 그날의 주제와 스스로 물어볼 질문을 매일 적어 둡니다.</p>
+        <p className="il-lead">띠를 고르면 오늘 할 일과 내일의 흐름을 볼 수 있어요.</p>
       </header>
 
         <ZodiacMine rows={rows} next={next} nextLabel={nextLabel} />
@@ -71,8 +71,8 @@ export default function FortuneZodiac() {
         {FAQ.map(x => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
       </section>
       <AdSlot />
-      <section className="il-sec" aria-labelledby="ft-more-h">
-        <h2 id="ft-more-h" className="il-h">이어서 볼 것</h2>
+      <details className="il-sec ft-compact">
+        <summary>다른 무료 운세와 도구</summary>
         <ul className="ft-more">
           <li><Link href="/fortune/today"><span>오늘의 운세<small>생년월일로 보는 오늘, 내일, 이번 주</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/manse"><span>무료 만세력<small>사주 여덟 글자와 오행, 대운</small></span><span aria-hidden="true">→</span></Link></li>
@@ -81,7 +81,7 @@ export default function FortuneZodiac() {
           <li><Link href="/compatibility"><span>무료 궁합<small>두 사람의 일간과 일지로 보는 사이</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/glossary"><span>명리 용어사전<small>지지, 합과 충, 삼합 뜻</small></span><span aria-hidden="true">→</span></Link></li>
         </ul>
-      </section>
+      </details>
     </div>
   );
 }

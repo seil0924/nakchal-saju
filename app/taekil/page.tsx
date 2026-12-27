@@ -58,6 +58,9 @@ export default function TaekilHub() {
         <a className="dp-quick-start" href="#date-picker">달력에서 날짜 고르기</a>
       </div>
 
+      <TaekilPick slug="개업일" showTabs todayYmd={kstYmd()} />
+
+      <details className="topic-more"><summary>목적별 택일 기준과 연간 표</summary>
       <section style={{ padding: '0 18px' }}>
         <div style={{ display: 'grid', gap: 8 }}>
           {TAEKIL.map(t => (
@@ -85,11 +88,8 @@ export default function TaekilHub() {
         </section>
       ))}
 
-      <div style={{ padding: '18px 18px 0' }}>
-        <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--navy)', marginBottom: 8 }}>바로 골라 보기</div>
-      </div>
-      <TaekilPick slug="개업일" showTabs todayYmd={kstYmd()} />
-
+      </details>
+      <details className="topic-more"><summary>날짜를 고르는 명리 기준</summary>
       <section className="bz-read" style={{ padding: '0 18px 24px' }}>
         <h3>건제십이신이 무엇인가</h3>
         <p>하루에 한 칸씩 도는 열두 개의 이름표입니다. 건·제·만·평·정·집·파·위·성·수·개·폐. 그날의 일지(日支)를
@@ -111,6 +111,7 @@ export default function TaekilHub() {
           용어가 낯설면 <Link href="/glossary">용어사전</Link>에 정리해 두었습니다.
           영어로 필요하시면 <Link href="/en/date-picker" hrefLang="en">Auspicious Date Picker</Link>가 같은 엔진으로 돕니다.</p>
       </section>
+      </details>
       </main>
     </div>
   );

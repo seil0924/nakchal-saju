@@ -1,5 +1,5 @@
 .service-shelf {
-  container-type:inline-size; padding:var(--krds-padding-7); margin-block:var(--krds-gap-6);
+  container-type:inline-size; padding:var(--krds-padding-5); margin-block:var(--krds-gap-6);
   border-block:2px solid var(--tiger-blue); color:var(--tiger-ink); background:white;
   word-break:keep-all; overflow-wrap:anywhere; scroll-margin-block-start:var(--krds-number-16);
 }
@@ -12,11 +12,11 @@ html body .shell .service-shelf p { margin:var(--krds-gap-3) 0; }
 .shelf-options { border-top:1px solid var(--tiger-rule); }
 html body .shell .shelf-options > a {
   display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto;
-  padding:var(--krds-padding-6) 0; gap:var(--krds-gap-2) var(--krds-gap-3);
+  padding:var(--krds-padding-4) 0; gap:var(--krds-gap-2) var(--krds-gap-3);
   color:var(--tiger-blue); font:700 var(--krds-mobile-font-size-body-medium)/1.6 var(--sans);
   text-decoration:none; border-bottom:1px solid var(--tiger-rule);
 }
-.shelf-options b,.shelf-options small {grid-column:1/-1;}
+.shelf-options small {grid-column:1/-1;}
 .shelf-options b {font:var(--krds-mobile-font-size-heading-small)/1.5 var(--tiger-type); color:var(--tiger-ink);}
 .shelf-options strong {color:var(--c-accent); text-align:end; white-space:nowrap;}
 .shelf-options a:is(:hover,:focus-visible) b {color:var(--tiger-blue); text-decoration:underline; text-underline-offset:3px;}
@@ -27,16 +27,11 @@ html body .shell .service-shelf footer a {
   text-decoration:underline; text-underline-offset:3px; padding-block:var(--krds-padding-4);
 }
 @container (min-width:64rem) {
-  html body .shell .shelf-options > a {grid-template-columns:minmax(0,1fr) 13em auto;gap:var(--krds-gap-1) var(--krds-gap-5);}
-  .shelf-options b,.shelf-options small {grid-column:1;}
-  .shelf-options a > span {grid-column:2; grid-row:1/3;}
-  .shelf-options strong {grid-column:3; grid-row:1/3;}
+  html body .shell .shelf-options > a {grid-template-columns:minmax(12em,1fr) minmax(0,2fr) auto;column-gap:var(--krds-gap-5);}
+  .shelf-options small {grid-column:2;grid-row:1;}
+  .shelf-options strong {grid-column:3;grid-row:1;}
 }
-@container (max-width:27rem) {
-  html body .shell .shelf-options > a {grid-template-columns:1fr;}
+@container (max-width:23rem) {
+  html body .shell .shelf-options > a {grid-template-columns:minmax(0,1fr);}
   .shelf-options strong {text-align:start;}
-}
-
-@container (min-width:64rem) {
-  .shelf-options a:has(small + small) > :is(strong,span) {grid-row:1/4;}
 }

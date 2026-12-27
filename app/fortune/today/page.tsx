@@ -1,3 +1,4 @@
+import FortunePicker from '../FortunePicker';
 import '@/app/_components/ilgan.css';
 import '../fortune.css';
 // /fortune/today — 누구나 읽는 오늘의 운세(2026-12-08, 낙찰사주 2.0 기획서 11번).
@@ -53,22 +54,23 @@ export default function FortuneToday() {
       <header className="il-hero" data-glyph="日">
         <p className="il-eye">{first.label} · 일진 {first.ganjiKo} {first.ganji}</p>
         <h1>오늘의 운세</h1>
-        <p className="il-lead">같은 날도 일간에 따라 다르게 읽습니다. 그날의 주제와 스스로 물어볼 질문을 매일 적어 둡니다.</p>
+        <p className="il-lead">생일을 넣으면 오늘부터 한 달의 흐름까지 보여 드려요.</p>
       </header>
       <section className="il-sec" aria-label="내 생년월일로 보기">
         <FortuneMine mode="day" today={today} />
       </section>
       <section className="il-sec" aria-labelledby="ft-list-h">
         <h2 id="ft-list-h" className="il-h">일간별 오늘</h2>
-        <ul className="ft-list">
+        <FortunePicker label="오늘의 일간" choices={rows.map(({x})=>({id:x.slug,label:x.slug}))}>
           {rows.map(({ x, d }) => (
-            <li key={x.slug}>
+            <article className="ft-card" key={x.slug}>
               <span className="n">{x.ko}{x.el} {x.hanja} · {x.image} · {d.star}의 날</span>
               <b>{d.head}</b>
               <p>{d.line}</p>
-            </li>
+            <p className="ft-ask">{d.ask}</p>
+            </article>
           ))}
-        </ul>
+        </FortunePicker>
         <p className="il-disc">일간 하나와 그날 일진으로 낸 명리 기반 참고 정보입니다. 명리는 전통 해석이며 앞일을 맞히는 계산이 아닙니다. 중요한 결정의 근거로 쓰지 마세요.</p>
       </section>
       <section className="il-sec ft-faq" aria-labelledby="ft-faq-h">
@@ -76,8 +78,8 @@ export default function FortuneToday() {
         {FAQ.map(x => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
       </section>
       <AdSlot />
-      <section className="il-sec" aria-labelledby="ft-more-h">
-        <h2 id="ft-more-h" className="il-h">이어서 볼 것</h2>
+      <details className="il-sec ft-compact">
+        <summary>다른 무료 운세와 도구</summary>
         <ul className="ft-more">
           <li><Link href="/fortune/2027"><span>2027년 신년운세<small>정미년 한 해와 열두 달의 주제</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/manse"><span>무료 만세력<small>사주 여덟 글자와 오행, 계산 근거</small></span><span aria-hidden="true">→</span></Link></li>
@@ -86,7 +88,7 @@ export default function FortuneToday() {
           <li><Link href="/today"><span>오늘의 투찰 운세<small>입찰하는 대표님은 여기서 봅니다</small></span><span aria-hidden="true">→</span></Link></li>
           <li><Link href="/fortune/zodiac"><span>띠별 오늘의 운세<small>열두 띠의 오늘을 매일</small></span><span aria-hidden="true">→</span></Link></li>
         </ul>
-      </section>
+      </details>
     </div>
   );
 }

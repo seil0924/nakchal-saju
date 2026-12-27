@@ -54,3 +54,19 @@
 .help-page.pricing-page .support-caption a {
   display:inline-flex;align-items:center;min-height:var(--krds-size-height-7);text-underline-offset:3px;
 }
+
+.help-page.pricing-page #prices .guide-price-list {margin:var(--krds-gap-2) 0}
+.help-page.pricing-page #prices .guide-price-row {
+  grid-template-columns:minmax(0,1fr) auto;gap:var(--krds-gap-1) var(--krds-gap-4);
+  padding:var(--krds-padding-5) 0 var(--krds-padding-2);
+}
+.help-page.pricing-page #prices .guide-price-row:first-child {border-top:0}
+.help-page.pricing-page #prices .guide-price {white-space:nowrap;color:var(--c-accent)}
+.help-page.pricing-page #prices .guide-price-links {gap:0 var(--krds-gap-5)}
+.help-page.pricing-page #prices .guide-price-links a {font-weight:700;min-height:44px;color:var(--tiger-blue)}
+.help-page.pricing-page details.support-card {padding:var(--krds-padding-3) var(--krds-padding-5);margin:var(--krds-gap-3) 0}
+.help-page.pricing-page summary {padding:10px 0;cursor:pointer;min-height:44px;color:var(--tiger-blue);font-size:var(--krds-mobile-font-size-body-medium);font-weight:700}
+.help-page.pricing-page .support-lead {font-size:var(--krds-mobile-font-size-body-medium);margin-block:var(--krds-gap-4)}
+@container (max-width:22rem){
+  .help-page.pricing-page #prices .guide-price-row {grid-template-columns:minmax(0,1fr)}
+}

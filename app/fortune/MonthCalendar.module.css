@@ -1,0 +1,21 @@
+.calendar,.sheetBody{color:#101c3a;word-break:keep-all;overflow-wrap:anywhere;font-size:var(--krds-mobile-font-size-body-medium,17px);line-height:1.65}
+.calendar{margin:auto;padding:20px clamp(16px,4vw,26px) 4px;max-width:650px}
+.calendar h2{font:700 clamp(21px,5.7vw,28px)/1.45 var(--serif);margin:0 0 14px;letter-spacing:-.04em}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid #bac7d7;border-radius:10px;background:white;min-height:clamp(53px,7svh,65px);color:#101c3a;font:inherit;font-weight:700;font-size:19px;line-height:1.28;cursor:pointer}
+.grid small{font-size:14px;color:#a22d17}
+.grid button[aria-pressed=true]{background:#101c3a;color:white;border-color:#101c3a}
+.grid button[aria-pressed=true] small{color:#ffe3ac}
+.calendar .hint{text-align:center;margin:12px 0 14px;color:#37455e;font-size:clamp(15px,4.2vw,18px)}
+.calendar .start,.calendar .link{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;font-weight:700}
+.calendar .start{background:#b3321c;color:#fff;border-radius:12px;min-height:56px;padding:10px 12px;font-size:19px;text-decoration:none}
+.calendar .link{margin-top:6px;min-height:48px;color:#243551;text-decoration:underline;text-underline-offset:4px}
+.sheet{border:0;max-width:min(100%,520px);width:100%;max-height:86dvh;padding:0;margin:auto auto 0;border-radius:22px 22px 0 0;overscroll-behavior:contain;background:white}
+.sheet::backdrop{background:rgba(10,20,44,.58)}
+.sheetBody{padding:12px 22px max(20px,env(safe-area-inset-bottom))}
+.head{display:flex;justify-content:space-between;align-items:center;color:#a22d17;margin-bottom:8px}
+.head button{width:46px;height:46px;border:none;background:transparent;color:#101c3a;font-size:32px;cursor:pointer}
+.sheetBody p{margin:12px 0;font-size:17px;line-height:1.7}
+.sheetBody .scope{color:#44516b;margin:14px 0 20px}
+.sheetBody summary{min-height:48px;text-align:center;cursor:pointer;padding:12px 0;font-weight:700;color:#162f58}
+@media(min-width:640px){.sheet{margin:auto;border-radius:22px}}

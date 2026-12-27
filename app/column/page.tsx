@@ -10,34 +10,40 @@ import './column.css';
 export const dynamic = 'force-dynamic';
 const CARD = { seal: '筆', k: '사장님을 위한 이야기', t: '낙찰사주 칼럼', s: '계약운과 금전운, 대표의 마음을 읽는 이야기' };
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: '사장님 사주 칼럼 | 계약운·금전운·동업운·입찰',
   description: '견적을 보내도 답이 없고 매출이 늘어도 돈이 남지 않을 때, 사주명리로 짚어보는 계약운·재물운·동업운과 사업 현장의 이야기입니다.',
   alternates: { canonical: '/column', types: { 'application/rss+xml': [{ url: '/rss.xml', title: '낙찰사주 칼럼' }] } },
   openGraph: {
-    title: '낙찰사장님을 위한 사주 칼럼',
+    title: '사장님을 위한 사주 칼럼',
     description: '사업과 돈, 사람 때문에 고민이 깊어지는 날 읽는 사주 이야기',
     type: 'website', locale: 'ko_KR', siteName: '낙찰사주', images: ogCard(CARD),
   },
 };
+
+export function generateMetadata({searchParams}:{
+  searchParams:Record<string,string|string[]|undefined>
+}):Metadata {
+  if (searchParams.q || searchParams.topic) {
+    return {...baseMetadata,robots:{index:false,follow:true}};
+  }
+  const page=Number(searchParams.page);
+  if(!Number.isSafeInteger(page) || page<2) return baseMetadata;
+  return {
+    ...baseMetadata,
+    title:`사장님 사주 칼럼 · ${page}페이지`,
+    alternates:{...baseMetadata.alternates,canonical:'/column?page='+page},
+  };
+}
 
 export default function ColumnIndex() {
   const posts = getAllColumns();
   return (
     <div className="app home5 colpage">
       <SiteTop />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
-        '@context':'https://schema.org', '@type':'CollectionPage', name:'사장님 사주 칼럼',
-        url:'https://nakchalsaju.com/column', inLanguage:'ko-KR',
-        mainEntity:{'@type':'ItemList',numberOfItems:posts.length,itemListElement:posts.map((p,i)=>({
-          '@type':'ListItem',position:i+1,url:'https://nakchalsaju.com/column/'+p.slug,name:p.title,
-        }))},
-      }).replace(/</g,'\\u003c')}}/>
-
+      <main id="main-content" tabIndex={-1}>
       <div className="colhead">
-        <div className="kick">사주 칼럼</div>
-        <h1>사장님께도<br />이런 날이 있나요?</h1>
-        <div className="sub">계약과 돈, 사람을 사주로 읽는 시간</div>
+        <h1>사장님 사주 칼럼</h1>
       </div>
 
       {posts.length === 0 ? (
@@ -46,6 +52,7 @@ export default function ColumnIndex() {
         <ColumnList posts={posts.map(({slug,publishedAt,title,description,tags,readingMin})=>({slug,publishedAt,title,description,tags,readingMin}))}/>
       )}
 
+      </main>
       <div className="foot">
         <div className="crule" />
         <div className="colo">士</div>

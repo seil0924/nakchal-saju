@@ -1,0 +1,21 @@
+.wrap{max-width:820px;margin:auto;padding:18px clamp(16px,4vw,26px) 32px;color:#101c3a;word-break:keep-all;overflow-wrap:anywhere;line-height:1.65;font-size:var(--krds-mobile-font-size-body-medium,17px)}
+.header{padding:24px 20px;background:#101c3a url('/tiger/starlight.svg') center/cover;border-radius:16px;margin-bottom:18px}
+.header h1{color:#fff;font:700 clamp(24px,6vw,32px)/1.42 var(--serif);margin:5px 0}
+.header .eye{color:#ffe1a1;margin:0}
+.header .intro{margin:6px 0 0;color:white}
+.wrap h2{margin:8px 0 6px;font-size:21px;font-weight:700}
+.wrap p{margin:0 0 12px}
+.wrap details{border-top:1px solid #d5dce6;padding-block:6px}
+.wrap summary{padding-block:10px;font-weight:700;min-height:46px;cursor:pointer}
+.wrap nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
+.wrap nav a{color:#101c3a;border:1px solid #bdc8d8;border-radius:10px;min-height:46px;font-weight:700;text-decoration:none;display:grid;place-items:center;font-size:clamp(15px,4vw,18px)}
+.wrap nav a[aria-current]{background:#101c3a;color:white}
+.result{padding:8px 0 20px}
+.result h3{font:700 23px/1.5 var(--serif);margin:0 0 6px}
+.result dl{margin:0}
+.result dl div{display:grid;grid-template-columns:78px 1fr;gap:8px;border-top:1px solid #d5dce6;padding-block:12px}
+.result dt{font-weight:700}
+.result dt small{display:block;color:#7c3928;font-weight:500}
+.result dd{margin:0;line-height:1.6}
+.wrap .action{display:block;text-align:center;background:#b3321c;color:white;text-decoration:none;border-radius:12px;font-size:18px;font-weight:700;padding:14px 10px;margin:20px 0 10px}
+.wrap .notice{font-size:15px;color:#485775}

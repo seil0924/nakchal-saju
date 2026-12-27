@@ -1,4 +1,5 @@
 'use client';
+import FortunePicker from '@/app/fortune/FortunePicker';
 import ReadingOffer from '@/app/_components/ReadingOffer';
 import { basicReading } from '@/lib/free-reading';
 import { birthPlace } from '@/lib/korea-city';
@@ -176,25 +177,28 @@ export default function ManseCalc() {
             {rf.knowTime ? ` ${rf.time}` : ' · 시각 모름'} · {res.place ? cityKey(res.place) : (rf.knowTime && rf.city) || '한국'}
           </p>
 
-          {reading && <>
+          {reading && (
             <section className="reading-text" aria-labelledby="ms-h-dm">
               <p className="rt-key">무료 기본 풀이 · {v.dayMaster.slug} 일간</p>
               <h2 id="ms-h-dm">{reading.title}</h2>
               <p>{reading.nature}</p>
-              <h3>사업운</h3><p>{reading.business}</p>
-              <h3>금전운</h3><p>{reading.money}</p>
-              <h3>계약운</h3><p>{reading.contract}</p>
+              <FortunePicker columns={3} label="내 무료 풀이" choices={[
+                {id:'ms-business',label:'사업운'}, {id:'ms-money',label:'금전운'}, {id:'ms-contract',label:'계약운'},
+              ]}>
+                <p>{reading.business}</p>
+                <p>{reading.money}</p>
+                <p>{reading.contract}</p>
+              </FortunePicker>
               <p className="rt-reason"><b>내 사주에서 이렇게 읽은 이유</b>
                 나를 나타내는 일간은 {v.dayMaster.slug}입니다. {v.dayMaster.image}에 비유해요. 태어난 달의 중심 기운은 {v.interp.monthStar}입니다.
                 일간을 뺀 {v.hourKnown ? '일곱' : '다섯'} 자리 중 {v.groups[reading.group]}곳에 {GROUP_KO[reading.group]} 기운이 보여요.
                 {v.interp.leaders.length>1 && ' 비중이 같은 기운 중 하나를 중심으로 읽었어요.'}
                 {v.alt && ' 절기가 바뀌는 날이라 출생 시각에 따라 풀이가 달라질 수 있어요.'}</p>
-              <a className="ro-more" href="#ms-h-pillars">사주표와 계산 근거 무료로 보기 ↓</a>
             </section>
-            {!rf.abroad && <ReadingOffer kind="owner" input={{birth:rf.birth,cal:rf.cal,leap:rf.cal==='lunar' && rf.leap,time:rf.knowTime?rf.time:undefined,city:rf.city,gender:rf.gender||undefined}}
-              onEdit={edit} focus={reading.group===1 ? "card-money":"card-business"} />}
-          </>}
+          )}
 
+          <details className="ms-fold">
+            <summary>무료 사주표와 오행·십성 분포</summary>
           <section className="ms-card ms-pillars" aria-labelledby="ms-h-pillars">
             <h2 id="ms-h-pillars" style={{scrollMarginTop:96}}>무료 사주표 · {v.hourKnown ? "여덟 글자" : "시주를 뺀 여섯 글자"}</h2>
             <div className="ms-grid">
@@ -252,15 +256,18 @@ export default function ManseCalc() {
               <dt>절기</dt><dd>태어난 순간의 태양 황경으로 년주와 월주를 정했습니다.</dd>
               <dt>버전</dt><dd>계산 {v.engine} · 규칙 {v.profile}</dd>
             </dl>
-            <a className="ms-link" href="#rules">계산 규칙 보기</a>
+            <a className="ms-link" href="#rules" onClick={()=>document.getElementById("rules")?.setAttribute("open","")}>계산 규칙 보기</a>
           </section>
           </div>
+
+          </details>
 
           {v.daeun && (() => {
             const d = v.daeun, cur = currentBlock(d, kstYmd());
             return (
-              <section className="ms-card" aria-labelledby="ms-h-daeun">
-                <h2 id="ms-h-daeun">대운</h2>
+              <details className="ms-fold">
+                <summary>나의 대운 {cur>=0 && d.blocks[cur] && '· 지금은 '+d.blocks[cur].ganjiKo+' 대운'}</summary>
+                <section className="ms-card" aria-label="대운">
                 <p className="ms-line">{d.forward ? '순행' : '역행'}입니다. 태어난 순간부터 {d.forward ? '다음' : '직전'} 절기({d.jeol.m}월 {d.jeol.d}일)까지 {d.days.toFixed(1)}일이라, 첫 대운은 태어나서 <b>{spanText(d.startYears)}</b> 뒤인 <b>{d.start.y}년 {d.start.m}월 무렵</b>에 시작합니다.</p>
                 <ol className="ms-daeun">
                   {d.blocks.map((b, k) => (
@@ -273,12 +280,14 @@ export default function ManseCalc() {
                 </ol>
                 <p className="ms-cap">다른 만세력은 걸리는 해를 반올림해 대운수 {d.su}{josa(String(d.su), '으로')} 적기도 합니다. 같은 계산을 나이로 줄여 적은 값입니다.</p>
                 <p className="ms-cap">열 해마다 바뀌는 큰 흐름의 주제입니다. 좋고 나쁨을 가르는 표가 아닙니다.{rf.knowTime ? '' : ' 태어난 시각을 몰라 정오로 쟀습니다. 시작 시점이 두 달까지 다를 수 있습니다.'}</p>
-              </section>
+                </section>
+              </details>
             );
           })()}
 
-          <section className="ms-card" aria-labelledby="ms-h-read">
-            <h2 id="ms-h-read">사주 구성과 해석 근거</h2>
+          <details className="ms-fold">
+            <summary>사주 구성과 해석 근거</summary>
+            <section className="ms-card" aria-label="사주 구성과 해석 근거">
             <Link className="ms-link" href={`/saju/${encodeURIComponent(v.dayMaster.slug + '-일간')}`}>{v.dayMaster.slug} 일간의 뜻과 특징</Link>
             <p className="ms-line">{v.interp.summary}</p>
             {v.interp.themes.map(t => (
@@ -295,7 +304,8 @@ export default function ManseCalc() {
               </div>
             ))}
             <p className="ms-cap">명리는 전통 해석입니다. 앞일을 맞히는 계산이 아니므로 중요한 결정의 근거로 쓰지 마세요. 같은 명식도 학파에 따라 다르게 풉니다.</p>
-          </section>
+            </section>
+          </details>
 
           <div className="ms-acts">
             {savedId
@@ -306,6 +316,8 @@ export default function ManseCalc() {
                 : <button type="button" className="ms-btn" onClick={save}>이 기기에 내 생년월일 저장</button>}
             <button type="button" className="ms-btn" onClick={() => { setRes(null); setSavedId(''); setF(EMPTY); setPlace(null); setQ(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>다른 생일로 보기</button>
           </div>
+          {reading && !rf.abroad && <ReadingOffer kind="owner" input={{birth:rf.birth,cal:rf.cal,leap:rf.cal==='lunar' && rf.leap,time:rf.knowTime?rf.time:undefined,city:rf.city,gender:rf.gender||undefined}}
+              onEdit={edit} focus={reading.group===1 ? "card-money":"card-business"} />}
         </div>
       )}
     </div>

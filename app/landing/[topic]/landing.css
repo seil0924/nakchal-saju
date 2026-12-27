@@ -1,0 +1,9 @@
+.ts-landing .ts-more {padding-block:var(--krds-padding-3);gap:var(--krds-gap-2) var(--krds-gap-6)}
+.ts-landing .ts-scope summary {min-height:48px;line-height:1.5;word-break:keep-all}
+@media(max-width:899px) {
+  .ts-landing.home6 .bc .tiger-start .ts-stage .ts-canvas {max-width:clamp(148px,29svh,264px);margin-block:6px}
+  .ts-landing.home6 .bc .tiger-start .tiger-controls.concern-choices.ts-offer {gap:var(--krds-gap-2);padding-block:var(--krds-padding-4)}
+  .ts-landing.home6 .ts-offer p {font-size:var(--krds-mobile-font-size-body-medium);line-height:1.6}
+  .ts-landing.home6 .ts-offer h2 {font-size:var(--krds-mobile-font-size-heading-medium)}
+  .ts-landing.home6 .bc .ts-stage .ts-nav {margin-block-start:0}
+}

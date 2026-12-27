@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { CAT_INFO } from '@/lib/report-categories';
 import { listVault, myReports, type VaultItem } from '@/lib/vault';
+import {readPosition} from '@/lib/book-position';
+import './shelf.css';
 import { sget } from '@/lib/scope';
 import { savedBusiness } from '@/lib/business-device';
 import SiteTop from '@/app/_components/SiteTop';
@@ -33,31 +35,48 @@ export default function Vault() {
   }, []);
 
 
+  const [tab,setTab]=useState<'paid'|'free'|'saved'>('paid');
+  const [page,setPage]=useState(0);
+  const paid=items.filter(i=>i.unlocked).map(item=>({item,pos:readPosition(item.id)}))
+    .sort((a,b)=>(b.pos?.at??b.item.when)-(a.pos?.at??a.item.when));
+  const first=paid[0];
+  const free=items.filter(i=>!i.unlocked);
+  const active=tab==='paid'&&!paid.length?'free':tab;
+  const records=active==='paid'?paid.slice(1).map(x=>x.item):free;
+  const total=active==='saved'?saved.length:records.length;
+  const pages=Math.max(1,Math.ceil(total/4));
+  const start=Math.min(page,pages-1)*4;
+  const name=(it:VaultItem)=>it.cat?CAT_INFO[it.cat].name:it.label;
   return (
     <div className="app home easy-vault">
       <SiteTop />
-      <div className="hero"><h1>내 사주 보관함</h1>
-        <div style={{ color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', marginTop: 8, fontWeight: 'var(--krds-font-weight-regular)' }}>이 기기에서 열어본 풀이를 다시 읽어보세요.</div>
-      </div>
+      <section className="my-shelf" aria-label="내 풀이 책장">
+        <div className="shelf-heading"><h1>내 사주 보관함</h1>{!loading && <span>구매한 책 {paid.length}권</span>}</div>
+        {first && <Link className="recent-book" href={'/report/'+encodeURIComponent(first.item.id)}>
+          <span className="shelf-cover">낙찰사주<img alt="" src={first.item.cat==='newyear'?'/tiger/red-sheep.svg':'/tiger/smile.webp'} /></span>
+          <span><small>{first.pos?('읽던 곳 · '+first.pos.page+' / '+first.pos.total+'쪽'):'결제 완료 · 추가 결제 없음'}</small>
+            <strong>{name(first.item)}</strong>
+            {first.item.label!==name(first.item)&&<span>{first.item.label}</span>}
+            <b>{first.pos?'이어 읽기':'책 열기'} →</b>
+          </span>
+        </Link>}
+        {!!(items.length||saved.length) && <>
+          <div className="shelf-tabs" role="group" aria-label="보기 선택">
+            {(['paid','free','saved'] as const).map((t,i)=>t==='paid'&&!paid.length?null:
+              <button type="button" key={t} aria-pressed={active===t} onClick={()=>{setTab(t);setPage(0);}}>{['구매한 풀이','무료 풀이','저장 정보'][i]}</button>)}
+          </div>
+          {active==='saved'?saved.slice(start,start+4).map((s,i)=><div key={i} className="shelf-row"><strong>{s.name}</strong><span>{KIND_LABEL[s.kind]||s.kind} · {s.date}</span></div>):
+            records.slice(start,start+4).map(it=><Link key={it.id} className="shelf-row" href={'/report/'+encodeURIComponent(it.id)}>
+              <span><strong>{name(it)}</strong>{it.label!==name(it)&&<span>{it.label}</span>}</span>
+              <b>{it.unlocked?'다시 읽기':'무료 보기'} ›</b>
+            </Link>)}
+          {!total && <p>{active==='paid'?'위 책을 누르면 추가 결제 없이 열립니다.':active==='free'?'보관된 무료 풀이가 없습니다.':'저장된 정보가 없습니다.'}</p>}
+          {pages>1&&<div className="shelf-pager"><button disabled={!start} onClick={()=>setPage(page-1)}>‹ 이전</button>
+            <span role="status">{start/4+1} / {pages}</span><button disabled={start/4+1>=pages} onClick={()=>setPage(page+1)}>다음 ›</button></div>}
+        </>}
+      </section>
 
-      {[true,false].map(paid => {
-        const group = items.filter(i=>i.unlocked===paid);
-        if (!group.length) return null;
-        return <section key={String(paid)} aria-label={paid?'결제한 풀이':'무료 풀이'}>
-          <div className="sechd"><span className="t"><span className="b" />{paid?'결제한 풀이':'무료 풀이'}</span><span className="m">{group.length}건</span></div>
-          {group.map(it => (
-            <Link key={it.id} className="li" href={`/report/${encodeURIComponent(it.id)}`}>
-              <div className="t"><b>{it.cat ? CAT_INFO[it.cat].name : it.label}</b>
-                {it.cat && it.label!==CAT_INFO[it.cat].name && <span>{it.label}</span>}
-                <span>{paid ? '결제 완료 · 추가 결제 없음' : '기본 풀이 · 무료'}</span>
-              </div>
-              <div className="r">다시 보기 ›</div>
-            </Link>
-          ))}
-        </section>;
-      })}
-
-      <div className="purchase-notice vault-recovery"><h2>결제한 사주가 안 보이나요?</h2><p>다른 기기에서 결제했거나 브라우저 기록을 지웠다면, 결제할 때 입력한 성함과 휴대폰 번호로 다시 찾을 수 있습니다.</p><div className="purchase-actions"><Link href="/find">결제한 사주 다시 찾기 →</Link></div></div>
+      <div className="purchase-notice vault-recovery"><h2>결제한 사주가 안 보이나요?</h2><p>구매자 성함과 휴대폰 번호로 찾을 수 있어요.</p><div className="purchase-actions"><Link href="/find">결제한 사주 다시 찾기 →</Link></div></div>
       {business && <div className="purchase-notice"><h2>대표님 사업운 한 장</h2><div className="purchase-actions"><Link href="/business#saved">저장한 무료 사업운 다시 보기 →</Link></div></div>}
       {loading && items.length === 0 && <TigerLoader label="보관한 풀이를 확인하고 있어요" />}
       {!loading && !business && items.length === 0 && (
@@ -68,13 +87,6 @@ export default function Vault() {
           <Link className="ebcta" href="/#card">새로운 무료 풀이 시작하기 <span>→</span></Link>
         </div>
       )}
-      {saved.length > 0 && <div className="sechd" style={{ marginTop: 16 }}><span className="t"><span className="b" />저장된 사주·대상</span></div>}
-      {saved.map((s, i) => (
-        <div key={i} className="li" style={{ cursor: 'default' }}>
-          <div className="t"><b>{s.name}</b><span>{KIND_LABEL[s.kind] || s.kind} · {s.date}</span></div>
-          <div className="r" style={{ background: 'var(--krds-color-light-gray-5)', color: '#8a6a2a' }}>저장됨</div>
-        </div>
-      ))}
       <SupportLinks />
       <div className="balnote">결제 내역은 있는데 풀이가 열리지 않으면 <Link href="/contact">문의하기</Link>를 이용해주세요.</div>
 

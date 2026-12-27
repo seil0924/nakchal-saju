@@ -116,7 +116,7 @@ export default function TodayIlgan({ params }: { params: { ilgan: string } }) {
 
       <section className="il-sec il-faq">
         <h2 className="il-h">자주 묻는 질문</h2>
-        {faq.map(f => <div key={f.q}><h3>{f.q}</h3><p>{f.a}</p></div>)}
+        {faq.map(f => <details key={f.q}><summary style={{minHeight:48,paddingBlock:12,fontWeight:700,cursor:"pointer"}}>{f.q}</summary><p>{f.a}</p></details>)}
         <p className="il-disc">일간 하나와 그날 일진, 건제십이신으로 낸 명리 기반 참고 정보입니다. 낙찰을 약속하지 않고 투찰금액 산정 근거가 아닙니다.</p>
       </section>
     </div>

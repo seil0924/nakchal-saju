@@ -220,3 +220,11 @@ html body .checkout-overlay .checkout-panel .paygo:disabled {
 .order-credit>div span { margin-left:auto; font-variant-numeric:tabular-nums; }
 .order-credit p { margin:6px 0 0; }
 .order-credit a { color:#124883; text-decoration:underline; }
+.checkout-panel .checkout-order{gap:6px;padding-block:12px}
+.checkout-panel .checkout-order .checkout-bundle{line-height:1.55;margin:6px 0}
+.checkout-panel .order-scope summary{min-height:44px;cursor:pointer;display:list-item;padding-block:9px}
+.checkout-panel .buyer{gap:10px;margin-bottom:14px}
+.checkout-panel .buyer-why{margin-top:0}
+.checkout-panel form fieldset{padding-top:12px;gap:10px}
+.checkout-panel .buyer .buyer-row{gap:5px 10px}
+@media(min-width:380px){.checkout-panel .buyer .buyer-row{display:grid;grid-template-columns:6em minmax(0,1fr);align-items:center}}

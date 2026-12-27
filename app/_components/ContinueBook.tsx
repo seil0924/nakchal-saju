@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useState,type RefObject} from 'react';
+import {showBookTarget} from './BookPages';
 import {sget,srem,sset} from '@/lib/scope';
 
 export type BookPlace={
@@ -23,7 +24,7 @@ function places(article:HTMLElement) {
     const label=(i+1)+'장';
     rows.push({node:heading,label,group:'chapters',key:String(i),title:heading.textContent||label});
     chapter.querySelectorAll<HTMLElement>(headings).forEach((node,j)=>{
-      if(node.closest('details,.print-only')||!node.getClientRects().length)return;
+      if(node.closest('details,.print-only'))return;
       const text=node.classList.contains('bghd')?Array.from(node.children,x=>x.textContent).join(' '):node.textContent;
       const title=(text||'').replace(/^[◆⚠]\s*/,'').trim();
       if(!title || (node.tagName==='B' && !/^(사무실에 두면|옮길 자리는|앞으로 석 달)/.test(title)))return;
@@ -36,7 +37,7 @@ function places(article:HTMLElement) {
     ['.bk-extra','extras','부록'],
   ] as const;
   for(const [groupName,group,label] of groups) {
-    article.querySelectorAll<HTMLDetailsElement>(':scope > '+groupName+'>details').forEach((node,i)=>{
+    article.querySelectorAll<HTMLDetailsElement>(groupName+'>details').forEach((node,i)=>{
       const summary=node.querySelector('summary');
       if(!summary)return;
       const title=Array.from(summary.childNodes,child=>child.textContent?.trim()).join(' ');
@@ -48,6 +49,7 @@ function places(article:HTMLElement) {
 
 export function jumpTo(node:HTMLElement){
   if(!node.isConnected)return;
+  showBookTarget(node);
   let target=node;
   if(node instanceof HTMLDetailsElement){
     node.open=true;
@@ -75,7 +77,7 @@ export function useBookPosition(bar:RefObject<HTMLElement>,{id,firstVisit,admin,
     setList(rows);
     const key='nk_last_chapter_'+id;
     const prior=admin||firstVisit?null:sget(key);
-    setSaved(rows.find(row=>row.key===prior));
+    setSaved(sget('nk_page_'+id)?undefined:rows.find(row=>row.key===prior));
     const last=rows.at(-1)?.node;
     let previous:BookPlace|undefined;
     setCurrent(undefined);
@@ -83,13 +85,14 @@ export function useBookPosition(bar:RefObject<HTMLElement>,{id,firstVisit,admin,
       if(!last?.isConnected)return;
       const edge=Math.max((bar.current?.offsetHeight??0)+30,Math.min(innerHeight*.25,150));
       // 본문 순서로 정렬된 장·소제목·펼침 항목에서 읽고 있는 대목을 찾는다.
-      let low=0,high=rows.length;
+      const visible=rows.filter(row=>row.node.getClientRects().length);
+      let low=0,high=visible.length;
       while(low<high){
         const mid=(low+high)>>1;
-        if(rows[mid].node.getBoundingClientRect().top<=edge)low=mid+1;
+        if(visible[mid].node.getBoundingClientRect().top<=edge)low=mid+1;
         else high=mid;
       }
-      const row=rows[low-1];
+      const row=visible[low-1]??visible[0];
       const block=row?.node.closest('.bk-chapter,details');
       // 접어 둔 부록을 그냥 지나쳤을 때는 읽던 곳으로 제안하지 않는다.
       const reading=block && !(block instanceof HTMLDetailsElement && !block.open)
@@ -102,11 +105,13 @@ export function useBookPosition(bar:RefObject<HTMLElement>,{id,firstVisit,admin,
       if((row && !reading) || place?.key==='0')srem(key);
       else if(place)sset(key,place.key);
     }
+    const book=article.closest('.paid-book');
     let frame=0;
     function scroll(){
       if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});
     }
     function hide(){if(document.visibilityState==='hidden')update();}
+    book?.addEventListener('book:changed',scroll);
     window.addEventListener('scroll',scroll,{passive:true});
     window.addEventListener('resize',scroll);
     window.addEventListener('pagehide',update);
@@ -119,6 +124,7 @@ export function useBookPosition(bar:RefObject<HTMLElement>,{id,firstVisit,admin,
       window.removeEventListener('pagehide',update);
       document.removeEventListener('visibilitychange',hide);
       article.removeEventListener('toggle',scroll,true);
+      book?.removeEventListener('book:changed',scroll);
       cancelAnimationFrame(frame);
     };
   },[bar,id,firstVisit,admin,sections]);

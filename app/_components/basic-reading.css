@@ -19,3 +19,11 @@
 .basic-reading .basic-save {padding:24px 0;margin-top:20px;border-top:1px solid var(--tiger-rule);text-align:center;font-size:16px;color:#455467;}
 .basic-reading .basic-save p {margin:16px 0;}
 .basic-reading .unlock-guide {margin-top:18px;}
+.free-months [role=group]{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px;margin:16px 0}
+.free-months button{font-size:16px;min-height:48px;border-radius:9px;font-weight:700;background:#fff;color:var(--tiger-blue);border:1px solid var(--krds-color-light-gray-30)}
+.free-months button[aria-pressed=true]{background:var(--tiger-blue);color:white}
+@media screen{
+  .free-months [data-month="0"]>.interpretation-cards:not(:nth-child(1)),
+  .free-months [data-month="1"]>.interpretation-cards:not(:nth-child(2)),
+  .free-months [data-month="2"]>.interpretation-cards:not(:nth-child(3)){display:none}
+}

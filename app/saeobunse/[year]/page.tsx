@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ogCard } from '@/lib/og';
 import SiteTop from '@/app/_components/SiteTop';
-import Mascot from '@/app/_components/Mascot';
+import FortunePicker from '@/app/fortune/FortunePicker';
+import styles from '../business-year.module.css';
 import { ILGAN } from '@/lib/ilgan';
 import { SAEUN_YEARS } from '@/lib/saeun-ilgan';
 
@@ -107,62 +108,45 @@ export default function YearPage({ params }: { params: { year: string } }) {
   return (
     <div className="app home">
       <SiteTop />
-      <Mascot art="season" className="pageart" eager />
+
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld) }} />
 
-      <div style={{ padding: '18px 18px 4px' }}>
-        <div className="moon-cover">
-          <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-primary-60)', fontWeight: 'var(--krds-font-weight-bold)', marginBottom: 6 }}>{yi.ganzhi}년 사업운</div>
-          <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-heading-medium)', lineHeight: 1.4, color: 'var(--ink)', margin: '2px 0 8px' }}>{y} {yi.ganzhi} 12지신 사업·입찰운세</h1>
-          <p style={{ fontSize: 'var(--krds-pc-font-size-body-small)', lineHeight: 1.8, color: 'var(--krds-color-light-gray-80)', fontWeight: 'var(--krds-font-weight-regular)', margin: '0 0 12px' }}>{y}년은 <b>{yi.ganzhi}: {yi.label}</b>. {yi.theme}입니다. 같은 띠라도 <b>태어난 해(년주)</b>에 따라 올해 기운과의 관계가 달라집니다. 출생연도별로 짚어드립니다.</p>
-        </div>
+      <div className={styles.wrap}>
+        <header className={styles.header}>
+          <p className={styles.eye}>{yi.ganzhi} · {yi.label}</p>
+          <h1>{y}년 띠별 사업·입찰운세</h1>
+          <p className={styles.intro}>{yi.theme}입니다.</p>
+        </header>
 
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '0 0 16px' }}>
-          {years.map(yy => (
-            <Link key={yy} href={`/saeobunse/${yy}`} style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', textDecoration: 'none', padding: '8px 12px', borderRadius: 'var(--krds-radius-max)', border: '1px solid var(--line)', color: yy === y ? '#fff' : 'var(--krds-color-light-gray-60)', background: yy === y ? 'var(--krds-color-light-gray-90)' : '#fff' }}>{yy}</Link>
-          ))}
-        </div>
+        <h2>내 띠와 태어난 해로 보기</h2>
+        <FortunePicker label="열두 띠" columns={4} choices={DATA.map((t,i)=>({id:'animal-'+i,label:t.a}))}>
+          {DATA.map(t=><article key={t.a} className={styles.result}>
+            <h3>{t.a} · {t.h}</h3>
+            <p>{t.base}</p>
+            <dl>
+              {t.rows.map(r=><div key={r.by}>
+                <dt>{r.by}년<small>{r.ganzhi}년생</small></dt><dd>{r.nuance}</dd>
+              </div>)}
+            </dl>
+          </article>)}
+        </FortunePicker>
 
-        {/* 띠는 년주 하나만 본다. 일간으로 본 사업운이 따로 있으면 그쪽을 먼저 권한다(2026-10-28). */}
-        {SAEUN_YEARS.includes(y) && (
-          <div style={{ border: '1px solid var(--line)', borderRadius: 12, padding: '15px 16px', marginBottom: 16, background: '#fff' }}>
-            <h2 style={{ fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-medium)', margin: '0 0 6px' }}>일간으로 보는 {y}년 사업운</h2>
-            <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.7, color: 'var(--krds-color-light-gray-60)', margin: '0 0 10px' }}>띠보다 대표님 일간이 사업운을 더 가깝게 보여 줍니다. 일간별로 열두 달 움직일 달과 조심할 달을 정리했습니다.</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
-              {ILGAN.map(x => (
-                <Link key={x.slug} href={`/saeobunse/${y}/${encodeURIComponent(x.slug)}`} style={{ fontSize: 'var(--krds-pc-font-size-body-small)', fontWeight: 'var(--krds-font-weight-bold)', textDecoration: 'none', padding: '8px 12px', borderRadius: 'var(--krds-radius-max)', border: '1px solid var(--line)', color: 'var(--krds-color-light-primary-60)', background: '#fff' }}>{x.ko}{x.el}</Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {DATA.map((t, i) => (
-          <div key={i} style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '15px 16px', marginBottom: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 11, marginBottom: 8 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'var(--krds-color-light-primary-60)', color: '#fff', fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-medium)' }}>{t.h}</span>
-              <div>
-                <div style={{ fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', color: 'var(--ink)' }}>{t.a}</div>
-                <div style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', fontWeight: 'var(--krds-font-weight-bold)' }}>{t.base}</div>
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5, borderTop: '1px solid var(--line)', paddingTop: 9 }}>
-              {t.rows.map((r, j) => (
-                <div key={j} style={{ display: 'flex', gap: 9, fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.5, alignItems: 'baseline' }}>
-                  <span style={{ flex: '0 0 82px', color: 'var(--krds-color-light-gray-60)', fontWeight: 'var(--krds-font-weight-bold)', fontFamily: 'var(--serif)' }}>{r.by}<span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', marginLeft: 4 }}>{r.ganzhi}</span></span>
-                  <span style={{ color: '#4a4438' }}>{r.nuance}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-
-        <div style={{ background: 'var(--krds-color-light-gray-5)', border: '1px solid var(--krds-color-light-gray-10)', borderRadius: 12, padding: '18px 17px', margin: '6px 0 4px' }}>
-          <div style={{ fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-medium)', color: 'var(--krds-color-light-gray-90)', marginBottom: 6 }}>년주는 큰 흐름일 뿐입니다</div>
-          <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', lineHeight: 1.75, color: 'var(--krds-color-light-gray-60)', margin: '0 0 12px' }}>같은 해에 태어나도 월·일·시에 따라 사주는 전혀 달라집니다. 대표님의 <b style={{ color: 'var(--krds-color-light-gray-90)' }}>정확한 생년월일</b>로 오늘의 해석과 7일 흐름을 먼저 확인하세요. 30일 전체는 선택 구매입니다.</p>
-          <Link href="/reading?cat=sajeong" style={{ display: 'block', textAlign: 'center', background: 'var(--krds-color-light-primary-60)', color: '#fff', border: '1px solid var(--gold2)', borderRadius: 12, padding: '13px', fontFamily: 'var(--serif)', fontWeight: 'var(--krds-font-weight-bold)', fontSize: 'var(--krds-pc-font-size-body-small)', textDecoration: 'none' }}>내 7일 흐름 무료로 보기 →</Link>
-        </div>
-
-        <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.65, margin: '14px 0 22px' }}>※ 년주(태어난 해의 간지)와 올해 간지의 오행 관계로 산출한 참고·오락용 정보입니다. 중요한 사업 판단은 대표님의 종합적 검토와 함께하세요.</p>
+        {SAEUN_YEARS.includes(y) && <section>
+          <h2>일간별 {y}년 사업운</h2>
+          <p>태어난 날의 천간인 일간을 고르면 매달 주의할 점을 볼 수 있어요.</p>
+          <nav aria-label="일간별 사업운">
+            {ILGAN.map(x=><Link key={x.slug} href={`/saeobunse/${y}/${encodeURIComponent(x.slug)}`}>{x.slug}</Link>)}
+          </nav>
+        </section>}
+        <details>
+          <summary>다른 해의 띠별 운세 보기</summary>
+          <nav aria-label="연도 선택">
+            {years.map(yy=><Link key={yy} href={`/saeobunse/${yy}`} aria-current={yy===y?'page':undefined}>{yy}</Link>)}
+          </nav>
+        </details>
+        {y===2027 && <Link className={styles.action} href="/fortune/2027">2027 신년운세 · 1·2월 무료 보기 →</Link>}
+        <p><Link href="/reading?cat=sajeong">내 생년월일로 오늘부터 7일 무료로 보기 →</Link></p>
+        <p className={styles.notice}>띠는 입춘에 바뀝니다. 연초에 태어났다면 <Link href="/manse">무료 만세력</Link>에서 내 띠를 확인하세요. 전통 명리 해석은 참고용이며 낙찰을 예측하지 않습니다.</p>
       </div>
     </div>
   );

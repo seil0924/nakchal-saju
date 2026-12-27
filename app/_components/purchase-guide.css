@@ -39,3 +39,16 @@ html body .app .unlock-guide h3 { margin:var(--krds-gap-5) 0 var(--krds-gap-2); 
 html body .unlock-box .prp-open:active,html body .checkout-panel button:active,html body #purchase-success button:active { transform:none; filter:brightness(.93); }
 .app .unlock-box .prp-open:disabled { opacity:.65; cursor:wait; }
 .unlock-guide .simple-return {display:block;width:100%;min-height:var(--krds-size-height-8);font-size:var(--krds-mobile-font-size-body-medium);border:0;background:none;color:var(--tiger-blue);text-decoration:underline;cursor:pointer}
+.app .unlock-guide .free-sample{border-block-start:1px solid var(--tiger-rule)}
+.app .unlock-guide .free-sample summary,.app .basic-reading .basic-note summary{display:list-item;cursor:pointer;min-height:46px;padding:10px 0;font-size:var(--krds-mobile-font-size-body-medium);line-height:1.55;color:var(--tiger-blue);font-weight:700}
+.app .basic-reading .basic-more[open]>.basic-note{margin-inline-start:8px}
+.app .basic-reading .unlock-guide{margin:0}
+.app .unlock-guide .free-stop{padding:9px 0;justify-content:center;margin:0;border-bottom:0}
+.app .unlock-guide .unlock-box{padding:16px;margin-top:0}
+.app .unlock-guide .unlock-box h3{margin:10px 0 6px;font-size:var(--krds-mobile-font-size-heading-small);line-height:1.4}
+.app .unlock-guide .unlock-box p{margin:6px 0 10px;line-height:1.55}
+.app .unlock-guide .unlock-box .prp-open{margin-top:8px}
+.app .basic-reading .concern-answer{padding:0;margin:10px 0 0}
+.app .basic-reading .concern-answer h4{margin-top:12px}
+.app .basic-reading .concern-answer p{margin:6px 0 12px;line-height:1.65}
+.app .basic-reading .basic-head{margin-top:6px}

@@ -54,13 +54,13 @@ export default function MansePage() {
         <section className="il-sec" aria-label="만세력 계산">
           <ManseCalc />
         </section>
-        <section className="il-sec" id="rules" aria-labelledby="ms-rules-h">
-          <h2 id="ms-rules-h" className="il-h">이렇게 계산합니다</h2>
+        <details className="il-sec ms-fold" id="rules">
+          <summary>만세력 계산 규칙과 버전</summary>
           <ul className="ms-rules">
             {RULES.map(r => <li key={r.key}><b>{r.title}</b><p>{r.rule}</p>{r.note && <small>{r.note}</small>}</li>)}
           </ul>
           <p className="ms-ver">계산 버전 {ENGINE_VERSION} · 규칙 {RULE_PROFILE}. 규칙을 바꾸면 이 번호가 바뀝니다.</p>
-        </section>
+        </details>
         <section className="il-sec" id="saved" aria-labelledby="ms-dev-h">
           <h2 id="ms-dev-h" className="il-h">이 기기에 저장한 정보</h2>
           <DeviceData />
@@ -70,8 +70,8 @@ export default function MansePage() {
           {FAQ.map(x => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
         </section>
         <AdSlot />
-        <section className="il-sec" aria-labelledby="ms-more-h">
-          <h2 id="ms-more-h" className="il-h">이어서 볼 것</h2>
+        <details className="il-sec ms-fold">
+          <summary>다른 무료 운세와 도구</summary>
           <ul className="ms-more">
             <li><Link href="/fortune/today"><span>오늘의 운세<small>내 일간으로 보는 오늘, 내일, 이번 주</small></span><span aria-hidden="true">→</span></Link></li>
             <li><Link href="/calendar"><span>운세 달력<small>손 없는 날, 음력, 절기, 일진</small></span><span aria-hidden="true">→</span></Link></li>
@@ -81,7 +81,7 @@ export default function MansePage() {
             <li><Link href="/business"><span>대표님 사업운 한 장<small>사업을 하신다면 여기서 이어 봅니다</small></span><span aria-hidden="true">→</span></Link></li>
           </ul>
           <p className="il-disc">만세력과 십성으로 낸 명리 기반 참고 정보입니다. 명리는 전통 해석이며 앞일을 맞히는 계산이 아닙니다.</p>
-        </section>
+        </details>
       </main>
     </div>
   );

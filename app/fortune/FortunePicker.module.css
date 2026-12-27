@@ -1,0 +1,8 @@
+.five,.four,.three{display:grid;gap:6px;margin:12px 0 16px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.five button,.four button,.three button{padding:5px 1px;min-height:46px;border:1px solid #bec9d6;background:white;color:#101c3a;border-radius:9px;font:inherit;font-size:clamp(15px,4.2vw,18px);font-weight:700;cursor:pointer}
+.three button[aria-pressed=true],.four button[aria-pressed=true],.five button[aria-pressed=true]{border-color:#101c3a;background:#101c3a;color:white}
+.panel{scroll-margin-top:98px;min-width:0}
+.panel[hidden]{display:none!important}
+@media(max-width:355px){.four{grid-template-columns:repeat(3,minmax(0,1fr))}}
