@@ -349,7 +349,7 @@ export default function CeoTwin({ directory,invite }: { directory:FounderDirecto
             <input id="twin-birth" aria-describedby={err ? "tw-error" : undefined} disabled={!ready} inputMode="numeric" autoComplete="off" placeholder="예시 19750315" value={digits} onChange={e => { setDigits(readNumericBirth(e.target.value).digits); setErr(''); }} />
             {err && <p id="tw-error" ref={failure} tabIndex={-1} className="tw-error" role="alert">{err}</p>}
             {!prefill?.other && <RememberChoice checked={remember} change={setRemember} />}
-            <button className="tw-primary" type="submit" disabled={!ready}>{challenge ? '선택한 사업가와 무료 비교' : '닮은 사업가 3명 무료로 보기'} →</button>
+            <button data-visit-click="run_free" className="tw-primary" type="submit" disabled={!ready}>{challenge ? '선택한 사업가와 무료 비교' : '닮은 사업가 3명 무료로 보기'} →</button>
             <small>가입과 결제 없이 무료로 비교해요</small>
             </SavedBirth>
           </form>
@@ -388,8 +388,8 @@ export default function CeoTwin({ directory,invite }: { directory:FounderDirecto
           {list.length===3 && !res.input.other && <details className="fl-share">
             <summary>{pool==='all'?'나와 닮은':pools[pool]} 사업가 세 명을 한 장에 공유하기</summary>
             <span>카카오톡이나 인스타그램에 올릴 4:5 카드예요. 내 이름과 생일은 들어가지 않아요.</span>
-            <div><button type="button" onClick={()=>saveTrio(false)}>세 명 카드 저장</button>
-            <button type="button" onClick={()=>saveTrio(true)}>이미지 공유</button></div>
+            <div><button type="button" data-visit-click="save_card" onClick={()=>saveTrio(false)}>세 명 카드 저장</button>
+            <button type="button" data-visit-click="share" onClick={()=>saveTrio(true)}>이미지 공유</button></div>
             <span role="status">{trioMsg}</span>
           </details>}
           <a className="tw-read" href="#ceo-comparison" onClick={()=>gaEvent('owner_topic_start',{topic:'founder',place:'ceo_sample'})}>

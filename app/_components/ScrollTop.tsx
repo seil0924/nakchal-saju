@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { viewFor } from '@/lib/view-routes';
-import { recordVisit } from '@/lib/visit-client';
+import { listenForClicks, recordVisit } from '@/lib/visit-client';
 import { track } from '@/lib/track';
 import { gaPurchaseDone, gaPurchaseClear } from '@/lib/ga';
 
@@ -37,6 +37,7 @@ export default function ScrollTop() {
     if (view) {
       void track(view.kind, view.slug);
       recordVisit(view);
+      return listenForClicks();
     }
   }, [pathname]);
 

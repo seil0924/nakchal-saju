@@ -4,6 +4,7 @@ import { isAdmin } from '@/lib/supabase/server';
 import { getVisitors } from '@/lib/admin-visitors';
 import VisitorsReport, { type Filters } from './VisitorsReport';
 import './visitors.css';
+import '../blog/blog.css';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,5 +1,6 @@
 'use client';
-import { blogPost, type Action } from './blog-events';
+import { classifyControl } from './site-clicks';
+import { blogPost, isClick, type Action } from './blog-events';
 import { SKIP_KEY } from './track';
 import { channelOf, IDLE, LIFE, parseVisit, type Screen, type Visit } from './visit';
 
@@ -46,17 +47,23 @@ function send(visit:Visit,screen:Screen) {
 
 // 새로고침과 같은 날의 재방문도 순서에는 남긴다. 일별 조회수의 중복 제거와 독립적이다.
 export function recordVisit(screen: Screen) {
+  flushClick();
   current = screen;
   try {
     if (!allowed()) return;
     const now = Date.now();
     const prior = read(now);
-    const incoming = entered ? 'direct' : channelOf(document.referrer, window.location.search);
+    let ref=document.referrer;
+    // 새 문서를 여는 내부 링크도 동일한 방문이다. 미리보기·별도 연결 도메인도 포함한다.
+    try { if(ref && new URL(ref).origin===window.location.origin) ref=''; } catch {}
+    const incoming = entered ? 'direct' : channelOf(ref, window.location.search);
     const blog = incoming === 'naver_blog';
     const post = blog ? blogPost(window.location.search,window.location.hash || '') : undefined;
-    const via = blog ? channelOf(document.referrer,'') : undefined;
+    const via = blog ? channelOf(ref,'') : undefined;
     entered = true;
-    const changed = (incoming !== 'direct' && incoming !== 'other' && incoming !== prior?.channel)
+    // 외부 결제창에서 돌아올 때는 주문을 시작한 방문을 유지한다.
+    const returning = new URLSearchParams(window.location.search).has('paid') && !blog;
+    const changed = (!returning && incoming !== 'direct' && incoming !== prior?.channel)
       || (blog && post !== prior?.post);
     const resume = prior && now - prior.last < IDLE && !changed ? prior : null;
     const visit: Visit = {
@@ -69,12 +76,60 @@ export function recordVisit(screen: Screen) {
   } catch { /* 저장소를 사용할 수 없으면 개인별 이동을 추정하지 않는다. */ }
 }
 
-// 클릭과 자동 노출은 조회수 집계와 분리한다. 블로그 경로에서만 추가 기록한다.
+// 각 컨트롤의 핸들러가 더 정확한 이벤트를 기록하면 공통 클릭은 생략한다.
+let pending: {event:Event;action:Action}|undefined;
+function flushClick() {
+  const click=pending;
+  pending=undefined;
+  if (click) writeAction(click.action);
+}
+export function listenForClicks() {
+  function capture(e:Event) {
+    try {
+      if (!e.isTrusted || !(e.target instanceof Element) || !allowed()) return;
+      const control=e.type==='submit' ? (e as SubmitEvent).submitter || e.target :
+        e.target.closest('a[href],button,summary,[role="button"],[role="tab"],input[type=submit],input[type=button]');
+      if (!control) return;
+      // 제출 버튼은 엔터 키 제출과 같은 경로에서 한 번만 센다.
+      if(e.type==='click' && (control instanceof HTMLButtonElement || control instanceof HTMLInputElement)
+          && control.form && control.type==='submit') return;
+      const action=classifyControl(control,window.location.origin);
+      if (!action) return;
+      flushClick();
+      pending={event:e,action};
+      // 컴포넌트가 전파를 중단하더라도 기록한다.
+      setTimeout(()=>finish(e),0);
+    } catch { /* 분석은 실제 클릭 동작에 영향을 주지 않는다. */ }
+  }
+  function finish(e:Event) { if(pending?.event===e) flushClick(); }
+  for (const type of ['click','submit']) {
+    window.addEventListener(type,capture,true);
+    window.addEventListener(type,finish);
+  }
+  return ()=>{
+    flushClick();
+    current=undefined;
+    for(const type of ['click','submit']) {
+      window.removeEventListener(type,capture,true);
+      window.removeEventListener(type,finish);
+    }
+  };
+}
 export function recordAction(action:Action) {
+  if (isClick(action)) pending=undefined;
+  else flushClick();
+  writeAction(action);
+}
+function writeAction(action:Action) {
   try {
     if (!current || !allowed()) return;
-    const now=Date.now(), prior=read(now);
-    if (prior?.channel!=='naver_blog' || now-prior.last>=IDLE) return;
+    let now=Date.now(), prior=read(now);
+    if(!prior || now-prior.last>=IDLE) {
+      recordVisit(current);
+      now=Date.now();
+      prior=read(now);
+    }
+    if(!prior) return;
     const visit=parseVisit({...prior,seq:prior.seq+1});
     if (!visit) return;
     save({...visit,born:prior.born,last:now});

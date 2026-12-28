@@ -43,7 +43,7 @@ it('등록한 글과 동작만 허용하고 검색어, 위치와 위조한 결�
 });
 it('글별로 같은 브라우저의 방문과 주문을 분리하고, 반복 클릭과 자동 노출을 구분한다',()=>{
   const paths=blogSessions(data.people,true,now);
-  expect(stats(paths)).toEqual({visitors:1,visits:3,clicked:2,clicks:3,orders:2,exits:1,recent:1,paid:1,purchases:1,amount:9900});
+  expect(stats(paths)).toEqual({visitors:1,buyers:1,ordered:1,visits:3,clicked:2,clicks:3,orders:2,exits:1,recent:1,paid:1,purchases:1,amount:9900});
   expect(byClick(paths)[0]).toEqual(['top_cta',{hits:2,visits:1,paid:1}]);
   expect(groupPaths(paths,x=>x.post.id).find(g=>g.name==='spot02')).toMatchObject({paid:0,exits:1,amount:0});
   expect(lastPage(paths.find(p=>p.status==='exit')!.s)).toEqual(screen);

@@ -1,13 +1,12 @@
 import 'server-only';
 import { type Visitor, type Session } from './admin-visitors';
 import { IDLE, CHANNEL } from './visit';
-import { isClick, type Action } from './blog-events';
+import { actions, isClick } from './blog-events';
 import { posts } from './blog-posts';
 
 export const postIndex = new Map(posts.map(p=>[p.id,p]));
-export function blogSessions(people:Visitor[], paidReady:boolean, now=Date.now()) {
+export function allPaths(people:Visitor[], paidReady:boolean, now=Date.now()) {
   return people.flatMap((person, browser)=>person.sessions
-    .filter(s=>s.channel==='naver_blog')
     .map(s=>{
       const events = s.flow.flatMap(e=>'screen' in e && e.screen.action ? [e.screen.action] : []);
       const clicks = events.filter(isClick);
@@ -17,13 +16,18 @@ export function blogSessions(people:Visitor[], paidReady:boolean, now=Date.now()
       return {s, browser, events, clicks, status, post, via};
     })).sort((a,b)=>b.s.last-a.s.last);
 }
-export type Path = ReturnType<typeof blogSessions>[number];
+export type Path = ReturnType<typeof allPaths>[number];
+export function blogSessions(people:Visitor[],paidReady:boolean,now=Date.now()) {
+  return allPaths(people,paidReady,now).filter(p=>p.s.channel==='naver_blog');
+}
 export function stats(paths:Path[]) {
   const sales=paths.flatMap(p=>p.s.sales);
   const count=(fn:(p:Path)=>boolean)=>paths.filter(fn).length;
   return {
     visits:paths.length, visitors:new Set(paths.map(p=>p.browser)).size,
     clicked:count(p=>!!p.clicks.length), clicks:paths.reduce((n,p)=>n+p.clicks.length,0),
+    buyers:new Set(paths.filter(p=>p.status==='paid').map(p=>p.browser)).size,
+    ordered:new Set(paths.filter(p=>p.s.orders).map(p=>p.browser)).size,
     orders:count(p=>p.s.orders>0), exits:count(p=>p.status==='exit'), recent:count(p=>p.status==='recent'),
     paid:count(p=>p.status==='paid'), purchases:sales.length, amount:sales.reduce((n,x)=>n+x.amount,0),
   };
@@ -38,11 +42,17 @@ export function groupPaths(paths:Path[], label:(p:Path)=>string) {
   }
   return [...rows].map(([name,list])=>({name,...stats(list)})).sort((a,b)=>b.visits-a.visits);
 }
-export function byClick(paths:Path[]) {
-  const rows=new Map<Action,{hits:number;visits:number;paid:number}>();
+export function byClick(paths:Path[], screenName?:(screen:Session['first'])=>string) {
+  const rows=new Map<string,{hits:number;visits:number;paid:number}>();
   for (const p of paths) {
-    const seen=new Set<Action>();
-    for(const a of p.clicks) {
+    const seen=new Set<string>();
+    let current=p.s.first;
+    for(const e of p.s.flow) {
+      if(!('screen' in e)) continue;
+      const code=e.screen.action;
+      if(!code) {current=e.screen;continue;}
+      if(!isClick(code)) continue;
+      const a=screenName ? screenName(current)+' → '+actions[code] : code;
       const row=rows.get(a) ?? {hits:0,visits:0,paid:0};
       row.hits++;
       if (!seen.has(a)) {

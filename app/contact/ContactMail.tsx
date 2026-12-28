@@ -34,7 +34,7 @@ export default function ContactMail({ email, initialTopic = 'pay', reportId = ''
     <textarea id="support-body" value={body} maxLength={3000} onChange={e => { setDrafts(d => ({ ...d, [topic]: e.target.value })); setMessage(''); }} aria-describedby="support-draft-help" />
     <p id="support-draft-help" className="support-caption">이 화면에서 작성만 하면 접수되지 않습니다. 메일 앱에서 내용을 확인한 뒤 직접 ‘보내기’를 눌러주세요.</p>
     <a className="ct-go" href={supportMailto(email, topic, body)}>3. 메일 앱에서 확인하고 보내기 →</a>
-    <div className="support-actions"><button type="button" onClick={() => copy('draft')}>제목·내용 전체 복사</button><button type="button" onClick={() => copy('address')}>이메일 주소 복사</button></div>
+    <div className="support-actions"><button type="button" data-visit-click="copy" onClick={() => copy('draft')}>제목·내용 전체 복사</button><button type="button" data-visit-click="copy" onClick={() => copy('address')}>이메일 주소 복사</button></div>
     <p className="support-status" role="status">{message}</p>
     <p>받는 주소: <span className="support-email">{email}</span></p>
     <details><summary>메일 앱이 열리지 않나요?</summary><p>‘제목·내용 전체 복사’를 누른 뒤 평소 쓰는 네이버·다음·Gmail 등의 메일에서 새 메일을 작성해주세요. 받는 주소에 위 고객센터 이메일을 입력하고, 복사한 내용을 붙여넣어 보내면 됩니다.</p></details>

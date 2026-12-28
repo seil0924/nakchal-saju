@@ -132,7 +132,7 @@ export default function BusinessReading() {
         <label className="br-choice"><input type="checkbox" checked={self} onChange={e => setSelf(e.target.checked)} />내 생일로 저장해 다른 화면에서 사용하기</label>
       </fieldset>
       {error && <p role="alert" className="br-error">{error}</p>}
-      <button className="br-primary" disabled={busy}>{busy ? <TigerBusy>풀이를 불러오는 중…</TigerBusy> : '무료 사업운 한 장 보기'}</button>
+      <button data-visit-click="run_free" className="br-primary" disabled={busy}>{busy ? <TigerBusy>풀이를 불러오는 중…</TigerBusy> : '무료 사업운 한 장 보기'}</button>
     </form>}
     {sheet && reading && <>
       <article className="br-sheet">
@@ -151,8 +151,8 @@ export default function BusinessReading() {
       </article>
       {partnership && nextReading}
       <section className="br-actions" aria-label="풀이 보관과 공유">
-        <div className="br-buttons"><button type="button" onClick={() => { gaEvent('business_print', { topic: sheet.topic }); window.print(); }}>한 장 인쇄</button>
-          <button type="button" onClick={() => { gaEvent('business_share', { topic: sheet.topic }); void shareLink({ title: '대표님 사업운 한 장', text: ['[낙찰사주] 대표님 사업운 한 장 · ' + sheet.asOf, choice.question, sheet.answer, ...(partnership ? [partnership.detail, partnership.action] : []), '사업 성향 · ' + sheet.name, '강점 · ' + sheet.strong, '조심할 점 · ' + sheet.watch, sheet.asOf.slice(0, 4) + '년 사업 흐름 · ' + sheet.annual, note].join('\n'), url: window.location.origin + '/business' }); }}>풀이 공유</button>
+        <div className="br-buttons"><button type="button" data-visit-click="print" onClick={() => { gaEvent('business_print', { topic: sheet.topic }); window.print(); }}>한 장 인쇄</button>
+          <button type="button" data-visit-click="share" onClick={() => { gaEvent('business_share', { topic: sheet.topic }); void shareLink({ title: '대표님 사업운 한 장', text: ['[낙찰사주] 대표님 사업운 한 장 · ' + sheet.asOf, choice.question, sheet.answer, ...(partnership ? [partnership.detail, partnership.action] : []), '사업 성향 · ' + sheet.name, '강점 · ' + sheet.strong, '조심할 점 · ' + sheet.watch, sheet.asOf.slice(0, 4) + '년 사업 흐름 · ' + sheet.annual, note].join('\n'), url: window.location.origin + '/business' }); }}>풀이 공유</button>
         </div>
         <p>생년월일과 풀이 한 장을 이 브라우저에 저장하면 보관함에서 다시 볼 수 있습니다. 공용 컴퓨터에서는 인쇄나 공유를 이용하세요.</p>
         <button type="button" disabled={alreadySaved} onClick={save}>{alreadySaved ? '이 기기에 저장됨' : saved ? '이 풀이로 바꾸어 저장' : '이 기기에 저장'}</button>

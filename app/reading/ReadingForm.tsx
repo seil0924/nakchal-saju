@@ -35,6 +35,7 @@ import {ownerConcerns, concernQuestion,type OwnerConcern} from '@/lib/owner-conc
 import {stageNames,stageQuestion} from '@/lib/owner-stage';
 import { cleanJourney, type Journey } from '@/lib/funnel';
 import FunnelObserver from '@/app/_components/FunnelObserver';
+import { recordAction } from '@/lib/visit-client';
 import { newJourney, trackFunnel } from '@/lib/funnel-client';
 import PaidReadingPreview from '@/app/_components/PaidReadingPreview';
 import type { PaidPreview } from '@/lib/paid-preview';
@@ -372,7 +373,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   async function submit() {
     if (busy || generating.current) return;
     setErr('');
-    if(cat==='daepyo' && !mode.requireStage()) return;
+    if(cat==='daepyo' && !mode.requireStage()) { recordAction('stage_missing'); return; }
     const errors = {
       name: f.name.trim() ? '' : '성함을 입력해주세요. 리포트 제목에 사용합니다.',
       birth: !pickBirth && !f.birth ? '생년월일을 숫자 8자리로 입력해주세요.' : birthDateError(f.birth, f.cal, f.leap),
@@ -380,6 +381,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     };
     if (!errors.birth && relatedSolarDate(f.birth, f.cal, f.leap) > kstYmd()) errors.birth = '오늘까지의 생년월일을 입력해 주세요.';
     setFieldErrors(errors);
+    if (errors.name || errors.birth || errors.time) recordAction(errors.birth?'birth_error':'input_invalid');
     if (errors.name) { focusField('rd-name'); return; }
     if (errors.birth) { setShowSavedBirth(false); focusField(!pickBirth ? 'rd-birth-digits' : !bp.y ? 'rd-year' : !bp.m ? 'rd-month' : 'rd-day'); return; }
     if (errors.time) { setShowSavedBirth(false); setMore(true); focusField('rd-time-options'); return; }
@@ -402,6 +404,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
     // 자리 사주는 주소·방위가 있어야 읽을 게 생긴다. 없이 팔면 빈 리포트가 나간다.
     if (cat === 'bigyo' && !bigyo) { setErr('비교할 날짜가 없습니다. 택일 화면에서 날짜를 두세 개 고른 뒤 다시 오세요.'); return; }
     if (cat === 'ijeon' && !jari) { setErr('자리 사주는 사무실 주소와 방위가 필요합니다. 「자리 사주」 화면에서 주소를 넣고 다시 오세요.'); return; }
+    recordAction('review_view');
     setConfirm(true); // 결과를 만들기 전에 달력 기준과 날짜를 확인한다.
   }
 
@@ -561,7 +564,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
               )}
               <FunnelObserver journey={passJourney} event="preview_view" admin={res.admin}>
               <p>여러 곳을 비교한다면 패스 한 번으로 목록의 발주처 {CLIENTS.length}곳을 각각 선택해 상세 풀이를 볼 수 있어요.</p>
-              <button type="button" className={cat === 'balju' && catInfo && level < 2 ? 'cta sub' : 'cta'} onClick={() => { setErr(''); setPassMode(true); setModal(true); }}>
+              <button type="button" data-visit-click="price_open" className={cat === 'balju' && catInfo && level < 2 ? 'cta sub' : 'cta'} onClick={() => { setErr(''); setPassMode(true); setModal(true); }}>
                 발주처 프리미엄 패스 구매 확인
                 <small>발주처 {CLIENTS.length}곳 상세 · 1회 결제 {won(PRICE_BALJU_PASS)}</small>
               </button>
@@ -648,7 +651,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             <Link href="/vault">내 사주 보관함</Link>
           </div>
           <p>다른 기기에서는 <Link href="/find">구매 기록 찾기</Link>에 결제할 때 쓴 이름과 번호를 입력하세요.</p>
-          <button type="button" className="checkout-back" onClick={editInput}>다른 정보로 새 풀이 시작</button>
+          <button type="button" className="checkout-back" data-visit-click="edit_input" onClick={editInput}>다른 정보로 새 풀이 시작</button>
         </section>}
         {err && !modal && <div id="rd-request-error" className="errbox" role="alert" tabIndex={-1}>{err}</div>}
         {!res && !confirm && !prog && (<>
@@ -950,7 +953,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           <p className="rd-review-note">{cat === 'sajeong' ? '오늘의 해석과 7일 흐름을 무료로 확인합니다.' : '기본 풀이를 무료로 확인합니다.'}<br />이 단계에서는 결제하지 않습니다.</p>
           <div className="rd-review-actions">
             <button type="button" onClick={() => editReviewField('rd-name')}>입력 내용 수정</button>
-            <button type="button" className="primary" onClick={run} disabled={busy}>무료 결과 확인하기 →</button>
+            <button type="button" data-visit-click="run_free" className="primary" onClick={run} disabled={busy}>무료 결과 확인하기 →</button>
           </div>
         </section>}
         {prog && <section className="card rd-progress" aria-busy="true" aria-labelledby="rd-progress-title">
@@ -971,7 +974,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
           {level > 0 && <p className="rd-help">새로 입력하면 별도 리포트가 만들어집니다. 구매한 풀이는 보관함에서 다시 열 수 있어요.</p>}
           <div className="rd-result-actions no-print">
             {firstReadable && <button type="button" className="rd-result-primary" onClick={() => goToSection(firstReadable.index)}>{level>0 ? '구매한 풀이 읽기' : answer ? '무료 본문 읽기' : '첫 풀이 읽기'}</button>}
-            <button type="button" onClick={editInput}>{level > 0 ? '새 풀이 시작' : '입력 내용 수정'}</button>
+            <button type="button" data-visit-click="edit_input" onClick={editInput}>{level > 0 ? '새 풀이 시작' : '입력 내용 수정'}</button>
             <Link href="/vault">내 사주 보관함</Link>
           </div>
           <p className="rd-help">{savedResult ? '이 기기의 보관함에 저장했습니다.' : '결과 링크를 복사해 두면 다시 열어볼 수 있습니다.'}</p>
@@ -1106,7 +1109,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             <b>{catInfo ? catInfo.name : '사주 보기'}</b>
             <span>{cat === 'sajeong' ? '7일 흐름 무료' : '기본 풀이 · 결제 없음'}</span>
           </div>
-<button type="button" className="go" disabled={busy} onClick={submit}>입력한 정보 확인하기</button>
+<button type="button" data-visit-click="review_input" className="go" disabled={busy} onClick={submit}>입력한 정보 확인하기</button>
         </div>
       , document.body)}
 

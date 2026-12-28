@@ -1,5 +1,8 @@
 .visitors { --ink:#123f37; --mint:#e8f6ef; color:#152b36; }
 .visitors .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.visitors .vr-wide table { min-width:900px; }
+.visitors .vr-wide .vr-scroll :is(th,td):first-child { min-width:148px; }
+.visitors .vr-current { color:#085c4d; font-weight:700; }
 .visitors .acard { margin:18px 0; }
 .visitors .h h2 { font-size:17px; font-weight:750; margin:0; }
 .visitors .h span,.vr-note,.vr-when,.vr-repeat,.vr-session time { color:#536575; font-size:13px; font-weight:400; }
@@ -27,6 +30,9 @@
 .vr-session time { white-space:nowrap; }
 .vr-sale { color:#056147; font-weight:800; }
 @media(max-width:680px) {
+  .visitors .vr-wide .vr-scroll tr {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .visitors .vr-wide .vr-scroll td:last-child {grid-column:auto;display:table-cell;}
+  .visitors .vr-session li {flex-wrap:wrap;gap:4px;}
   .adminroot .visitors .kpis { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
   .visitors .vr-scroll table,.visitors .vr-scroll tbody { display:block; min-width:0; }
   .visitors .vr-scroll thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }

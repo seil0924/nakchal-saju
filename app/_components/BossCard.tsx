@@ -13,6 +13,7 @@ import Link from 'next/link';
 import NextImage from 'next/image';
 import DateSelect from '@/app/_components/DateSelect';
 import type {Journey} from '@/lib/funnel';
+import { recordAction } from '@/lib/visit-client';
 import { newJourney, trackFunnel } from '@/lib/funnel-client';
 import { birthDateError, displayBirth, readNumericBirth, relatedSolarDate } from '@/lib/reading-input';
 import { GAN, ZHI } from '@/lib/manse-core';
@@ -198,12 +199,13 @@ export default function BossCard({ total, place = 'home', head, passages,landing
 
   async function run(input: Input, example = false) {
     setExampleError(''); setErr('');
-    if(!example && !mode.requireStage()) return;
+    if(!example && !mode.requireStage()) { recordAction('stage_missing'); return; }
     const ownerStage=example?'running':mode.stage;
     const bad = !pickDate && input.birth.length < 10
       ? '생년월일을 숫자 8자리로 입력해 주세요.'
       : birthDateError(input.birth, input.cal, input.leap);
     if (bad || relatedSolarDate(input.birth, input.cal, input.leap) > kstYmd()) {
+      recordAction('birth_error');
       setErr(bad || '오늘까지의 생년월일을 입력해 주세요.');
       requestAnimationFrame(()=>{
         const field=document.getElementById(birthId) ?? entry.current?.querySelector<HTMLElement>('.bc-birth select');

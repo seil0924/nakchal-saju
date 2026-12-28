@@ -62,8 +62,8 @@ export default function GosaClient() {
           <h3>뜻풀이</h3>
           <p className="gosa-mean">{c.meaning}</p>
           <div className="gosa-act">
-            <button type="button" className="gosa-btn" onClick={() => window.print()}>인쇄하기</button>
-            <button type="button" className="gosa-btn sub" onClick={copy}>{copied ? '복사했습니다' : '글자로 복사'}</button>
+            <button type="button" className="gosa-btn" data-visit-click="print" onClick={() => window.print()}>인쇄하기</button>
+            <button type="button" className="gosa-btn sub" data-visit-click="copy" onClick={copy}>{copied ? '복사했습니다' : '글자로 복사'}</button>
           </div>
           <p className="gosa-note">음력 {c.lunar.leap ? '윤' : ''}{c.lunar.m}월 {c.lunar.d}일입니다. 축문은 큰 소리로 천천히 읽고, 읽은 뒤에는 태우는 것이 관례입니다.</p>
         </section>
