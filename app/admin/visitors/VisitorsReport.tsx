@@ -1,6 +1,7 @@
 import React from 'react';
 import { breakdown, summarize, type getVisitors, type Visitor, type Activity } from '@/lib/admin-visitors';
 import { kstStamp } from '@/lib/admin-format';
+import { actions } from '@/lib/blog-events';
 import { CHANNEL, type Screen, type Channel } from '@/lib/visit';
 import { pageOf } from '../views/page-name';
 
@@ -14,7 +15,7 @@ const states = {all:'전체',paid:'결제 완료',open:'승인 기록 없음',br
 const stage = (person:Visitor) => person.sales.length ? 'paid' : person.orders ? 'open' : 'browse';
 function describe(e: Activity) {
   if ('sale' in e) return '결제 완료 · ' + e.sale.item + ' ' + n(e.sale.amount) + '원';
-  return 'screen' in e ? screenName(e.screen) : '주문 생성';
+  return 'screen' in e ? (e.screen.action ? actions[e.screen.action] : screenName(e.screen)) : '주문 생성';
 }
 
 function Route({person,paidReady}:{person:Visitor;paidReady:boolean}) {
@@ -32,7 +33,7 @@ function Route({person,paidReady}:{person:Visitor;paidReady:boolean}) {
       </span>
     </summary>
     {person.sessions.map((s,i) => <div key={i} className="vr-session">
-      <b>{i+1}번째 방문 · {CHANNEL[s.channel]}</b>
+      <b>{i+1}번째 방문 · {CHANNEL[s.channel]} {s.post}</b>
       <ol>{s.flow.map((item,j) => <li key={j} className={'sale' in item ? 'vr-sale' : ''}>
         <time>{kstStamp(item.at)}</time><span>{describe(item)}</span>
       </li>)}</ol>
@@ -82,6 +83,7 @@ export default function VisitorsReport({data,days,filters}:Props) {
           ['결제 전환율',ready?rate(total.buyers,total.visitors):'—','결제자 ÷ 순방문자'],
         ].map(([title,value,detail])=><div className="kpi" key={title}><div className="k">{title}</div><div className="v">{value}</div><div className="dl mut">{detail}</div></div>)}
       </div>
+      <p className="vr-filter"><a href={'/admin/blog?days='+days}>블로그 글별 유입·클릭·이탈·결제 보기 →</a></p>
       <p className="vr-note">같은 브라우저는 기간 중 한 명으로 셉니다. 기기 변경·저장소 삭제 시 별도로 잡힐 수 있습니다. 30분 이상 활동이 없거나 다른 유입처로 다시 들어오면 새 방문입니다.
         {ready && <> 환불·0원·점검 결제는 제외합니다. 전체 결제 중 경로 미연결 {n(data.unlinked)}건은 전환율에 포함하지 않습니다.</>}
       </p>

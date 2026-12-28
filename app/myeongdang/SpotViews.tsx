@@ -1,4 +1,5 @@
 'use client';
+import {recordAction} from '@/lib/visit-client';
 import dynamic from 'next/dynamic';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {places,regions,type Place} from '@/lib/lucky-places';
@@ -64,8 +65,8 @@ export function LocationChoice({origin,locate,message,locating,changeOrigin}:Loc
     {origin&&<div className="md-line"><strong>{origin.label} 기준</strong><button className="md-text" onClick={()=>changeOrigin(null)}>위치 해제</button></div>}
     {!!message&&<p role="status">{message}</p>}
     <div className="md-next">
-      <button disabled={locating} onClick={locate}>{locating?'찾는 중…':'◎ 현재 위치 사용'}</button>
-      <select aria-label="거리 기준 지역과 장소" value={origin?.label??''} onChange={e=>{
+      <button disabled={locating} onClick={()=>{recordAction('location');locate();}}>{locating?'찾는 중…':'◎ 현재 위치 사용'}</button>
+      <select aria-label="거리 기준 지역과 장소" value={origin?.label??''} onChange={e=>{recordAction('region');
         const p=places.find(p=>p.name===e.target.value);
         changeOrigin(p?{label:p.name,lat:p.lat,lng:p.lng}:null);
       }}>
@@ -105,17 +106,17 @@ export function BrowserView({tab,open,around,locationProps}:BrowserProps){
     <span className="md-kicker">{isMap?'지도에서 찾아보기':'낙찰사주 선정 · 전국 '+places.length+'곳 평가'}</span>
     <h2>{isMap?'전국 명당 지도':!ranks.length?'명당 순위':'2027년 '+(region?region+' ':'')+(wish?wish+' ':'')+'명당자리 TOP '+Math.min(ranks.length,limit)}</h2>
     {!isMap&&<details><summary>등급과 순위는 어떻게 정했나요?</summary><Scoring/></details>}
-    {isMap&&<><input type="search" placeholder="명당 이름, 지역, 복돼지, 입찰 등" aria-label="명당 검색" value={search} onChange={e=>setSearch(e.target.value)}/>
+    {isMap&&<><input type="search" placeholder="명당 이름, 지역, 복돼지, 입찰 등" aria-label="명당 검색" value={search} onChange={e=>setSearch(e.target.value)} onBlur={()=>{if(search.trim())recordAction('search_spot');}}/>
     <LocationChoice {...locationProps}/></>}
     <div className="md-selects">
-      <select value={wish} aria-label="소원별 보기" onChange={e=>setWish(e.target.value as Topic)}><option value="">모든 소원</option>{wishes.map(w=><option key={w}>{w}</option>)}</select>
-      <select value={region} aria-label="방문 지역" onChange={e=>setRegion(e.target.value)}><option value="">전국</option>{regions.map(r=><option key={r}>{r}</option>)}</select>
-      <select value={grade} aria-label="명당 등급" onChange={e=>setGrade(e.target.value)}><option value="">모든 등급</option>{Object.entries(grades).map(([k,v])=><option key={k} value={k}>{k==='L'?v:k+'급 '+v}</option>)}</select>
+      <select value={wish} aria-label="소원별 보기" onChange={e=>{recordAction('filter_spot');setWish(e.target.value as Topic);}}><option value="">모든 소원</option>{wishes.map(w=><option key={w}>{w}</option>)}</select>
+      <select value={region} aria-label="방문 지역" onChange={e=>{recordAction('filter_spot');setRegion(e.target.value);}}><option value="">전국</option>{regions.map(r=><option key={r}>{r}</option>)}</select>
+      <select value={grade} aria-label="명당 등급" onChange={e=>{recordAction('filter_spot');setGrade(e.target.value);}}><option value="">모든 등급</option>{Object.entries(grades).map(([k,v])=><option key={k} value={k}>{k==='L'?v:k+'급 '+v}</option>)}</select>
     </div>
     {isMap&&<details className="md-options"><summary>상세 조건 · 오행과 장소 유형</summary>
-      <div className="md-tags">{['',...elements.map(e=>e.name)].map(t=><button key={t} aria-pressed={tag===t} onClick={()=>setTag(t)}>{t||'전체'}</button>)}</div>
-      <label className="md-check"><input type="checkbox" checked={prayer} onChange={e=>setPrayer(e.target.checked)}/>사찰·기도처만 보기</label>
-      <label className="md-check"><input type="checkbox" checked={stories} onChange={e=>setStories(e.target.checked)}/>전설·유래가 있는 곳만 보기</label>
+      <div className="md-tags">{['',...elements.map(e=>e.name)].map(t=><button key={t} aria-pressed={tag===t} onClick={()=>{recordAction('filter_spot');setTag(t);}}>{t||'전체'}</button>)}</div>
+      <label className="md-check"><input type="checkbox" checked={prayer} onChange={e=>{recordAction('filter_spot');setPrayer(e.target.checked);}}/>사찰·기도처만 보기</label>
+      <label className="md-check"><input type="checkbox" checked={stories} onChange={e=>{recordAction('filter_spot');setStories(e.target.checked);}}/>전설·유래가 있는 곳만 보기</label>
     </details>}
     <div className="md-line"><span aria-live="polite">{display.length}곳{isMap&&origin?' · 직선거리순':''}</span>
       <button className="md-text" onClick={()=>{setSearch('');setWish('');setGrade('');setRegion('');setTag('');setPrayer(false);setStories(false);if(isMap)locationProps.changeOrigin(null);}}>전체 초기화</button></div>
@@ -126,7 +127,7 @@ export function BrowserView({tab,open,around,locationProps}:BrowserProps){
     </>}
     {!display.length?<p role="status">조건에 맞는 장소가 없어요. 전체 초기화로 다시 찾아보세요.</p>:
     <div className="md-ranking">{display.slice(0,isMap?count:Math.min(count,limit)).map((p,i)=><RankRow key={p.name} p={p} n={i+1} mode={isMap?'list':'ranking'} km={isMap?items[i].km:null} w={wish} open={open}/>)}</div>}
-    {isMap&&items.length>count&&<button className="md-more" onClick={()=>setCount(v=>v+10)}>더 보기 · {count} / {items.length}</button>}
+    {isMap&&items.length>count&&<button className="md-more" onClick={()=>{recordAction('more_spots');setCount(v=>v+10);}}>더 보기 · {count} / {items.length}</button>}
   </section>;
 }
 
@@ -155,7 +156,7 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
         <small>{active.area} · {w||active.guide.wish}{origin?' · '+origin.label+'에서 직선 '+distance(distanceKm(origin,active)):''}</small>
         <h2 id="md-name">{active.name}</h2>
         <p>{active.basis}</p>
-        <div className="md-links"><a href={active.map} target="_blank" rel="noopener noreferrer">카카오맵 열기 ↗</a>
+        <div className="md-links"><a onClick={()=>recordAction('kakao_map')} href={active.map} target="_blank" rel="noopener noreferrer">카카오맵 열기 ↗</a>
         <button onClick={nearby}>이곳 주변 보기</button>
         </div>
         <div className="md-story">
@@ -163,7 +164,7 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
           {note&&<p>{note}</p>}
           <strong>{active.reference?.label??'이곳을 고른 이유'}</strong>
           <p>{active.guide.why}</p>
-          {active.reference&&<a href={active.reference.url} target="_blank" rel="noopener noreferrer">이야기 출처 보기 ↗</a>}
+          {active.reference&&<a onClick={()=>recordAction('story')} href={active.reference.url} target="_blank" rel="noopener noreferrer">이야기 출처 보기 ↗</a>}
           <div className="md-symbol">
             <strong>{matched!==undefined?'내 사주와 만나는 풍경':'오행으로 보는 풍경'}</strong>
             <p>{matched!==undefined && reading && <>내 사주에서 {focus} 기운은 {reading.counts[matched]}개로 가장 적어요. </>}
@@ -174,7 +175,7 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
           <small>찾아갈 때 · {active.note} · {active.visit}</small>
         </div>
         {reading?<div className="md-when">
-          <div className="md-line"><h3>방문하기 좋은 날</h3><label className="md-check"><input type="checkbox" checked={weekend} onChange={e=>setWeekend(e.target.checked)}/> 주말만</label></div>
+          <div className="md-line"><h3>방문하기 좋은 날</h3><label className="md-check"><input type="checkbox" checked={weekend} onChange={e=>{recordAction('weekend');setWeekend(e.target.checked);}}/> 주말만</label></div>
           <p>{matched!==undefined?'이곳의 풍경과 어울리고 내 사주에서 보완할 ': '선택한 풍경과 별개로 내 사주에서 보완할 '}{elements[el].name} 기운을 기준으로 날짜를 골랐어요.</p>
           <ul>{days.map(day=><li key={day.ymd}><time dateTime={day.ymd}>{day.ymd.replaceAll('-','.')} ({day.dow})</time><span>{day.ganji} · {day.reason}</span></li>)}</ul>
           {!days.length && <p>이 기간에는 조건에 맞는 주말이 없어요. 평일도 함께 확인하세요.</p>}
@@ -187,6 +188,7 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
               <a href={'#spot='+encodeURIComponent(active.name)} onClick={async e=>{
                 if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
                 e.preventDefault();
+                recordAction('share_spot');
                 const url=location.origin+'/myeongdang'+e.currentTarget.hash;
                 try{await navigator.clipboard.writeText(url);setCopied(active.name);}
                 catch{setCopyFallback(decodeURIComponent(url));}

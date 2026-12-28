@@ -1,6 +1,8 @@
 'use client';
 import { cleanJourney, PRODUCTS, encodeEvent, type Journey, type FunnelEvent } from './funnel';
 import { SKIP_KEY } from './track';
+import { isClick } from './blog-events';
+import { recordAction } from './visit-client';
 import { gaEvent } from './ga';
 const sent = new Set<string>();
 export function newJourney(source: Journey['source'], cat: string, ownerStage?:Journey['ownerStage']): Journey | null {
@@ -13,9 +15,11 @@ export function newJourney(source: Journey['source'], cat: string, ownerStage?:J
 }
 export function trackFunnel(j: Journey | null | undefined, event: FunnelEvent, admin = false) {
   if (!j || admin || typeof window === 'undefined' || !cleanJourney(j)) return;
+  if (isClick(event)) recordAction(event);
   const key = encodeEvent(j, event);
   try { if (localStorage.getItem(SKIP_KEY) || sessionStorage.getItem('nf:' + key)) return; } catch { /* 메모리 중복 방지 유지 */ }
   if (sent.has(key)) return;
+  if (!isClick(event)) recordAction(event);
   sent.add(key);
   gaEvent('funnel_' + event, { source: j.source, cat: j.cat });
   void fetch('/api/funnel', { method: 'POST', headers: { 'content-type': 'application/json' },

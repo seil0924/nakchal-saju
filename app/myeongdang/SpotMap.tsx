@@ -1,4 +1,5 @@
 'use client';
+import {recordAction} from '@/lib/visit-client';
 import {useEffect,useRef,useState} from 'react';
 import * as L from 'leaflet';
 import {elements,type Listed} from '@/lib/lucky-visit';
@@ -60,6 +61,7 @@ export default function SpotMap({items,selected,choose,tag}:Props) {
           html:group?'<span>'+members.length+'</span>':'<span style="background:'+el.color+'">'+el.name+'</span>'});
         L.marker([p.lat,p.lng],{title,alt:title,icon,keyboard:false,zIndexOffset:p===active?900:0})
           .bindTooltip(title,{direction:'top',offset:[0,-14]}).on('click',()=>{
+            recordAction('marker');
             if(!group){choose(p.name);return;}
             const bounds=L.latLngBounds(members.map(q=>[q.lat,q.lng] as L.LatLngTuple));
             const zoom=Math.max(m.getZoom()+1,m.getBoundsZoom(bounds,false,L.point(90,90)));

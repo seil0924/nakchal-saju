@@ -1,3 +1,4 @@
+import { isAction, validPost, type Action } from './blog-events';
 import { isSrc, srcOf, SRC_LABEL, type Src } from './track-src';
 import { isKind, isViewSlug, type Kind } from './view-routes';
 
@@ -22,20 +23,27 @@ export function channelOf(ref: string, search: string): Channel {
   }
   return 'naver';
 }
-export type Visit = { visitor: string; session: string; seq: number; channel: Channel };
-export type Screen = { kind: Kind; slug?: string };
+export type BlogOrigin = { post?: string; via?: Channel };
+export type Visit = BlogOrigin & { visitor: string; session: string; seq: number; channel: Channel };
+export type Screen = { kind: Kind; slug?: string; action?: Action };
 export const validId = (x: unknown): x is string => typeof x === 'string' && /^[a-f0-9]{32}$/.test(x);
 export function parseVisit(x: unknown): Visit | null {
   if (!x || typeof x !== 'object') return null;
-  const {visitor, session, seq, channel} = x as Visit;
+  const {visitor, session, seq, channel, post, via} = x as Visit;
   if (!validId(visitor) || !validId(session) || !Number.isSafeInteger(seq) || seq < 1 || seq > 1e7) return null;
   if (!isSrc(channel) && !(typeof channel === 'string' && Object.prototype.hasOwnProperty.call(extra, channel))) return null;
-  return {visitor, session, seq, channel};
+  if (post !== undefined && (channel !== 'naver_blog' || !validPost(post))) return null;
+  if (via !== undefined && (channel !== 'naver_blog' || typeof via !== 'string' || !Object.prototype.hasOwnProperty.call(CHANNEL,via))) return null;
+  return {visitor, session, seq, channel, ...(post && {post}), ...(via && {via})};
 }
 export function parseScreen(raw: unknown): Screen | null {
   if (!raw || typeof raw !== 'object') return null;
-  const {kind, slug} = raw as Screen;
+  const {kind, slug, action} = raw as Screen;
   if (typeof kind !== 'string' || !isKind(kind)) return null;
+  if (action !== undefined) {
+    if (!isAction(action)) return null;
+    return {kind, ...(kind==='tool' && slug==='myeongdang' && {slug}), action};
+  }
   if (['reading','report','home','sajang'].includes(kind)) return {kind};
   if (slug == null) return {kind};
   if (typeof slug !== 'string' || !isViewSlug(slug)) return null;

@@ -3,7 +3,7 @@ import { adminEnabled, supabaseAdmin } from './supabase/admin';
 import { kstDayStartIso } from './admin-format';
 import { isTestName, testIdsOf } from './admin-test';
 import { fetchAll } from './sb-page';
-import { VISIT_KIND, type Channel, type Screen } from './visit';
+import { VISIT_KIND, type BlogOrigin, type Channel, type Screen } from './visit';
 import { fingerprint, stepOf, type Step } from './visit-server';
 
 type Row = { slug:string|null; created_at:string };
@@ -11,7 +11,7 @@ type Payment = { payment_id:string; status:string; paid_at:string; amount:number
   buyer_name?:string|null; user_id?:string|null; report_id?:string|null };
 type Sale = { at:string; amount:number; item:string };
 export type Activity = {at:string} & ({screen:Screen} | {order:true} | {sale:Sale});
-export type Session = {channel:Channel; flow:Activity[]; first:Screen; start:number; last:number; orders:number; sales:Sale[]};
+export type Session = BlogOrigin & {channel:Channel; flow:Activity[]; first:Screen; start:number; last:number; orders:number; sales:Sale[]};
 export type Visitor = { sessions:Session[]; first:Screen; channel:Channel; last:number; orders:number; sales:Sale[] };
 const day = 86400000;
 
@@ -54,7 +54,7 @@ export function aggregateVisitors(rows:Row[], payments:Payment[], since:number) 
   for (const steps of groups.values()) {
     // 빠른 화면 이동으로 DB 도착 순서가 뒤바뀌어도 브라우저 순서를 우선한다.
     steps.sort((a,b) => a.seq-b.seq || Number('order' in a)-Number('order' in b) || Date.parse(a.at)-Date.parse(b.at));
-    const entry = steps.find(s => 'screen' in s);
+    const entry = steps.find(s => 'screen' in s && !s.screen.action) ?? steps.find(s => 'screen' in s);
     if (!entry || !('screen' in entry)) continue;
     const flow: Activity[] = [];
     const sales: Sale[] = [];
@@ -83,7 +83,7 @@ export function aggregateVisitors(rows:Row[], payments:Payment[], since:number) 
       flow.splice(i === -1 ? flow.length : i, 0, {at:sale.at,sale});
     }
     const sessions = byVisitor.get(entry.visitor) ?? [];
-    sessions.push({channel:entry.channel,first:entry.screen,start:Date.parse(entry.at),last,flow,orders,sales});
+    sessions.push({channel:entry.channel,post:entry.post,via:entry.via,first:entry.screen,start:Date.parse(entry.at),last,flow,orders,sales});
     byVisitor.set(entry.visitor,sessions);
   }
   const people: Visitor[] = [];
