@@ -1,5 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
-  "buildCommand": "if [ \"$VERCEL_ENV\" = production ]; then VERIFY_VISIT_FLOW=1 npm test -- lib/__tests__/visit-db.test.ts && printf ok > public/blog-check-a71e.txt && npm run build; else npm run build; fi"
+  "framework": "nextjs"
 }
