@@ -1,6 +1,6 @@
 // lib/track-src.ts — 방문자가 어디서 왔는가. 낱말 하나로만 남긴다.
 //
-// **왜 클라이언트가 보내는가.** sendBeacon 이 붙이는 Referer 는 우리 페이지 주소다.
+// **왜 클라이언트가 보내는가.** 조회 요청에 붙는 Referer 는 우리 페이지 주소다.
 // 밖에서 온 경로는 document.referrer 에만 있고, 서버 헤더로는 볼 수 없다.
 // 서버에서 referer 를 읽는 코드를 짜면 전부 'nakchalsaju.com' 으로 찍힌다.
 //

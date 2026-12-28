@@ -49,7 +49,7 @@ async function reportMeta(sb: SB, ids: string[]) {
 
 const PAY_COLS = 'payment_id,user_id,report_id,pass_key,amount';
 
-const EMPTY_STATS = { members: 0, todaySignup: 0, paid: 0, convRate: '0.0', mrr: 0, subs: 0, guestPaid: 0, todayReports: 0, testReports: 0, todayPay: 0, todayPayAmt: 0, todayViews: 0, weekViews: 0, todayTries: 0, refunded: 0, testPaid: 0 };
+const EMPTY_STATS = { members: 0, todaySignup: 0, paid: 0, convRate: '0.0', mrr: 0, subs: 0, guestPaid: 0, todayReports: 0, testReports: 0, todayPay: 0, todayPayAmt: 0, todayTries: 0, refunded: 0, testPaid: 0 };
 
 export { fetchAll };
 
@@ -58,17 +58,13 @@ export async function getStats() {
   try {
     const sb = supabaseAdmin();
     const dayStart = kstDayStartIso(), monthStart = kstMonthStartIso();
-    const weekStart = kstDayStartIso(new Date(Date.now() - 6 * 86400000));
-    const [mAll, mToday, rToday, rTest, paidAll, vToday, vWeek, tries, refunds] = await Promise.all([
+    const [mAll, mToday, rToday, rTest, paidAll, tries, refunds] = await Promise.all([
       sb.from('profiles').select('*', { count: 'exact', head: true }),
       sb.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', dayStart),
       sb.from('reports').select('*', { count: 'exact', head: true }).gte('created_at', dayStart),
       // 점검 로봇이 '점검용' 이름으로 뽑은 리포트 — 실제 손님 수에서 뺀다
       sb.from('reports').select('*', { count: 'exact', head: true }).gte('created_at', dayStart).eq('input->>name', '점검용'),
       fetchAll<any>((a, b) => sb.from('payments').select(PAY_COLS + ',paid_at').eq('status', 'paid').order('created_at', { ascending: true }).range(a, b)),
-      // 로그인을 뺀 뒤(2026-10-23)로는 회원 수보다 '오늘 몇 명이 봤고, 몇 번 결제창을 열었나'가 쓸모 있다
-      sb.from('page_views').select('*', { count: 'exact', head: true }).neq('kind', 'funnel_v1').gte('created_at', dayStart),
-      sb.from('page_views').select('*', { count: 'exact', head: true }).neq('kind', 'funnel_v1').gte('created_at', weekStart),
       sb.from('payments').select('*', { count: 'exact', head: true }).gte('created_at', dayStart),
       sb.from('payments').select('*', { count: 'exact', head: true }).eq('status', 'cancelled'),
     ]);
@@ -102,7 +98,6 @@ export async function getStats() {
       todayReports: Math.max(0, (rToday.count ?? 0) - test), testReports: test,
       todayPay: todayList.length,
       todayPayAmt: todayList.reduce((a: number, p: any) => a + (p.amount || 0), 0),
-      todayViews: vToday.count ?? 0, weekViews: vWeek.count ?? 0,
       todayTries: tries.count ?? 0, refunded: refunds.count ?? 0, testPaid,
     };
   } catch { return EMPTY_STATS; }

@@ -14,7 +14,15 @@ export default async function AdminDash() {
       <div className="atop"><div><h1>대시보드</h1><div className="sub">오늘의 운영 현황 · 한국시간 기준</div></div></div>
       <div className="abody">
         <div className="kpis">
-          <div className="kpi"><div className="k"><span className="dot" style={{ background: '#2f4a7a' }} />오늘 조회</div><div className="v">{s.todayViews.toLocaleString('ko-KR')}<small> 회</small></div><div className="dl mut">{today && today.total ? <a href="/admin/views">{srcLine(today.bySrc)}</a> : '최근 7일 ' + s.weekViews.toLocaleString('ko-KR') + '회'} · 기기·화면당 하루 1회</div></div>
+          <div className="kpi">
+            <div className="k"><span className="dot" style={{ background: '#2f4a7a' }} />오늘 조회</div>
+            <div className="v">{today ? <>{today.total.toLocaleString('ko-KR')}<small> 회</small></> : '—'}</div>
+            <div className="dl mut">
+              <a href="/admin/views">{!today ? '조회 기록을 불러오지 못했습니다' : today.total ? srcLine(today.bySrc)
+                : '최근 7일 ' + v.days.reduce((sum, d) => sum + d.total, 0).toLocaleString('ko-KR') + '회'}</a>
+              {' · 브라우저·화면당 하루 1회'}
+            </div>
+          </div>
           <div className="kpi"><div className="k"><span className="dot" style={{ background: '#2f6b57' }} />오늘 결제창 열림</div><div className="v">{s.todayTries.toLocaleString('ko-KR')}<small> 번</small></div><div className="dl mut">그중 완료 {s.todayPay}건 · 나머지는 닫거나 실패</div></div>
           <div className="kpi"><div className="k"><span className="dot" style={{ background: 'var(--gold)' }} />결제 완료</div><div className="v">{s.paid.toLocaleString('ko-KR')}<small> 건</small></div><div className="dl mut">누적 · 환불 {s.refunded}건{s.testPaid ? `, 점검 ${s.testPaid}건`: ''}은 뺌</div></div>
           <div className="kpi"><div className="k"><span className="dot" style={{ background: 'var(--red)' }} />이번 달 매출</div><div className="v">{won(s.mrr)}<small> 원</small></div><div className="dl mut">이번 달 1일부터 완료 결제 합계{s.testPaid ? ' · 점검 결제 뺌' : ''}</div></div>

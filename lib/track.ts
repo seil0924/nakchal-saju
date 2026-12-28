@@ -3,7 +3,6 @@
 // 새로고침·뒤로가기로 숫자가 부풀면 나중에 그 숫자를 쓸 수 없기 때문이다.
 'use client';
 import { srcOf } from '@/lib/track-src';
-
 import { kstYmd } from '@/lib/kst';
 import type { Kind } from '@/lib/view-routes';
 export type { Kind } from '@/lib/view-routes';

@@ -192,7 +192,7 @@ export default async function AdminViews() {
               <table><tbody>
                 <tr><th>구분</th><th>대상</th><th style={{ textAlign: 'right' }}>조회</th></tr>
                 {s.ceo.map(c => (
-                  <tr key={'ceo-' + c.slug}><td>닮은 CEO</td><td>{decodeURIComponent(c.slug)}</td><td style={{ textAlign: 'right', fontWeight: 'var(--krds-font-weight-bold)' }}>{c.count.toLocaleString()}</td></tr>
+                  <tr key={'ceo-' + c.slug}><td>닮은 CEO</td><td>{c.slug === 'invite' ? '초대장' : decodeURIComponent(c.slug)}</td><td style={{ textAlign: 'right', fontWeight: 'var(--krds-font-weight-bold)' }}>{c.count.toLocaleString()}</td></tr>
                 ))}
                 {s.balju.map(c => (
                   <tr key={'bal-' + c.slug}><td>발주처</td><td>{decodeURIComponent(c.slug)}</td><td style={{ textAlign: 'right', fontWeight: 'var(--krds-font-weight-bold)' }}>{c.count.toLocaleString()}</td></tr>

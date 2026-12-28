@@ -3,7 +3,6 @@
 import { getAllColumns } from '@/lib/column';
 import { glossaryBySlug } from '@/lib/glossary';
 import { SRC_LABEL, isSrc } from '@/lib/track-src';
-
 import { VIEW_LABEL, isKind } from '@/lib/view-routes';
 
 const TOOLS: Record<string, string> = {
