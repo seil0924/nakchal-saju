@@ -65,19 +65,34 @@ export function readingPassages(data:ReportResult,chapters:PrintSection[],append
       c.paragraphs.forEach(write);
     }
   };
+  const followUp=(reading:NonNullable<typeof consultation>['current'],reply?:string[])=>{
+    if(!reading.bridge || !reply?.length)return;
+    head(reading.bridge.issue);
+    write(reading.bridge.hint);
+    reply.forEach(write);
+  };
+  const recall=consultation?.current.bridge;
   if(!book && consultation){
+    if(recall){
+      write(recall.when+' · '+recall.ask+' '+recall.echo);
+      head(recall.issue);
+      write(recall.hint);
+    }
     const {basis,past,now,clue}=consultation.current;
     [consultation.current.lead,basis,past,now,clue].filter(Boolean).forEach(write);
   }
   if(book){
     if(consultation?.answer){
-      part('첫 풀이',consultation.current.paidTitle);
+      part('첫 풀이',consultation.current.bridge?consultation.current.question:consultation.current.paidTitle);
+      followUp(consultation.current,consultation.reply);
+      if(consultation.current.bridge)head(consultation.current.paidTitle);
       answer(consultation.current.id,consultation.answer);
       if(consultation.depth){
         head('내 사주에서 올해가 다르게 느껴지는 이유');
         consultation.depth.forEach(write);
       }
       part('기본 풀이','처음 읽은 기본 풀이');
+      if(recall)write(recall.when+' · '+recall.ask+' '+recall.echo);
       const {basis,past,now,clue}=consultation.current;
       [consultation.current.lead,basis,past,now,clue].filter(Boolean).forEach(write);
     }else{
@@ -122,6 +137,7 @@ export function readingPassages(data:ReportResult,chapters:PrintSection[],append
   for(const row of included||[]){
     part(consultation?'나머지 여섯 고민':'일곱 가지 사업 고민',row.question);
     [row.opening,row.basis,row.past,row.now,row.clue].forEach(write);
+    followUp(row,row.reply);
     head(row.paidTitle);
     answer(row.id,row.answer);
   }

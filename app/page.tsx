@@ -38,8 +38,8 @@ export const revalidate = 600;
 const FACES = ['정주영', '이병철', '스티브 잡스', '코코 샤넬', '이건희', '존 록펠러', '월트 디즈니', '마쓰시타 고노스케'];
 const TYPE_ORDER = ['bi', 'sik', 'jae', 'gwan', 'in'] as const;
 export default async function Home() {
-  const {rows}=await listPublicReviews(12);
-  const review=rows.find(row=>row.verifiedBuyer);
+  const {rows}=await listPublicReviews(12,true);
+  const review=rows.find(row=>row.verifiedOwner);
   const total = TYCOONS.length;
   const tools = GROUPS.find(g => g.key === 'free')?.items.filter(n=>n.href!=='/myeongdang') ?? [];
 

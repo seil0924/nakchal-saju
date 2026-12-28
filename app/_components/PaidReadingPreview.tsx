@@ -1,6 +1,6 @@
 'use client';
 import {purchaseStory} from '@/lib/purchase-story';
-import {ReadingDates} from './ReadingPath';
+import {ReadingDates,ReadingOffer} from './ReadingPath';
 import type {ConcernPreview,OwnerConcern} from '@/lib/owner-concern';
 import ReportCover from './ReportCover';
 import PersonalQuestions from './PersonalQuestions';
@@ -60,10 +60,12 @@ export default function PaidReadingPreview({ reading,quote, pillars, focusId, co
         </div>
         {!!quote?.credit && <p className="unlock-credit">종합 {won(product.price)}에서 기존 구매액 {won(quote.credit)}을 뺐습니다.</p>}
         <h3>{benefit ? '이어서 읽을 내 사주' : preview?.advice?.question || question || preview?.question || guide.question}</h3>
+        {reading?.bridge?<ReadingOffer reading={reading} starting={starting}/>:<>
         <p>{benefit ?? (key==='newyear'?'3~12월의 월별 풀이와 계약·수금 시기, 네 분기 흐름을 읽어요.':key==='daepyo'?'사업·금전·계약·동업운과 3년의 흐름을 한 권에 담았어요.':guide.benefit)}</p>
         {reading?.dates && <>
           <ReadingDates reading={reading}/>
           <small>절기 시작일을 기준으로 두 시기의 의미를 비교해요.</small>
+        </>}
         </>}
         {!quote?.credit && <ReadingHistory cat={key}/>}
         <button type="button" className="prp-open rd-purchase-action" onClick={onOpen} disabled={busy}>{price} {covered?'열람 조건 확인하기':'· 주문 확인하기'} →</button>

@@ -291,7 +291,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
         {!res && !err && !payNote && <TigerLoader label="보관한 사주를 불러오고 있어요" />}
       </div>
 
-      {modal && <Checkout adviceQuestion={res?.consultation?.current.paidTitle ?? res?.purchasePreview?.advice?.question} journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} reportToken={tokParam(id,new URLSearchParams(location.search).get('t'))} name={orderProduct?.name ?? '선택한 풀이'}
+      {modal && <Checkout adviceQuestion={res?.consultation?.current.bridge?.issue ?? res?.consultation?.current.paidTitle ?? res?.purchasePreview?.advice?.question} journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} reportToken={tokParam(id,new URLSearchParams(location.search).get('t'))} name={orderProduct?.name ?? '선택한 풀이'}
         price={orderProduct?.price ?? 0} subject={via ? CAT_INFO[via.source_product].name+'와 같은 대표님의 출생 정보' : res?.title}
         details={((bidCheck || answer) && res?.purchasePreview ? res.purchasePreview.next : orderProduct?.gives) ?? ['선택한 상품의 유료 풀이가 열립니다']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent} busy={busy || checking}

@@ -37,3 +37,31 @@ export function ReadingDates({reading}:{reading:ConcernPreview}){
     })}
   </div>;
 }
+
+const included: Record<ConcernPreview['id'],string>={
+  contracts:'새 거래와 재계약에서 달라지는 조건',
+  income:'매출에서 내 몫이 줄어드는 지점',
+  continue:'계속할 일과 덜어 낼 책임',
+  trust:'역할과 수익을 나누는 기준',
+  expand:'주문을 더 받아도 되는지 살필 기준',
+  relief:'먼저 덜어 낼 부담과 도움을 청할 때',
+  start:'내 강점으로 첫 상품을 정하는 법',
+};
+export function ReadingOffer({reading,starting}:{reading:ConcernPreview;starting?:boolean}){
+  const bridge=reading.bridge;
+  if(!bridge)return null;
+  return <>
+    <p className="simple-first">{bridge.order}</p>
+    <ReadingDates reading={reading}/>
+    <small>표시한 날짜는 각 절기가 시작되는 날이에요.</small>
+    <div className="owner-scope">
+      <b>한 번 결제하면 전부 읽어요</b>
+      <ul>
+        <li>{bridge.issue}</li>
+        <li>{starting && reading.id==='contracts'?'첫 거래와 다음 주문에서 확인할 조건':included[reading.id]}</li>
+        <li>내가 반복하기 쉬운 습관과 대처법</li>
+        <li>일곱 고민 전체 · 12개월 사업 수첩 · PDF</li>
+      </ul>
+    </div>
+  </>;
+}

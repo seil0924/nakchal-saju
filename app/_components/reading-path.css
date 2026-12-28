@@ -43,3 +43,15 @@
   .app.home6,.app.reading-page {overflow:clip}
   .app:has(.basic-reading .reading-path),.app:has(.bc .reading-path) {overflow:clip}
 }
+
+.concern-answer .recall-when,.bc .bc-out[data-personal] .tiger-panel .concern-answer .recall-when {
+  font:700 17px/1.5 var(--sans);margin:10px 0 4px;color:#973816;
+}
+:is(.bc .simple-paid,.unlock-box) .owner-scope {
+  margin:10px 0 16px;font:400 17px/1.52 var(--sans);
+  color:#192f48;text-align:left;word-break:keep-all;overflow-wrap:anywhere;
+}
+.owner-scope b {color:#153f67}
+:is(.bc .simple-paid,.unlock-box) .owner-scope ul {list-style:disc;padding:0 0 0 1.15em;margin:6px 0 0}
+.owner-scope li+li {margin-top:4px}
+.owner-scope li::marker {color:#a83e1d}

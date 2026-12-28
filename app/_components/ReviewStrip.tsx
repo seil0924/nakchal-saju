@@ -30,7 +30,7 @@ export default async function ReviewStrip({rows:provided}:{rows?:Review[]}) {
             <p className="rstx">{r.body}</p>
             <div className="rswho">
               <b>{r.nickname}</b>
-              {r.verifiedBuyer ? <em>리포트 구매 확인</em> : r.biz && <em>{r.biz}</em>}
+              {r.verifiedBuyer ? <em>{r.verifiedOwner?'대표 사주':'리포트'} 구매 확인</em> : r.biz && <em>{r.biz}</em>}
             </div>
           </article>
         ))}

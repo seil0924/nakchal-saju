@@ -25,3 +25,32 @@ it('결제 리포트만 구매로 인정한다',async()=>{
 it('조회할 수 없으면 일반 후기만 받는다',async()=>{
   mocks.list.mockRejectedValue(new Error('unavailable'));expect(await send()).toBe(false);
 });
+
+async function fromBook(id:string, optIn=true,showOwner=true) {
+  const body=new URLSearchParams({nickname:'시험',rating:'2',body:'테스트를 위한 입력값이며 실제 후기가 아닙니다.',reportId:id,verifiedBuyer:'true',source:'site_buyer_daepyo_v1'});
+  if(optIn)body.set('checkPurchase','yes');
+  if(showOwner)body.set('showOwner','yes');
+  return POST(new Request('https://example.org/api/review',{method:'POST',body,headers:{accept:'application/json'}}));
+}
+
+it('책 안의 동의는 그 책의 구매와 대조하며 주문 번호는 저장하지 않는다',async()=>{
+  mocks.list.mockResolvedValue([{reportId:'owner',item:'대표 사주',amount:3900},{reportId:'other',item:'운세 달력',amount:990}]);
+  for(const [id,optIn,showOwner,verified,badge] of [
+    ['owner',true,true,true,true],['owner',true,false,true,false],['other',true,true,true,false],['owner',false,true,false,false],
+  ] as const){
+    mocks.list.mockClear();mocks.insert.mockClear();
+    expect((await fromBook(id,optIn,showOwner)).status).toBe(200);
+    expect(mocks.list.mock.calls.length).toBe(Number(optIn));
+    const [row,checked,owner]=mocks.insert.mock.calls[0];
+    expect([checked,owner]).toEqual([verified,badge]);
+    expect(Object.keys(row).sort()).toEqual(['biz','body','nickname','rating']);
+    expect(row.rating).toBe(2);
+  }
+});
+it('다른 책을 샀거나 결제 확인이 안 되면 동의한 표시를 몰래 바꾸지 않는다',async()=>{
+  mocks.list.mockResolvedValue([{reportId:'else',item:'대표 사주',amount:3900},{reportId:'r1',item:'복채',amount:3900}]);
+  expect((await fromBook('r1')).status).toBe(409);
+  mocks.list.mockRejectedValue(new Error('unavailable'));
+  expect((await fromBook('else')).status).toBe(409);
+  expect(mocks.insert).not.toHaveBeenCalled();
+});

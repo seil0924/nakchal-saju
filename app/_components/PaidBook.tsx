@@ -1,6 +1,7 @@
 'use client';
 import {consultChapters} from '@/lib/consult-chapters';
 import type {Consultation} from '@/lib/owner-concern';
+import BookReview from './BookReview';
 import BookPages from './BookPages';
 import BookContents,{BookReturn} from './BookContents';
 import NextReading from './NextReading';
@@ -38,6 +39,15 @@ type Report = {
   focus?:Focus|null; hero?:Hero; sections:Section[]; wonguk?:Pillar[]; admin?:boolean; selYear?:number;
   seun?:{hanja:string}; token?:string;
 };
+
+function AnswerToPreview({reading,reply,resume=false}:{resume?:boolean;reading:Consultation['current'];reply?:string[]}){
+  if(!reading.bridge||!reply?.length)return null;
+  return <div className="bk-part bk-reply">
+    <h2>{reading.bridge.issue}</h2>
+    {resume?<details className="basic-note"><summary>무료로 읽은 첫 문단 다시 보기</summary><p>{reading.bridge.hint}</p></details>:<p>{reading.bridge.hint}</p>}
+    {reply.map(p=><p key={p}>{p}</p>)}
+  </div>;
+}
 
 function ConsultationText({id,lines,resume=false}:{resume?:boolean;id:Consultation['current']['id'];lines:string[]}) {
   return consultChapters(id,lines).map(({title,paragraphs},part)=>
@@ -118,8 +128,9 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         <h1>{consultation?.current.question || book?.title || product}</h1>
         <p className="bk-by">{book && !consultation ? data.title.replace(/ · [가-힣]{2} 일주$/, '') : data.title}</p>
         {consultation?.answer ? <div className="bk-answer bk-consult">
+          <AnswerToPreview reading={consultation.current} reply={consultation.reply} resume={justPaid}/>
           <h2>{consultation.current.paidTitle}</h2>
-          <ConsultationText id={consultation.current.id} lines={consultation.answer} resume={!!justPaid && consultation.current.excerpt===consultation.answer[0]}/>
+          <ConsultationText id={consultation.current.id} lines={consultation.answer} resume={!!justPaid && !consultation.current.bridge && consultation.current.excerpt===consultation.answer[0]}/>
           {consultation.depth && <div className="bk-part">
             <h3>내 사주에서 올해가 다르게 느껴지는 이유</h3>
             {consultation.depth.map(p=><p key={p}>{p}</p>)}
@@ -175,6 +186,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         {included.map(row=><details key={row.id} id={'bk-topic-'+row.id}>
           <summary>{row.question}</summary>
           {[row.opening,row.basis,row.past,row.now,row.clue].map((line,i)=><p key={i}>{line}</p>)}
+          <AnswerToPreview reading={row} reply={row.reply}/>
           <h3>{row.paidTitle}</h3>
           <ConsultationText id={row.id} lines={row.answer}/>
           <BookReturn/>
@@ -196,9 +208,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         </details>)}
       </section>}
       <div data-book-block="" aria-label="저장과 부록">
-      {!data.admin && level>0 && <p className="bk-feedback no-print">
-        <Link href="/review#review-write">어떤 대목이 내 이야기 같았나요? 이용 후기 남기기 →</Link>
-      </p>}
+      {!data.admin && level>0 && <BookReview key={id} id={id} owner={cat==='daepyo'}/>}
       <InviteShare place="finish" invite={data.invite}/>
       <div className="bk-save no-print">
         <ReportDownload {...pdf} />
@@ -215,6 +225,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         <h2>부록</h2>
         {consultation && <details id="bk-first"><summary>{extras['bk-first']}</summary>
           <h3>{consultation.current.question}</h3>
+          {consultation.current.bridge && <p>{consultation.current.bridge.when} · {consultation.current.bridge.ask} {consultation.current.bridge.echo}</p>}
           {(['opening','basis','past','now','clue'] as const).map(k=><p key={k}>{consultation.current[k]}</p>)}
         </details>}
         {quote && <details><summary>내 금액으로 견적 계산하기</summary><QuotePractice key={id} example={quote}/></details>}

@@ -37,6 +37,7 @@ export type ConcernPreview = {
   paidTitle:string;
   excerpt:string;
   lead:string;
+  bridge?:{when:string;ask:string;issue:string;order:string;hint:string;echo:string};
   dates:{from:string;term:string;star:string}[];
 };
 export type ConcernPreviews = Record<OwnerConcern,ConcernPreview>;
@@ -44,7 +45,8 @@ export type Consultation = {
   current:ConcernPreview;
   answer?:string[];
   depth?:string[];
-  others?:Array<ConcernPreview & {answer:string[]}>;
+  reply?:string[];
+  others?:Array<ConcernPreview & {answer:string[];reply?:string[]}>;
 };
 
 // 주문 전에는 결과를 장담하지 않고, 실제로 이어지는 비교 한 가지를 알려 준다.

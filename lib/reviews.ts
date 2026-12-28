@@ -12,7 +12,7 @@ export const BIZ = [
 ] as const;
 
 export type ReviewInput = { nickname: string; biz: string; rating: number; body: string };
-export type Review = ReviewInput & { id: number; created_at: string; verifiedBuyer?:boolean };
+export type Review = ReviewInput & { id: number; created_at: string; verifiedBuyer?:boolean; verifiedOwner?:boolean };
 
 export const NICK_MAX = 20;
 export const BODY_MIN = 15;

@@ -1,0 +1,13 @@
+.paid-book .bk-feedback {border-block:1px solid #d3dce6;padding-block:10px;margin:24px 0;color:#162f4c;font:400 17px/1.6 var(--sans)}
+.paid-book .bk-feedback summary {min-height:46px;padding:10px 0;font-weight:700;cursor:pointer}
+.bk-feedback form,.bk-feedback label {display:grid;gap:8px;min-width:0}
+.bk-feedback form {gap:18px;margin-block:14px}
+.bk-feedback :is(input[type=text],textarea) {font:inherit;width:100%;min-width:0;background:white;color:#192d40;border:1px solid #8d9aab;border-radius:8px;padding:10px;box-sizing:border-box}
+.bk-feedback fieldset {display:flex;flex-wrap:wrap;min-width:0;margin:0;padding:0;border:0}
+.bk-feedback fieldset label,.bk-feedback .bk-proof {display:flex;align-items:center;gap:4px;min-height:44px}
+.bk-feedback fieldset label {flex:1;min-width:51px}
+.bk-feedback :is(input[type=checkbox],input[type=radio]) {flex:none;width:20px;height:20px;margin:0;accent-color:#143b63}
+.bk-feedback form button {font:inherit;font-weight:700;background:#143b63;color:#fff;padding:12px;border:none;border-radius:10px;cursor:pointer}
+.bk-feedback form button:disabled {opacity:.65}
+.paid-book .bk-feedback form p {font:400 16px/1.6 var(--sans);color:#495b70;margin:0}
+.paid-book .bk-feedback form p[role=alert] {color:#9b3017}

@@ -195,12 +195,15 @@ function detail(c:Chart, m:Month, point:Moment, topic:Concern, starting:boolean,
 }
 
 // 유료 본문의 두 절기월과 같은 월간 기준을 쓴다. 계약은 서명과 수금 순서를 고정하지 않는다.
-export function comparisonDates(c:Chart,today:string,topic:Concern|'contracts'){
+export function comparisonMonths(c:Chart,today:string,topic:Concern|'contracts'){
   const targets:Star[]=topic==='contracts'?['정관','정재']:contrast[topic].map(p=>p.star);
   const future=decisionMonths(c,today).slice(1);
   return targets.map(star=>future.find(m=>m.star===star)!)
-    .sort((a,b)=>a.from.localeCompare(b.from))
-    .map(m=>({from:m.from,term:m.term,star:m.star}));
+    .sort((a,b)=>a.from.localeCompare(b.from));
+}
+
+export function comparisonDates(c:Chart,today:string,topic:Concern|'contracts'){
+  return comparisonMonths(c,today,topic).map(({from,term,star})=>({from,term,star}));
 }
 
 export function monthsFor(c:Chart,today:string,topic:Concern,stage?:OwnerStage) {

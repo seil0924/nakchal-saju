@@ -104,11 +104,11 @@ export default async function ReviewPage({ searchParams }: { searchParams: { sen
             </>
           )}
 
-          {ready && rows.length>0 && <p className="rv-proof-note">‘리포트 구매 확인’은 작성 시점에 이 브라우저로 유료 리포트 구매 내역을 확인한 경우에만 붙습니다. 특정 상품의 구매나 성과를 보증하지 않습니다.</p>}
+          {ready && rows.length>0 && <p className="rv-proof-note">‘대표 사주 구매 확인’은 해당 책의 결제를, ‘리포트 구매 확인’은 유료 리포트 결제를 확인한 경우에만 붙습니다. 표시는 작성자가 선택합니다.</p>}
           {ready && rows.map(r => (
             <div className="rvitem" key={r.id}>
               <div className="rvhd">
-                <span className="who">{r.nickname}</span>{r.verifiedBuyer && <span className="biz">리포트 구매 확인</span>}
+                <span className="who">{r.nickname}</span>{r.verifiedBuyer && <span className="biz">{r.verifiedOwner?'대표 사주':'리포트'} 구매 확인</span>}
                 {r.biz && <span className="biz">{r.biz}</span>}
                 <span className="st" aria-label={`5점 만점에 ${r.rating}점`}>{stars(r.rating)}</span>
                 <span className="dt">{fmt(r.created_at)}</span>
@@ -145,7 +145,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { sen
               <div className="rvstars">
                 {[1, 2, 3, 4, 5].map(n => (
                   <label key={n}>
-                    <input type="radio" name="rating" value={n} required defaultChecked={n === 5} />
+                    <input type="radio" name="rating" value={n} required />
                     <span>{n}점</span>
                   </label>
                 ))}

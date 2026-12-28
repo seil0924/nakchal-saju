@@ -109,7 +109,7 @@ export function ownerTurn(c:Chart,rhythm:OwnerCycle,topic:OwnerConcern,stage?:Ow
       인성:'“비슷한 일을 마친 사례를 한 건 보내 드릴까요?” 상대가 확신을 갖지 못한 부분에 맞춰 보여 주세요.',
     };
     const applied=family[natal]===group?'잘하는 일에 힘이 실릴수록 상대의 사정까지 내가 짐작하기 쉬워요. ':'내가 공을 들이는 곳과 상대가 결정을 미루는 이유가 다를 수 있어요. ';
-    return {intro,lead,depth:[base+root,long,applied+ask[group]].filter(Boolean)};
+    return {intro,lead,natal,depth:[base+root,long,applied+ask[group]].filter(Boolean)};
   }
   // 대표 사주의 3년 안에서만 정재·편재를 찾고, 천간과 지지 본기를 구별한다.
   const money=rhythm.years.slice(0,3).flatMap(y=>{
@@ -125,6 +125,6 @@ export function ownerTurn(c:Chart,rhythm:OwnerCycle,topic:OwnerConcern,stage?:Ow
   const forward=next.year+'년 입춘부터는 '+next.name+'년의 '+next.star+josa(next.star,'이')+' 들어옵니다. '+(family[next.star]===group
     ? '같은 '+group+' 안에서 초점이 ‘'+meaning[next.star]+'’ 쪽으로 바뀌어요.'
     : '그때는 ‘'+meaning[next.star]+'’ 쪽으로 주제가 달라집니다.');
-  return {intro,lead,depth:[base+root,year.year+'년 입춘을 경계로 해의 천간이 일간과 맺는 관계가 '+old+' 바뀌어요. '+difference,long,
+  return {intro,lead,natal,depth:[base+root,year.year+'년 입춘을 경계로 해의 천간이 일간과 맺는 관계가 '+old+' 바뀌어요. '+difference,long,
     ...(['income','expand','start','continue'].includes(topic)?[wealth]:[]),forward].filter(Boolean)};
 }

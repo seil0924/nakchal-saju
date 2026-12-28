@@ -4,7 +4,7 @@ import {orderStory} from '@/lib/purchase-story';
 import ReadingHistory from './ReadingHistory';
 import ReadingClue from './ReadingClue';
 import type {Review} from '@/lib/reviews';
-import {ReadingDates} from './ReadingPath';
+import {ReadingDates,ReadingOffer} from './ReadingPath';
 import Link from 'next/link';
 import FunnelObserver from './FunnelObserver';
 import type { Journey } from '@/lib/funnel';
@@ -36,7 +36,7 @@ export default function HomePurchase({ review,reading,founderSample,founderName,
   const story=orderStory('daepyo',input,{starting,concern:reading?.id,focusId,timing:preview.timing});
   const continuation = starting ? preview.next.slice(0,2).join(' · ') : focusId==='card-business' && input.ownerStage==='running'
     ? '기존 거래처에 건넬 제안과 다음 일감으로 이어질 신호를 짚어요.' : continuations[focusId];
-  return <DirectOrder journey={journey} cat="daepyo" input={input} boss={boss} focusId={focusId} adviceQuestion={reading?.paidTitle ?? preview.advice?.question} onEdit={onEdit}>
+  return <DirectOrder journey={journey} cat="daepyo" input={input} boss={boss} focusId={focusId} adviceQuestion={reading?.bridge?.issue ?? reading?.paidTitle ?? preview.advice?.question} onEdit={onEdit}>
     {(openOrder,pending) => (
     <section id={id} tabIndex={-1} className="simple-owner" aria-label="대표 사주 상세 풀이">
       {!reading && <>
@@ -56,6 +56,7 @@ export default function HomePurchase({ review,reading,founderSample,founderName,
           continue:'계속할 일과 덜어낼 일',trust:'믿고 맡길 일과 직접 챙길 일',
           expand:'규모를 키우기 전에 볼 신호',relief:'숨을 돌릴 수 있는 시기',start:'첫 손님에게 내놓을 일',
         })[reading.id] : preview.advice?.question ?? question.question}</h2>
+        {reading?.bridge?<ReadingOffer reading={reading} starting={starting}/>:<>
         <p className="simple-first">{reading ? (reading.id==='contracts' && !starting
           ? '견적 후 답이 없을 때 건넬 말, 서명과 수금에 해당하는 달, 내년 재계약 흐름까지 이어서 읽어요.'
           : starting && reading.id==='contracts'
@@ -65,6 +66,7 @@ export default function HomePurchase({ review,reading,founderSample,founderName,
           <ReadingDates reading={reading}/>
           <small>두 절기의 차이를 해석해 드려요. 표시한 날은 절기가 시작되는 날입니다.</small>
         </>}
+        </>}
         <ReadingHistory cat="daepyo"/>
         <button type="button" className="tiger-follow" onClick={openOrder}>{pending?'결제 상태 확인하기':price+' · 주문 확인하기'} →</button>
         <small>카드 승인 후 전체 풀이가 열려요. 자동 결제는 없어요.</small>
@@ -73,8 +75,8 @@ export default function HomePurchase({ review,reading,founderSample,founderName,
           <p>일곱 고민과 올해부터 3년의 사업 흐름, {founderName?'나와 닮은 '+founderName+'의 사례':'닮은 사업가의 사례'}까지 한 권에 담았어요.{!input.gender && ' 성별을 선택하면 대운도 추가 비용 없이 볼 수 있어요.'}</p>
           <p>12개월 사업 수첩과 PDF는 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요.</p>
         </details>
-        {review?.verifiedBuyer && <aside className="verified-note">
-          <b>낙찰사주 리포트 구매 확인 · {review.nickname}</b>
+        {review?.verifiedOwner && <aside className="verified-note">
+          <b>대표 사주 구매 확인 · {review.nickname}</b>
           <p>{review.body}</p>
           <Link href="/review">전체 이용 후기 보기 →</Link>
         </aside>}
