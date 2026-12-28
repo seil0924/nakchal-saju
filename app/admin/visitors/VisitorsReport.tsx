@@ -25,7 +25,7 @@ function Route({person,paidReady}:{person:Visitor;paidReady:boolean}) {
       <span className="vr-when">{stamp(person.last)}</span>
       <b>{CHANNEL[person.channel]}</b> → {screenName(person.first)}
       {person.sessions.length > 1 && <span className="vr-repeat"> · {person.sessions.length}회 방문</span>}
-      {last.flow.length > 1 && <> → {describe(final)}</>}
+      {last.flow.length > 1 && <> → {'sale' in final ? final.sale.item : describe(final)}</>}
       <span className={'vr-status '+(paidReady ? stage(person) : '')}>
         {paidReady ? states[stage(person)] : '결제 확인 불가'}
         {person.sales.length > 0 && ' · ' + n(person.sales.reduce((sum,x)=>sum+x.amount,0)) + '원'}
@@ -60,8 +60,8 @@ export default function VisitorsReport({data,days,filters}:Props) {
       <thead><tr><th>{byChannel?'첫 유입처':'첫 화면'}</th><th>방문자</th><th>주문자</th><th>결제자</th><th>전환율</th><th>결제액</th></tr></thead>
       <tbody>{rows.map(r=><tr key={r.label} className={byChannel && r.label===source?'vr-selected':''}>
         <td>{byChannel ? <a href={href(r.label,'all')}>{CHANNEL[r.label as Channel]}</a> : r.label}</td>
-        <td>{n(r.visitors)}</td><td>{n(r.ordered)}</td><td>{ready?n(r.buyers):'—'}</td>
-        <td>{ready?rate(r.buyers,r.visitors):'—'}</td><td>{ready?n(r.amount)+'원':'—'}</td>
+        <td data-label="방문자">{n(r.visitors)}</td><td data-label="주문자">{n(r.ordered)}</td><td data-label="결제자">{ready?n(r.buyers):'—'}</td>
+        <td data-label="전환율">{ready?rate(r.buyers,r.visitors):'—'}</td><td data-label="결제액">{ready?n(r.amount)+'원':'—'}</td>
       </tr>)}</tbody>
     </table>{!rows.length && <div className="empty">이 기간에 기록된 방문이 없습니다.</div>}</div>;
   }

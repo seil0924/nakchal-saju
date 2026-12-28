@@ -28,6 +28,14 @@
 .vr-sale { color:#056147; font-weight:800; }
 @media(max-width:680px) {
   .adminroot .visitors .kpis { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .visitors .vr-scroll table,.visitors .vr-scroll tbody { display:block; min-width:0; }
+  .visitors .vr-scroll thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  .visitors .vr-scroll tr { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:10px 12px; border-top:1px solid #dce4e5; }
+  .adminroot .visitors .vr-scroll td:first-child { grid-column:1/-1; min-width:0; max-width:none; padding:6px 0; border:0; font-weight:700; }
+  .adminroot .visitors .vr-scroll td:not(:first-child) { min-width:0; text-align:left; border:0; padding:4px 0; font-size:14px; }
+  .visitors .vr-scroll td[data-label]::before { display:block; content:attr(data-label); color:#536575; font-size:12px; font-weight:400; }
+  .visitors .vr-scroll td:last-child { grid-column:1/-1; display:flex; gap:10px; align-items:center; }
+  .visitors .vr-scroll td:nth-child(5) { color:var(--ink); font-weight:bold; }
   .visitors .vr-when { display:block; }
   .visitors .vr-status { margin:6px 0 0 6px; }
   .visitors .kpi .v { font-size:22px; }
