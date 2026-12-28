@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ogCard } from '@/lib/og';
+import VisitPreference from './VisitPreference';
 import SiteTop from '@/app/_components/SiteTop';
 import { BIZ } from '@/lib/bizinfo';
 
@@ -36,6 +37,7 @@ export default function Privacy() {
       <div className="wrap">
         <div className="card" style={{ lineHeight: 1.8, fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-80)' }}>
           <p style={{ color: 'var(--krds-color-light-gray-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)', marginBottom: 14 }}>시행일자: 2026년 10월 23일(개정: 결제 시 구매자 성함·휴대폰 번호 수집 추가) · 최초 시행 2026년 7월 15일 · 나인굿즈는 「개인정보 보호법」 등 관련 법령을 준수합니다.</p>
+          <VisitPreference />
           {SECTIONS.map(([h, b], i) => (
             <p key={i} style={{ marginTop: i ? 14 : 0 }}><b style={{ color: 'var(--navy)' }}>{h}</b><br />{b}</p>
           ))}

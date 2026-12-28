@@ -1,4 +1,5 @@
 import { cleanJourney, type FunnelEvent, EXTRA_PRODUCTS } from './funnel';
+import { orderVisit } from './visit-client';
 import { trackFunnel } from './funnel-client';
 import { type Continuation, gaPurchaseStart, gaPurchaseDone, gaPurchaseClear } from './ga';
 import type { Journey } from './funnel';
@@ -29,6 +30,8 @@ export async function startPurchase(body: unknown, journey?: Journey | null, dis
   let failure:FunnelEvent='prepare_error';
   const pass=journey && Object.prototype.hasOwnProperty.call(EXTRA_PRODUCTS,journey.cat);
   if(pass && body && typeof body==='object') body={...body,passJourney:cleanJourney(journey)};
+  const visit = orderVisit();
+  if (visit && body && typeof body === 'object') body = {...body, visit};
   let mayHaveCharged = false;
   try {
     const { ok, data: prep } = await requestJSON('/api/payment/prepare', body);

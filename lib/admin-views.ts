@@ -1,6 +1,7 @@
 // lib/admin-views.ts — 관리자 조회수 집계.
 // page_views 테이블이 아직 없으면 조용히 빈 값을 돌려준다(마이그레이션 전에도 화면이 깨지지 않게).
 import 'server-only';
+import { VISIT_KIND } from './visit';
 import { VIEW_LABEL, isKind } from '@/lib/view-routes';
 import { adminEnabled, supabaseAdmin } from '@/lib/supabase/admin';
 import { SRC_LABEL, isSrc } from '@/lib/track-src';
@@ -49,7 +50,7 @@ export async function getViewStats(): Promise<ViewStats> {
     // ★Supabase 는 한 번에 1000줄만 준다. 예전 .limit(50000) 은 최근 1000줄만 세서 누적이 1000에서 멈췄다.
     const q = async (cols: string) => {
       try {
-        const data = await fetchAll<any>((a, b) => sb.from('page_views').select(cols).neq('kind', 'funnel_v1')
+        const data = await fetchAll<any>((a, b) => sb.from('page_views').select(cols).neq('kind', 'funnel_v1').neq('kind', VISIT_KIND)
           .order('created_at', { ascending: false }).order('id', { ascending: false }).range(a, b));
         return { data, error: null as any };
       } catch (error) { return { data: null, error }; }

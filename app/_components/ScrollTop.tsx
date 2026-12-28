@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { viewFor } from '@/lib/view-routes';
+import { recordVisit } from '@/lib/visit-client';
 import { track } from '@/lib/track';
 import { gaPurchaseDone, gaPurchaseClear } from '@/lib/ga';
 
@@ -33,7 +34,10 @@ export default function ScrollTop() {
   useEffect(() => {
     if (!pathname || document.querySelector('[data-no-view]')) return;
     const view = viewFor(pathname);
-    if (view) void track(view.kind, view.slug);
+    if (view) {
+      void track(view.kind, view.slug);
+      recordVisit(view);
+    }
   }, [pathname]);
 
   return null;

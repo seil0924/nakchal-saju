@@ -17,6 +17,7 @@ export default async function AdminViews() {
       <div className="atop">
         <div>
           <h1>조회수</h1>
+          <a href="/admin/visitors" style={{textDecoration:'underline'}}>순방문자와 결제까지의 이동 경로 보기 →</a>
           <div className="sub">익명 집계 · 같은 브라우저에서 화면별로 하루 1회 집계합니다 (한국시간) · 관리자 화면을 연 기기는 세지 않습니다</div>
         </div>
       </div>

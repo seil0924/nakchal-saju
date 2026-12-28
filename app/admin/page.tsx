@@ -1,10 +1,11 @@
 export const dynamic = 'force-dynamic';
 import { getStats, listPayments, listMembers, won } from '@/lib/admin-data';
 import { getViewStats } from '@/lib/admin-views';
+import { getVisitors } from '@/lib/admin-visitors';
 import { srcLine } from './views/page-name';
 
 export default async function AdminDash() {
-  const [s, v] = await Promise.all([getStats(), getViewStats()]);
+  const [s, v, visits] = await Promise.all([getStats(), getViewStats(), getVisitors(1)]);
   const today = v.days[0];
   // 운영자가 해 본 결제·가입은 뺀다(lib/admin-test). 전체는 각 목록의 '점검·운영' 칸에서 본다.
   const pays = (await listPayments()).filter(p => !p.test).slice(0, 5);
@@ -14,6 +15,11 @@ export default async function AdminDash() {
       <div className="atop"><div><h1>대시보드</h1><div className="sub">오늘의 운영 현황 · 한국시간 기준</div></div></div>
       <div className="abody">
         <div className="kpis">
+          <div className="kpi">
+            <div className="k">오늘 순방문자</div>
+            <div className="v">{visits ? <>{visits.people.length.toLocaleString('ko-KR')}<small> 명</small></> : '—'}</div>
+            <div className="dl mut"><a href="/admin/visitors?days=1">브라우저 기준 · 유입과 결제 경로 보기 →</a></div>
+          </div>
           <div className="kpi">
             <div className="k"><span className="dot" style={{ background: '#2f4a7a' }} />오늘 조회</div>
             <div className="v">{today ? <>{today.total.toLocaleString('ko-KR')}<small> 회</small></> : '—'}</div>

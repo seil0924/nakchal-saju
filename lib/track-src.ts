@@ -41,7 +41,7 @@ function fromUtm(raw: string): Src | null {
   const v = raw.trim().toLowerCase();
   if (!v) return null;
   if (isSrc(v)) return v;
-  if (v === 'blog' || v === 'naverblog') return 'naver';
+  if (v === 'blog' || v === 'cafe' || /^naver[_-]?(blog|cafe|search)$/.test(v)) return 'naver';
   for (const [re, src] of HOSTS) if (re.test(v)) return src;
   return 'other';
 }

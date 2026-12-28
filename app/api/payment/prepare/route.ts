@@ -1,5 +1,6 @@
 // POST /api/payment/prepare — 결제 사전등록
 // 서버가 금액을 확정합니다. 카테고리 리포트면 카테고리 개별가, 아니면 sku(택일팩/전체).
+import { linkVisitOrder } from '@/lib/visit-server';
 import { linkPassOrder } from '@/lib/funnel-order';
 import { NextResponse } from 'next/server';
 import { checkoutReport, createOrder, confirmOrder, paymentBlock, hasBaljuPass, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY, hasTop1Pass, TOP1_PASS_KEY, TOP1_PASS_BUYER_KEY, top1BirthTag } from '@/lib/store';
@@ -13,14 +14,14 @@ import { birthDateError } from '@/lib/reading-input';
 
 export async function POST(req: Request) {
  try {
-  const { passJourney, reportId, t, sku, bokchae, amount, cat: pickedCat, buyerName, buyerPhone, agree, differentSubject, strategyAmount, birth, cal, leap } = await req.json();
+  const { visit, passJourney, reportId, t, sku, bokchae, amount, cat: pickedCat, buyerName, buyerPhone, agree, differentSubject, strategyAmount, birth, cal, leap } = await req.json();
   // 로그인한 손님이면 결제에 회원을 붙인다(비회원 결제는 그대로 된다)
   const uid = (await requireUser().catch(() => null))?.id ?? null;
   // 복채(福債) — 리포트와 무관한 자율 감사·기원 결제. 서버가 금액 범위만 clamp.
   if (bokchae) {
     const amt = Math.max(1000, Math.min(1000000, Math.round(Number(amount) || 0)));
     const order = await createOrder(typeof reportId === 'string' && reportId && !reportId.startsWith('pass:') ? reportId : 'bokchae', amt, 0, uid, '복채');   // level 0: 언락과 무관
-    await linkPassOrder(order.paymentId,'bokchae',passJourney);
+    await Promise.all([linkPassOrder(order.paymentId,'bokchae',passJourney), linkVisitOrder(order.paymentId, visit)]);
     return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: '낙찰사주 복채(福債)', sku: 'bokchae' });
   }
   // 리포트·패스 결제는 성함·휴대폰 번호·개인정보 동의를 받는다(2026-10-23, 로그인 대신). 복채는 위에서 따로.
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
     const blocked = await paymentBlock({ passKey, buyerKey: buyer.key });
     if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
     const order = await createOrder(passKey, PRICE_BALJU_PASS, 1, uid, '발주처 프리미엄 패스', buyer);
-    await linkPassOrder(order.paymentId,'baljuPass',passJourney);
+    await Promise.all([linkPassOrder(order.paymentId,'baljuPass',passJourney), linkVisitOrder(order.paymentId, visit)]);
     return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: '낙찰사주 발주처 프리미엄 패스', sku: 'baljuPass' });
   }
   // 개운 명당 1위 열람권. 리포트 없이 사는 이용권이라 발주처 패스와 같은 길로 간다.
@@ -51,7 +52,7 @@ export async function POST(req: Request) {
     const blocked = await paymentBlock({ passKey, buyerKey: buyer.key });
     if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
     const order = await createOrder(passKey, PRICE_MYEONGDANG_TOP, 1, uid, '개운 명당 1위 열람권', buyer);
-    await linkPassOrder(order.paymentId,'myeongdangTop',passJourney);
+    await Promise.all([linkPassOrder(order.paymentId,'myeongdangTop',passJourney), linkVisitOrder(order.paymentId, visit)]);
     return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: '낙찰사주 개운 명당 1위 열람권', sku: 'myeongdangTop' });
   }
   const report = typeof reportId === 'string' && reportId ? await checkoutReport(reportId) : null;
@@ -103,6 +104,7 @@ export async function POST(req: Request) {
     if (result?.status!=='paid')throw new Error('unlock_failed');
     return NextResponse.json({amount:0,unlocked:true,sku:'full'},{headers:{'Cache-Control':'private, no-store'}});
   }
+  await linkVisitOrder(order.paymentId, visit);
   return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: `낙찰사주 ${c.name}`, sku: 'full', ...(!fixed && { cat }) });
  } catch (e: any) {
   // DB 예외 원문에는 요청 값이 들어갈 수 있다. 알려진 오류 코드 외에는 남기지 않는다.
