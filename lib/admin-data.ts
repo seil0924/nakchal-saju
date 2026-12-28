@@ -58,7 +58,7 @@ export async function getStats() {
   try {
     const sb = supabaseAdmin();
     const dayStart = kstDayStartIso(), monthStart = kstMonthStartIso();
-    const weekStart = new Date(Date.now() - 7 * 86400000).toISOString();
+    const weekStart = kstDayStartIso(new Date(Date.now() - 6 * 86400000));
     const [mAll, mToday, rToday, rTest, paidAll, vToday, vWeek, tries, refunds] = await Promise.all([
       sb.from('profiles').select('*', { count: 'exact', head: true }),
       sb.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', dayStart),

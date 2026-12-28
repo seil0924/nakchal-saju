@@ -20,7 +20,7 @@ const WAYS: [string, string][] = [
 
 export default function NotFound() {
   return (
-    <div className="app">
+    <div className="app" data-no-view>
       <SiteTop />
       <div className="hero"><Mascot art="crossroad" width={300} className="center pagepic" decorative eager /><h1>찾으시는 페이지가 없습니다</h1>
         <p>주소가 바뀌었거나 정리된 글일 수 있습니다.</p></div>

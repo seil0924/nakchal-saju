@@ -17,7 +17,7 @@ export default async function AdminViews() {
       <div className="atop">
         <div>
           <h1>조회수</h1>
-          <div className="sub">익명 집계 · 같은 기기에서 하루 1회만 셉니다 · 관리자 화면을 연 기기는 세지 않습니다</div>
+          <div className="sub">익명 집계 · 같은 브라우저에서 화면별로 하루 1회 집계합니다 (한국시간) · 관리자 화면을 연 기기는 세지 않습니다</div>
         </div>
       </div>
 
@@ -37,8 +37,7 @@ export default async function AdminViews() {
         {!s.ready && (
           <div className="acard">
             <div className="empty">
-              집계 테이블이 아직 없습니다.<br />
-              Supabase → SQL Editor 에서 <b>supabase/page_views.sql</b> 을 한 번 실행하면 이 화면이 채워집니다.
+              조회 기록을 불러오지 못했습니다. 새로고침 후에도 계속되면 DB 연결과 조회 권한을 확인해 주세요.
             </div>
           </div>
         )}
@@ -152,14 +151,22 @@ export default async function AdminViews() {
               </tbody></table>
             </div>
 
-            <div className="atop" style={{ marginTop: 22 }}><div><h1 style={{ fontSize: 'var(--krds-pc-font-size-body-medium)' }}>도구·안내 화면별 조회수</h1><div className="sub">회사·자리·요금·보관함 등</div></div></div>
-            <div className="acard">
+            <div className="atop" style={{ marginTop: 22 }}><div><h1 style={{ fontSize: 'var(--krds-pc-font-size-body-medium)' }}>화면별 조회수</h1><div className="sub">기록이 있는 모든 화면 · 최근 7일 조회순</div></div></div>
+            <div className="acard" style={{ maxHeight: 520, overflow: 'auto' }}>
               <table><tbody>
-                <tr><th>화면</th><th style={{ textAlign: 'right' }}>조회</th></tr>
-                {s.tools.map(t => (
-                  <tr key={t.slug}><td><Link href={`/${t.slug}`} style={{ color: 'inherit' }}>/{t.slug}</Link></td><td style={{ textAlign: 'right', fontWeight: 'var(--krds-font-weight-bold)' }}>{t.count.toLocaleString()}</td></tr>
-                ))}
-                {s.tools.length === 0 && <tr><td colSpan={2}><div className="empty">아직 기록이 없습니다.</div></td></tr>}
+                <tr><th>화면</th><th style={R}>오늘</th><th style={R}>7일</th><th style={R}>누적</th></tr>
+                {s.pages.map(p => {
+                  const n = pageOf(p.kind, p.slug);
+                  return (
+                    <tr key={p.kind + '|' + p.slug}>
+                      <td>{n.href ? <Link href={n.href} prefetch={false} style={{ color: 'inherit' }}>{n.name}</Link> : n.name}</td>
+                      <td style={R}>{p.today.toLocaleString()}</td>
+                      <td style={R}>{p.count.toLocaleString()}</td>
+                      <td style={R}>{p.total.toLocaleString()}</td>
+                    </tr>
+                  );
+                })}
+                {s.pages.length === 0 && <tr><td colSpan={4}><div className="empty">아직 기록이 없습니다.</div></td></tr>}
               </tbody></table>
             </div>
 

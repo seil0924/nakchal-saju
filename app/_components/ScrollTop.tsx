@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { viewFor } from '@/lib/view-routes';
 import { track } from '@/lib/track';
 import { gaPurchaseDone, gaPurchaseClear } from '@/lib/ga';
 
@@ -30,32 +31,9 @@ export default function ScrollTop() {
   }, [pathname]);
 
   useEffect(() => {
-    if (!pathname) return;
-    if (/^\/(admin|api|auth|login)/.test(pathname)) return;   // 운영자·시스템 화면은 세지 않는다
-
-    const seg = pathname.split('/').filter(Boolean);
-    const sub = (i: number) => (seg[i] ? decodeURIComponent(seg[i]) : undefined);
-
-    if (seg.length === 0) track('home');
-    else if (seg[0] === 'column' && seg[1]) track('column', sub(1));
-    else if (seg[0] === 'balju') track('balju', sub(1));
-    else if (seg[0] === 'ceo') track('ceo', sub(1));
-    // 입력 화면과 결과 화면을 따로 센다. 예전엔 둘을 합쳐 '입력했다가 결과를 본 사람'을 가를 수 없었다(2026-10-23).
-    else if (seg[0] === 'reading') track('reading');
-    else if (seg[0] === 'report') track('report');
-    // 아래는 2026-09-28 추가 — 여기 없으면 관리자 조회수 화면에 그 화면은 아예 안 나온다
-    else if (seg[0] === 'product') track('product', sub(1));
-    else if (seg[0] === 'glossary') track('glossary', sub(1));
-    else if (seg[0] === 'why') track('why', sub(1));
-    else if (seg[0] === 'saju') track('saju', sub(1));
-    else if (seg[0] === 'region') track('region', sub(1));
-    else if (seg[0] === 'industry') track('industry', sub(1));
-    else if (seg[0] === 'taekil') track('taekil', sub(1));
-    // 2026-10-28 — 오늘의 투찰 운세, 사업운, 대표가 될 사주일까. 슬러그에 '/' 를 못 쓰니 사업운은 '2027-을목' 처럼 잇는다.
-    else if (seg[0] === 'today') track('today', sub(1));
-    else if (seg[0] === 'saeobunse') track('saeobunse', [sub(1), sub(2)].filter(Boolean).join('-') || undefined);
-    else if (seg[0] === 'sajang') track('sajang');
-    else if (['hoesa', 'jari', 'full', 'pricing', 'samples', 'more', 'vault', 'review', 'ritual', 'method', 'guide', 'faq', 'bokchae', 'find', 'contact', 'gosa'].includes(seg[0])) track('tool', seg[0]);
+    if (!pathname || document.querySelector('[data-no-view]')) return;
+    const view = viewFor(pathname);
+    if (view) void track(view.kind, view.slug);
   }, [pathname]);
 
   return null;
