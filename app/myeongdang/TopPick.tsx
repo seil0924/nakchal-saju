@@ -8,16 +8,20 @@ import FunnelObserver,{useToolJourney} from '@/app/_components/FunnelObserver';
 import Checkout from '@/app/_components/Checkout';
 import type {BuyerState} from '@/app/_components/BuyerFields';
 import {startPurchase,requestJSON,PurchaseError,PURCHASE_PENDING} from '@/lib/purchase-client';
-import {passBirth,cleanBirth,type BirthPass} from '@/lib/birth-pass';
-import {won,PRICE_NEWYEAR,PRICE_DECADE} from '@/lib/constants';
+import {VisitPlan} from './SpotReading';
+import type {Reading} from '@/lib/lucky-visit';
+import type {Terrain} from '@/lib/lucky-background';
+import {cleanBirth,type BirthPass} from '@/lib/birth-pass';
+import {won} from '@/lib/constants';
 import {wishes,type Wish} from '@/lib/lucky-guides';
 
 export type TopDay={ymd:string;dow:string;ganji:string;reason:string};
 export type TopData={
   open:boolean;admin?:boolean;price:number;year:number;
   rest:{name:string;primary:number}[];
-  tease:{element:string;kind:string};
-  first?:{name:string;primary:number;days:TopDay[]};
+  tease:{element:string;kind:string;scene:string;background:string;reason:string;terrain:Terrain;
+    selection:{total:number;clash:number;avoided:number;eligible:number;months:number}};
+  first?:{name:string;primary:number;days:TopDay[];onsite:string;source?:string};
 };
 export const TOP_PRODUCT='개운 명당 1위 열람권';
 
@@ -40,7 +44,7 @@ export async function loadTop(birth:BirthPass,wish:Wish):Promise<TopData>{
 }
 
 // 잠긴 1위 카드와 결제 확인창.
-export function TopLock({top,wish,birth,reload}:{top:TopData;wish:Wish;birth:BirthPass;reload:()=>Promise<TopData|null>}){
+export function TopLock({top,wish,birth,reload,r}:{top:TopData;r:Reading;wish:Wish;birth:BirthPass;reload:()=>Promise<TopData|null>}){
   const journey=useToolJourney('myeongdangTop',top.admin?null:JSON.stringify([birth,wish]));
   const [owned,setOwned]=useState(false);
   const [modal,setModal]=useState(false);
@@ -77,19 +81,20 @@ export function TopLock({top,wish,birth,reload}:{top:TopData;wish:Wish;birth:Bir
     }finally{if(!leaving){setBusy(false);paying.current=false;}}
   }
   return <>
-    <FunnelObserver journey={journey} event="preview_view"><div className="md-row md-recommend md-locked">
-      <span className="md-place-no">1<span>위</span></span>
-      <span className="md-veil" aria-hidden="true"><b>?</b></span>
-      <span className="md-rowcopy">
-        <span className="md-area">{top.tease.element} 기운 · {top.tease.kind}</span>
-        <b>나에게 맞는 {top.year}년 최고의 자리</b>
-        <span className="md-reason">내 사주에서 가장 적은 {top.tease.element} 기운을 채울 {top.tease.kind} 가운데 내 사주와 {wish}에 맞춰 뽑은 세 곳 중 첫째 자리입니다.</span>
-        <span className="md-gives">열면 1위 장소와 선정 이유, {top.year}년 열두 달의 방문하기 좋은 날을 함께 보여 드려요. 소원을 바꿔도 다시 결제하지 않아요. 열람권은 이 생년월일 한 명분입니다.</span>
+    <section className="md-first md-locked">
+      <header className="md-landscape">
+        <span className="md-seal">1위</span><div><span>{wish} · 나와 가장 잘 맞는 명당</span>
+        <h2>{top.tease.scene}</h2></div>
+      </header>
+      <VisitPlan top={top} r={r} wish={wish}/>
+      <FunnelObserver journey={journey} event="preview_view"><div className="md-unseal">
+        <h3>내 명당의 이름과 방문일이 궁금하다면</h3>
+        <p>1위 장소와 사진, 지도, 그곳에서 해볼 일과 {top.year}년 열두 달의 방문일을 열어 보세요.</p>
+        <small>이 생년월일 한 명분 · 한 번 결제로 소원 8가지 모두 열람</small>
         <button className="md-primary" onClick={()=>{recordAction('top_cta');if(!recovery)setError('');setModal(true);}}>{won(top.price)} · 명당 1위 주문 확인</button>
         <Link className="md-find" onClick={()=>recordAction('find_order')} href="/find">이미 구매하셨나요? 구매 기록 찾기</Link>
-      </span>
-    </div>
-    </FunnelObserver>
+      </div></FunnelObserver>
+    </section>
     {modal&&<Checkout journey={journey} name={TOP_PRODUCT} price={top.price} subject="입력한 생년월일과 고른 소원 기준"
       details={['내 사주에 맞는 명당 1위와 선정 이유',top.year+'년 열두 달의 방문하기 좋은 날','소원 여덟 가지 모두의 1위 (추가 결제 없음)','이 생년월일 한 명분 (다른 사주는 따로 결제)']}
       buyer={buyer} setBuyer={p=>setBuyer(v=>({...v,...p}))} consent={consent} setConsent={setConsent} busy={busy}
@@ -98,31 +103,18 @@ export function TopLock({top,wish,birth,reload}:{top:TopData;wish:Wish;birth:Bir
 }
 
 // 1위를 연 뒤: 한 해 방문일과, 같은 생년월일로 이어서 볼 수 있는 풀이.
-export function TopAfter({top,place,birth}:{top:TopData;place:string;birth:BirthPass}){
+export function TopAfter({top,place,today}:{top:TopData;place:string;today:string}){
   if(!top.first)return null;
-  const carry=()=>{passBirth(birth);};
+  const next=top.first.days.find(d=>d.ymd>=today);
   return <section className="md-after">
     {top.admin&&<p className="md-admin" role="status">관리자 권한으로 열람 중입니다. 결제 없이 열렸어요.</p>}
     <span className="md-kicker">{top.year}년 방문 달력</span>
     <h2>{place}, 언제 가면 좋을까요?</h2>
+    {next&&<p className="md-nextdate"><b>가장 가까운 추천일</b>　{Number(next.ymd.slice(5,7))}월 {Number(next.ymd.slice(8))}일 ({next.dow}) · {next.reason}</p>}
     <p>{top.year}년 열두 달에서 달마다 하루씩 골랐어요. 내 일지와 부딪히는 날과 전통 택일에서 피하는 날은 뺐습니다.</p>
-    <ul className="md-year">{top.first.days.map(d=><li key={d.ymd}>
+    <ul className="md-year">{top.first.days.map(d=><li key={d.ymd} data-next={d===next}>
       <time dateTime={d.ymd}>{Number(d.ymd.slice(5,7))}월 {Number(d.ymd.slice(8))}일 ({d.dow})</time><span>{d.ganji} · {d.reason}</span>
     </li>)}</ul>
     <small>휴무·예약·날씨는 반영되지 않아요. 방문 전 운영 여부를 확인하세요.</small>
-    <h3>어디로 갈지 정했다면, 이제 언제 움직일지 볼 차례예요</h3>
-    <p>{top.year}년 달마다의 사업운과 앞으로 10년의 재물운도 같은 생년월일로 이어서 볼 수 있어요. 방금 넣은 생년월일이 그대로 넘어가요.</p>
-    <div className="md-nextread">
-      <Link href="/reading?cat=newyear&bp=1" onClick={()=>{recordAction('next_year');carry();}}>
-        <b>{top.year}년 신년 사업운</b>
-        <span>새 거래, 재계약, 수금 시기를 분기별로 읽어요. 1~2월은 무료로 먼저 봅니다.</span>
-        <em>{won(PRICE_NEWYEAR)} · 무료 부분부터 보기 →</em>
-      </Link>
-      <Link href="/reading?cat=decade&bp=1" onClick={()=>{recordAction('next_decade');carry();}}>
-        <b>10년 재물운과 사업 대운</b>
-        <span>올해부터 10년을 한 해씩 읽어요. 올해는 무료로 먼저 봅니다.</span>
-        <em>{won(PRICE_DECADE)} · 무료 부분부터 보기 →</em>
-      </Link>
-    </div>
   </section>;
 }

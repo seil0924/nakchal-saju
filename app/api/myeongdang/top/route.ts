@@ -8,7 +8,8 @@ import { birthDateError, relatedSolarDate, validBirthTime } from '@/lib/reading-
 import { kstYmd } from '@/lib/kst';
 import { wishes, type Wish } from '@/lib/lucky-guides';
 import { balance, elements } from '@/lib/lucky-visit';
-import { topThree, yearDays } from '@/lib/lucky-top';
+import { placeStory } from '@/lib/lucky-background';
+import { topThree, yearSelection, rankReason } from '@/lib/lucky-top';
 import { hasTop1Pass, top1BirthTag } from '@/lib/store';
 import { buyerKeyFromCookie } from '@/lib/buyer';
 import { authEnabled, isAdmin, requireUser } from '@/lib/supabase/server';
@@ -38,12 +39,15 @@ export async function POST(req: Request) {
     const admin = authEnabled() && await isAdmin();
     const user = admin ? null : await requireUser().catch(() => null);
     const open = admin || await hasTop1Pass(user?.id, buyerKeyFromCookie(), top1BirthTag(birth, cal, leap));
+    const {scene,background,onsite,source,terrain}=placeStory(first);
+    const {days,selection}=yearSelection(TOP_YEAR,reading.branch,first.primary);
     return NextResponse.json({
       open, ...(admin && { admin: true }), price: PRICE_MYEONGDANG_TOP, year: TOP_YEAR,
       rest: rest.map(p => ({ name: p.name, primary: p.primary })),
-      // 잠겨 있을 때는 고르는 데 쓴 기운만 알린다. 어느 곳인지, 몇 등급인지는 싣지 않는다.
-      tease: { element: elements[first.primary].name, kind: elements[first.primary].kind },
-      ...(open && { first: { name: first.name, primary: first.primary, days: yearDays(TOP_YEAR, reading.branch, first.primary) } }),
+      // 무료 풀이에는 장소명·출처·방문 지점·실제 날짜를 보내지 않는다.
+      tease: { element:elements[first.primary].name,kind:elements[first.primary].kind,scene,background,terrain,
+        reason:rankReason(first,rest[0]),selection },
+      ...(open && {first:{name:first.name,primary:first.primary,days,onsite,source:source??first.reference?.url}}),
     }, { headers });
   } catch {
     // 권한을 확인하지 못했으면 잠긴 채로 둔다. 다시 결제하게 만들지 않도록 사유를 알린다.

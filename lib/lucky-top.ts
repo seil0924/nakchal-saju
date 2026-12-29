@@ -46,7 +46,8 @@ export function topThree(r:Reading,wish:Wish){
 // 한 해 열두 달에서 달마다 하루씩. 가리는 기준은 visitDays 와 같다(파·위·폐일과 일지 충을 빼고 일간, 일지, 상생 순).
 // 같은 등급이면 주말을 앞에 두고, 그다음 이른 날을 고른다.
 export type YearDay={ymd:string;dow:string;ganji:string;reason:string};
-export function yearDays(year:number,branch:number,element:number):YearDay[]{
+export function yearSelection(year:number,branch:number,element:number){
+  let total=0, clash=0, avoided=0;
   const name=elements[element].name;
   const out:YearDay[]=[];
   for(let m=0;m<12;m++){
@@ -55,7 +56,9 @@ export function yearDays(year:number,branch:number,element:number):YearDay[]{
       const date=new Date(year,m,d,12);
       const n=(jdn(year,m+1,d)+49)%60;
       const g=n%10,z=n%12;
-      if(Math.abs(z-branch)===6||AVOID.includes(officerOf(date)))continue;
+      total++;
+      if(Math.abs(z-branch)===6){clash++;continue;}
+      if(AVOID.includes(officerOf(date))){avoided++;continue;}
       const tone=GAN_EL[g];
       const rank=tone===element?0:ZHI_EL[z]===element?1:(tone+1)%5===element?2:3;
       const dow=date.getDay();
@@ -67,5 +70,25 @@ export function yearDays(year:number,branch:number,element:number):YearDay[]{
     }
     if(best)out.push({ymd:best.ymd,dow:best.dow,ganji:best.ganji,reason:best.reason});
   }
-  return out;
+  return {days:out,selection:{total,clash,avoided,eligible:total-clash-avoided,months:out.length}};
+}
+export function yearDays(year:number,branch:number,element:number):YearDay[]{
+  return yearSelection(year,branch,element).days;
+}
+
+type Pick=ReturnType<typeof topThree>[number];
+export function rankReason(first:Pick,next:Pick){
+  if(first.grade!==next.grade) return '선별한 세 곳 중 2위보다 이곳의 전승과 풍경에 담긴 상징을 더 높게 평가했어요. 최종 순위에서는 이 기준을 먼저 봅니다.';
+  if(first.total===next.total){
+    if(first.element!==next.element)return '2위와 총점이 같아, 내 사주에 적은 기운을 풍경에서 더 많이 만날 수 있는 이곳을 먼저 골랐어요.';
+    if(first.heritage!==next.heritage)return '2위와 총점과 오행 점수가 같아, 이곳에 전해지는 이야기와 장소의 상징을 한 번 더 살폈어요.';
+    return '2위와 모든 평가 점수가 같아 이름순으로 정했어요. 두 곳 모두 잘 어울려요.';
+  }
+  const reasons=[
+    [first.element-next.element,'다른 풍경에서도 내 사주에 드문 기운을 함께 만날 수 있다는 점이 가장 크게 작용했어요.'],
+    [first.relevance-next.relevance,'고른 소원이 이곳의 대표 주제와 바로 맞닿아 있다는 점이 가장 크게 작용했어요.'],
+    [first.heritage-next.heritage,'이곳에 전해지는 이야기와 장소 고유의 상징이 더 뚜렷하다는 점이 가장 크게 작용했어요.'],
+    [first.access-next.access,'길의 경사나 관람 조건을 고려했을 때 찾아가기 수월하다는 점이 가장 크게 작용했어요.'],
+  ] as [number,string][];
+  return '2위와 같은 등급에서 '+(first.total-next.total)+'점 앞섰어요. '+reasons.sort((a,b)=>b[0]-a[0])[0][1];
 }

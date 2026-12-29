@@ -11,6 +11,14 @@ try{
     const context=await browser.newContext({locale:'ko-KR',timezoneId:'Asia/Seoul',viewport:{width,height:820},
       geolocation:{latitude:37.544625,longitude:127.039844},permissions:allowed?['geolocation']:[],serviceWorkers:'block'});
     const page=await context.newPage();
+    await page.addInitScript(()=>{
+      localStorage.setItem('nv:skip','1');
+      window.geoAttempts=0;
+      if(navigator.geolocation){
+        const get=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+        navigator.geolocation.getCurrentPosition=(...args)=>{window.geoAttempts++;return get(...args);};
+      }
+    });
     const errors=[];
     let tiles=0;
     page.on('pageerror',e=>errors.push(e.message));
@@ -20,7 +28,7 @@ try{
       const r=route.request();
       if(r.url().includes('19800804')||r.url().includes('1980-08-04')||r.url().includes('37.544625')||r.url().includes('127.039844'))errors.push('sensitive URL');
       if(r.url().startsWith(base+'/api/payment/')){errors.push('payment');return route.abort();}
-      if(live&&!['GET','HEAD'].includes(r.method()))return route.abort();
+      if(live&&!['GET','HEAD'].includes(r.method())&&r.url()!==base+'/api/myeongdang/top')return route.abort();
       if(!r.url().startsWith(base+'/') && !(width===390 && r.url().startsWith('https://tile.openstreetmap.org/')))return route.abort();
       return route.continue();
     });
@@ -57,17 +65,26 @@ try{
     await shot('wish');
     await page.click('.md-wishes button:has-text("계약·낙찰운")');
     await page.waitForSelector('.md-recommend');
-    assert.equal(await page.locator('.md-recommend').count(),3);
+    assert.equal(await page.locator('.md-recommend').count(),2);
+    assert.equal(await page.locator('.md-letter .md-pillars div').count(),4);
+    assert.equal(await page.locator('.md-locked').count(),1);
+    assert.equal(await page.locator('.md-jump,.md-localrows,.md-year').count(),0);
+    assert.equal(await page.evaluate(()=>window.geoAttempts),0);
+    const order=await page.evaluate(()=>['.md-letter','.md-dates','.md-first','.md-deck','.md-local'].map(sel=>document.querySelector(sel).getBoundingClientRect().top));
+    assert(order.every((y,i)=>!i||y>order[i-1]));
+    assert.match(await page.innerText('.md-dates'),/12일/);
     await page.locator('.md-recommend img').first().evaluate(img=>img.decode());
     await shot('report');
-    assert((await page.locator('.md-recommend .md-date').first().boundingBox()).y<820);
+    await page.locator('.md-first').evaluate(el=>el.scrollIntoView());
+    await shot('first');
+    await page.click('.md-local .md-position button');
+    assert.equal(await page.evaluate(()=>window.geoAttempts),1);
     if(!allowed){
       await page.getByText('현재 위치를 확인하지 못했어요.',{exact:false}).waitFor();
       await page.selectOption('.md-position select','서울숲');
     }
     await page.waitForSelector('.md-localrows .md-mini');
     assert.equal(await page.locator('.md-localrows .md-mini').count(),3);
-    await page.click('.md-jump');
     assert(await page.locator('.md-local h2').isVisible());
     await page.click('.md-local button:has-text("소원 관계없이")');
     if(allowed)assert.match(await page.innerText('.md-localrows'),/100m 이내/);
@@ -82,14 +99,17 @@ try{
     for(const text of await page.locator('.md-when time').allInnerTexts())assert.match(text,/토|일/);
     await page.keyboard.press('Escape');
     await page.click('.md-nav button:has-text("전국 순위")');
-    assert.equal(await page.locator('.md-ranking .md-mini').count(),10);
+    assert.match(await page.innerText('.md-browser h2'),/TOP 5/);
+    assert.equal(await page.locator('.md-ranking .md-mini').count(),5);
     await page.selectOption('[aria-label="소원별 보기"]','계약·낙찰운');
-    assert.equal(await page.locator('.md-ranking .md-mini').count(),10);
+    assert.match(await page.innerText('.md-browser h2'),/TOP 5/);
+    assert.equal(await page.locator('.md-ranking .md-mini').count(),5);
     await shot('ranks');
     await page.selectOption('[aria-label="소원별 보기"]','');
     await page.selectOption('[aria-label="방문 지역"]','서울');
     assert.equal(await page.locator('.md-ranking .md-mini').count(),5);
     await page.click('.md-nav button:has-text("전국 지도")');
+    await page.waitForSelector('.md-frame');
     await page.click('.md-options summary');
     await page.getByLabel('전설·유래가 있는 곳만 보기').check();
     assert.match(await page.innerText('.md-line span[aria-live]'),/20곳/);

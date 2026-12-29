@@ -58,6 +58,10 @@ describe('POST /api/myeongdang/top', () => {
     const [first, second, third] = topThree(reading, '재물운');
     expect(data.open).toBe(false);
     expect(data.first).toBeUndefined();
+    expect(data.tease.selection.months).toBe(12);
+    expect(data.tease.background).toBeTruthy();
+    expect(data.tease.reason).toBeTruthy();
+    expect(JSON.stringify(data)).not.toMatch(/https:|2027-\d\d-\d\d|onsite|source/);
     expect(data.rest.map((p: any) => p.name)).toEqual([second.name, third.name]);
     expect(data.price).toBe(PRICE_MYEONGDANG_TOP);
     expect(JSON.stringify(data)).not.toContain(first.name);
@@ -85,6 +89,8 @@ describe('POST /api/myeongdang/top', () => {
       const data = await (await ask({ ...birth, wish, time: '07:30', city: '서울' })).json();
       expect(data.open).toBe(true);
       expect(data.first.days).toHaveLength(12);
+      expect(data.first.onsite).toBeTruthy();
+      expect(data.first.source).toMatch(/^https:/);
       expect(data.rest.some((p: any) => p.name === data.first.name)).toBe(false);
     }
     expect(await (await order({ buyerName: '명당회원', buyerPhone: '01011112222' })).json()).toEqual({ error: 'already_paid' });

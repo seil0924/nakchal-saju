@@ -6,7 +6,8 @@ import BirthCity from '@/app/_components/BirthCity';
 import SavedBirth from '@/app/_components/SavedBirth';
 import {readBirthPass,type BirthPass} from '@/lib/birth-pass';
 import {birthDateError,readNumericBirth,relatedSolarDate,validBirthTime} from '@/lib/reading-input';
-import {chartFromInput} from '@/lib/preview';
+import {SpotReading,VisitPlan} from './SpotReading';
+import {chartFromInput,type PChart} from '@/lib/preview';
 import {kstYmd} from '@/lib/kst';
 
 import {wishes,type Wish} from '@/lib/lucky-guides';
@@ -25,7 +26,7 @@ export default function MySpots(){
   const [tab,setTab]=useState<Tab>('mine');
   const [form,setForm]=useState(clean);
   const [editing,setEditing]=useState(false);
-  const [reading,setReading]=useState<Reading|null>(null);
+  const [reading,setReading]=useState<(Reading&{chart:PChart})|null>(null);
   const [error,setError]=useState('');
   const [today,setToday]=useState('');
   const [wish,setWish]=useState<Wish|''>('');
@@ -36,8 +37,18 @@ export default function MySpots(){
   const [around,setAround]=useState<Place|null>(null);
   const [any,setAny]=useState(false);
   const [showMap,setShowMap]=useState(false);
-  const [useGPS,setGPS]=useState(true);
   const [top,setTop]=useState<TopData|null>(null);
+  const reveal=useRef<HTMLElement>(null);
+  const revealOnOpen=useRef(false);
+  useEffect(()=>{
+    if(!top?.first || !reveal.current || !revealOnOpen.current)return;
+    revealOnOpen.current=false;
+    const id=requestAnimationFrame(()=>{
+      reveal.current?.focus({preventScroll:true});
+      reveal.current?.scrollIntoView({block:'start'});
+    });
+    return ()=>cancelAnimationFrame(id);
+  },[top]);
   const [topError,setTopError]=useState('');
   const [paid,setPaid]=useState<''|'restored'|'empty'>('');
   const asked=useRef(0);
@@ -68,7 +79,7 @@ export default function MySpots(){
     const chart=chartFromInput(p.birth,p.time||null,p.cal,p.leap,p.time?p.city:undefined);
     if(!chart){setError('생년월일을 확인해 주세요.');return;}
     const next=balance(chart);
-    setForm(p);setError('');setToday(kstYmd());setReading(next);setEditing(false);
+    setForm(p);setError('');setToday(kstYmd());setReading({...next,chart});setEditing(false);
     setWish('');
     if(scroll){recordAction('wish_view');focusStage();}
     return true;
@@ -81,7 +92,7 @@ export default function MySpots(){
       // 열람권 결제를 마치고 돌아온 경우: 떠나기 전의 생년월일과 소원으로 같은 화면을 다시 연다.
       const paid=new URLSearchParams(location.search).get('paid');
       const back=paid?takeTopReturn():null;
-      if(back&&show(back.birth,false)){setWish(back.wish);void fetchTop(back.wish,back.birth);}
+      if(back&&show(back.birth,false)){revealOnOpen.current=paid==='1';setWish(back.wish);void fetchTop(back.wish,back.birth);}
       if(paid==='1')setPaid(back?'restored':'empty');
     }
     const sync=()=>{
@@ -108,7 +119,7 @@ export default function MySpots(){
     const key=++request.current;
     const fail=()=>{
       if(key!==request.current)return;
-      setGPS(false);setLocating(false);
+      setLocating(false);
       setMessage('현재 위치를 확인하지 못했어요. 가까운 지역이나 장소를 기준으로 골라 주세요.');
     };
     if(!navigator.geolocation)return fail();
@@ -134,7 +145,7 @@ export default function MySpots(){
   function decide(w:Wish){
     recordAction('wish');
     setWish(w);setAny(false);setAround(null);setShowMap(false);setTop(null);void fetchTop(w);
-    if(!origin && useGPS && !locating)locate();
+    revealOnOpen.current=false;
     focusStage();
   }
   const open:OpenPlace=(p,w,primary)=>{recordAction('spot_detail');setPick({p,w,primary});};
@@ -142,9 +153,7 @@ export default function MySpots(){
   const spot=(x:{name:string;primary:number})=>({...places.find(p=>p.name===x.name)!,primary:x.primary});
   const first=top?.first?spot(top.first):null;
   const rest=top?top.rest.map(spot):[];
-  const kinds=top?Array.from(new Set([top.tease.kind,...rest.map(p=>elements[p.primary].kind)])):[];
   const near=origin?closest(origin,any?'':wish,origin.label):[];
-  const local=useRef<HTMLElement>(null);
   const matches=reading?.tied.map(i=>elements[i].name).join('·');
   return <>
     <div className="md-title"><h1>개운 명당</h1><span>전국 {places.length}곳 · 순위와 지도 무료</span></div>
@@ -158,8 +167,8 @@ export default function MySpots(){
         <Photo p={hero} eager/>
         <div><span>나를 위한 명당 여행</span>
           <h2>내 소원과 사주에 맞는<br/>명당은 어디일까요?</h2>
-          <p>나에게 맞는 세 곳과 가까운 세 곳,<br/>방문하기 좋은 날까지 찾아드려요.</p>
-          <p className="md-heronote">2027년 명당자리 TOP 5와 맞춤 2위, 3위는 무료예요. 나에게 맞는 2027년 최고의 자리만 열람권으로 엽니다.</p>
+          <p>내 사주의 다섯 기운을 살펴보고<br/>소원에 맞는 장소와 날짜를 골라드려요.</p>
+          <p className="md-heronote">내 사주 풀이와 1위의 추천 이유, 2·3위 장소는 무료예요. 1위 장소명과 2027년 월별 방문일은 유료로 열어요.</p>
         </div>
         <span className="md-caption">경남 남해 · 보리암</span>
       </div>
@@ -190,8 +199,6 @@ export default function MySpots(){
       <div className="md-line"><span className="md-kicker">두 번째 · 소원 선택</span><button className="md-text" onClick={edit}>생년월일 수정</button></div>
       <h2>지금 가장 바라는 것은 무엇인가요?</h2>
       <p>하나만 고르면 내 사주에서 보완할 <strong>{matches} 기운</strong>에 맞춰 추천해요.</p>
-      <label className="md-check"><input type="checkbox" checked={!!origin||useGPS} onChange={e=>{if(!e.target.checked)changeOrigin(null);setGPS(e.target.checked)}}/> {origin?origin.label+' 기준으로 가까운 곳도 보기':'위치를 허용해 가까운 명당도 함께 보기'}</label>
-      {!origin&&<small>소원을 고를 때 위치 권한을 요청해요. 위치는 이 화면에서만 사용하며, 허용하지 않아도 지역을 고를 수 있어요.</small>}
       <div className="md-wishes">{wishes.map(w=><button key={w} onClick={()=>decide(w)}>
         <i aria-hidden="true">{wishesText[w][0]}</i>
         <span><b>{w==='마음정리'?'마음 정리':w}</b><small>{wishesText[w][1]}</small></span>
@@ -200,33 +207,42 @@ export default function MySpots(){
       <section className="md-report">
         <div className="md-line"><span className="md-kicker">{wish} · 나의 명당 여행</span>
           <button className="md-text" onClick={()=>{recordAction('wish_edit');setWish('');focusStage();}}>소원 변경</button></div>
-        <h2>내 사주에 맞는 명당 TOP 3</h2>
-        <p>사주에서 <strong>{matches} 기운</strong>이 {reading.counts[reading.first]}개로 가장 적어요. {kinds.length?kinds.join(', ')+'에서 보완할 기운을 찾아보세요.':''}</p>
-        <button className="md-jump" onClick={()=>{recordAction('near_top');local.current?.scrollIntoView({block:'start'});}}>
-          <span>{origin?origin.label+'에서 가까운 3곳':locating?'가까운 명당 찾는 중…':'가까운 명당 3곳 찾기'}</span>
-          <b>{near[0]?near[0].name+' · '+near[0].km!.toFixed(1)+'km ':''}↓</b>
-        </button>
+        {top&&<SpotReading key={wish} chart={reading.chart} r={reading} top={top} wish={wish}/>}
+
         {paid==='restored'&&top&&<p className="md-paid" role="status">{top.open?'결제가 끝났어요. 나에게 맞는 '+top.year+'년 최고의 자리가 열렸습니다.':'결제 결과를 아직 확인하지 못했어요. 다시 결제하지 말고 잠시 뒤 [다시 불러오기]를 누르거나 구매 기록 찾기에서 확인해 주세요.'}{!top.open&&<button className="md-text" onClick={()=>{recordAction('top_retry');void fetchTop(wish);}}>다시 불러오기</button>}</p>}
         {topError&&<div className="md-topfail" role="alert"><p>{topError}</p><button className="md-text" onClick={()=>{recordAction('top_retry');void fetchTop(wish);}}>다시 불러오기</button></div>}
-        {!top&&!topError&&<p className="md-toploading" role="status">내 사주에 맞는 세 곳을 고르는 중…</p>}
-        {top&&<div className="md-deck" data-group="best">
-          {first?<RankRow p={first} focus={first.primary} n={1} w={wish} open={open} reading={reading} today={today} mode="best"/>
-            :<TopLock top={top} wish={wish} birth={form} reload={()=>fetchTop(wish)}/>}
-          {rest.map((p,i)=><RankRow key={p.name} p={p} focus={p.primary} n={i+2} w={wish} open={open} reading={reading} today={today} mode="best"/>)}
-        </div>}
-        {top&&first&&<TopAfter top={top} place={first.name} birth={form}/>}
+        {!top&&!topError&&<p className="md-toploading" role="status">내 사주와 소원에 맞춰 풍경과 방문일을 살펴보고 있어요…</p>}
+        {top&&<>
+          {first&&top.first?<section ref={reveal} className="md-first md-revealed" tabIndex={-1} aria-label="내 명당 1위">
+            <header className="md-revealpic">
+              <Photo p={first} eager/>
+              <div><span className="md-seal">1위</span><span>{first.area} · {wish}</span>
+                <h2>{first.name}</h2><p>{first.guide.sights[elements[first.primary].name]} · {elements[first.primary].name} 기운</p>
+              </div>
+            </header>
+            <div className="md-openlinks">
+              <button onClick={()=>open(first,wish,first.primary)}>장소와 추천일 자세히 보기</button>
+              <a href={first.map} target="_blank" rel="noreferrer" onClick={()=>recordAction('kakao_map')}>카카오맵 열기 ↗</a>
+            </div>
+            <TopAfter top={top} place={first.name} today={today}/>
+            <VisitPlan top={top} r={reading} wish={wish}/>
+          </section>:<TopLock top={top} r={reading} wish={wish} birth={form} reload={()=>{revealOnOpen.current=true;return fetchTop(wish);}}/>}
+          <h3 className="md-others">함께 어울리는 두 곳 · 무료</h3>
+          <div className="md-deck" data-group="best">
+            {rest.map((p,i)=><RankRow key={p.name} p={p} focus={p.primary} n={i+2} w={wish} open={open} reading={reading} today={today} mode="best"/>)}
+          </div>
+        </>}
         <div className="md-line md-explain">
           <details><summary>내 오행과 추천 기준</summary>
-            <p>{elements.map((e,i)=>e.name+' '+reading.counts[i]).join(' · ')}</p>
-            <p>입력한 사주 {reading.counts.reduce((a,b)=>a+b)}글자에 드러난 오행 개수로 풍경을 골랐어요. 동률은 모두 반영해요. 용신을 판정하는 방식과는 달라요.</p>
-            {reading.tied.map(i=><p key={i}><b>{elements[i].name} 기운</b> · {elements[i].text}</p>)}
+            <p>사주에 드러난 글자 수를 바탕으로 풍경을 연결했어요. 가장 적은 오행이 여러 개면 모두 살펴요. 용신을 판정하는 방식과는 달라요.</p>
             <Scoring/>
           </details><button className="md-text" onClick={edit}>생년월일 수정</button>
         </div>
       </section>
-      <section ref={local} className="md-local">
+      {top&&<section className="md-local">
         <span className="md-kicker">멀리 가기 어렵다면</span>
-        <h2>가까운 명당 TOP 3</h2>
+        <h2>가까운 명당 찾기</h2>
+        <p>지금 고른 소원에 맞는 3곳을 거리순으로 찾아요. 현재 위치는 버튼을 누르고 허용한 경우에만 이 화면에서 거리를 계산하는 데 써요.</p>
         <LocationChoice {...locationProps}/>
         {origin&&<>
           <div className="md-line"><span>{any?'전체 장소':wish+' 명당'} 중 직선거리순</span>
@@ -235,7 +251,7 @@ export default function MySpots(){
           <button className="md-skip" onClick={()=>{if(!showMap)recordAction('near_map');setShowMap(x=>!x);}}>{showMap?'지도 접기':'가까운 세 곳 지도에서 보기'}</button>
           {showMap&&<NearMap items={near} open={open} w={any?'':wish}/>}
         </>}
-      </section>
+      </section>}
       <div className="md-next"><button onClick={()=>{recordAction('ranking');navigate('ranking');}}>전국 순위 보기</button><button onClick={()=>{recordAction('map');navigate('map');}}>전국 지도 보기</button></div>
     </> : <BrowserView key={tab} tab={tab} open={open} around={around} locationProps={locationProps}/>}
     </div>
