@@ -77,7 +77,7 @@ export function VisitPlan({top,r,wish,place,children}:{top:TopData;r:Reading;wis
     <p>{t.background}</p>
     {top.first?.source&&<a href={top.first.source} target="_blank" rel="noreferrer">장소 이야기 출처 ↗</a>}
     <h3>왜 내게 1위일까요?</h3>
-    {plan&&<p><strong>{plan.sight} · {plan.scene} 기운</strong></p>}
+    {plan&&<p><strong>{plan.heading}</strong></p>}
     <p className="md-local-why">{text.why}</p>
     <p className="md-rankwhy">{t.reason}</p>
     {children}

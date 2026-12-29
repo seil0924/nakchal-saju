@@ -1,4 +1,7 @@
 import type {Wish} from './lucky-guides';
+import {link1} from './lucky-link-1';
+import {link2} from './lucky-link-2';
+import {link3} from './lucky-link-3';
 import {question1} from './lucky-question-1';
 import {question2} from './lucky-question-2';
 import {question3} from './lucky-question-3';
@@ -15,23 +18,22 @@ export const fields={...field1,...field2,...field3};
 type Five=[string,string,string,string,string];
 // 사주의 약한 오행을 소원의 구체적인 고민과 연결한다. 목·화·토·금·수 순서.
 const intentions:Record<Wish,Five>={
-  재물운:['작은 저축을 꾸준히 키우는 힘','돈 걱정을 편히 이야기할 용기','갑작스러운 지출에도 일상을 지킬 여유','아낄 돈과 기쁘게 쓸 돈을 가르는 눈','돈이 들어오고 빠져나가는 흐름을 읽는 여유'],
-  사업운:['처음 해 보는 일에도 작은 시작을 허락하는 마음','남이 알아주길 기다리기 전에 내 장점을 말하는 용기','바쁜 날에도 내 생활을 지키며 오래 일할 힘','내가 맡을 일의 경계를 정하는 힘','익숙한 길 밖에서도 내 가능성을 살펴볼 여유'],
-  '계약·낙찰운':['소식을 기다리는 동안에도 다음 기회를 준비할 힘','서로 기대하는 것을 솔직하게 물어볼 용기','기다림이 길어져도 처음 약속을 지키는 힘','반가운 제안 속에서도 무리한 조건을 가려낼 눈','답을 재촉하고 싶은 순간에 한 발 물러설 여유'],
-  합격운:['조금씩 익힌 것이 실력으로 자랄 때까지 버티는 힘','긴장한 순간에도 준비한 말을 꺼낼 용기','낯선 시험장에서도 익숙한 순서로 시작할 힘','정답을 고르기 전에 문제의 조건을 가려내는 눈','한 문제에 막혀도 다음 문제로 넘어갈 여유'],
-  인연운:['새로운 만남을 천천히 이어 가는 마음','기다리기만 하던 첫마디를 내가 건넬 용기','작은 약속이 신뢰로 쌓이게 하는 꾸준함','나도 상대도 편한 거리를 알아보는 눈','내 말보다 상대의 이야기에 귀 기울일 여유'],
-  가족운:['가족의 서툰 첫걸음을 재촉하지 않고 기다리는 마음','걱정에 가려진 사랑을 말로 꺼낼 용기','바쁜 날에도 식구들과 함께할 시간을 지키는 힘','도와줄 일과 스스로 해내도록 지켜볼 일을 가르는 지혜','가족의 마음을 짐작하기 전에 먼저 들어 줄 여유'],
-  소원성취:['막연한 바람을 오늘의 한 걸음으로 옮기는 힘','남의 기대에 묻힌 내 진심을 알아볼 용기','작은 실천을 매일 이어 갈 끈기','여러 소원 중 지금 가장 간절한 것을 고르는 힘','뜻대로 되지 않는 날에도 다른 방법을 찾는 지혜'],
-  마음정리:['어제의 걱정에서 벗어나 작은 즐거움을 다시 키울 힘','말하지 못했던 마음을 있는 그대로 인정할 용기','흔들리는 날에도 익숙한 일상으로 돌아올 힘','내가 책임질 일과 내려놓을 걱정을 구분하는 눈','지금 답을 찾지 않아도 나를 편히 쉬게 할 여유'],
+  재물운:['푼돈을 모으는 끈기','돈 걱정을 편히 이야기할 용기','갑작스러운 지출에도 일상을 지킬 여유','아낄 돈과 기쁘게 쓸 돈을 가르는 눈','돈의 흐름을 알아보는 눈'],
+  사업운:['서툰 시작을 받아들일 용기','내 장점을 먼저 말해 볼 용기','바쁜 날에도 내 생활을 지키며 오래 일할 힘','내가 맡을 일의 경계를 정하는 힘','익숙한 길 밖에서도 내 가능성을 살펴볼 여유'],
+  '계약·낙찰운':['다음 기회도 준비하는 힘','서로 기대하는 것을 솔직하게 물어볼 용기','기다림이 길어져도 처음 약속을 지키는 힘','무리한 조건을 가려낼 눈','답을 재촉하고 싶은 순간에 한 발 물러설 여유'],
+  합격운:['매일 쌓아 가는 실력','긴장한 순간에도 준비한 말을 꺼낼 용기','시험장에서 평소처럼 해낼 힘','정답을 고르기 전에 문제의 조건을 가려내는 눈','한 문제에 매이지 않을 여유'],
+  인연운:['새로운 만남을 천천히 이어 가는 마음','첫마디를 먼저 건네는 용기','작은 약속이 신뢰로 쌓이게 하는 꾸준함','나도 상대도 편한 거리를 알아보는 눈','내 말보다 상대의 이야기에 귀 기울일 여유'],
+  가족운:['가족의 첫걸음을 믿는 마음','걱정에 가려진 사랑을 말로 꺼낼 용기','바쁜 날에도 식구들과 함께할 시간을 지키는 힘','가족의 몫을 존중할 지혜','식구들 말을 들어 줄 여유'],
+  소원성취:['막연한 바람을 오늘의 한 걸음으로 옮기는 힘','남의 기대에 묻힌 내 진심을 알아볼 용기','작은 실천을 매일 이어 갈 끈기','여러 소원 중 지금 우선순위를 정하는 힘','뜻대로 되지 않는 날에도 다른 방법을 찾는 지혜'],
+  마음정리:['즐거움을 되찾는 힘','말하지 못했던 마음을 있는 그대로 인정할 용기','흔들리는 날에도 익숙한 일상으로 돌아올 힘','내가 책임질 일과 내려놓을 걱정을 구분하는 눈','나에게 쉴 틈을 줄 여유'],
 };
 function particle(s:string,withFinal:string,without:string){
   return (s.charCodeAt(s.length-1)-0xac00)%28===0?without:withFinal;
 }
 const objectOf=(s:string)=>s+particle(s,'을','를');
-export function reasonFor(w:Wish,i:number,scene:string,view:number,hasChart:boolean){
-  const desired=intentions[w][i],el=elements[i].name,seen=elements[view].name;
-  if(!hasChart)return objectOf(scene)+' 보며 '+objectOf(desired)+' 떠올려 보세요.';
-  if(view!==i)return scene+'에 담긴 '+seen+' 기운과 함께, 내 사주에 적은 '+el+' 기운을 ‘'+desired+'’'+particle(desired,'으로','로')+' 풀어 봤어요.';
+// 비공개 1위의 공개 풍경은 본문의 장소별 문장과 대조해서 이름을 알 수 없도록 별도로 쓴다.
+export function previewReason(w:Wish,i:number,scene:string){
+  const desired=intentions[w][i];
   return [
     scene+'에서 읽은 목 기운을 지금의 소원에 빗대면 ‘'+desired+'’'+particle(desired,'이에요.','예요.'),
     scene+'에 깃든 화 기운을 내 소원에 비춰 보면, ‘'+desired+'’'+particle(desired,'이라는','라는')+' 뜻이 돼요.',
@@ -52,6 +54,7 @@ const topics:Record<Wish,Five>={
   마음정리:['잊고 있던 즐거움','말하지 못한 내 속마음','지친 날의 내 일상','내 몫처럼 느껴지는 걱정','지금 답이 없는 고민'],
 };
 const questions={...question1,...question2,...question3};
+const links={...link1,...link2,...link3};
 export function placePlan(p:Place,wish:Wish,r:Reading|null,primary?:number){
   const [landscape,onsite,outfit]=fields[p.name];
   const tags=Array.from(p.tags,t=>elements.findIndex(e=>e.name===t));
@@ -66,10 +69,13 @@ export function placePlan(p:Place,wish:Wish,r:Reading|null,primary?:number){
   const words=wishWords(wish,need);
   const chart=r?chartWords(r):null;
   const v=localVoice(p.name,wish,need);
-  const connection=reasonFor(wish,need,sight,view,!!chart);
+  const connection=fillPhrase(links[p.name],intentions[wish][need]);
+  const heading=!chart?sight+' · '+scene+' 기운':direct?
+    sight+' · 내 사주에 적은 '+chosen+' 기운':
+    sight+' · '+scene+'의 풍경에서 '+chosen+' 기운 떠올리기';
   return {
     ...words,landscape,onsite,outfit,need,scene,sight,chosen,direct,chart,own,
-    connection,why:v.lesson+' '+connection,
+    heading,connection,why:v.lesson+' '+connection,
     question:fillPhrase(questions[p.name],topics[wish][need]),
     ritual:v.ritual,image:v.image,prayer:v.prayer,wishLine:v.wishLine,vow:v.vow,after:v.after,lesson:v.lesson,
     focus:intentions[wish][need],

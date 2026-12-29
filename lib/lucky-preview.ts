@@ -1,7 +1,7 @@
 import 'server-only';
 import type {Wish} from './lucky-guides';
 import {wishWords} from './lucky-reading';
-import {reasonFor} from './lucky-personal';
+import {previewReason} from './lucky-personal';
 import {stories} from './lucky-background';
 
 // 무료 1위에서는 장소명과 찾아갈 지점을 밝히지 않고, 공개된 풍경으로 할 수 있는 짧은 묵상을 제안한다.
@@ -52,7 +52,7 @@ export function firstPreview(name:string,w:Wish,i:number){
   const [ritual,opening]=previews[name];
   const words=wishWords(w,i);
   return {
-    why:reasonFor(w,i,scene,i,true),
+    why:previewReason(w,i,scene),
     ritual,
     prayer:opening+', '+words.prayer,
     after:'‘'+scene+'’까지 다녀온 내일을 그려 보세요. '+words.after

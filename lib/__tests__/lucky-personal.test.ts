@@ -22,7 +22,7 @@ it('지명과 소개를 제외하고도 같은 사주와 같은 소원에서 해
     for(const w of wishes){
       const plans=places.map(p=>placePlan(p,w,r));
       for(const k of ['lesson','connection','why','question','ritual','wishLine','vow','prayer','after'] as const){
-        const clean=plans.map((x,i)=>x[k].replaceAll(places[i].name,'').replace(/[\s.?!‘’“”,]/g,''));
+        const clean=plans.map((x,i)=>x[k].split(places[i].name).join('').split(x.sight).join('').split(x.focus).join('').replace(/[\s.?!‘’“”,]/g,''));
         if(clean.some(s=>s.length<10||/@|undefined|NaN|null|대표님|투찰|입찰|발주처|거래처/.test(s)))throw Error(w+' '+k);
         expect(new Set(clean).size,birth+' '+w+' '+k).toBe(150);
       }

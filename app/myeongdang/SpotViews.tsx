@@ -170,7 +170,7 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
             <h3>{plan.chart?'이곳이 내 소원과 만나는 지점':wishesText[wish][1]}</h3>
             {plan.chart&&<p>{plan.chart.head} <b>{plan.chart.missing}</b></p>}
             <div className="md-symbol">
-              <strong>{plan.sight} · {plan.scene} 기운</strong>
+              <strong>{plan.heading}</strong>
               <p className="md-local-why">{plan.why}</p>
             </div>
             <p className="md-wish-question">{plan.question}</p>
