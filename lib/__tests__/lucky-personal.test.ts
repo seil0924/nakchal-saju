@@ -6,6 +6,34 @@ import {wishes,wishLabel} from '../lucky-guides';
 import {fits} from '../lucky-fit';
 import {placePlan,fields} from '../lucky-personal';
 import {placeStory} from '../lucky-background';
+import {voices} from '../lucky-voice';
+import {motifs} from '../lucky-motifs';
+
+it('지명과 소개를 제외하고도 같은 사주와 같은 소원에서 해석·질문·기원법·기도·실천이 각각 150가지다',()=>{
+  const names=places.map(p=>p.name).sort();
+  for(const dict of [voices,motifs])expect(Object.keys(dict).sort()).toEqual(names);
+  const originals=Object.values(voices).flat();
+  expect(originals.length).toBe(1500);
+  expect(new Set(originals).size).toBe(1500);
+  for(const x of Object.values(voices))expect(x).toHaveLength(10);
+  const prayers=new Set<string>();
+  for(const birth of ['1977-01-01','1979-11-01','1975-12-01','1975-01-01','1975-05-01',null]){
+    const r=birth?balance(chartFromInput(birth,null,'solar',false)!):null;
+    for(const w of wishes){
+      const plans=places.map(p=>placePlan(p,w,r));
+      for(const k of ['lesson','connection','why','question','ritual','wishLine','vow','prayer','after'] as const){
+        const clean=plans.map((x,i)=>x[k].replaceAll(places[i].name,'').replace(/[\s.?!‘’“”,]/g,''));
+        if(clean.some(s=>s.length<10||/@|undefined|NaN|null|대표님|투찰|입찰|발주처|거래처/.test(s)))throw Error(w+' '+k);
+        expect(new Set(clean).size,birth+' '+w+' '+k).toBe(150);
+      }
+      for(const x of plans){
+        if(!x.prayer.startsWith(x.wishLine)||!x.question.endsWith('?'))throw Error(x.wishLine);
+        prayers.add(x.wishLine);
+      }
+    }
+  }
+  expect(prayers.size).toBe(1200);
+},30000);
 
 it('150곳의 풍경, 현장 동선, 준비 사항이 모두 독립된 원고다',()=>{
   expect(Object.keys(fields).sort()).toEqual(places.map(p=>p.name).sort());
@@ -36,17 +64,17 @@ it('150곳 각각에서 소원을 바꾸면 질문·기원·실천이 바뀌고 
         expect(new Set(plans.map(x=>x[k])).size,p.name+' '+k).toBe(wishes.length);
       }
       for(const x of plans){
-        if(!x.sight||!p.tags.includes(x.scene)||!x.onsite||!x.bridge||!x.outfit||!x.prayer||!x.question)throw Error(p.name);
+        if(!x.sight||!p.tags.includes(x.scene)||!x.onsite||!x.connection||!x.outfit||!x.prayer||!x.question)throw Error(p.name);
         if(r){
           if(x.need!==r.first||x.direct!==p.tags.includes(elements[r.first].name)||!x.chart)throw Error(p.name);
-          unique.add([x.landscape,x.sight,x.bridge,x.why,x.prayer].join(' '));
+          unique.add([x.landscape,x.sight,x.connection,x.why,x.prayer].join(' '));
         }else if(x.chart)throw Error('생일 미입력 '+p.name);
       }
     }
     for(const w of wishes){
       const plans=charts.map(r=>placePlan(p,w,r));
-      for(const k of ['bridge','why','prayer','after'] as const)expect(new Set(plans.map(x=>x[k])).size,p.name+' '+w+' '+k).toBe(5);
-      if(p.guide.wish!==w)expect(plans.every(x=>x.native!==p.guide.tryIt)).toBe(true);
+      for(const k of ['connection','why','prayer','after','question'] as const)expect(new Set(plans.map(x=>x[k])).size,p.name+' '+w+' '+k).toBe(5);
+      if(p.guide.wish!==w)expect(plans.every(x=>x.ritual!==p.guide.tryIt)).toBe(true);
     }
   }
   expect(unique.size).toBe(places.length*wishes.length*charts.length);

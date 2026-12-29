@@ -40,7 +40,7 @@ try{
   await page.waitForSelector('.md-letter');
   const stats=await page.evaluate(async names=>{
     const delay=()=>new Promise(resolve=>setTimeout(resolve,8));
-    const all=new Set(),land=new Set();
+    const all=new Set(),land=new Set(),rituals=new Set(),reasons=new Set(),lines=new Set(),vows=new Set(),prompts=new Set(),actions=new Set();
     for(const name of names){
       location.hash='spot='+encodeURIComponent(name);
       for(let waited=0;document.querySelector('dialog[open] #md-name')?.textContent!==name;waited++){
@@ -63,13 +63,20 @@ try{
         readings.add(root.querySelector('.md-reading-copy').innerText);
         prayers.add(root.querySelector('blockquote').innerText);
         questions.add(root.querySelector('.md-wish-question').innerText);
+        const read=selector=>root.querySelector(selector).textContent.replaceAll(name,'').trim();
+        rituals.add(read('.md-ritual'));
+        reasons.add(read('.md-local-why'));
+        lines.add(read('blockquote').split('\n')[0]);
+        vows.add(read('blockquote').split('\n')[1]);
+        prompts.add(read('.md-wish-question'));
+        actions.add(read('.md-afterword'));
         all.add(text);
       }
       if(readings.size!==8||prayers.size!==8||questions.size!==8)throw Error(name+' 소원별 중복');
     }
-    return {places:land.size,variants:all.size};
+    return {places:land.size,variants:all.size,rituals:rituals.size,reasons:reasons.size,lines:lines.size,vows:vows.size,prompts:prompts.size,actions:actions.size};
   },names);
-  assert.deepEqual(stats,{places:150,variants:1200});
+  assert.deepEqual(stats,{places:150,variants:1200,rituals:150,reasons:1200,lines:1200,vows:1200,prompts:1200,actions:1200});
   assert.deepEqual(errors,[]);
   console.log('PASS detail',stats);
 }finally{await browser.close()}

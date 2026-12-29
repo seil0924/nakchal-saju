@@ -167,15 +167,12 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
             </select>
           </label>
           <div className="md-reading-copy" aria-live="polite" aria-atomic="true">
-            <h3>{plan.own?active.guide.title:wishesText[wish][1]}</h3>
-            {plan.chart?<p>{plan.chart.head} <b>{plan.chart.missing}</b></p>:<p>{plan.lead}</p>}
+            <h3>{plan.chart?'이곳이 내 소원과 만나는 지점':wishesText[wish][1]}</h3>
+            {plan.chart&&<p>{plan.chart.head} <b>{plan.chart.missing}</b></p>}
             <div className="md-symbol">
               <strong>{plan.sight} · {plan.scene} 기운</strong>
-              <p>{plan.connection}</p>
-              <p>{plan.bridge}</p>
+              <p className="md-local-why">{plan.why}</p>
             </div>
-            <strong>{plan.focus}</strong>
-            <p>{plan.why}</p>
             <p className="md-wish-question">{plan.question}</p>
           </div>
           {!reading&&<div className="md-prompt">
@@ -192,14 +189,15 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
           </>}
           <h3>여기서 잠시 멈춰 보세요</h3>
           <p>{plan.onsite}</p>
-          {plan.native&&<p>{plan.native}</p>}
           <h3>소원은 이렇게 빌어 보세요</h3>
+          <p className="md-ritual">{plan.ritual}</p>
           <blockquote>“{plan.prayer}”</blockquote>
           <h3>옷차림과 준비물</h3>
           <p>{plan.outfit}</p>
           <p>{plan.chosen} 기운을 떠올리고 싶다면 <b>{plan.color}</b> 소품을 하나 골라 보세요. 평소 좋아하는 색도 괜찮아요.</p>
-          <h3>다녀온 뒤 한 가지</h3>
-          <p>{plan.after}</p>
+          <h3>돌아와서 기억할 풍경</h3>
+          <strong>{plan.image}</strong>
+          <p className="md-afterword">{plan.after}</p>
           <small>찾아갈 때 · {active.note} · {active.visit}<br/>오행과 소원을 연결한 나들이 제안이에요. 소원 성취를 보장하지 않아요.</small>
         </div>
         {reading&&<div className="md-when">

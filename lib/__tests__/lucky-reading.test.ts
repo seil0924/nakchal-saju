@@ -13,6 +13,7 @@ it('모든 소원에 개인의 일상을 돌아볼 월별 문구를 다르게 �
     expect([wishLabel(wish),...prompts].join(' ')).not.toMatch(/대표님|사업운|회사|발주처|매출|입찰|낙찰운|수금|거래처|견적/);
   }
 });
+import {firstPreview} from '../lucky-preview';
 import {placeStory,stories} from '../lucky-background';
 
 it('태어난 시간 유무와 동률을 포함한 모든 오행 분포에서 첫 추천의 배경과 소원이 맞는다',()=>{
@@ -30,7 +31,9 @@ it('태어난 시간 유무와 동률을 포함한 모든 오행 분포에서 �
       const {scene,background,onsite,terrain,source}=placeStory(p);
       const s=readingStory(r,wish,p.primary,terrain);
       if(!tied.includes(p.primary)||!p.guide.sights[elements[p.primary].name]||!s.prayer||!s.outfit||!s.color||!s.after)throw Error(p.name);
-      const preview=[background,scene,rankReason(p,next),s.head,s.missing,s.prayer].join(' ');
+      const excerpt=firstPreview(p.name,wish,p.primary);
+      const preview=[background,scene,rankReason(p,next),s.head,s.missing,...Object.values(excerpt)].join(' ');
+      if(!excerpt.ritual||preview.includes(onsite)||preview.includes('2027-'))throw Error(p.name);
       if(preview.includes(p.name)||preview.includes(p.area)||/undefined|https:|대표님/.test(preview))throw Error('invalid preview '+p.name);
       if (!onsite || !(source||p.reference?.url)) throw Error('missing source '+p.name);
       prayers.add(s.prayer);

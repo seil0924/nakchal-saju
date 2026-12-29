@@ -23,6 +23,7 @@ export type TopData={
   open:boolean;admin?:boolean;price:number;year:number;
   rest:{name:string;primary:number}[];
   tease:{element:string;kind:string;scene:string;background:string;reason:string;terrain:Terrain;
+    preview:{why:string;ritual:string;prayer:string;after:string};
     selection:{total:number;clash:number;avoided:number;eligible:number;months:number}};
   first?:{name:string;primary:number;days:TopDay[];onsite:string;source?:string};
 };

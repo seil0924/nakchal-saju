@@ -8,6 +8,7 @@ import { birthDateError, relatedSolarDate, validBirthTime } from '@/lib/reading-
 import { kstYmd } from '@/lib/kst';
 import { wishes, type Wish } from '@/lib/lucky-guides';
 import { balance, elements } from '@/lib/lucky-visit';
+import {firstPreview} from '@/lib/lucky-preview';
 import { placeStory } from '@/lib/lucky-background';
 import { topThree, yearSelection, rankReason } from '@/lib/lucky-top';
 import { hasTop1Pass, top1BirthTag } from '@/lib/store';
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
       rest: rest.map(p => ({ name: p.name, primary: p.primary })),
       // 무료 풀이에는 장소명·출처·방문 지점·실제 날짜를 보내지 않는다.
       tease: { element:elements[first.primary].name,kind:elements[first.primary].kind,scene,background,terrain,
-        reason:rankReason(first,rest[0]),selection },
+        reason:rankReason(first,rest[0]),selection,preview:firstPreview(first.name,wish,first.primary) },
       ...(open && {first:{name:first.name,primary:first.primary,days,onsite,source:source??first.reference?.url}}),
     }, { headers });
   } catch {

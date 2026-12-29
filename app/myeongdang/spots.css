@@ -301,3 +301,5 @@
 .md-dialog .md-prompt{font-size:16px;color:#46625b}
 .md-dialog .md-prompt button{width:100%}
 @media(max-width:460px){.md-dialog .md-mywish select{flex-basis:100%;max-width:none}.md-dialog .md-story blockquote{padding:13px 14px;font-size:18px}}
+.md-dialog .md-story blockquote,.md-plan blockquote{white-space:pre-line;line-height:1.85}
+.md-dialog .md-ritual,.md-plan .md-ritual{color:#574228}
