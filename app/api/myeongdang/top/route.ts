@@ -10,6 +10,7 @@ import { wishes, type Wish } from '@/lib/lucky-guides';
 import { balance, elements } from '@/lib/lucky-visit';
 import {firstPreview} from '@/lib/lucky-preview';
 import { placeStory } from '@/lib/lucky-background';
+import { forVisit } from '@/lib/lucky-calendar';
 import { topThree, yearSelection, rankReason } from '@/lib/lucky-top';
 import { hasTop1Pass, top1BirthTag } from '@/lib/store';
 import { buyerKeyFromCookie } from '@/lib/buyer';
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
     const user = admin ? null : await requireUser().catch(() => null);
     const open = admin || await hasTop1Pass(user?.id, buyerKeyFromCookie(), top1BirthTag(birth, cal, leap));
     const {scene,background,onsite,source,terrain}=placeStory(first);
-    const {days,selection}=yearSelection(TOP_YEAR,reading.branch,first.primary);
+    const {days,selection}=yearSelection(TOP_YEAR,forVisit(reading,first,wish,first.primary));
     return NextResponse.json({
       open, ...(admin && { admin: true }), price: PRICE_MYEONGDANG_TOP, year: TOP_YEAR,
       rest: rest.map(p => ({ name: p.name, primary: p.primary })),

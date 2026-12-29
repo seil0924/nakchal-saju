@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as prepare } from '@/app/api/payment/prepare/route';
 import { POST as top } from '@/app/api/myeongdang/top/route';
-import { yearDays, topThree } from '../lucky-top';
+import { forVisit } from '../lucky-calendar';
+import { places } from '../lucky-places';
+import { yearSelection, topThree } from '../lucky-top';
 import { balance } from '../lucky-visit';
 import { chartFromInput } from '../preview';
 import { wishes } from '../lucky-guides';
@@ -24,15 +26,18 @@ const TAG = top1BirthTag('1980-08-04', 'solar', false);
 
 beforeEach(() => { vi.mocked(requireUser).mockResolvedValue(null as any); vi.mocked(isAdmin).mockResolvedValue(false); });
 
-describe('yearDays', () => {
+describe('yearSelection', () => {
+  const yearDays=(branch:number,el:number)=>yearSelection(2027,forVisit({
+    branch,first:el,tied:[el],counts:[0,1,2,3,4].map(i=>i===el?0:2),
+  },places[0],'가족운',el)).days;
   it('열두 달에서 달마다 하루씩, 날짜순으로 고른다', () => {
-    const days = yearDays(2027, 0, 1);
+    const days = yearDays(0, 1);
     expect(days).toHaveLength(12);
     days.forEach((d, i) => expect(d.ymd.slice(0, 7)).toBe('2027-' + String(i + 1).padStart(2, '0')));
     expect(days.every(d => d.ganji.length === 2 && d.reason)).toBe(true);
   });
-  it('보완할 오행이 일간에 든 날을 먼저 고른다', () => {
-    for (let el = 0; el < 5; el++) expect(yearDays(2027, 3, el).filter(d => d.reason.startsWith('일간에')).length).toBeGreaterThanOrEqual(10);
+  it('소원과 풍경도 반영하면서 보완할 오행이 있거나 이를 돕는 날을 우선한다', () => {
+    for (let el = 0; el < 5; el++) expect(yearDays(3, el).filter(d => !d.reason.includes('충이 없어요')).length).toBeGreaterThanOrEqual(10);
   });
 });
 
@@ -89,6 +94,9 @@ describe('POST /api/myeongdang/top', () => {
       const data = await (await ask({ ...birth, wish, time: '07:30', city: '서울' })).json();
       expect(data.open).toBe(true);
       expect(data.first.days).toHaveLength(12);
+      const r=balance(chartFromInput(birth.birth,'07:30','solar',false,'서울')!);
+      const [first]=topThree(r,wish as typeof wishes[number]);
+      expect(data.first.days).toEqual(yearSelection(2027,forVisit(r,first,wish as typeof wishes[number],first.primary)).days);
       expect(data.first.onsite).toBeTruthy();
       expect(data.first.source).toMatch(/^https:/);
       expect(data.rest.some((p: any) => p.name === data.first.name)).toBe(false);

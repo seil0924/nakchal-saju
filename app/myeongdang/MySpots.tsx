@@ -230,7 +230,7 @@ export default function MySpots(){
               </div>
             </header>
             <VisitPlan top={top} r={reading} wish={wish} place={first}>
-              <TopAfter wish={wish} top={top} place={first.name} today={today} reading={reading}/>
+              <TopAfter wish={wish} top={top} place={first} today={today} reading={reading}/>
             </VisitPlan>
             <div className="md-directions">
               <h3>찾아가기 전에</h3>
@@ -259,7 +259,7 @@ export default function MySpots(){
         {origin&&<>
           <div className="md-line"><span>{any?'전체 장소':wishLabel(wish)+' 명당'} 중 직선거리순</span>
             <button className="md-text" onClick={()=>setAny(v=>!v)}>{any?wishLabel(wish)+'만 보기':'소원 관계없이 보기'}</button></div>
-          <div className="md-localrows" data-group="near">{near.map((p,i)=><RankRow key={p.name} p={p} km={p.km} n={i+1} w={any?'':wish} open={open} reading={reading} today={today}/>)}</div>
+          <div className="md-localrows" data-group="near">{near.map((p,i)=><RankRow key={p.name} p={p} km={p.km} n={i+1} w={any?(detailWish||wish):wish} open={open} reading={reading} today={today}/>)}</div>
           <button className="md-skip" onClick={()=>{if(!showMap)recordAction('near_map');setShowMap(x=>!x);}}>{showMap?'지도 접기':'가까운 세 곳 지도에서 보기'}</button>
           {showMap&&<NearMap items={near} open={open} w={any?'':wish}/>}
         </>}

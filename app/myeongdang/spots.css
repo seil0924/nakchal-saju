@@ -58,10 +58,20 @@
 .md-when{padding:10px 0 20px;border-bottom:1px solid #dae3dd}
 .md-when .md-line{margin:4px 0}
 .md-start form label,.md-wrap .md-check{font-size:16px}
-.md-when ul{padding:0;list-style:none}
-.md-when li{display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;justify-content:space-between;padding:12px 14px;border-radius:10px;background:#f5f6f0;margin:6px 0}
-.md-when time{font-weight:800;color:var(--pine)}
-.md-when li span{font-size:15px}
+.md-short-dates{padding:0;list-style:none;margin:14px 0;display:grid;gap:12px}
+.md-short-dates li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:16px;border-radius:12px;border:1px solid #dae5db;background:#f7f9f5}
+.md-short-dates time{font-size:19px;font-weight:800;color:var(--pine)}
+.md-short-dates li>span{font-size:16px;color:#475c54}
+.md-day-reading{flex:1 0 100%;min-width:0;line-height:1.68;font-size:16px;color:#243e35;letter-spacing:-.02em;overflow-wrap:anywhere}
+.md-day-theme{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap;margin:3px 0 7px}
+.md-day-theme b{font-size:17px;color:var(--pine)}
+.md-day-theme span{flex-basis:100%;font-size:15px;color:#73541c;font-weight:600}
+.md-day-scene{margin-top:6px}
+.md-day-prompt{margin-top:12px;padding-top:10px;border-top:1px solid #dbe4d9;font-weight:650;color:#155444}
+.md-year .md-day-reading{line-height:1.58}
+.md-year .md-day-theme b{font-size:16px}
+.md-year .md-day-prompt{font-weight:600}
+@media(max-width:480px){.md-short-dates li{padding:12px}.md-first .md-plan .md-after{padding:14px 10px}.md-first .md-plan .md-after .md-nextdate{padding:12px}}
 .md-end{padding:12px 6px;color:var(--muted);font-size:15px}
 .md-end h2{font-size:19px}
 .md-end a{text-decoration:underline;color:var(--pine)}
@@ -110,7 +120,7 @@
 .md-place-no span{font:600 14px/1.2 var(--sans)}
 .md-recommend .md-place-no{position:absolute;top:12px;left:12px;color:white;z-index:1;background:#163f34;border-radius:8px;padding:6px 10px}
 
-.md-rowcopy{padding:16px;display:flex;flex-direction:column;gap:5px;align-items:start;flex:1}
+.md-rowcopy{padding:16px;display:flex;flex-direction:column;gap:5px;align-items:flex-start;flex:1}
 .md-area,.md-focus,.md-date,.md-link{font-size:15px;font-weight:650;color:var(--pine)}
 .md-area{color:#76502c}
 .md-rowcopy b{font:800 23px/1.35 var(--sans);color:var(--ink);letter-spacing:-.045em}
@@ -200,9 +210,9 @@
 .md-year{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
 .md-year li{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:10px 12px;border:1px solid #e3e8dd;border-radius:10px;font-size:15px}
 .md-year li{background:white;align-content:start}
-.md-month-q{flex-basis:100%;line-height:1.6;margin-top:5px}
-.md-year time{font-weight:700}
-.md-year span{color:#4b5548}
+
+.md-year time{font-size:18px;font-weight:700;color:var(--pine)}
+.md-year li>span{color:#4b5548}
 @media(min-width:720px){.md-year{grid-template-columns:1fr 1fr}}
 .md-letter,.md-dates,.md-first{border:1px solid #d9d7c7;border-radius:20px;overflow:hidden;background:#fffef9;margin:12px 0 22px;box-shadow:0 6px 24px #4b3b1310}
 .md-letter{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:32px;padding:28px;align-items:center}

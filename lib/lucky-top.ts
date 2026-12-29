@@ -5,9 +5,7 @@
 import 'server-only';
 import type { Wish } from './lucky-guides';
 import { wishPoints } from './lucky-fit';
-import { GAN_EL, ZHI_EL, jdn, pil } from './manse-core';
-import { AVOID, officerOf } from './daypicker-en';
-import { localYmd } from './kst';
+import {chooseDates,varyScenes,type VisitTarget} from './lucky-calendar';
 import { elements, elementFor, national, type Reading } from './lucky-visit';
 
 export const GRADE_ORDER='SABL';
@@ -43,37 +41,19 @@ export function topThree(r:Reading,wish:Wish){
     ||b.total-a.total||b.element-a.element||b.heritage-a.heritage||a.name.localeCompare(b.name,'ko'));
 }
 
-// 한 해 열두 달에서 달마다 하루씩. 가리는 기준은 visitDays 와 같다(파·위·폐일과 일지 충을 빼고 일간, 일지, 상생 순).
-// 같은 등급이면 주말을 앞에 두고, 그다음 이른 날을 고른다.
-export type YearDay={ymd:string;dow:string;ganji:string;reason:string};
-export function yearSelection(year:number,branch:number,element:number){
-  let total=0, clash=0, avoided=0;
-  const name=elements[element].name;
-  const out:YearDay[]=[];
+// 매달 하루씩. 연간 달력은 같은 점수·오행 조건이면 주말부터 고른다.
+export function yearSelection(year:number,target:VisitTarget){
+  let total=0,clash=0,avoided=0;
+  const days=[];
   for(let m=0;m<12;m++){
-    let best:(YearDay&{rank:number;weekend:boolean})|null=null;
-    for(let d=1;d<=new Date(year,m+1,0).getDate();d++){
-      const date=new Date(year,m,d,12);
-      const n=(jdn(year,m+1,d)+49)%60;
-      const g=n%10,z=n%12;
-      total++;
-      if(Math.abs(z-branch)===6){clash++;continue;}
-      if(AVOID.includes(officerOf(date))){avoided++;continue;}
-      const tone=GAN_EL[g];
-      const rank=tone===element?0:ZHI_EL[z]===element?1:(tone+1)%5===element?2:3;
-      const dow=date.getDay();
-      const weekend=dow===0||dow===6;
-      if(best&&(best.rank<rank||(best.rank===rank&&(best.weekend||!weekend))))continue;
-      const reason=rank===0?'일간에 '+name+' 기운':rank===1?'일지에 '+name+' 기운':
-        rank===2?name+' 기운을 돕는 '+elements[tone].name+'의 날':'내 일지와 충이 없는 날';
-      best={ymd:localYmd(date),dow:'일월화수목금토'[dow],ganji:pil(g,z),reason,rank,weekend};
-    }
-    if(best)out.push({ymd:best.ymd,dow:best.dow,ganji:best.ganji,reason:best.reason});
+    const count=new Date(year,m+1,0).getDate();
+    const month=chooseDates(new Date(year,m,1,12),count,target,1,{preferWeekend:true});
+    total+=count;
+    clash+=month.clash;
+    avoided+=month.avoided;
+    days.push(...month.days);
   }
-  return {days:out,selection:{total,clash,avoided,eligible:total-clash-avoided,months:out.length}};
-}
-export function yearDays(year:number,branch:number,element:number):YearDay[]{
-  return yearSelection(year,branch,element).days;
+  return {days:varyScenes(days,target.place),selection:{total,clash,avoided,eligible:total-clash-avoided,months:days.length}};
 }
 
 type Pick=ReturnType<typeof topThree>[number];

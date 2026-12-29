@@ -2,7 +2,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {GAN,ZHI,GAN_EL,ZHI_EL} from '@/lib/manse-core';
 import type {PChart} from '@/lib/preview';
-import type {Wish} from '@/lib/lucky-guides';
+import {wishLabel,type Wish} from '@/lib/lucky-guides';
+import {wishTiming} from '@/lib/lucky-timing';
 import {elements,type Reading} from '@/lib/lucky-visit';
 import type {Place} from '@/lib/lucky-places';
 import {placePlan} from '@/lib/lucky-personal';
@@ -26,7 +27,7 @@ export function Pillars({chart,r}:{chart:PChart;r:Reading}){
   </div>;
 }
 
-function Selection({top,r}:{top:TopData;r:Reading}){
+function Selection({top,r,wish}:{top:TopData;r:Reading;wish:Wish}){
   const box=useRef<HTMLDivElement>(null);
   const [run,setRun]=useState(false);
   useEffect(()=>{
@@ -43,7 +44,7 @@ function Selection({top,r}:{top:TopData;r:Reading}){
     <div className="md-sift">{[[total,'한 해 전체'],[eligible,'후보일'],[months,'월별 추천일']].map(([count,title])=>
       <div key={title}><b>{count}<em>일</em></b><span>{title}</span></div>)}</div>
     <p>태어난 날의 아래 글자 <b>{branches[r.branch]}({ZHI[r.branch]})</b>와 충을 이루는 {branches[(r.branch+6)%12]}({ZHI[(r.branch+6)%12]})에 해당하는 날 {clash}일을 뺐어요. 남은 날 중 전통 택일에서 피하는 파·위·폐일 {avoided}일도 제외했어요.</p>
-    <p>그중 <b>{top.tease.element} 기운</b>이 드러나는 날을 우선하고, 조건이 같으면 주말을 먼저 골라 매달 하루씩 남겼어요.</p>
+    <p><b>{wishLabel(wish)}</b>에서 주목한 건 ‘{wishTiming[wish].focus}’이에요. 남은 날마다 내게 필요한 <b>{top.tease.element} 기운</b>과 다른 오행의 분포, 태어난 날과 첫 글자가 같은지 살폈어요. 그날의 의미가 내 소원과 1위 명당의 풍경에 얼마나 잘 어울리는지도 비교했어요. 조건이 같으면 주말을 먼저 골랐어요.</p>
   </div>;
 }
 export function SpotReading({chart,r,top,wish}:{chart:PChart;r:Reading;top:TopData;wish:Wish}){
@@ -62,7 +63,7 @@ export function SpotReading({chart,r,top,wish}:{chart:PChart;r:Reading;top:TopDa
         <p>{r.tied.length>1?'적게 나타난 기운을 모두 살핀 뒤, 이번 소원에 맞는 첫 번째 장소에서는 ':'이번 소원에는 '}<strong>{t.element}({elements[i].hanja}) 기운</strong>에 주목했어요. {story.meaning}을 떠올려 보세요.</p>
       </div>
     </section>
-    <Selection top={top} r={r}/>
+    <Selection top={top} r={r} wish={wish}/>
   </>;
 }
 

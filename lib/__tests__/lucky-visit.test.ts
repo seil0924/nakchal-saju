@@ -1,5 +1,6 @@
 import {describe,it,expect} from 'vitest';
-import {balance,visitDays,findSpots,elements,national,closest} from '../lucky-visit';
+import {forVisit,visitDays} from '../lucky-calendar';
+import {balance,findSpots,elements,national,closest} from '../lucky-visit';
 import {topThree} from '../lucky-top';
 import {guides,references,wishes} from '../lucky-guides';
 import {photos} from '../lucky-photos';
@@ -104,9 +105,10 @@ describe('개운 명당',()=>{
   });
   it('연말과 윤일에도 미래 날짜만 제시하고 충과 기피일을 제외한다',()=>{
     for(const today of ['2026-12-16','2028-02-22'])for(let branch=0;branch<12;branch++)for(let el=0;el<5;el++){
-      const dates=visitDays(today,branch,el);
+      const target=forVisit({branch,first:el,tied:[el],counts:elements.map((_,i)=>i===el?0:2)},places[0],'가족운',el);
+      const dates=visitDays(today,target);
       expect(dates).toHaveLength(3);
-      const weekends=visitDays(today,branch,el,true);
+      const weekends=visitDays(today,target,true);
       expect(weekends.every(d=>['토','일'].includes(d.dow))).toBe(true);
       expect(new Set(dates.map(d=>d.ymd)).size).toBe(3);
       for(const day of dates.concat(weekends)){

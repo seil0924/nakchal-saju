@@ -40,6 +40,7 @@ try{
   await page.waitForSelector('.md-letter');
   const stats=await page.evaluate(async names=>{
     const delay=()=>new Promise(resolve=>setTimeout(resolve,8));
+    const dates=new Set(),dateText=new Set();
     const all=new Set(),land=new Set(),rituals=new Set(),reasons=new Set(),lines=new Set(),vows=new Set(),prompts=new Set(),actions=new Set();
     for(const name of names){
       location.hash='spot='+encodeURIComponent(name);
@@ -49,6 +50,7 @@ try{
       }
       const root=document.querySelector('dialog[open]');
       const select=root.querySelector('.md-mywish select');
+      const byWish=new Set();
       const readings=new Set(),prayers=new Set(),questions=new Set();
       if(select.options.length!==8||root.querySelectorAll('.md-when time').length!==3)throw Error(name+' 소원 또는 날짜 누락');
       land.add(root.querySelector('.md-story>h3 + p').textContent);
@@ -57,6 +59,13 @@ try{
         select.dispatchEvent(new Event('change',{bubbles:true}));
         await Promise.resolve();
         if(!root.querySelector('.md-picked small').textContent.includes(item.text))throw Error(name+' 소원 전환 오류');
+        const cards=[...root.querySelectorAll('.md-when .md-short-dates li')];
+        if(cards.length!==3||cards.some(card=>['time','.md-day-theme','.md-day-reason','.md-day-scene','.md-day-prompt']
+          .some(q=>!card.querySelector(q)?.textContent.trim())||/undefined|NaN|대표님|입찰|사업운|낙찰운/.test(card.innerText)))throw Error(name+' 방문일 풀이 오류');
+        const ymd=cards.map(card=>card.querySelector('time').dateTime).join();
+        byWish.add(ymd);
+        dates.add(ymd);
+        dateText.add(cards.map(card=>card.querySelector('.md-day-reading').innerText).join());
         const text=root.querySelector('.md-story').innerText;
         if(/대표님|사업운|낙찰운|입찰|발주처|거래처|undefined|null|NaN/.test(text))throw Error(name+' 문구 오류');
         if(root.scrollWidth>root.clientWidth+1)throw Error(name+' 가로 넘침');
@@ -72,11 +81,13 @@ try{
         actions.add(read('.md-afterword'));
         all.add(text);
       }
+      if(byWish.size<2)throw Error(name+' 소원에 따른 날짜 변화 없음');
       if(readings.size!==8||prayers.size!==8||questions.size!==8)throw Error(name+' 소원별 중복');
     }
-    return {places:land.size,variants:all.size,rituals:rituals.size,reasons:reasons.size,lines:lines.size,vows:vows.size,prompts:prompts.size,actions:actions.size};
+    return {dateCount:dates.size,dateReadings:dateText.size,places:land.size,variants:all.size,rituals:rituals.size,reasons:reasons.size,lines:lines.size,vows:vows.size,prompts:prompts.size,actions:actions.size};
   },names);
-  assert.deepEqual(stats,{places:150,variants:1200,rituals:150,reasons:1200,lines:1200,vows:1200,prompts:1200,actions:1200});
+  assert(stats.dateCount>1);
+  assert.deepEqual(stats,{dateCount:stats.dateCount,dateReadings:1200,places:150,variants:1200,rituals:150,reasons:1200,lines:1200,vows:1200,prompts:1200,actions:1200});
   assert.deepEqual(errors,[]);
   console.log('PASS detail',stats);
 }finally{await browser.close()}

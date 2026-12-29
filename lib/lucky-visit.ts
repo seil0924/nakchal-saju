@@ -1,9 +1,6 @@
 import { fits, wishPoints } from './lucky-fit';
 import {wishes,wishLabel,type Wish} from './lucky-guides';
-import { GAN_EL, ZHI_EL, jdn, pil } from './manse-core';
-import { AVOID, officerOf } from './daypicker-en';
 import { elCounts, weakElOf, type ElChart } from './taek-house';
-import { localYmd } from './kst';
 import { distanceKm } from './taek-map';
 import { places, type Place } from './lucky-places';
 
@@ -28,7 +25,7 @@ export function balance(chart:ElChart) {
   const counts=elCounts(chart);
   const first=weakElOf(chart);
   const tied=counts.flatMap((value,i)=>value===counts[first]?[i]:[]);
-  return {counts,first,tied,branch:chart.dZhi};
+  return {counts,first,tied,branch:chart.dZhi,dayStem:chart.dGan};
 }
 export type Point={lat:number;lng:number};
 export type Listed=Place & {km:number|null};
@@ -42,7 +39,7 @@ export function findSpots(region:string,tag:string,query:string,origin:Point|nul
     .sort((a,b)=>origin?a.km!-b.km!:b.heritage-a.heritage);
 }
 
-export type Reading=ReturnType<typeof balance>;
+export type Reading={counts:number[];first:number;tied:number[];branch:number;dayStem?:number};
 export function elementFor(p:Place,r:Reading){
   return r.tied.find(i=>p.tags.includes(elements[i].name))??r.first;
 }
@@ -56,34 +53,4 @@ export function national(wish:Wish|''='',region=''){
 // 맞춤 TOP 3(topThree)는 lib/lucky-top.ts 로 옮겼다. 1위를 결제한 손님에게만 보내려고 서버에서만 계산한다.
 export function closest(origin:Point,wish:Wish|'',exclude=''){
   return findSpots('','','',origin,false,wish).filter(p=>p.name!==exclude).slice(0,3);
-}
-
-// 낯선 용어인 일간·일지를 방문일의 첫 글자와 두 번째 글자로 설명한다.
-export function dateReason(day:{ganji:string;rank:number},element:number){
-  const name=elements[element].name;
-  if(day.rank===0)return '첫 글자 '+day.ganji[0]+'에 '+name+' 기운이 있어요.';
-  if(day.rank===1)return '두 번째 글자 '+day.ganji[1]+'에 '+name+' 기운이 있어요.';
-  if(day.rank===2)return '첫 글자 '+day.ganji[0]+'의 '+elements[(element+4)%5].name+' 기운이 '+name+' 기운을 도와요.';
-  return '태어난 날의 두 번째 글자와 부딪히지 않는 날이에요.';
-}
-
-// 한국 달력의 내일부터 30일. 파·위·폐와 일지 충을 제외하고 일간, 일지, 상생 순으로 본다.
-export function visitDays(today:string,branch:number,element:number,weekend=false) {
-  const [y,m,d]=today.split('-').map(Number);
-  const days=[];
-  for(let i=1;i<=30;i++) {
-    const date=new Date(y,m-1,d+i,12);
-    const dow=date.getDay();
-    if(weekend && dow!==0 && dow!==6)continue;
-    const n=(jdn(date.getFullYear(),date.getMonth()+1,date.getDate())+49)%60;
-    const g=n%10,z=n%12;
-    if(Math.abs(z-branch)===6 || AVOID.includes(officerOf(date)))continue;
-    const tone=GAN_EL[g];
-    const rank=tone===element?0:ZHI_EL[z]===element?1:(tone+1)%5===element?2:3;
-    const name=elements[element].name;
-    const reason=rank===0?'일간에 '+name+' 기운':rank===1?'일지에 '+name+' 기운':
-      rank===2?name+' 기운을 돕는 '+elements[tone].name+'의 날':'내 일지와 충이 없는 날';
-    days.push({ymd:localYmd(date),dow:'일월화수목금토'[dow],ganji:pil(g,z),reason,rank});
-  }
-  return days.sort((a,b)=>a.rank-b.rank).slice(0,3).sort((a,b)=>a.ymd.localeCompare(b.ymd));
 }

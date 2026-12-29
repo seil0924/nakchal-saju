@@ -1,5 +1,7 @@
 import {expect,it} from 'vitest';
 import {wishes} from '../lucky-guides';
+import {forVisit} from '../lucky-calendar';
+import {places} from '../lucky-places';
 import {elements} from '../lucky-visit';
 import {topThree,yearSelection,rankReason} from '../lucky-top';
 import {readingStory,wishLabel} from '../lucky-reading';
@@ -46,7 +48,8 @@ it('태어난 시간 유무와 동률을 포함한 모든 오행 분포에서 �
 },30000);
 it('방문일 선별 숫자는 실제 제외일의 합과 같고 12개월 모두 해당 달의 날짜를 보여 준다',()=>{
   for(const year of [2027,2028])for(let branch=0;branch<12;branch++)for(let el=0;el<5;el++){
-    const {selection:s,days}=yearSelection(year,branch,el);
+    const r={branch,first:el,tied:[el],counts:elements.map((_,i)=>i===el?0:2)};
+    const {selection:s,days}=yearSelection(year,forVisit(r,places[0],'가족운',el));
     expect(s.total).toBe(year===2027?365:366);
     expect(s.clash+s.avoided+s.eligible).toBe(s.total);
     expect(s.months).toBe(12);

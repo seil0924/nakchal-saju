@@ -10,7 +10,11 @@ import {placePlan} from '@/lib/lucky-personal';
 import {grades} from '@/lib/lucky-ratings';
 import {photos} from '@/lib/lucky-photos';
 import {distanceKm} from '@/lib/taek-map';
-import {elements,elementFor,findSpots,national,visitDays,dateReason,type Reading,type Listed,type Point} from '@/lib/lucky-visit';
+import {elements,elementFor,findSpots,national,type Reading,type Listed,type Point} from '@/lib/lucky-visit';
+
+import {forVisit,visitDays} from '@/lib/lucky-calendar';
+import {ShortDates} from './VisitDates';
+import {wishTiming} from '@/lib/lucky-timing';
 
 const SpotMap=dynamic(()=>import('./SpotMap'),{ssr:false,loading:()=> <div className="md-leaf">지도를 불러오는 중…</div>});
 export type Origin=Point & {label:string};
@@ -43,7 +47,7 @@ export function RankRow({p,n,open,w,km,reading,today,focus,mode='list'}:RowProps
   const best=mode==='best';
   const primary=focus??(reading?elementFor(p,reading):0);
   const name=elements[primary].name;
-  const day=reading&&today?visitDays(today,reading.branch,primary)[0]:null;
+  const day=reading&&today?visitDays(today,forVisit(reading,p,w||p.guide.wish,primary))[0]:null;
   const note=wishNote(p,w);
   return <button className={'md-row '+(best?'md-recommend':'md-mini')} onClick={()=>open(p,w,focus)}>
     {mode!=='list'&&<span className="md-place-no">{n}<span>위</span></span>}
@@ -142,7 +146,7 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
   const [wish,setWish]=useState<Wish>(w||active.guide.wish);
   const plan=placePlan(active,wish,reading,primary);
   const el=plan.need;
-  const days=reading&&today?visitDays(today,reading.branch,el,weekend):[];
+  const days=reading&&today?visitDays(today,forVisit(reading,active,wish,el),weekend):[];
   useEffect(()=>{
     const d=ref.current!,before=document.body.style.overflow;
     d.showModal();document.body.style.overflow='hidden';
@@ -202,10 +206,10 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
         </div>
         {reading&&<div className="md-when">
           <div className="md-line"><h3>방문하기 좋은 날</h3><label className="md-check"><input type="checkbox" checked={weekend} onChange={e=>{recordAction('weekend');setWeekend(e.target.checked);}}/> 주말만</label></div>
-          <p>내 사주에 적은 {plan.chosen} 기운을 기준으로 내일부터 30일 안에서 골랐어요. 소원에 따라 풀이가 달라져도 같은 기운을 기준으로 고른 날짜는 같아요.</p>
-          <ul>{days.map(day=><li key={day.ymd}><time dateTime={day.ymd}>{day.ymd.replaceAll('-','.')} ({day.dow})</time><span>{day.ganji} · {dateReason(day,el)}</span></li>)}</ul>
+          <p>내일부터 30일 중 ‘{wishTiming[wish].focus}’에 마음을 두고, {active.name}의 풍경과 내게 필요한 {plan.chosen} 기운을 함께 살폈어요.</p>
+          <ShortDates days={days}/>
           {!days.length && <p>이 기간에는 조건에 맞는 주말이 없어요. 평일도 함께 확인하세요.</p>}
-          <details><summary>어떻게 고른 날인가요?</summary><p>한국 시간으로 내일부터 30일 중 내 일지와 충하는 날, 전통 택일에서 피하는 파·위·폐일을 뺐습니다. 보완할 오행이 일간이나 일지에 있는 날, 그 오행을 돕는 날 순으로 최대 세 날을 골라 날짜순으로 표시해요. 같은 오행이면 장소가 달라도 날짜가 같습니다.</p></details>
+          <details><summary>어떻게 고른 날인가요?</summary><p>한국 시간으로 내일부터 30일 중 내 일지와 충하는 날과 파·위·폐일을 뺐어요. 사주에 적은 오행과 이를 돕는 기운, 다른 오행의 분포, 태어난 날과 첫 글자가 같은지도 살펴요. 여기에 전통 택일의 열두 가지 날의 의미를 소원과 이곳의 풍경에 비춰 보고, 잘 맞는 날을 날짜순으로 세 개까지 보여 드려요. 가능하면 서로 다른 의미의 날을 골라요. 조건이 겹치면 다른 명당과 같은 날이 나올 수 있어요.</p></details>
           <small>휴무·예약·날씨는 반영되지 않아요. 방문 전 운영 여부를 확인하세요.</small>
 
         </div>}

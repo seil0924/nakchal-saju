@@ -92,9 +92,12 @@ try{
     await page.click('.md-local .md-skip');
     await page.waitForSelector('.md-marker');
     await shot('near');
+    const suggested=await page.locator('.md-recommend .md-date').first().innerText();
     await page.locator('.md-recommend').first().click();
     await page.waitForSelector('dialog[open]');
     assert.equal(await page.locator('.md-when time').count(),3);
+    assert((await page.locator('.md-when time').first().innerText()).endsWith(suggested.replace('추천일 ','')));
+    assert.equal(await page.locator('.md-when .md-day-reason').count(),3);
     await shot('detail');
     await page.check('.md-when input');
     for(const text of await page.locator('.md-when time').allInnerTexts())assert.match(text,/토|일/);
