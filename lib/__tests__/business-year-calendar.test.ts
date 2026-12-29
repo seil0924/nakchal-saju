@@ -114,18 +114,18 @@ describe('이달을 포함한 양력 12개월 사업 일정',()=>{
     expect(sheet.annual.includes('입춘 전')).toBe(active.year<Number(today.slice(0,4)));
     for(const row of plan.rows.slice(2))expect(sheet.answer).not.toContain(row.action);
   });
-  it.each(['2026-12-20','2027-01-01','2027-01-10'])('%s의 990원 달력과 9,900원 심층 분석은 범위와 질문이 구분된다',today=>{
+  it.each(['2026-12-20','2027-01-01','2027-01-10'])('%s의 990원 달력과 6,900원 한 해 사업운은 범위와 질문이 구분된다',today=>{
     vi.useFakeTimers({toFake:['Date']});at(today);
     const months=decisionMonths(chart,today);
     const calendar=computeReport(sample,2).sections.map(s=>s.html).join('');
     const annual=computeReport({...sample,cat:'annual'},2).sections.map(s=>s.html).join('');
     expect(CAT_INFO.calendar_year.price).toBe(990);
-    expect(CAT_INFO.annual.price).toBe(9900);
+    expect(CAT_INFO.annual.price).toBe(6900);
     expect(annual).toContain(dateLabel(months[0].from)+'부터 '+dateLabel(months[11].to)+'까지');
     expect(annual.match(/(사업운|계약운|금전운|동업운) · /g)).toHaveLength(48);
     expect(calendar).not.toMatch(/(사업운|계약운|금전운|동업운) · |재계약 60일|장비를 들이면/);
     expect(PRODUCT_GUIDES.calendar_year.scope).toContain('양력 12개월');
     expect(PRODUCT_GUIDES.annual.scope).toContain('절기월');
-    expect(purchaseGuide.calendar_year.limit).toContain('별도 상품');
+    expect(purchaseGuide.calendar_year.limit).toMatch(/후보 날짜 비교.*30일.*질문 48개.*한 해 사업운/);
   });
 });

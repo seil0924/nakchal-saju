@@ -3,7 +3,7 @@ import type {OwnerConcern} from './owner-concern';
 import {topicFocus} from './owner-topics';
 import type {CatKey} from './report-categories';
 import type {VaultItem} from './vault';
-import {includedIn,itemProduct,samePeriod} from './product-access';
+import {includedIn,purchaseFor} from './product-access';
 
 export type NextProduct = 'daepyo'|'duo'|'calendar'|'annual'|'decade'|'newyear';
 export type NextTip=Partial<Record<NextProduct,{label:string;body:string;needsGender?:boolean;lead?:string;question?:string}>>;
@@ -20,9 +20,9 @@ const byConcern:Record<OwnerConcern, NextProduct[]> = {
   relief:['calendar'],
   start:['newyear','calendar','duo'],
 };
-export function suggestedReadings(cat:CatKey,focus?:string,concern?:OwnerConcern): NextProduct[] {
+export function suggestedReadings(cat:CatKey,focus?:string,concern?:OwnerConcern,solo=false): NextProduct[] {
   switch(cat) {
-    case 'strategy':return ['calendar','decade'];
+    case 'strategy':return solo?['calendar','duo']:['calendar'];
     case 'daepyo':
       if(concern && Object.prototype.hasOwnProperty.call(byConcern,concern)) return byConcern[concern];
       if(partners.includes(focus??'')) return ['duo','calendar','annual'];
@@ -32,23 +32,23 @@ export function suggestedReadings(cat:CatKey,focus?:string,concern?:OwnerConcern
       return ['decade','calendar','duo','newyear'];
     case 'calendar':return ['daepyo','annual','duo'];
     case 'annual':return ['calendar','duo','daepyo'];
-    case 'newyear':return ['calendar','decade','daepyo'];
+    case 'newyear':return ['calendar','daepyo','duo'];
     case 'decade':return ['newyear','calendar','duo'];
     case 'duo':return ['calendar','daepyo','annual'];
     case 'gunghap':return ['duo','calendar','daepyo'];
-    case 'calendar_year':return ['calendar','daepyo','duo'];
-    case 'daeun':return ['decade','daepyo','calendar'];
-    case 'balju':case 'sajeong':case 'bigyo':case 'ijeon':return ['calendar','daepyo'];
+    case 'calendar_year':case 'sajeong':case 'bigyo':return ['daepyo','annual','duo'];
+    case 'daeun':return ['daepyo','calendar'];
+    case 'balju':case 'ijeon':return ['calendar','daepyo'];
   }
 }
 export function nextChoices(cat:CatKey,focus:string|undefined,items:VaultItem[],concern?:OwnerConcern,
-  {continuedFrom,today}:{continuedFrom?:CatKey;today?:string}={}) {
+  {continuedFrom,today,solo,catalogVersion}:{continuedFrom?:CatKey;today?:string;solo?:boolean;catalogVersion?:2}={}) {
   // 저장소가 막힌 브라우저도 직전에 읽은 상품을 다시 권하지 않는다.
   // continuedFrom은 추천을 줄이는 데만 쓰며 구매 여부를 증명하지 않는다.
-  const history=[cat,continuedFrom,...items.filter(i=>i.unlocked).map(itemProduct)];
-  return suggestedReadings(cat,focus,concern).filter(c=>
+  const legacyOwner=cat==='daepyo'&&catalogVersion!==2;
+  return suggestedReadings(cat,focus,concern,solo).filter(c=>
     !(c==='newyear' && today && today>'2027-12-31') &&
-    !history.some(previous=>includedIn(c,previous)||samePeriod(c,previous,today)));
+    !includedIn(c,cat,{solo,legacyOwner}) && !includedIn(c,continuedFrom) && !purchaseFor(c,items));
 }
 // 책 안에서 성별을 선택하는 경우도 있어, 실제로 읽은 대운 표에서만 시점을 가져온다.
 export function nextTurningPoint(rhythm?:OwnerCycle) {
@@ -79,7 +79,7 @@ export function nextOffer(source:CatKey,cat:NextProduct,focus?:string,concern?:O
         concern==='start'?'첫 제안은 언제 건네면 좋을까요?':
         '다음 견적은 언제 보내면 좋을까요?',
       difference:'오늘부터 7일간의 업무 요약과 30일 기본 달력을 무료로 봅니다. 정해진 마감과 입금일을 우선하세요.',
-      extra:'30일 안에 견적·서명·수금에 쓸 날짜를 하나씩 고르고, 대체일과 거래처에 건넬 말까지 짚어요.',
+      extra:'30일 안에 견적·서명·수금과 투찰에 쓸 날을 고르고, 연간 일정표와 후보일 비교까지 함께 봐요.',
     };
     case 'duo':return {
       option:'동업자와의 궁합',action:'두 사람의 기본 궁합 무료로 보기',
@@ -95,7 +95,7 @@ export function nextOffer(source:CatKey,cat:NextProduct,focus?:string,concern?:O
         '사람을 더 쓰기 전에 어느 달 지출부터 살필까요?',
       difference:owner?'열두 달의 큰 흐름은 방금 읽은 사업 수첩에 있어요. 월별 계획까지 필요하면 첫 달을 읽어 보세요.':
         '이번 절기월의 기운과 먼저 점검할 일을 읽어 보세요.',
-      extra:'이번 절기월부터 12개월 동안 사업·금전·계약·동업별 질문 48개와 석 달마다 계획을 조정할 기준을 담았어요.',
+      extra:'이번 절기월부터 12개월의 사례와 질문 48개, 양력 2027년 신년 풀이를 함께 읽어요.',
     };
     case 'newyear':return {
       option:'2027년 신년운',action:'2027년 1·2월 무료로 보기',
@@ -103,7 +103,7 @@ export function nextOffer(source:CatKey,cat:NextProduct,focus?:string,concern?:O
         concern==='expand'?'2027년에는 새 거래처를 늘릴까요, 단골을 더 챙길까요?':
         '2026년과 2027년, 내게 들어오는 일은 어떻게 달라질까요?',
       difference:'사주에서 한 해가 바뀌는 입춘을 사이에 두고 2027년 1월과 2월을 비교해요.',
-      extra:'정미년과 내 사주의 관계를 짚고 3월부터 12월까지 신규 거래와 재계약, 서명과 수금 시기를 살펴봐요.',
+      extra:'정미년의 3~12월을 읽고, 이번 절기월부터 열두 달의 거래 사례와 질문 48개까지 함께 봐요.',
     };
     case 'decade':return {
       option:'앞으로 10년',action:'올해의 재물운 무료로 보기',
@@ -113,13 +113,13 @@ export function nextOffer(source:CatKey,cat:NextProduct,focus?:string,concern?:O
       difference:(owner?'가까운 3년은 방금 읽은 책에도 있어요. ':
         source==='daeun'?'회사의 설립일에서 대표님 개인의 사주로 옮겨 갈게요. ':'')+
         '내 사주가 재물을 만나는 방식과 입춘 기준 올해의 흐름부터 살펴봐요.',
-      extra:'내년부터 아홉 해를 더해 10년을 한 해씩 읽고, 대운이 바뀌는 달 전후에 무엇을 달리할지 짚어요.',
+      extra:'대표 사주의 일곱 고민과 10년 재물운을 한 권에서 읽고, 대운이 바뀔 때 무엇을 달리할지 짚어요.',
     };
     case 'daepyo':return {
       option:'내 사업과 돈',action:'대표 사주 기본 풀이 무료로 보기',
       question:people?'동업할 때 내가 끝까지 맡아야 할 일은 뭘까요?':nextFocus(source)==='card-money'?'일한 만큼 내 손에 돈이 남으려면 무엇부터 살필까요?':'내가 잘하는 일 중 무엇을 사업으로 키울까요?',
       difference:people?'이번에는 대표 한 분의 사주에서 출발해요.':'타고난 기질에서 사업의 강점과 돈이 새기 쉬운 곳을 살펴봐요.',
-      extra:'사업·금전·계약·동업운과 닮은 사업가를 한 권으로 읽어요. 일곱 가지 고민 중 어느 것을 골라도 나머지 여섯 답이 함께 열려요.',
+      extra:'사업·금전·계약·동업운과 닮은 사업가, 일곱 고민의 답과 10년 재물운을 한 권에서 읽어요.',
     };
   }
 }

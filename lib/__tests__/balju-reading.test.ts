@@ -86,8 +86,8 @@ describe('발주처 한 곳의 사주와 프리미엄 패스',()=>{
     const page=productPageByKey('balju')!;
     const guide=PRODUCT_GUIDES.balju;
     expect(CAT_INFO.balju.price).toBe(990);
-    expect(productPrice('balju')).toBe(9900);
-    expect(guide.scope).toMatch(/990원.*9,900원/);
+    expect(productPrice('balju')).toBe(6900);
+    expect(guide.scope).toMatch(/990원.*6,900원/);
     expect(page.free.join(' ')).toContain('먼저 확인할 조건');
     expect(page.paid.join(' ')).toContain('공식 질의');
     expect(JSON.stringify([CAT_INFO.balju,guide,page,purchaseGuide.balju])).not.toMatch(stale);

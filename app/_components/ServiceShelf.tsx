@@ -1,19 +1,7 @@
-import { bundleComparison } from '@/lib/strategy-info';
 import Link from 'next/link';
-import { won } from '@/lib/constants';
-import { CAT_INFO, type CatKey } from '@/lib/report-categories';
+import { listings, shelf, startPrice } from '@/lib/offer-menu';
 import { TigerScene } from './TigerMotion';
 import './service-shelf.css';
-
-const options = [
-  ['calendar','견적·서명·수금에 맞는 날과 거래처에 건넬 말'],
-  ['daepyo','한 사람의 일곱 고민과 사업·금전·계약·동업운'],
-  ['decade','올해부터 10년간의 재물운과 대운이 바뀌는 때'],
-  ['newyear','내 사주로 1~2월은 무료, 3~12월과 분기 비교는 유료'],
-  ['duo','두 사람의 역할과 보수, 앞으로 3년의 흐름'],
-  ['annual','이번 절기월부터 열두 달의 거래 사례와 질문 48개'],
-  ['strategy','대표 사주·동업자 심층 궁합·연간 사업운 분석과 90일 자금 계산표'],
-] as const satisfies ReadonlyArray<readonly [CatKey,string]>;
 
 export default function ServiceShelf({ compact=false }:{ compact?:boolean }) {
   return <section className="service-shelf" id="paid-services" aria-labelledby="shelf-heading">
@@ -24,11 +12,11 @@ export default function ServiceShelf({ compact=false }:{ compact?:boolean }) {
       <TigerScene mood="read" />
     </header>
     <div className="shelf-options">
-      {options.filter(([key])=>!compact || key==='daepyo' || key==='strategy').map(([key,text])=>
-        <Link key={key} href={'/product/'+key}>
-          <b>{CAT_INFO[key].name}</b>
-          <strong>{won(CAT_INFO[key].price)} <span aria-hidden="true">→</span></strong>
-          <small>{text}{key==='strategy'&&<>. {bundleComparison}</>}</small>
+      {shelf.filter(({key})=>!compact || key==='daepyo' || key==='strategy').map(item=>
+        <Link key={item.key} href={item.href}>
+          <b>{'name' in item ? item.name : listings[item.key].name}</b>
+          <strong>{startPrice(item.key)}{(item.key==='balju'||item.key==='gunghap')?'부터':''} <span aria-hidden="true">→</span></strong>
+          <small>{'detail' in item ? item.detail : listings[item.key].detail}</small>
         </Link>
       )}
     </div>

@@ -6,10 +6,12 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import './product.css';
 import SiteTop from '@/app/_components/SiteTop';
 import { PRODUCT_PAGES, productComparison, productPageBySlug } from '@/lib/product-pages';
-import { PRODUCT_GUIDES, productOffers, productPrice } from '@/lib/product-guide';
+import { PRODUCT_GUIDES, productOffers, productName, sampleLabel } from '@/lib/product-guide';
 import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
 import Preview from './Preview';
+import StartOptions from './StartOptions';
+import { coverKey, listings } from '@/lib/offer-menu';
 import TopicPanels from '../TopicPanels';
 import OfferSummary from './OfferSummary';
 import OwnerTopics from '@/app/_components/OwnerTopics';
@@ -22,7 +24,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const p = productPageBySlug(decodeURIComponent(params.slug));
   if (!p) return { title: '낙찰사주' };
-  const title = `${CAT_INFO[p.key].name} · 내용·무료 범위·리포트 예시`;
+  const title = [productName(p.key),sampleLabel(p.key)].filter((v,i,a)=>a.indexOf(v)===i).join(' · ')+' · 무료 범위와 예시';
   const description = `${PRODUCT_GUIDES[p.key].purpose}. 준비할 정보와 무료·유료 범위, 풀이 예시를 먼저 확인하세요.`;
   const card = { seal: '命', k: '낙찰사주 · 상품 안내', t: CAT_INFO[p.key].name, s: '무료 범위 · 상세 풀이 · 리포트 예시' };
   return {
@@ -39,11 +41,13 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
   if (!p) notFound();
   if (p.slug !== slug) permanentRedirect(`/product/${p.slug}`);
   const guide = PRODUCT_GUIDES[p.key];
-  const name = CAT_INFO[p.key].name;
-  const bundled = p.key==='daepyo' || p.key==='duo' || p.key==='annual';
+  const name = productName(p.key);
+  const canonicalKey=coverKey(p.key);
+  const price=CAT_INFO[p.key].price;
+  const bundled = canonicalKey==='daepyo' || p.key==='duo' || canonicalKey==='annual';
   const comparison = productComparison(p);
   const compareHref = comparison?.href ?? `/samples?product=${p.slug}#compare-report`;
-  const compareLabel = comparison ? CAT_INFO[comparison.target.key].name + ' 상품과 비교하기' : '다른 상품과 비교하기';
+  const compareLabel = comparison ? sampleLabel(comparison.target.key) + (canonicalKey===coverKey(comparison.target.key)?'도 함께 보기':'와 비교하기') : '다른 상품과 비교하기';
   const offers = productOffers(p.key).map(({name,price}) => ({
     '@type':'Offer', name, price, priceCurrency:'KRW', url:`https://nakchalsaju.com/product/${p.slug}`,
   }));
@@ -59,13 +63,15 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
     <header className="product-heading">
       <div className="moon-cover">
       <ReportCover item={p.key} />
-      <h1>{name}</h1><p className="product-lead">{purchaseGuide[p.key].question}</p>
+      <h1>{name}</h1><p className="product-lead">{p.key==='strategy'?'혼자 보는 대표 세트와 동업자 포함, 어느 쪽이 맞을까요?':purchaseGuide[p.key].question}</p>
       </div>
       <div className="product-overview"><div><span>무료 · 0원</span><b>{guide.freeSummary.replace(/ 무료$/,'')}</b></div>
-        {p.key==='balju' ? <div><span>상세 풀이 · 1회 결제</span><b>한 곳 {won(CAT_INFO.balju.price)} 또는 전체 패스 {won(productPrice(p.key))}</b><small>기본 궁합을 본 뒤 필요한 범위만 선택하세요.</small></div>
-          : <div><span>유료 · {won(productPrice(p.key))} 한 번 결제</span><b>{purchaseGuide[p.key].benefit}</b><small>{p.key==='strategy'?'이미 산 구성 상품이 있다면 차액만 내세요. 구매 안내에서 조건을 확인하세요.':'승인 후 보관함에서 다시 읽을 수 있어요.'}</small></div>}
+        {p.key==='balju' ? <div><span>궁합 상세 · 한 번 결제</span><b>한 곳 {won(price)} 또는 전체 {won(listings.pass.price)}</b><small>서로 다른 발주처를 {Math.ceil(listings.pass.price/price)}곳 이상 보면 전체가 저렴해요.</small></div>
+          : p.key==='strategy' ? <div><span>1인 {won(listings.solo.price)} · 동업자 포함 {won(price)}</span><b>{listings.solo.detail}</b><small>{listings.strategy.detail}</small></div>
+          : <div><span>유료 · {won(price)} 한 번 결제</span><b>{purchaseGuide[p.key].benefit}</b>
+              <small>{p.key==='gunghap'||p.key==='duo'?'회사 간 협정은 기본까지, 동업 심층은 두 사람에게만 적용해요.':listings[canonicalKey].detail}</small></div>}
       </div>
-      <div className="product-actions"><Link className="product-primary" href={p.href}>{guide.startLabel} →</Link></div>
+      <StartOptions page={p} />
       <p className="product-caption">무료 풀이는 카드 등록 없이 볼 수 있어요.</p>
     </header>
     <TopicPanels label="상품 안내" panels={[
@@ -81,7 +87,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
           <article className="product-scope paid"><h3>구매하면 추가되는 내용</h3><ul>{p.paid.map(x => <li key={x}>{x}</li>)}</ul></article>
         </div>
         <p className="product-caption">{guide.scope}</p>
-        {bundled && <p className="product-caption">같은 대상의 종합 사업가 사주를 이미 샀다면 <Link href="/vault">보관함에서 다시 보세요.</Link> 나중에 종합으로 바꿀 때는 확인된 단품 결제액만큼 차감해요. <Link className="product-text-link" href="/product/strategy">종합 구성과 차감 조건 보기 →</Link></p>}
+        {bundled && <p className="product-caption">이 풀이가 포함된 대표 세트를 이미 샀다면 <Link href="/vault">보관함에서 다시 보세요.</Link> 나중에 세트로 바꿀 때는 확인된 단품 결제액만큼 차감해요. <Link className="product-text-link" href="/product/strategy">대표 세트 구성과 차감 조건 보기 →</Link></p>}
         {p.key==='daepyo' && <OwnerTopics />}
       </section>},
       {id:'prepare',label:'준비 정보',content:<section className="product-section" aria-labelledby="prepare-title">
@@ -97,7 +103,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
         {p.key==='strategy' && <StrategyPrice />}
         <ol className="product-list">
           <li>무료 결과를 읽고 추가로 열리는 내용을 확인합니다.</li>
-          <li>{p.key==='strategy'?'대표와 동업자 정보, 기존 구매액 차감 내역과 남은 금액을 확인합니다. 0원이면 카드 결제 없이 열립니다.':'결제 화면에서 상품·대상과 구매자 정보를 확인합니다.'}</li>
+          <li>{p.key==='strategy'?'대표 정보와 선택한 세트, 기존 구매액 차감 내역과 남은 금액을 확인합니다. 0원이면 카드 결제 없이 열립니다.':'결제 화면에서 상품·대상과 구매자 정보를 확인합니다.'}</li>
           <li>카드 결제가 승인되면 상세 풀이가 열립니다. 이후에는 보관함에서 다시 읽으세요.</li>
         </ol>
         <p>결제 후 열리지 않으면 다시 결제하지 말고 구매 기록을 먼저 확인하세요.</p>
@@ -106,6 +112,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
     ]} />
     <div className="product-actions">
       <Link className="product-primary" href={p.href}>{guide.startLabel} →</Link>
+      {p.key==='strategy' && <Link className="product-secondary" href="/reading?cat=strategy">동업자 포함 무료로 시작 →</Link>}
       <Link className="product-secondary" href="/pricing">전체 가격표</Link>
     </div>
     <p className="product-caption product-disclaimer">명리 기반 참고·오락용 정보입니다. 사정률·낙찰 확률이나 사업 성과를 예측·보장하지 않으며, 실제 입찰·계약·투자 판단의 근거를 대신하지 않습니다.</p>

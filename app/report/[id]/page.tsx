@@ -37,6 +37,7 @@ import { preloadKcp } from '@/app/_components/kcpPay';
 import { won } from '@/lib/constants';
 import { recordReport } from '@/lib/vault';
 import { getTok, tokParam, setTok } from '@/lib/rtok';
+import { offerFor, needsLongCycle } from '@/lib/offers';
 import { CAT_INFO, isCatKey, productOfMk, catUI } from '@/lib/report-categories';
 import WonGuk, { type Pillar } from '@/app/_components/WonGuk';
 import YearBar from '@/app/_components/YearBar';
@@ -49,7 +50,7 @@ import { startPurchase, requestJSON, PurchaseError, PURCHASE_PENDING, MATCHING_P
 import { paymentReturnState, PAYMENT_RETURN_COPY } from '@/lib/payment-status';
 
 type Section = { mk: string; free: boolean; tier: 'free' | 'taekil' | 'full'; t: string; html: string; teaser?: string; passLock?: boolean };
-type Result = { consultation?:import('@/lib/owner-concern').Consultation; asOf?:string; continuedFrom?:import('@/lib/report-categories').CatKey; invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
+type Result = { solo?:boolean;hasGender?:boolean; consultation?:import('@/lib/owner-concern').Consultation; asOf?:string; continuedFrom?:import('@/lib/report-categories').CatKey; invite?:Invitation; book?:OwnerBook; token?:string; months?: DecisionMonths; quote?: QuoteExample; rhythm?: OwnerCycle; focus?: Focus | null; journey?: Journey | null; reportId: string; title: string; unlocked: boolean; level?: number; mine?: boolean; admin?: boolean; cat?: string | null; wonguk?: Pillar[]; hero?: any; gauge?: any; sections: Section[]; purchasePreview?: PaidPreview | null; meta?: { chapters: number; items: number }; selYear?: number; seun?: { hanja: string; rel: string; tilt: number } };
 
 export default function ReportView({ params }: { params: { id: string } }) {
   useEffect(() => { preloadKcp(); }, []);
@@ -70,7 +71,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
   const [pending, setPending] = useState<string | undefined>(undefined);
   const sku = 'full' as const;
   const level = res?.level ?? (res?.unlocked ? 2 : 0);
-  const catInfo = isCatKey(res?.cat) ? CAT_INFO[res!.cat as string] : null;
+  const catInfo = offerFor({cat:res?.cat??undefined,solo:res?.solo});
   const bidCheck = res?.focus?.id === BID_CHECK.id;
   const answer = firstAnswer(res?.purchasePreview, res?.focus);
   const offerPurchase = level < (res?.cat === 'sajeong' ? 1 : 2);
@@ -96,7 +97,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
           if(path && path!==location.pathname+location.search+location.hash) history.replaceState(history.state,'',path);
           if (urlT && !new URLSearchParams(location.search).has('t')) window.dispatchEvent(new Event('nk:report-url-clean'));
         } catch { /* 브라우저 주소 변경이 차단돼도 본문을 연다. */ }
-        recordReport({ id, cat:isCatKey(data.cat)?data.cat:undefined, label:data.title, when:Date.now(), unlocked:!!data.unlocked });
+        recordReport({ id, cat:isCatKey(data.cat)?data.cat:undefined, catalogVersion:data.catalogVersion, solo:data.solo, label:data.title, when:Date.now(), unlocked:!!data.unlocked });
       }
       if (data.unlocked && data.mine && !data.admin && sp.get('paid')==='1') gaPurchaseDone();
       if (data.unlocked && !data.admin) { setRecovery(false); setModal(false); setPayNote({ kind: 'ok', justPaid:sp.get('paid')==='1', text:'추가 결제 없이 내 사주 보관함에서 다시 읽을 수 있습니다.' }); }
@@ -121,12 +122,12 @@ export default function ReportView({ params }: { params: { id: string } }) {
   const orderProduct=catInfo ?? (isCatKey(pending) ? CAT_INFO[pending] : null);
   usePaymentReturn(paying,setBusy,setRecovery);
   const via=isCatKey(res?.continuedFrom)&&isCatKey(res?.cat)?{source_product:res.continuedFrom,next_product:res.cat}:undefined;
-  async function pay(chosen: 'taekil' | 'full', differentSubject: boolean, strategyAmount?:number) {
+  async function pay(chosen: 'taekil' | 'full', differentSubject: boolean, strategyAmount?:number, gender?:'M'|'F') {
     if (paying.current || recovery || res?.mine===false) return;
     paying.current = true; setBusy(true); setErr('');
     let confirmed = false, leaving = false;
     try {
-      const outcome = await startPurchase({ reportId:id, t:tokParam(id,new URLSearchParams(location.search).get('t')), sku: chosen, cat: pending, buyerName: buyer.name, buyerPhone: buyer.phone, agree: buyer.agree, differentSubject, strategyAmount }, res?.journey, strategyAmount ?? orderProduct?.price ?? 0,via);
+      const outcome = await startPurchase({ reportId:id, t:tokParam(id,new URLSearchParams(location.search).get('t')), sku: chosen, cat: pending, buyerName: buyer.name, buyerPhone: buyer.phone, agree: buyer.agree, differentSubject, strategyAmount, gender }, res?.journey, strategyAmount ?? orderProduct?.price ?? 0,via);
       if (outcome === 'redirect') { leaving=true; return; }
       if (outcome === 'cancelled') { setErr('결제창을 닫았습니다. 무료 결과는 그대로 볼 수 있습니다.'); return; }
       confirmed = true;
@@ -291,11 +292,11 @@ export default function ReportView({ params }: { params: { id: string } }) {
         {!res && !err && !payNote && <TigerLoader label="보관한 사주를 불러오고 있어요" />}
       </div>
 
-      {modal && <Checkout adviceQuestion={res?.consultation?.current.bridge?.issue ?? res?.consultation?.current.paidTitle ?? res?.purchasePreview?.advice?.question} journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} reportToken={tokParam(id,new URLSearchParams(location.search).get('t'))} name={orderProduct?.name ?? '선택한 풀이'}
+      {modal && <Checkout cat={isCatKey(res?.cat)?res.cat:isCatKey(pending)?pending:undefined} needsGender={needsLongCycle(res?.cat??pending)&&!res?.hasGender} adviceQuestion={res?.consultation?.current.bridge?.issue ?? res?.consultation?.current.paidTitle ?? res?.purchasePreview?.advice?.question} journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} reportToken={tokParam(id,new URLSearchParams(location.search).get('t'))} name={orderProduct?.name ?? '선택한 풀이'}
         price={orderProduct?.price ?? 0} subject={via ? CAT_INFO[via.source_product].name+'와 같은 대표님의 출생 정보' : res?.title}
         details={((bidCheck || answer) && res?.purchasePreview ? res.purchasePreview.next : orderProduct?.gives) ?? ['선택한 상품의 유료 풀이가 열립니다']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent} busy={busy || checking}
-        error={err} recovery={recovery} onPay={(different,amount) => pay(sku,different,amount)} onClose={() => setModal(false)} onCheck={() => load()} />}
+        error={err} recovery={recovery} onPay={(different,amount,gender) => pay(sku,different,amount,gender)} onClose={() => setModal(false)} onCheck={() => load()} />}
 
     </div>
   );

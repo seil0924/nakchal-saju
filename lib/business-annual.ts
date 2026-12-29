@@ -115,7 +115,7 @@ function renewal(end:string){
       '7일 전 · '+before(end,7)+'에는 양쪽이 가진 문서의 금액과 확인 기한, 첫 지급일을 맞추세요. “다음번 청구서를 누구에게 언제까지 보내면 될까요?”');
 }
 
-export function annualReading(chart:Chart,rhythm:OwnerCycle,today:string){
+export function annualReading(chart:Chart,rhythm:OwnerCycle,today:string,fixed=false){
   const months=decisionMonths(chart,today);
   const first=months[0],last=months[11];
   const reading=interpretChart(chart);
@@ -137,8 +137,9 @@ export function annualReading(chart:Chart,rhythm:OwnerCycle,today:string){
     (current.year<Number(today.slice(0,4))?'아직 입춘 전이라 전년의 기운으로 읽습니다. ':'')+
       current.year+'년('+current.name+')의 천간은 대표님에게 '+first.annual+', 지지의 중심 기운은 '+current.branchStar+'입니다.',
     start?'이 흐름은 '+longDate(start.from)+' 입춘부터 바뀝니다. '+start.annual+' 기운이 들어 ‘'+start.annualTitle+'’에 초점이 맞춰집니다.':'',timing)+
-    block('지금부터 살필 열두 절기월',
-      '이번 풀이의 기간은 '+longDate(first.from)+'부터 '+longDate(last.to)+'까지입니다. 한국에서 절기가 드는 날부터 새 달로 봅니다. 다음 절기월에 열면 시작과 끝이 한 달씩 이동합니다.',
+    block(fixed?'처음 풀이한 날이 속한 절기월부터 열두 달':'지금부터 살필 열두 절기월',
+      '이번 풀이의 기간은 '+longDate(first.from)+'부터 '+longDate(last.to)+'까지입니다. 한국에서 절기가 드는 날부터 새 달로 봅니다. '+
+      (fixed?'처음 풀이한 '+longDate(today)+'을 기준으로 정해 다시 열어도 기간이 같습니다.':'다음 절기월에 열면 시작과 끝이 한 달씩 이동합니다.'),
       '현재 흐름은 '+first.term+'에 시작됐습니다. '+first.star+'의 ‘'+first.title+'’에 주목하세요. '+first.meaning+josa(first.meaning,'을')+' 살펴볼 때입니다. 먼저 확인할 대목은 '+first.check+'입니다.');
   const depth=annualDepth(chart,rhythm,months,today);
   const periods=stages.map(({title,goal,stop},i)=>{

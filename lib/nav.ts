@@ -31,15 +31,15 @@ export const CARD_START = { href: '/#card', label: '고민별 무료 풀이' };
 
 // 처음 이용할 때 안내하는 두 서비스. 각 목적별 묶음의 첫 항목이다.
 export const FEATURED: NavItem[] = [
-  { href: '/product/taekil', label: '오늘의 투찰 택일', sub: '내 생년월일로 오늘의 해석과 7일 흐름 확인', d: IC.pick },
-  { href: '/product/daepyo', label: '대표 사주', sub: '일곱 고민의 답과 사업·금전·계약·동업운 한 권', d: IC.person },
+  { href: '/product/calendar', label: '사업 택일 달력', sub: '투찰·계약 30일, 연간 일정표, 후보일 비교', d: IC.pick },
+  { href: '/product/daepyo', label: '대표 사주 10년', sub: '일곱 고민과 향후 10년의 재물운과 사업 흐름', d: IC.person },
 ];
 
 export const GROUPS: NavGroup[] = [
   { key: 'boss', title: '대표의 사업운', sub: '사업·금전·계약·동업 고민과 닮은 사업가 테스트', items: [
     FEATURED[1],
-    { href: '/product/decade', label: '10년 재물운과 사업 대운', sub: '올해 재물운은 무료 · 이후 9년과 대운 전환 비교', d: IC.trend },
-    { href: '/product/newyear', label: '2027년 신년 사업운', sub: '내 사주로 보는 양력 1~12월 · 1~2월 무료', d: IC.year },
+    { href: '/product/annual', label: '한 해 사업운', sub: '2027년 신년 풀이와 지금부터 열두 달을 함께 보기', d: IC.year },
+    { href: '/product/strategy', label: '대표 세트', sub: '대표 사주 10년과 한 해 사업운 · 1인 또는 동업자 포함', d: IC.pair },
     { href: '/business', label: '대표님 사업운 한 장', sub: '사업 흐름·공동도급·계약 중 궁금한 질문으로 시작', d: IC.company },
     { href: '/ceo', label: '닮은 사업가 테스트', sub: '생년월일로 찾는 국내외 사업가 3인', d: IC.ceo },
     { href: '/sajang', label: '나의 대표 유형', sub: '사업을 이끄는 강점과 조심할 점', d: IC.boss },
@@ -48,7 +48,6 @@ export const GROUPS: NavGroup[] = [
     FEATURED[0],
     { href: '/taekil', label: '개업·계약 택일', sub: '개업·설립·계약·이전·입찰 날짜 고르기', d: IC.day },
     { href: '/today', label: '일간별 오늘 운세', sub: '나의 일간에 해당하는 공통 운세 읽기', d: IC.sun },
-    { href: '/product/calendar', label: '이달 계약운 캘린더', sub: '오늘부터 30일간 견적·서명·수금 날짜 비교', d: IC.cal },
     { href: '/saeobunse/2027', label: '2027 일간별 사업운', sub: '생년월일 없이 읽는 열 가지 일간의 사업 흐름', d: IC.year },
   ] },
   { key: 'saju', title: '회사 분석', sub: '회사의 성향과 긴 흐름을 알고 싶을 때', items: [
@@ -56,9 +55,8 @@ export const GROUPS: NavGroup[] = [
     { href: '/product/daeun', label: '회사 대운', sub: '대표와 회사의 장기적인 흐름 함께 보기', d: IC.trend },
   ] },
   { key: 'relation', title: '관계·궁합 보기', sub: '발주처나 함께 일할 상대와의 관계가 궁금할 때', items: [
-    { href: '/balju', label: '발주처 사주', sub: '발주처를 찾아 성향과 나와의 궁합 확인', d: IC.client },
-    { href: '/product/duo', label: '동업자 심층 궁합', sub: '두 사람의 역할과 수익 분배, 3년의 흐름 비교', d: IC.pair },
-    { href: '/product/gunghap', label: '협정·궁합 사주', sub: '협정·동업 상대와의 성향과 관계 살펴보기', d: IC.pair },
+    { href: '/balju', label: '발주처 궁합', sub: '한 곳과 전체 중 골라 거래 조건 비교', d: IC.client },
+    { href: '/product/gunghap', label: '공동도급과 동업', sub: '회사 간 협정·동업 기본 또는 두 사람의 심층 궁합', d: IC.pair },
   ] },
   // 2026-12-08 낙찰사주 2.0: 누구나 쓰는 무료 도구 묶음. 기획서 순서대로 여기에 하나씩 더한다(만세력 → 운세 → 궁합 …).
   { key: 'free', title: '무료 만세력·운세', sub: '내 사주 여덟 글자와 오늘, 새해가 궁금할 때', items: [
@@ -71,7 +69,7 @@ export const GROUPS: NavGroup[] = [
     { href: '/compatibility', label: '무료 궁합', sub: '두 사람의 일간과 일지로 보는 사이', d: IC.pair },
   ] },
   { key: 'light', title: '자리·읽을거리', sub: '사주를 더 알아보고 싶을 때', items: [
-    { href: '/jari', label: '사무실 자리', sub: '사무실 방위와 이전 날짜 살펴보기', d: IC.compass },
+    { href: '/jari', label: '사업장 자리와 이전', sub: '사무실 방위와 이전 날짜 살펴보기', d: IC.compass },
     { href: '/column', label: '칼럼', sub: '입찰·수주 명리 이야기', d: IC.column },
   ] },
 ];

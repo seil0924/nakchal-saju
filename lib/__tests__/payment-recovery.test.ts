@@ -31,10 +31,10 @@ function order(reportId: string, sku = 'full', cat?: string, t?:string) {
   }));
 }
 async function sample() {
-  const { id } = await saveReport({ birth: '1980-02-12', cat: 'daepyo' });
-  const response = await order(id);
+  const { id,token } = await saveReport({ birth: '1980-02-12', cat: 'daepyo',gender:'M' });
+  const response = await order(id,'full',undefined,token);
   expect(response.status).toBe(200);
-  return { id, paymentId: (await response.json()).paymentId as string };
+  return { id, token, paymentId: (await response.json()).paymentId as string };
 }
 
 beforeEach(() => {
@@ -73,9 +73,9 @@ describe('저장된 무료 풀이에서 상품 선택', () => {
   });
 
   it.each([{ partner: '1979-07-08' }, { ally: '2005-03-08' }])('통합 리포트의 상대가 한 명이면 해당 궁합만 열린다', async extra => {
-    const { id } = await saveReport({ birth: '1980-02-12', ...extra });
+    const { id,token } = await saveReport({ birth: '1980-02-12', ...extra });
     expect((await order(id, 'full', 'ijeon')).status).toBe(400);
-    const response = await order(id, 'full', 'gunghap');
+    const response = await order(id, 'full', 'gunghap',token);
     expect(response.status).toBe(200);
     const { paymentId, amount } = await response.json();
     await confirmOrder(paymentId, amount);
@@ -98,13 +98,13 @@ describe('카드 승인 이후 주문 복구', () => {
     expect(await kcpReturnUrl(origin, fields(old.paymentId))).toContain('paid=1');
     expect(kcpApprove).toHaveBeenCalledOnce();
     const other = await saveReport({ ...input, partner: '1979-07-09' });
-    expect(await (await order(other.id)).json()).toMatchObject({ amount: 3900, orderName: '낙찰사주 동업자 심층 궁합' });
+    expect(await (await order(other.id,'full',undefined,other.token)).json()).toMatchObject({ amount: 3900, orderName: '낙찰사주 동업 심층' });
     const decade = await saveReport({ birth: input.birth, gender: 'F', cat: 'decade' });
-    expect(await (await order(decade.id)).json()).toMatchObject({ amount: 5900, orderName: '낙찰사주 10년 재물운과 사업 대운' });
+    expect(await (await order(decade.id,'full',undefined,decade.token)).json()).toMatchObject({ amount: 4900, orderName: '낙찰사주 대표 사주 10년' });
   });
 
   it('저장 결과가 없거나 오류가 나면 승인 요청 없이 주문 저장만 재시도한다', async () => {
-    const { id, paymentId } = await sample();
+    const { id, token, paymentId } = await sample();
     vi.useFakeTimers();
     vi.mocked(confirmOrder).mockResolvedValueOnce(null).mockRejectedValueOnce(new Error('temporary'));
     const result = kcpReturnUrl(origin, fields(paymentId));
@@ -120,7 +120,7 @@ describe('카드 승인 이후 주문 복구', () => {
   });
 
   it.each(['저장 실패', '금액 불일치', '승인 응답 유실'])('%s는 새 청구와 중복 콜백을 막는다', async reason => {
-    const { id, paymentId } = await sample();
+    const { id, token, paymentId } = await sample();
     vi.useFakeTimers();
     vi.spyOn(console, 'error').mockImplementation(() => {});
     if (reason === '저장 실패') vi.mocked(confirmOrder).mockResolvedValueOnce(null).mockResolvedValueOnce(null).mockResolvedValueOnce(null);
@@ -146,11 +146,11 @@ describe('카드 승인 이후 주문 복구', () => {
   });
 
   it('사용자가 카드 승인 전에 닫은 주문은 다시 시도할 수 있다', async () => {
-    const { id, paymentId } = await sample();
+    const { id, token, paymentId } = await sample();
     await kcpReturnUrl(origin, { ...fields(paymentId), res_cd: '3001' });
     expect(kcpApprove).not.toHaveBeenCalled();
     expect(await reportHasPayment(id)).toBe(false);
-    expect((await order(id)).status).toBe(200);
+    expect((await order(id,'full',undefined,token)).status).toBe(200);
   });
 
   it('패스는 로그인 상태가 바뀌어도 승인 보류를 확인하고, 과거 주문과 이용권을 구분한다', async () => {

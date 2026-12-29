@@ -144,7 +144,7 @@ describe('한국 자정에 읽던 풀이',()=>{
     vi.useFakeTimers({toFake:['Date']});
     try {
       vi.setSystemTime(new Date('2026-12-31T23:59:59+09:00'));
-      const input={...sample,cat:'calendar'};
+      const input={...sample,cat:'calendar',catalogVersion:2 as const};
       const web=computeReport(input,2);
       expect(web.asOf).toBe('2026-12-31');
       vi.setSystemTime(new Date('2027-01-01T00:00:01+09:00'));

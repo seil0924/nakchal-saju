@@ -23,7 +23,7 @@ export type CatInfo = {
 
 export const CAT_INFO: Record<CatKey, CatInfo> = {
   daepyo: {
-    name: '대표 사주', hanja: '代', oh: 'mok',
+    name:'대표 사주 10년', hanja: '代', oh: 'mok',
     mks: ['核', '器', '鏡', '診', '軸', '符', '五', '決', '人', '財', '方', '士'],
     price: PRICE_OWNER, needs: [],
     kicker: '代表 四柱', lead: '내 사업이 풀리는 때와 그 이유를 살펴보세요. 고른 고민의 답을 먼저 읽고 사업운·금전운·계약운·동업운을 한 권에서 이어 봅니다.',
@@ -32,25 +32,25 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
       '사업운 · 내 강점을 살릴 업종과 운영 방법',
       '금전운 · 재물이 들어오는 길과 머무는 조건',
       '계약운과 동업운 · 내게 맞는 약속과 사람',
-      '올해부터 3년의 흐름과 성별 선택 시 개인 대운',
+      '첫 3년의 고민별 풀이와 이어지는 7년의 재물운·사업 대운',
       '닮은 사업가와 나의 공통점과 차이',
       '열두 달 사업 수첩과 견적 계산기, 한글 PDF',
     ],
   },
   decade: {
-    name:'10년 재물운과 사업 대운', hanja:'財', oh:'su', price:PRICE_DECADE, needs:['gender'],
+    name:'대표 사주 10년', hanja:'財', oh:'su', price:PRICE_DECADE, needs:['gender'],
     mks:['財序','財今','財一','財二','財三','財四','財五','財六','財七','財八','財九','財轉','財結'],
     kicker:'財運 大運', lead:'새 거래가 늘어나는 해와 번 돈이 내 몫으로 남는 해는 어떻게 다를까요? 입춘을 기준으로 올해부터 10년을 한 해씩 읽습니다.',
     gives:['무료로 본 올해에 이어 다음 9년의 재물운과 사업운','해마다 천간과 지지를 개인 대운과 함께 읽은 근거','대운이 바뀌는 달 전후에 살필 일','새 거래가 들어올 때와 내 몫이 남는 조건 비교'],
   },
   newyear: {
-    name:'2027년 신년 사업운', hanja:'丁', oh:'hwa', price:PRICE_NEWYEAR, needs:[],
+    name:'한 해 사업운', hanja:'丁', oh:'hwa', price:PRICE_NEWYEAR, needs:[],
     mks:['丁序','丁命','丁春','丁夏','丁秋','丁冬','丁結'],
     kicker:'丁未年', lead:'2027년, 새 거래가 늘어도 내 몫이 남을까요? 태어난 날과 달에 따라 달라지는 계약운과 금전운을 읽어 보세요.',
-    gives:['원국으로 비교하는 2026년과 2027년, 성별 선택 시 계산 가능한 대운','개인 보고서 첫 장인 1~2월은 무료, 구매하면 3~12월까지','네 분기의 변화와 새 거래·재계약·서명·수금 시기 비교','견적 회신이 끊겼을 때, 이익 계산과 동업·채용 사례','내 사주 보관함에서 다시 읽기와 PDF 저장'],
+    gives:['원국으로 비교하는 2026년과 2027년, 성별 선택 시 계산 가능한 대운','양력 2027년 3~12월과 지금부터 절기 기준 12개월을 함께 제공','네 분기의 변화와 새 거래·재계약·서명·수금 시기 비교','견적 회신이 끊겼을 때, 이익 계산과 동업·채용 사례','내 사주 보관함에서 다시 읽기와 PDF 저장'],
   },
   sajeong: {
-    name: '투찰 택일 사주', hanja: '擇', oh: 'su',
+    name:'사업 택일 달력', hanja: '擇', oh: 'su',
     mks: ['率', '擇'],
     price: PRICE_FULL, needs: [],
     kicker: '投札 擇日', lead: '오늘 해석·오늘의 시진·7일 흐름은 무료. 결제하면 30일 전체 흐름과 길일별 시진을 봅니다.',
@@ -61,7 +61,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     ],
   },
   balju: {
-    name: '발주처 사주', hanja: '宮', oh: 'mok',
+    name: '발주처 궁합 한 곳', hanja: '宮', oh: 'mok',
     mks: ['處'],
     price: PRICE_FULL, needs: ['client'],
     kicker: '發注處 宮合', lead: '발주처 설립일과 대표님 사주를 견줘 거래 전에 살필 조건을 짚어요.',
@@ -72,7 +72,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     ],
   },
   gunghap: {
-    name: '협정·궁합 사주', hanja: '合', oh: 'hwa',
+    name: '공동도급과 동업 기본', hanja: '合', oh: 'hwa',
     mks: ['同點', '同', '協點', '協'],
     price: PRICE_FULL, needs: ['partner', 'ally'],
     kicker: '同業 · 協定 宮合', lead: '동업할 두 사람 또는 협정할 두 회사가 역할과 책임을 어떻게 나눌지 살펴보세요.',
@@ -94,7 +94,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     ],
   },
   calendar: {
-    name: '사업운 캘린더 · 30일', hanja: '曆', oh: 'hwa',
+    name:'사업 택일 달력', hanja: '曆', oh: 'hwa',
     mks: ['曆', '曆詳'],
     price: PRICE_FULL, needs: [],
     kicker: '事業運 月曆', lead: '오늘부터 30일의 계약운을 읽고 견적을 보낼 날, 계약서에 서명할 날, 잔금을 확인할 날을 비교해요.',
@@ -105,7 +105,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     ],
   },
   ijeon: {
-    name: '자리 사주', hanja: '宅', oh: 'to',
+    name: '사업장 자리와 이전', hanja: '宅', oh: 'to',
     mks: ['宅'],
     price: PRICE_FULL, needs: [],
     kicker: '事務室 移轉 方位', lead: '사무실을 옮기기 전에 지금 자리의 문·책상 배치와, 옮길 곳의 방위·거리·이사 택일까지.',
@@ -117,7 +117,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
   },
   // 택일 화면(/taekil)에서 대표님이 고른 날 2~3개를 넘겨받는다. 날짜 없이는 팔지 않는다(needs: cands).
   bigyo: {
-    name: '후보 날짜 비교', hanja: '較', oh: 'su',
+    name:'사업 택일 달력', hanja: '較', oh: 'su',
     mks: ['較', '較詳'],
     price: PRICE_FULL, needs: ['cands'],
     kicker: '候補日 比較', lead: '대표님이 고른 날 2~3개 중 어느 날이 대표님께 맞는지 순위와 근거, 날마다 맞는 시간까지 살펴봅니다.',
@@ -128,7 +128,7 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     ],
   },
   calendar_year: {
-    name: '사업운 캘린더 · 연간', hanja: '曆', oh: 'hwa',
+    name:'사업 택일 달력', hanja: '曆', oh: 'hwa',
     mks: ['曆年要', '曆年'],
     price: PRICE_FULL, needs: [],
     kicker: '事業運 年曆', lead: '이달부터 양력 열두 달, 월운이 바뀌는 절기를 따라 견적·납기·수금 일정을 정리합니다.',
@@ -139,25 +139,29 @@ export const CAT_INFO: Record<CatKey, CatInfo> = {
     ],
   },
   duo: {
-    name:'동업자 심층 궁합',hanja:'伴',oh:'mok',price:PRICE_DUO,needs:['partner'],
+    name:'동업 심층',hanja:'伴',oh:'mok',price:PRICE_DUO,needs:['partner'],
     mks:['伴序','伴役','伴財','伴決','伴時'],
     kicker:'同業',lead:'두 사람의 생년월일로 역할과 돈, 결정권을 어떻게 나눌지 살펴봐요.',
-    gives:['두 명식의 십성 비교와 역할 교대 실험','비용·보수·적자 분담 계산 예시','계약 변경과 결별 전 합의 문안','두 사람의 세운을 대조한 3년 점검표'],
+    gives:['같은 두 사람의 기본 궁합과 역할 분담','비용·보수·적자 분담 계산 예시','계약 변경과 결별 전 합의 문안','두 사람의 세운을 대조한 3년 점검표'],
   },
   annual: {
-    name:'연간 사업운 분석',hanja:'年',oh:'su',price:PRICE_ANNUAL,needs:[],
+    name:'한 해 사업운',hanja:'年',oh:'su',price:PRICE_ANNUAL,needs:[],
     mks:['年序','年一','年二','年三','年四','年策'],
     kicker:'一年',lead:'지금 속한 절기월부터 열두 달을 읽고, 거래 사례와 질문 48개로 분기별 계획을 점검해요.',
-    gives:['열두 절기월별 사업·금전·계약·동업 질문 48개','세 달 단위의 실험과 중단 기준 네 가지','세운과 월운의 연결 및 지지 관계','연간 현금흐름·재계약 점검표'],
+    gives:['열두 절기월별 사업·금전·계약·동업 질문 48개','세 달 단위의 실험과 중단 기준 네 가지','세운과 월운의 연결 및 지지 관계','2027년 신년 풀이와 연간 현금흐름·재계약 점검표'],
   },
   strategy: {
-    name:'종합 사업가 사주',hanja:'策',oh:'to',price:PRICE_STRATEGY,needs:['partner'],
+    name:'대표 세트 동업자 포함',hanja:'策',oh:'to',price:PRICE_STRATEGY,needs:['partner'],
     mks:['核','器','鏡','診','軸','符','五','決','人','財','方','士','伴序','伴役','伴財','伴決','伴時','年序','年一','年二','年三','年四','年策','策'],
     kicker:'事業',lead:'대표와 동업자의 사주로 누가 계약을 맡을지, 첫 입금 전까지 쓸 돈을 어떻게 나눌지 살펴봐요.',
-    gives:['일곱 고민의 답과 대표 사주 여덟 장, 열두 달 사업 수첩','동업자 심층 궁합과 연간 사업운 분석 포함','두 사람의 역할을 나눈 30·60·90일 실행안','90일 자금 계산표와 입금 지연 비교','같은 대표의 구성 상품 구매액 차감 · 동업자는 같은 상대만 적용'],
+    gives:['일곱 고민의 답과 대표 사주 여덟 장, 열두 달 사업 수첩','대표 사주 10년, 동업 심층과 한 해 사업운 포함','두 사람의 역할을 나눈 30·60·90일 실행안','90일 자금 계산표와 입금 지연 비교','같은 대표의 구성 상품 구매액 차감 · 동업자는 같은 상대만 적용'],
   },
 };
 
+for(const k of ['sajeong','calendar','calendar_year','bigyo'] as const){
+  CAT_INFO[k].gives.push('한 번 구매하면 투찰 택일·후보일 비교·30일과 연간 일정표 모두 포함');
+}
+CAT_INFO.decade.gives.push('대표 사주의 일곱 고민과 업종·운영 조언도 함께 제공');
 export const isCatKey = (s: any): s is CatKey => typeof s === 'string' && Object.prototype.hasOwnProperty.call(CAT_INFO, s);
 export const catPrice = (cat?: string) => (isCatKey(cat) ? CAT_INFO[cat].price : 0);
 export const catMks = (cat?: string) => (isCatKey(cat) ? CAT_INFO[cat].mks : null);
@@ -220,6 +224,7 @@ export const CAT_UI: Record<string, CatUI> = {
 export const catUI = (cat?: string): CatUI => CAT_UI[cat ?? ''] ?? CAT_UI_DEFAULT;
 
 type ProductInput = {
+  solo?: boolean;
   gender?: string | null;
   legal?: string | null; client?: string | null; partner?: string | null; ally?: string | null;
   cands?: unknown; jari?: JariInput | null;
@@ -227,6 +232,7 @@ type ProductInput = {
 
 // 기존 통합 리포트와 상품별 리포트 모두 실제 본문을 만들 수 있을 때만 주문을 받는다.
 export function hasProductInputs(cat: CatKey, input: ProductInput): boolean {
+  if (cat==='strategy' && input.solo===true) return !input.partner && !input.ally;
   if (cat === 'gunghap') {
     // 동업자 생일과 협정 기업 설립일 중 한쪽만 있어도 각자 별도의 장이 생성된다.
     const dates = [input?.partner, input?.ally].filter(Boolean);
@@ -257,7 +263,7 @@ export function hasProductInputs(cat: CatKey, input: ProductInput): boolean {
 export function sellableCats(input: ProductInput): (CatInfo & { key: CatKey })[] {
   return (Object.keys(CAT_INFO) as CatKey[])
     // 전용 사전 풀이와 동업자 입력이 필요한 상품은 기존 통합 리포트에서 결제하지 않는다.
-    .filter(k => canSellCat(k, input))
+    .filter(k => k!=='calendar_year' && k!=='calendar' && k!=='bigyo' && canSellCat(k, input))
     .map(k => ({ ...CAT_INFO[k], key: k }));
 }
 

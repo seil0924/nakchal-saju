@@ -35,7 +35,7 @@ async function continueReading(req: Request) {
   const original=await getReport(id);
   if (!original || !isCatKey(original.cat)) return fail(403);
   if ((await unlockLevel(id)) < (original.cat==='sajeong'?1:2)) return fail(403);
-  const allowed=suggestedReadings(original.cat,original.focus?.id??original.focusId,original.concern);
+  const allowed=suggestedReadings(original.cat,original.focus?.id??original.focusId,original.concern,original.solo);
   if (!allowed.some(choice=>choice===cat)) return fail(400);
   if (cat==='duo' && (params.partnerAgrees!==true || birthDateError(partner) || partner>kstYmd())) return fail(400);
   const ownerStage=ownerStageOf(stage);
@@ -50,7 +50,7 @@ async function continueReading(req: Request) {
     gender=params.gender;
   }
   const input:ReportInput={
-    birth,cal,leap,time,gender,city:time?city:undefined,cat,continuedFrom:original.cat,
+    catalogVersion:2,catalogDate:kstYmd(),birth,cal,leap,time,gender,city:time?city:undefined,cat,continuedFrom:original.cat,
     journey:{id:randomUUID().replace(/-/g,''),source:'followup',edition:2,cat,...(cat==='daepyo'&&{ownerStage})},
     ...(cat==='duo'?{partner}:{}),
     // 관심 분야만 이어 간다. 직접 고르지 않은 고민이나 어려움을 전제하지 않는다.

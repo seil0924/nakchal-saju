@@ -12,6 +12,7 @@ import ServiceShelf from '../../app/_components/ServiceShelf';
 import { CAT_INFO, catOfMk, catPrice, catUI, productOfMk, type CatKey } from '../report-categories';
 import { PRODUCT_PAGES, productComparison, productPageByKey } from '../product-pages';
 import { PRODUCT_GUIDES, productOffers } from '../product-guide';
+import { listings,shelf } from '../offer-menu';
 import { purchaseGuide } from '../purchase-guide';
 import { PRICE_BALJU_PASS, STRATEGY_SEPARATE_TOTAL, won } from '../constants';
 
@@ -39,8 +40,9 @@ describe('처음 방문한 고객의 이동 경로', () => {
     const nav = GROUPS.flatMap(g=>g.items);
     const urls = nav.map(item=>item.href);
     expect(new Set(urls).size).toBe(urls.length);
-    for (const slug of ['calendar','daepyo','decade','newyear','duo']) expect(urls).toContain('/product/'+slug);
-    expect(nav.find(item=>item.href==='/product/newyear')?.sub).toMatch(/내 사주.*1~2월 무료/);
+    for (const slug of ['calendar','daepyo','annual','strategy','gunghap']) expect(urls).toContain('/product/'+slug);
+    expect(nav.find(item=>item.href==='/product/annual')?.sub).toMatch(/2027년.*열두 달/);
+    expect(urls).not.toContain('/product/decade');
     expect(nav.find(item=>item.href==='/saeobunse/2027')?.sub).toContain('생년월일 없이');
     expect(urls).toContain('/fortune/2027');
   });
@@ -48,19 +50,20 @@ describe('처음 방문한 고객의 이동 경로', () => {
 
 describe('주문하는 상품과 소개하는 상품이 같은지 확인한다', () => {
   it.each([
-    ['calendar',990], ['daepyo',3900], ['decade',5900], ['newyear',9900],
-    ['duo',3900], ['annual',9900], ['strategy',14900],
+    ['calendar',990], ['daepyo',4900], ['decade',4900], ['newyear',6900],
+    ['duo',3900], ['annual',6900], ['strategy',12900],
   ] as const)('%s 상세 화면과 신청 주소, 무료·유료 구분, 검색 가격', (key, price) => {
     const page = productPageByKey(key)!;
-    expect(page.href).toBe('/reading?cat='+key);
+    expect(page.href).toBe('/reading?cat='+key+(key==='strategy'?'&solo=1':''));
     expect(PRODUCT_GUIDES[key].prepare.join(' ')).toMatch(/성함.*생년월일/);
     expect(catPrice(key)).toBe(price);
     const html = renderToStaticMarkup(createElement(Product,{params:{slug:page.slug}}));
-    expect(html).toContain('href="'+page.href+'"');
+    expect(html).toContain('href="'+page.href.replace('&','&amp;')+'"');
     expect(html).toContain(PRODUCT_GUIDES[key].startLabel);
-    expect(html).toContain(purchaseGuide[key].benefit);
+    if(key!=='strategy') expect(html).toContain(purchaseGuide[key].benefit);
     expect(html).toContain('무료 · 0원');
-    expect(html).toContain('유료 · '+won(price)+' 한 번 결제');
+    if(key==='strategy') expect(html).toContain('1인 9,900원 · 동업자 포함 12,900원');
+    else expect(html).toContain('유료 · '+won(price)+' 한 번 결제');
     expect(html).toContain('"price":'+price+',"priceCurrency":"KRW"');
     expect(html).toContain('id="example"');
     expect(html).toContain('id="purchase"');
@@ -70,49 +73,45 @@ describe('주문하는 상품과 소개하는 상품이 같은지 확인한다',
   it('가격표에서 모든 상품과 패스를 한 번씩 찾을 수 있다', () => {
     const html = renderToStaticMarkup(createElement(Pricing));
     const rows = [...html.matchAll(/<dt>([^<]+)<\/dt><dd class="guide-price">([^<]+)/g)].map(m=>[m[1],m[2]]);
-    expect(rows).toHaveLength(Object.keys(CAT_INFO).length + 2);
-    expect(rows).toContainEqual(['개운 명당 1위 열람권', '1,900원']);
-    for (const {name,price} of Object.values(CAT_INFO)) expect(rows).toContainEqual([name,won(price)]);
-    expect(rows).toContainEqual(['발주처 프리미엄 패스', won(PRICE_BALJU_PASS)]);
+    expect(rows).toHaveLength(12);
+    expect(new Set(rows.map(pair=>pair[0])).size).toBe(12);
+    for (const {name,price} of Object.values(listings)) expect(rows).toContainEqual([name,won(price)]);
+    expect(rows).toContainEqual(['발주처 궁합 전체',won(PRICE_BALJU_PASS)]);
+    expect(html).toContain('href="/reading?cat=strategy&amp;solo=1"');
+    expect(html).toContain('href="/reading?cat=strategy"');
     for (const id of ['paid-services','prices','prices-owner','prices-deep','single-products','steps','free-paid','reopen']) {
       expect(html).toContain('id="'+id+'"');
     }
-    expect(STRATEGY_SEPARATE_TOTAL).toBe(17700);
-    expect(html).toContain('세 상품을 따로 사면 17,700원');
-    expect(html).toContain('2,800원 저렴해요');
-    expect(html).toContain('11,000원');
-    expect(html).toContain('5,000원');
-    expect(html).toContain('1,100원');
-    expect(html).toContain('동업자 심층 궁합은 상대도 같아야 해요');
-    expect(html).toContain('0원이면 카드 결제 없이');
-    expect(html).not.toContain('차감되지');
-    expect(html).toContain('10년 재물운과 2027년 신년 사업운은 별도');
-    expect(html).not.toContain('19,700원');
+    expect(STRATEGY_SEPARATE_TOTAL).toBe(15700);
+    for (const word of ['11,800원','1,900원 절약','15,700원','2,800원 절약','0원이면 카드 결제 없이','추가 2,910원','7곳 이상']) expect(html).toContain(word);
+    expect(html).not.toMatch(/별도 상품입니다|14,900원|17,700원/);
   });
 
   it('가격을 누르면 결제 대신 상품 소개가 열리고, 홈의 대표 사주 링크도 유지된다', () => {
     const html = renderToStaticMarkup(createElement(ServiceShelf));
     const links = [...html.matchAll(/href="\/product\/([^"]+)"/g)].map(m=>m[1]);
-    expect(links).toEqual(['calendar','daepyo','decade','newyear','duo','annual','strategy']);
+    expect(links).toEqual(['daepyo','annual','strategy','calendar','balju','gunghap','daeun','jari']);
+    expect(html).toContain('href="/myeongdang"');
+    expect(shelf).toHaveLength(9);
     expect(html).toContain('href="/pricing#prices"');
     expect(html).not.toContain('<details');
     const home = renderToStaticMarkup(createElement(ServiceShelf,{compact:true}));
     expect(home).toContain('href="/product/daepyo"');
     expect(home).not.toContain('href="/product/calendar"');
     expect(home).toContain('href="/product/strategy"');
-    expect(home).toContain('14,900원');
-    expect(home).toContain('17,700원');
+    expect(home).toContain('12,900원');
+    expect(home).toContain('9,900원부터');
   });
 
   it('상품·요금표·FAQ가 종합의 중복 구매 방지와 기존 구매 차감 조건을 같은 기준으로 안내한다', () => {
     for(const render of [createElement(Product,{params:{slug:'strategy'}}),createElement(Pricing),createElement(Faq)]) {
       const html = renderToStaticMarkup(render);
-      for(const term of ['14,900원','17,700원','11,000원','0원이면 카드 결제 없이','동업자 심층 궁합은 상대도 같아야 해요','상품별로 한 번씩','차감 한도','href="/find"'])expect(html).toContain(term);
+      for(const term of ['9,900원','12,900원','15,700원','5,000원','0원이면 카드 결제 없이','동업자 심층 궁합은 상대도 같아야 해요','상품별로 한 번씩','차감 한도','href="/find"'])expect(html).toContain(term);
       expect(html).not.toMatch(/19,900원|차감되지 않|차감 없음/);
     }
     for(const slug of ['daepyo','annual','duo']){
       const html=renderToStaticMarkup(createElement(Product,{params:{slug}}));
-      expect(html).toContain('종합 구성과 차감 조건 보기');
+      expect(html).toContain('대표 세트 구성과 차감 조건 보기');
       expect(html).toContain('href="/product/strategy"');
     }
   });
@@ -120,15 +119,15 @@ describe('주문하는 상품과 소개하는 상품이 같은지 확인한다',
   it('기본 상품과 발주처 한 곳·패스 가격을 섞어 표시하지 않는다', () => {
     for (const {key} of PRODUCT_PAGES) {
       const offers = productOffers(key);
-      expect(offers.map(o=>o.price)).toEqual(key==='balju' ? [990,9900] : [CAT_INFO[key].price]);
+      expect(offers.map(o=>o.price)).toEqual(key==='balju' ? [990,6900] : key==='strategy'?[9900,12900]:key==='gunghap'||key==='duo'?[990,3900]:[CAT_INFO[key].price]);
       expect(PRODUCT_GUIDES[key].sample.free.lines.length).toBeGreaterThan(0);
       expect(PRODUCT_GUIDES[key].sample.paid.lines.length).toBeGreaterThan(0);
       expect(purchaseGuide[key].free).toBeTruthy();
     }
     const html = renderToStaticMarkup(createElement(Product,{params:{slug:'balju'}}));
     expect(html).toContain('"price":990,');
-    expect(html).toContain('"price":9900,');
-    expect(html).toContain('한 곳과 전체 패스 중 하나만 고르세요');
+    expect(html).toContain('"price":6900,');
+    expect(html).toContain('한 곳과 전체 중 하나만 고르세요');
   });
 });
 
@@ -149,13 +148,13 @@ describe('2027년 고정판과 10년 재물운', () => {
   it('무료와 추가되는 기간, 대운 시각을 모를 때의 한계까지 알려준다', () => {
     expect(purchaseGuide.newyear.free).toContain('2027년 1~2월');
     expect(purchaseGuide.newyear.benefit).toContain('3~12월');
-    expect(purchaseGuide.newyear.limit).toContain('고정');
+    expect(purchaseGuide.newyear.limit).toMatch(/2027년.*12개월/);
     expect(purchaseGuide.decade.free).toContain('입춘 기준 올해');
-    expect(purchaseGuide.decade.benefit).toContain('다음 9년');
+    expect(purchaseGuide.decade.benefit).toContain('10년의 흐름');
     expect(purchaseGuide.decade.limit).toMatch(/성별.*출생 시각.*추정/);
-    expect(purchaseGuide.decade.limit).toContain('홈의 무료 8년 요약');
+    expect(purchaseGuide.decade.limit).toContain('따로 결제하지 않아도');
     expect(PRODUCT_GUIDES.newyear.scope).toMatch(/무료 신년운세.*공통 운세.*12월.*내 사주 원국/);
-    expect(purchaseGuide.strategy.benefit).toContain('일곱 고민');
+    expect(purchaseGuide.strategy.benefit).toContain('대표 사주 10년');
     expect(purchaseGuide.daepyo.benefit).toContain('일곱 고민');
   });
 

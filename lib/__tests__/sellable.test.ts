@@ -51,7 +51,7 @@ describe('sellableCats — 값이 있는 것만 판다', () => {
     expect(hasProductInputs('newyear',{})).toBe(true);
   });
   it('전용 입력을 쓰는 심층 상품은 기존 통합 리포트에서 결제할 수 없다', () => {
-    expect(sellableCats(다있음).map(c=>c.key).sort()).toEqual(['daepyo','sajeong','balju','gunghap','daeun','calendar','calendar_year','ijeon','bigyo'].sort());
+    expect(sellableCats(다있음).map(c=>c.key).sort()).toEqual(['daepyo','sajeong','balju','gunghap','daeun','ijeon'].sort());
     for(const k of deepKeys)expect(canSellCat(k,다있음)).toBe(false);
   });
 });

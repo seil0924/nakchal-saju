@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'; // 매 요청 쿠키를 읽어야 하므
 // 제목이 없어서 홈과 똑같이 나갔다 — 구글이 홈의 사본으로 볼 여지를 열어 둔 셈이다.
 export const metadata = {
   title: '전체 메뉴',
-  description: '낙찰사주의 모든 상품과 자료: 회사 사주, 투찰 택일, 발주처 궁합, 칼럼, 용어사전, 이용안내를 한 곳에서.',
+  description: '대표 사주 10년, 한 해 사업운, 사업 택일 달력과 발주처 궁합 등 여덟 가지 풀이와 대표 세트, 무료 도구를 살펴보세요.',
   alternates: { canonical: '/more' },
 };
 

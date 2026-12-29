@@ -131,12 +131,13 @@ export function annualPageStarts(rows:AnnualRow[],capacity:number) {
 
 const ink='#18283E',red='#AE3D20',muted='#496077',blue='#174977';
 export async function reportPdf(data:Source) {
-  const product=isCatKey(data.cat)?CAT_INFO[data.cat].name:'사주 리포트';
+  const product=data.productLabel??(isCatKey(data.cat)?CAT_INFO[data.cat].name:'사주 리포트');
   const {book,wonguk,hero,level,consultation}=data;
   const {chapters,more}=bookOrder(data.sections,level,!!book);
   const font=join(process.cwd(),'public/fonts/report-kr.ttf');
   const tiger=readFileSync(join(process.cwd(),'public/brand/pwa-192.png'));
-  const annual=data.cat==='newyear' && level>=2 && !book && wonguk.length>=3;
+  // 신년 단독판의 한 쪽짜리 목차에는 열두 절기월과 사례까지 담을 수 없다.
+  const annual=data.cat==='newyear' && level>=2 && !book && wonguk.length>=3 && !chapters.some(s=>s.mk==='年序');
   // 발주처 패스는 단건 결제 레벨이 없어도 서버에서 상세 원문이 열려 있다.
   const pass=data.cat==='balju' && chapters.some(c=>c.mk==='處' && c.passLock===false);
   const indexed=level>0 || pass || !!book || data.cat==='decade' || data.cat==='newyear';

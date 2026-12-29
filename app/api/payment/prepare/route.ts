@@ -3,18 +3,19 @@
 import { linkVisitOrder } from '@/lib/visit-server';
 import { linkPassOrder } from '@/lib/funnel-order';
 import { NextResponse } from 'next/server';
-import { checkoutReport, createOrder, confirmOrder, paymentBlock, hasBaljuPass, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY, hasTop1Pass, TOP1_PASS_KEY, TOP1_PASS_BUYER_KEY, top1BirthTag } from '@/lib/store';
-import { strategyQuote } from '@/lib/strategy-price';
+import { needsLongCycle } from '@/lib/offers';
+import { setCheckoutGender, checkoutReport, createOrder, confirmOrder, paymentBlock, hasBaljuPass, BALJU_PASS_KEY, BALJU_PASS_BUYER_KEY, hasTop1Pass, TOP1_PASS_KEY, TOP1_PASS_BUYER_KEY, top1BirthTag } from '@/lib/store';
+import { selection, strategyQuote } from '@/lib/strategy-price';
 import { purchaseMatch } from '@/lib/matching-purchase';
 import { checkBuyer, buyerKeyFromCookie } from '@/lib/buyer';
-import { PRICE_BALJU_PASS, PRICE_MYEONGDANG_TOP } from '@/lib/constants';
+import { PRICE_MYEONGDANG_TOP } from '@/lib/constants';
 import { isCatKey, CAT_INFO, canSellCat, hasProductInputs } from '@/lib/report-categories';
 import { requireUser } from '@/lib/supabase/server';
 import { birthDateError } from '@/lib/reading-input';
 
 export async function POST(req: Request) {
  try {
-  const { visit, passJourney, reportId, t, sku, bokchae, amount, cat: pickedCat, buyerName, buyerPhone, agree, differentSubject, strategyAmount, birth, cal, leap } = await req.json();
+  const { visit, passJourney, reportId, t, sku, bokchae, amount, cat: pickedCat, buyerName, buyerPhone, agree, differentSubject, strategyAmount, gender, birth, cal, leap } = await req.json();
   // 로그인한 손님이면 결제에 회원을 붙인다(비회원 결제는 그대로 된다)
   const uid = (await requireUser().catch(() => null))?.id ?? null;
   // 복채(福債) — 리포트와 무관한 자율 감사·기원 결제. 서버가 금액 범위만 clamp.
@@ -30,6 +31,7 @@ export async function POST(req: Request) {
   if (bq.ok === false) return NextResponse.json({ error: bq.error, message: bq.message }, { status: 400 });
   const buyer = { name: bq.name, phone: bq.phone, key: bq.key };
   // 발주처 프리미엄 패스 — 회원이면 계정에, 아니면 구매자(이름+번호)에 붙는다. 로그인을 요구하지 않는다.
+  const changed=()=>NextResponse.json({error:'quote_changed',message:'구매 기록이나 금액이 달라져 결제하지 않았어요. 이전과 같은 구매자 정보를 확인하고 주문 화면을 다시 열어 주세요.'},{status:409,headers:{'Cache-Control':'private, no-store'}});
   const passOwned = async () => await hasBaljuPass(uid,buyer.key) || await hasBaljuPass(null,buyerKeyFromCookie());
   if (sku === 'baljuPass') {
     // 이미 산 패스를 또 사지 않게(이 번호로 산 것, 이 브라우저에 심긴 것, 회원 것).
@@ -37,9 +39,17 @@ export async function POST(req: Request) {
     const passKey = uid ? BALJU_PASS_KEY(uid) : BALJU_PASS_BUYER_KEY(buyer.key);
     const blocked = await paymentBlock({ passKey, buyerKey: buyer.key });
     if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
-    const order = await createOrder(passKey, PRICE_BALJU_PASS, 1, uid, '발주처 프리미엄 패스', buyer);
+    const context=typeof reportId==='string'&&reportId?await checkoutReport(reportId):null;
+    if(reportId&&!context)return changed();
+    const quote=await strategyQuote(context,uid,t,buyer.key,{sku});
+    if(!quote||((quote.credit||strategyAmount!==undefined)&&strategyAmount!==quote.price))return changed();
+    const order = await createOrder(passKey,quote.price,1,uid,quote.name,buyer);
+    if(!quote.price){
+      if((await confirmOrder(order.paymentId,0))?.status!=='paid')throw new Error('unlock_failed');
+      return NextResponse.json({amount:0,unlocked:true,sku},{headers:{'Cache-Control':'private, no-store'}});
+    }
     await Promise.all([linkPassOrder(order.paymentId,'baljuPass',passJourney), linkVisitOrder(order.paymentId, visit)]);
-    return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: '낙찰사주 발주처 프리미엄 패스', sku: 'baljuPass' });
+    return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: '낙찰사주 발주처 궁합 전체', sku: 'baljuPass' });
   }
   // 개운 명당 1위 열람권. 리포트 없이 사는 이용권이라 발주처 패스와 같은 길로 간다.
   if (sku === 'myeongdangTop') {
@@ -61,8 +71,9 @@ export async function POST(req: Request) {
   }
   if (report.level >= 2) return NextResponse.json({ error: 'already_paid' }, { status: 409 });
   // 상품별 저장본은 원래 상품만, 통합 저장본은 필수 정보가 갖춰진 상품만 선택한다.
-  const input = report.input;
-  const fixed = isCatKey(input.cat) ? input.cat : null;
+  const chosen=selection(report,pickedCat,gender);
+  const input=chosen??report.input;
+  const fixed = isCatKey(report.input.cat) ? report.input.cat : null;
   const cat = fixed ?? (canSellCat(pickedCat, input) ? pickedCat : null);
   const [blocked, matching] = await Promise.all([
     paymentBlock({ reportId }),
@@ -84,28 +95,27 @@ export async function POST(req: Request) {
       message: `이 기록에는 ${c.name}에 필요한 정보가 부족해 결제하지 않았습니다. 입력 내용을 확인하고 다시 풀이해 주세요.`,
     }, { status: 400 });
   }
-  if (matching === 'matching_purchase' || (matching === 'possible_purchase' && differentSubject !== true)) {
-    return NextResponse.json({ error: matching }, { status: 409, headers: { 'Cache-Control': 'private, no-store' } });
+  const quote=await strategyQuote(report,uid,t,buyer.key,{cat,gender});
+  const upgrading=!!quote?.credit && strategyAmount===quote.price && (matching==='possible_purchase'||(quote.price>0 && (cat==='daepyo'||cat==='decade'||cat==='strategy')));
+  if(!upgrading && (matching==='matching_purchase'||(matching==='possible_purchase'&&differentSubject!==true))){
+    return NextResponse.json({ error:matching },{status:409,headers:{'Cache-Control':'private, no-store'}});
   }
-  let price = c.price;
-  if (cat==='strategy') {
-    const quote = await strategyQuote(report,uid,t,buyer.key);
-    if (!quote) return NextResponse.json({error:'invalid_report',message:'본인 확인을 위해 내 사주 보관함에서 다시 열어 주세요.'},{status:403});
-    price = quote.price;
-    if ((quote.credit>0 || strategyAmount!==undefined) && strategyAmount!==price) {
-      return NextResponse.json({error:'quote_changed',message:'구매 기록 또는 구매자 정보가 달라 결제하지 않았어요. 이전 구매자와 같은 성함과 전화번호인지 확인하고 주문을 다시 열어 주세요.'},
-        {status:409,headers:{'Cache-Control':'private, no-store'}});
-    }
+  if(!quote)return NextResponse.json({error:'invalid_report',message:'본인 확인을 위해 내 사주 보관함에서 다시 열어 주세요.'},{status:403});
+  if((quote.credit>0||strategyAmount!==undefined)&&strategyAmount!==quote.price)return changed();
+  if(needsLongCycle(cat)&&!report.input.gender){
+    if(gender!=='M'&&gender!=='F')return NextResponse.json({error:'gender_required',message:'10년 대운 계산에 필요한 성별을 선택해 주세요.'},{status:400});
+    if(!await setCheckoutGender(report,gender))return changed();
   }
-  const order = await createOrder(reportId, price, 2, uid, c.name, buyer);
-  if (cat==='strategy' && price===0) {
+  const price=quote.price;
+  const order = await createOrder(reportId,price,2,uid,quote.name,buyer);
+  if(price===0){
     // 0원도 보관함·구매 복원에 같은 거래 기록을 사용한다. 카드 승인 요청은 없다.
     const result=await confirmOrder(order.paymentId,0);
     if (result?.status!=='paid')throw new Error('unlock_failed');
     return NextResponse.json({amount:0,unlocked:true,sku:'full'},{headers:{'Cache-Control':'private, no-store'}});
   }
   await linkVisitOrder(order.paymentId, visit);
-  return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: `낙찰사주 ${c.name}`, sku: 'full', ...(!fixed && { cat }) });
+  return NextResponse.json({ paymentId: order.paymentId, amount: order.amount, orderName: `낙찰사주 ${quote.name}`, sku: 'full', ...(!fixed && { cat }) });
  } catch (e: any) {
   // DB 예외 원문에는 요청 값이 들어갈 수 있다. 알려진 오류 코드 외에는 남기지 않는다.
   const known = ['22P02', '23503', '23505', '23514', '42501', '42703', '42P01', 'PGRST116', 'PGRST200', 'PGRST204'];

@@ -20,6 +20,11 @@ export async function POST(req: Request) {
   const input = (await req.json()) as ReportInput;
   if (!input?.birth) return NextResponse.json({ error: 'birth_required' }, { status: 400 });
   delete input.continuedFrom;
+  input.catalogVersion=2;
+  input.catalogDate=kstYmd();
+  if(input.cat==='strategy' && input.solo===true) {
+    delete input.partner; delete input.partnerName; delete input.ally; delete input.allyName;
+  } else delete input.solo;
   // 성함 필수(2026-10-22). 화면에서 막지만 서버도 같은 선을 지킨다.
   input.name = String(input.name ?? '').trim().slice(0, 12);
   if (!input.name) return NextResponse.json({ error: 'name_required' }, { status: 400 });
@@ -35,7 +40,7 @@ export async function POST(req: Request) {
   for (const key of ['legal', 'client', 'partner', 'ally'] as const) {
     if (input[key] && relatedDateError(input[key])) return NextResponse.json({ error: 'related_date_invalid', field: key }, { status: 400 });
   }
-  if ((input.cat==='duo'||input.cat==='strategy') && (!input.partner || input.partner>kstYmd())) {
+  if ((input.cat==='duo'||(input.cat==='strategy'&&!input.solo)) && (!input.partner || input.partner>kstYmd())) {
     return NextResponse.json({error:'related_date_invalid',field:'partner'}, {status:400});
   }
   // 후보 날짜는 손님이 친 값이다. 원장에 남기기 전에 날짜 꼴·개수를 다듬는다.

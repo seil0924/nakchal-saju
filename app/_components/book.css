@@ -17,6 +17,9 @@ html body:has(.paid-book) .shell,html body:has(.paid-book) .dmain{display:block;
 .paid-book .bk-help button{min-height:52px;font-size:var(--krds-mobile-font-size-body-medium)}
 .paid-book #rep{display:block;max-width:none;width:auto;padding:0;margin:0}
 .paid-book .bk-intro{padding:34px 0 32px;scroll-margin-top:84px;outline:none}
+.paid-book .bk-parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.paid-book .bk-parts button{min-height:44px;border:1px solid var(--bk-line);border-radius:10px;background:#fff;color:#17385e;padding:9px 13px;font-size:16px;font-weight:700;cursor:pointer}
+.paid-book .bk-parts button:hover,.paid-book .bk-parts button:focus-visible{color:#fff;background:#17385e}
 .paid-book .bk-status,.paid-book .bk-index{margin:0;font-size:var(--krds-mobile-font-size-body-medium);font-weight:700;color:var(--bk-red);line-height:1.45}
 .paid-book h1,.paid-book h2,.paid-book h3{color:#142942;line-height:1.42;letter-spacing:-.035em;word-break:keep-all;text-wrap:pretty;font-weight:750}
 .paid-book .bk-intro h1{font-size:clamp(var(--krds-mobile-font-size-heading-xlarge),5vw,3.7rem);margin:12px 0}

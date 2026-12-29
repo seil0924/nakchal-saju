@@ -1,12 +1,12 @@
 import StrategyPrice from '@/app/_components/StrategyPrice';
 import TopicPanels from '../product/TopicPanels';
 import GuideDetails from './GuideDetails';
-import { bundleComparison } from '@/lib/strategy-info';
+import { listings, soloStart, partnerStart, type ListingKey } from '@/lib/offer-menu';
 import ReportCover from '@/app/_components/ReportCover';
 import Link from 'next/link';
-import { CAT_INFO, type CatKey } from '@/lib/report-categories';
+import { CAT_INFO } from '@/lib/report-categories';
 import { productPageByKey } from '@/lib/product-pages';
-import { PRICE_BALJU_PASS, PRICE_MYEONGDANG_TOP, won } from '@/lib/constants';
+import { won } from '@/lib/constants';
 import { bizFooterLine } from '@/lib/bizinfo';
 import { CARD_START } from '@/lib/nav';
 import { ogCard } from '@/lib/og';
@@ -23,51 +23,29 @@ export const metadata = {
   openGraph: { url: 'https://nakchalsaju.com/pricing', type: 'website', locale: 'ko_KR', siteName: '낙찰사주', images: ogCard({ seal: '案', k: '처음 이용 가이드', t: '이용안내 · 요금', s: '무료 시작부터 결제한 사주 다시 보기까지' }) },
 };
 
-type PriceKey = CatKey | 'pass' | 'top1';
-const GROUPS: {key:string; title:string; items:PriceKey[]; compare?:string}[] = [
-  {key:'owner',title:'대표·동업',items:['daepyo','decade','duo','gunghap'],compare:'대표 사주와 10년 재물운은 처음 3년이 겹칩니다.'},
-  {key:'deep',title:'신년·연간',items:['newyear','annual','strategy'],compare:'신년 사업운은 양력 2027년, 연간 사업운은 지금부터 열두 절기월을 봅니다.'},
-  {key:'company',title:'일정·회사',items:['calendar','calendar_year','daeun','ijeon','top1']},
-  {key:'date',title:'입찰·발주처',items:['sajeong','bigyo','balju','pass']},
+const GROUPS: {key:string; title:string; intro:string; items:ListingKey[]}[] = [
+  {key:'owner',title:'나와 회사',intro:'나의 긴 흐름, 한 해의 계획, 회사의 성장 중 무엇이 궁금하세요?',items:['daepyo','annual','daeun']},
+  {key:'deep',title:'대표 세트',intro:'대표 사주 10년과 한 해 사업운이 모두 필요할 때 하나만 고르세요. 결제 전 성별을 확인해요.',items:['solo','strategy']},
+  {key:'company',title:'날짜와 장소',intro:'일을 진행할 날짜, 일하는 공간, 소원을 빌러 갈 곳을 따로 살펴요.',items:['calendar','ijeon','top1']},
+  {key:'date',title:'궁합과 거래',intro:'발주처는 몇 곳을 볼지, 동업은 얼마나 자세히 볼지 고르세요.',items:['balju','pass','gunghap','duo']},
 ];
 
-const descriptions:Record<PriceKey,string>={
-  daepyo:'일곱 고민과 사업·금전·계약·동업운을 앞으로 3년의 흐름과 함께 읽어요.',
-  decade:'올해 재물운은 무료예요. 성별을 입력하면 다음 9년과 대운이 바뀌는 때를 비교해요.',
-  duo:'두 사람의 3년 흐름과 역할 분담, 미수금 정산 사례를 봅니다.',
-  gunghap:'동업자나 협정 회사와의 관계, 계약 전 질문 다섯 가지',
-  newyear:'내 사주로 보는 2027년 1~2월은 무료예요. 3~12월과 네 분기 비교를 추가로 열어요.',
-  annual:'이번 절기월부터 열두 달의 거래 사례와 사업 질문 48개',
-  strategy:'대표 사주·동업자 심층 궁합·연간 사업운 분석과 90일 자금 계산표',
-  calendar:'30일 중 견적·서명·수금에 맞는 후보 6일과 4주 일정',
-  calendar_year:'이달부터 열두 달의 일정과 분기별 견적·납기·수금 조건',
-  daeun:'대표와 회사의 대운, 8년간의 확장·차입·채용 사례',
-  ijeon:'사업장 배치나 이전 방향, 이사 후보일과 비용 비교',
-  top1:'한 사람의 소원 여덟 가지에 적용돼요. 2·3위는 무료, 1위와 2027년 월별 방문일은 유료예요.',
-  sajeong:'첫 7일은 무료예요. 나머지 23일과 투찰 참고 시간대를 열어요.',
-  bigyo:'내가 고른 날짜 2~3개의 순위와 참고 시간대',
-  balju:'발주처 한 곳과의 궁합, 거래 조건과 공식 질의 예시',
-  pass:'목록에 있는 발주처 전체의 상세 풀이를 한 곳씩 열어요. 한 곳 요금은 따로 내지 않아요.',
-};
-
-function PriceRow({item}:{item:PriceKey}) {
-  const page = item==='pass'||item==='top1' ? null : productPageByKey(item);
-  const {name,price}=item==='pass' ? {name:'발주처 프리미엄 패스',price:PRICE_BALJU_PASS}
-    : item==='top1' ? {name:'개운 명당 1위 열람권',price:PRICE_MYEONGDANG_TOP} : CAT_INFO[item];
-  const href=page ? '/product/'+page.slug : item==='top1'?'/myeongdang':item==='pass'?'/balju':'/taekil';
-  const label=item==='pass'?'발주처 목록 보기':item==='top1'?'개운 명당 보기':item==='bigyo'?'날짜 고르기':'무료·유료 범위';
+function PriceRow({item}:{item:ListingKey}) {
+  const key=item==='solo'?'strategy':item==='pass'?'balju':item;
+  const page = key==='top1' ? null : productPageByKey(key);
+  const {name,price,detail}=listings[item];
+  const href=item==='solo'?soloStart:item==='strategy'?partnerStart:item==='pass'?'/balju':page?'/product/'+page.slug:'/myeongdang';
+  const label=item==='top1'?'개운 명당 보기':item==='pass'?'발주처 목록 보기':key==='strategy'?'무료 풀이 시작':'무료·유료 범위';
   const anchor=item==='top1'?'prices-spot':item==='gunghap'?'prices-people':item==='pass'?'prices-pass':undefined;
   return <div className="guide-price-row" id={anchor}>
     <dt>{name}</dt><dd className="guide-price">{won(price)}</dd>
-    <dd className="guide-desc"><ReportCover item={item}/>
-      {descriptions[item]}
-      {item==='strategy' && <details><summary>종합 할인과 기존 구매액 차감</summary>
-        <p>{bundleComparison} 10년 재물운과 2027년 신년 사업운은 별도예요.</p>
-        <StrategyPrice />
-      </details>}
+    <dd className="guide-desc"><ReportCover item={key}/>
+      {detail}
+      {item==='duo'&&<p>같은 두 사람이 기본 {won(listings.gunghap.price)}을 결제했다면 추가 {won(price-listings.gunghap.price)}입니다.</p>}
+      {item==='pass'&&<p>서로 다른 발주처를 {Math.ceil(price/listings.balju.price)}곳 이상 보려면 전체가 저렴해요.</p>}
       <div className="guide-price-links">
         <Link href={href} aria-label={name+' '+label}>{label} →</Link>
-        {page && <Link href={`/samples?product=${page.slug}#sample-report`} aria-label={name+' 내용 예시 보기'}>내용 예시 →</Link>}
+        {key==='strategy' ? <Link href="/product/strategy">두 세트 비교 →</Link> : page && <Link href={`/samples?product=${page.slug}#sample-report`} aria-label={name+' 내용 예시 보기'}>내용 예시 →</Link>}
       </div>
     </dd>
   </div>;
@@ -78,12 +56,13 @@ export default function Pricing() {
     <div id="help-top" />
     <GuideDetails />
     <h1 id="paid-services">유료 풀이 가격표</h1>
-    <p className="support-lead">표시된 금액은 부가세 포함입니다. 한 번만 결제하며 자동 갱신되지 않아요.</p>
+    <p className="support-lead">고민별 풀이 8가지와 대표 세트 중에서 골라보세요. 금액은 부가세 포함이며 한 번 결제하면 자동 갱신되지 않아요.</p>
     <section id="prices" aria-label="상품별 요금과 구매 범위">
       <TopicPanels label="상품 종류" panels={GROUPS.map(g=>({
         id:'prices-'+g.key,label:g.title,content:<div className="guide-group">
+          <p>{g.intro}</p>
           <dl className="guide-price-list" id={g.key==='owner'?'single-products':undefined}>{g.items.map(item=><PriceRow key={item} item={item} />)}</dl>
-          {g.compare && <p>{g.compare} <Link href={g.key==='deep'?'/samples?product=newyear&compare=annual#compare-report':'/samples?product=daepyo&compare=decade#compare-report'}>두 상품 비교 →</Link></p>}
+          {g.key==='deep'&&<StrategyPrice />}
         </div>
       }))}/>
       <p className="support-caption">상품 소개와 예시는 무료입니다. 결제는 대상과 최종 금액을 확인한 뒤 신용·체크카드로 진행합니다.</p>
@@ -104,10 +83,10 @@ export default function Pricing() {
 
     <details className="support-card" id="free-paid">
       <summary id="free-paid-title">무료와 유료, 무엇이 다른가요?</summary>
-      <p>대표 사주는 한 분의 사주를 봐요. 일곱 고민과 네 주제가 한 권에 들어 있어 질문마다 다시 결제할 필요가 없습니다.</p>
+      <p>대표 사주 10년은 한 분의 일곱 고민과 네 주제, 10년의 흐름을 한 권에 담아요. 질문마다 다시 결제할 필요가 없습니다. 대운 계산을 위해 결제 전에 성별을 선택하세요.</p>
       <div className="guide-compare">
         <article><span className="guide-label">결제 없이 확인</span><h3>무료 기본 풀이</h3><ul><li>나의 대표 유형과 오행 분포</li><li>일곱 고민의 기본 풀이</li><li>나와 닮은 사업가와 비교</li><li>앞으로 8년의 사업운 요약과 성별 선택 시 대운표</li></ul></article>
-        <article><span className="guide-label">대표 사주 · {won(CAT_INFO.daepyo.price)}</span><h3>상세 리포트 한 건</h3><ul>{CAT_INFO.daepyo.gives.map(x => <li key={x}>{x}</li>)}</ul><p className="support-caption">네 주제 포함 · 1회 결제 · 부가세 포함</p></article>
+        <article><span className="guide-label">대표 사주 10년 · {won(CAT_INFO.daepyo.price)}</span><h3>상세 리포트 한 건</h3><ul>{CAT_INFO.daepyo.gives.map(x => <li key={x}>{x}</li>)}</ul><p className="support-caption">네 주제 포함 · 1회 결제 · 부가세 포함</p></article>
       </div>
       <p className="support-inline"><Link href="/product/daepyo#owner-topics">내 고민에 맞는 대표 사주 예시 고르기 →</Link></p>
       <p className="support-caption">명리 기반 참고·오락용 정보입니다. 실제 사정률·낙찰 확률을 예측하거나 낙찰을 보장하지 않으며, 투찰금액 산정 근거로 사용할 수 없습니다.</p>

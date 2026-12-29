@@ -3,7 +3,7 @@ import { scopedKey } from './scope';
 import { isCatKey, type CatKey } from './report-categories';
 import { requestJSON } from './purchase-client';
 
-export type VaultItem = { id: string; label: string; when: number; unlocked: boolean; cat?: CatKey };
+export type VaultItem = { id: string; label: string; when: number; unlocked: boolean; cat?: CatKey; solo?:boolean; catalogVersion?:2 };
 const KEY = 'nakchal_vault_v1';
 
 function records(raw: unknown): VaultItem[] {
@@ -12,6 +12,8 @@ function records(raw: unknown): VaultItem[] {
     id:r.id, label: typeof r.label === 'string' && r.label ? r.label : '사주 리포트',
     when: Number.isFinite(r.when) ? r.when : 0, unlocked:r.unlocked===true,
     ...(isCatKey(r.cat) && {cat:r.cat}),
+    ...(r.catalogVersion===2 && {catalogVersion:2 as const}),
+    ...(r.solo===true && {solo:true}),
   }));
 }
 export function listVault(): VaultItem[] {
@@ -26,7 +28,8 @@ function save(list: VaultItem[]) {
 export function recordReport(item: VaultItem) {
   const list = listVault();
   const prior = list.find(x => x.id === item.id);
-  const merged = prior ? { ...item, cat:item.cat ?? prior.cat, label:prior.label || item.label } : item;
+  const merged = prior ? { ...item, cat:item.cat ?? prior.cat, label:prior.label || item.label,
+    catalogVersion:item.catalogVersion??prior.catalogVersion,solo:item.solo??prior.solo } : item;
   save([merged, ...list.filter(x => x.id !== item.id)]);
 }
 export function markUnlocked(id: string) {
@@ -45,7 +48,7 @@ export async function myReports(): Promise<VaultItem[]> {
     const all = new Map(listVault().map(x=>[x.id,x]));
     for (const r of records(data.reports)) {
       const prev = all.get(r.id);
-      all.set(r.id,prev ? {...prev,cat:r.cat ?? prev.cat,unlocked:r.unlocked,label:r.label==='사주 리포트'?prev.label:r.label} : r);
+      all.set(r.id,prev ? {...prev,...r,when:r.when || prev.when,cat:r.cat ?? prev.cat,label:r.label==='사주 리포트'?prev.label:r.label} : r);
     }
     return [...all.values()].sort((a,b)=>b.when-a.when);
   } catch { return listVault(); }

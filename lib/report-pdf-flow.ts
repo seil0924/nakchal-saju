@@ -106,7 +106,9 @@ export function readingPassages(data:ReportResult,chapters:PrintSection[],append
     });
   }
   for(const s of chapters){
-    const group=s.mk.startsWith('伴')?'동업자 궁합':s.mk.startsWith('年')?'연간 사업운':s.mk==='策'?'종합 사업가 사주':'본문';
+    const group=s.mk.startsWith('伴')?'동업자 궁합':s.mk.startsWith('年')?'열두 절기월의 사업 계획':
+      s.mk.startsWith('丁')?'2027년 신년 풀이':s.mk.startsWith('財')?'10년 재물운':
+      s.mk==='策'?data.productLabel??'종합 사업가 사주':'본문';
     part(group,s.title);
     let monthly=false;
     const rows=compactRows(s.rows);

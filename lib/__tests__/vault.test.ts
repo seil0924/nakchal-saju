@@ -76,3 +76,14 @@ it('잘못된 기기 목록은 건너뛰고 서버가 확인한 구매 상태를
   try { expect(await V.myReports()).toMatchObject([{id:'mine',unlocked:true,cat:'duo'}]); }
   finally { vi.unstubAllGlobals(); }
 });
+
+it('서버에 조회 일시가 없을 때 기기 순서를 보존하고 대표 세트의 1인 구분을 받아 온다',async()=>{
+  const V=await import('../vault');
+  V.recordReport({id:'local',when:42,label:'기존 제목',unlocked:false,cat:'strategy'});
+  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({reports:[
+    {id:'local',unlocked:true,cat:'strategy',solo:true,catalogVersion:2}
+  ]})));
+  try{
+    expect(await V.myReports()).toMatchObject([{id:'local',when:42,unlocked:true,solo:true,catalogVersion:2,label:'기존 제목'}]);
+  }finally{vi.unstubAllGlobals();}
+});

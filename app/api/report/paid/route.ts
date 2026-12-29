@@ -2,6 +2,7 @@
 // ★결제 검증 + (인증 시)소유권 확인된 경우에만 200. 아니면 402/403.
 // 유료 텍스트는 여기서 처음 생성됩니다.
 import { NextResponse } from 'next/server';
+import { paidInput } from '@/lib/offers';
 import { computeReport } from '@/lib/report';
 import { getReport, getReportAccess } from '@/lib/store';
 import { entitlement, adminBypass } from '@/lib/entitle';
@@ -40,6 +41,6 @@ async function readPaid(req: Request) {
     return NextResponse.json({ error: 'payment_required' }, { status: 402 });
   }
   const year = Number(new URL(req.url).searchParams.get('year')) || undefined;
-  const full = computeReport(input, level, year, bpass); // 결제된 레벨 + 패스만큼 공개
+  const full = computeReport(level>=2?paidInput(input):input, level, year, bpass); // 결제된 레벨 + 패스만큼 공개
   return NextResponse.json({ ...full, level, admin }, { headers: { 'Cache-Control': 'private, no-store' } });
 }

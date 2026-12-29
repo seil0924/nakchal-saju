@@ -63,7 +63,7 @@ try{
     await page.waitForSelector('.md-wishes');
     assert.equal(await page.locator('.md-wishes button').count(),8);
     await shot('wish');
-    await page.click('.md-wishes button:has-text("계약·낙찰운")');
+    await page.click('.md-wishes button:has-text("기다리던 좋은 소식")');
     await page.waitForSelector('.md-recommend');
     assert.equal(await page.locator('.md-recommend').count(),2);
     assert.equal(await page.locator('.md-letter .md-pillars div').count(),4);
@@ -85,6 +85,7 @@ try{
     }
     await page.waitForSelector('.md-localrows .md-mini');
     assert.equal(await page.locator('.md-localrows .md-mini').count(),3);
+    assert.doesNotMatch(await page.innerText('.md-local'),/계약·낙찰운/);
     assert(await page.locator('.md-local h2').isVisible());
     await page.click('.md-local button:has-text("소원 관계없이")');
     if(allowed)assert.match(await page.innerText('.md-localrows'),/100m 이내/);

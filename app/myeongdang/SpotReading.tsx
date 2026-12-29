@@ -4,6 +4,8 @@ import {GAN,ZHI,GAN_EL,ZHI_EL} from '@/lib/manse-core';
 import type {PChart} from '@/lib/preview';
 import type {Wish} from '@/lib/lucky-guides';
 import {elements,type Reading} from '@/lib/lucky-visit';
+import type {Place} from '@/lib/lucky-places';
+import {wishNote} from '@/lib/lucky-fit';
 import {readingStory} from '@/lib/lucky-reading';
 import type {TopData} from './TopPick';
 
@@ -64,18 +66,20 @@ export function SpotReading({chart,r,top,wish}:{chart:PChart;r:Reading;top:TopDa
   </>;
 }
 
-export function VisitPlan({top,r,wish}:{top:TopData;r:Reading;wish:Wish}){
+export function VisitPlan({top,r,wish,place,children}:{top:TopData;r:Reading;wish:Wish;place?:Place;children?:React.ReactNode}){
   const t=top.tease;
   const i=elements.findIndex(e=>e.name===t.element);
   const s=readingStory(r,wish,i,t.terrain);
   return <div className="md-plan">
-    <h3>이곳에 전해 오는 이야기</h3>
+    <h3>{place?place.name+'에 깃든 이야기':'이곳에 전해 오는 이야기'}</h3>
     <p>{t.background}</p>
     {top.first?.source&&<a href={top.first.source} target="_blank" rel="noreferrer">장소 이야기 출처 ↗</a>}
     <h3>왜 내게 1위일까요?</h3>
+    {place&&<p><strong>{place.basis}</strong><br/>{wishNote(place,wish)||place.guide.why}</p>}
     <p>이곳의 풍경에서 내 사주에 적은 <b>{t.element} 기운</b>을 읽었어요. 여기서 떠올릴 말은 <b>‘{s.focus}’</b>입니다.</p>
     <p>{s.why}</p>
     <p className="md-rankwhy">{t.reason}</p>
+    {children}
     {top.first&&<><h3>도착하면 여기서 잠시 멈춰 보세요</h3><p>{top.first.onsite}</p></>}
     <h3>소원은 이렇게 빌어 보세요</h3>
     <p>편히 서거나 앉아서 숨을 천천히 고르세요. 가장 간절한 한 가지를 떠올리며 내 말로 조용히 빌어 보세요.</p>

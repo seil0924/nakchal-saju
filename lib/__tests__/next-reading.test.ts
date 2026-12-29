@@ -17,7 +17,7 @@ vi.mock('../supabase/server',()=>({requireUser:vi.fn()}));
 vi.mock('../buyer-report-access',()=>({buyerCanViewReport:vi.fn()}));
 
 const all=Object.keys(CAT_INFO) as CatKey[];
-const paid=(cat:CatKey)=>({cat,id:'owned-'+cat,when:1,label:cat,unlocked:true});
+const paid=(cat:CatKey)=>({cat,id:'owned-'+cat,when:1,label:cat,unlocked:true,catalogVersion:2 as const});
 describe('다 읽은 뒤의 제안',()=>{
   it.each(all)('%s를 다시 팔지 않고 진입점마다 가능한 무료 풀이가 있다',source=>{
     const targets=nextChoices(source,undefined,[]);
@@ -31,7 +31,7 @@ describe('다 읽은 뒤의 제안',()=>{
     expect(nextChoices(source,undefined,all.map(paid))).toHaveLength(0);
   });
   it('종합 구매자에게 포함된 상품을 다시 제안하지 않는다',()=>{
-    expect(nextChoices('strategy',undefined,[])).toEqual(['calendar','decade']);
+    expect(nextChoices('strategy',undefined,[])).toEqual(['calendar']);
     expect(nextChoices('calendar','',[paid('strategy')])).toEqual([]);
     expect(purchaseFor('duo',[paid('strategy')])?.cat).toBe('strategy');
     expect(purchaseFor('annual',[{...paid('annual'),unlocked:false}])).toBeUndefined();
@@ -57,19 +57,20 @@ describe('다 읽은 뒤의 제안',()=>{
     }
     if(id==='relief')expect(options).toEqual(['calendar']);
   });
-  it('시기가 겹치는 연간 상품은 선제 추천에서만 제외한다',()=>{
-    for(const other of ['annual','calendar_year','strategy'] as const) {
+  it('신년과 절기월을 함께 열고, 연간 일정표 구매는 상세 풀이 구매로 취급하지 않는다',()=>{
+    for(const other of ['annual','strategy'] as const) {
       expect(nextChoices('daepyo','card-business',[paid(other)],'expand')).not.toContain('newyear');
-      expect(yearOverlap('newyear',[paid(other)])?.cat).toBe(other);
-      expect(purchaseFor('newyear',[paid(other)])).toBeUndefined();
+      expect(purchaseFor('newyear',[paid(other)])?.cat).toBe(other);
     }
+    expect(yearOverlap('newyear',[paid('calendar_year')])?.cat).toBe('calendar_year');
+    expect(purchaseFor('newyear',[paid('calendar_year')])).toBeUndefined();
+    expect(nextChoices('daepyo','card-business',[paid('calendar_year')],'expand')).toContain('newyear');
     expect(nextChoices('calendar',undefined,[paid('newyear')])).not.toContain('annual');
-    expect(yearOverlap('calendar',[paid('newyear')])).toBeUndefined();
+    expect(yearOverlap('calendar',[paid('newyear')])?.cat).toBe('newyear');
     expect(nextChoices('daepyo',undefined,[{...paid('annual'),unlocked:false}],'start')).toContain('newyear');
     expect(nextChoices('daepyo',undefined,[],'start',{today:'2027-12-31'})).toContain('newyear');
     expect(nextChoices('daepyo',undefined,[],'start',{today:'2028-01-01'})).not.toContain('newyear');
-    expect(nextChoices('calendar',undefined,[paid('newyear')],undefined,{today:'2028-01-01'})).toContain('annual');
-    expect(purchaseFor('newyear',[paid('newyear')])).toBeTruthy();
+    expect(nextChoices('calendar',undefined,[paid('newyear')],undefined,{today:'2028-01-01'})).not.toContain('annual');
   });
   it('보관함 저장이 막혀도 직전 상품과 포함된 세 권, 기간이 겹치는 상품을 제외한다',()=>{
     expect(nextChoices('calendar',undefined,[],undefined,{continuedFrom:'daepyo'})).not.toContain('daepyo');

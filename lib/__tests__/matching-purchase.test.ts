@@ -92,9 +92,9 @@ async function paid(input: ReportInput, user?: string, owner = user, amount = 39
   vi.mocked(createOrder).mockClear();
   return id;
 }
-function prepare(reportId: string, t?: string, cat?: string, differentSubject?: unknown) {
+function prepare(reportId: string, t?: string, cat?: string, differentSubject?: unknown,strategyAmount?:number) {
   return POST(new Request('https://test.invalid/api/payment/prepare', {
-    method: 'POST', body: JSON.stringify({ ...fields, reportId, t, cat, differentSubject }),
+    method: 'POST', body: JSON.stringify({ ...fields, reportId, t, cat, differentSubject,strategyAmount }),
   }));
 }
 describe('이전 구매와 일부 정보만 겹치는 주문', () => {
@@ -108,10 +108,10 @@ describe('이전 구매와 일부 정보만 겹치는 주문', () => {
     ['종합을 구매한 뒤 현직 대표로 계약 고민 선택', bundle, { ...base, concern: 'contracts' }, 3900],
     ['성별을 생략한 대표 사주에 성별만 입력', { ...base, gender: undefined }, base, 3900],
     ['대표 사주가 포함된 종합에서 성별을 생략', { ...bundle, gender: undefined }, base, 3900],
-    ['성별을 생략한 종합과 같은 두 사람', { ...bundle, gender: undefined }, { ...bundle, gender: 'M' }, 14900],
+    ['성별을 생략한 종합과 같은 두 사람', { ...bundle, gender: undefined }, { ...bundle, gender: 'M' }, 0],
     ['두 사람의 이름이 빠진 궁합', { ...duo, name: undefined }, { ...duo, partnerName: '동업자' }, 3900],
   ];
-  it.each(cases)('%s 시 구매 기록을 먼저 확인하고, 다른 대상이라고 확인한 경우만 주문한다', async (_, prior, current, price) => {
+  it.each(cases)('%s 시 구매 기록을 먼저 확인하고, 확인한 차액만으로 주문한다', async (_, prior, current, price) => {
     await paid(prior, account);
     vi.mocked(requireUser).mockResolvedValue({ id: account } as any);
     const fresh = await saveReport(current, account);
@@ -122,17 +122,19 @@ describe('이전 구매와 일부 정보만 겹치는 주문', () => {
     expect((await prepare(fresh.id, undefined, undefined, 'true')).status).toBe(409);
     expect(createOrder).not.toHaveBeenCalled();
     expect(await unlockLevel(fresh.id)).toBe(0);
-    const confirmed = await prepare(fresh.id, undefined, undefined, true);
+    const remaining=prior.cat==='daepyo'&&current.cat==='daepyo'?1000:0;
+    const confirmed = await prepare(fresh.id, undefined, undefined, false,remaining);
     expect(confirmed.status).toBe(200);
-    expect(await confirmed.json()).toMatchObject({ amount: price });
+    expect(await confirmed.json()).toMatchObject({ amount: remaining });
     expect(createOrder).toHaveBeenCalledTimes(1);
-    expect(await unlockLevel(fresh.id)).toBe(0);
+    expect(await unlockLevel(fresh.id)).toBe(remaining?0:2);
   });
   it('기기에서 구매한 비회원은 쿠키와 주문자 정보가 일치할 때만 확인한다', async () => {
     device = buyerKey(fields.buyerName, fields.buyerPhone);
-    await paid(continuation);
+    const otherCalendar={...calendar,birth:'1977-08-22'};
+    await paid({...otherCalendar,name:undefined,continuedFrom:'daepyo'});
     vi.mocked(buyerKeyFromCookie).mockReturnValue(device);
-    const fresh = await saveReport(calendar);
+    const fresh = await saveReport(otherCalendar);
     expect(await (await prepare(fresh.id, fresh.token)).json()).toEqual({ error: 'possible_purchase' });
     expect(createOrder).not.toHaveBeenCalled();
   });
@@ -150,7 +152,7 @@ describe('이전 구매와 일부 정보만 겹치는 주문', () => {
     await paid(continuation, account);
     vi.mocked(requireUser).mockResolvedValue({ id: account } as any);
     const fresh = await saveReport(calendar, 'other');
-    expect((await prepare(fresh.id, fresh.token)).status).toBe(200);
+    expect((await prepare(fresh.id, fresh.token)).status).toBe(403);
   });
   it('확인 후에 정확한 구매가 확인되면 다른 대상 표시보다 기존 구매 차단이 우선한다', async () => {
     await paid(continuation, account);
@@ -170,14 +172,14 @@ describe('이전 구매와 일부 정보만 겹치는 주문', () => {
     expect(await (await prepare(fresh.id, undefined, undefined, true)).json()).toEqual({ error: 'payment_pending' });
     expect(createOrder).toHaveBeenCalledTimes(1);
   });
-  it('서로 다른 이름, 성별, 상대 생일, 출생 시간, 상품과 사업 상황은 구별한다', async () => {
+  it('서로 다른 이름, 성별, 상대 생일, 출생 시간, 명식은 구별한다', async () => {
     await paid(base, account);
     await paid(continuation, account);
     await paid(duo, account);
     vi.mocked(requireUser).mockResolvedValue({ id: account } as any);
     const changes: ReportInput[] = [
-      { ...base, name: '다른분' }, { ...base, gender: 'M' }, { ...base, ownerStage: 'starting' },
-      { ...calendar, time: '10:00' }, { ...calendar, cat: 'calendar_year' },
+      { ...base, name: '다른분' }, { ...base, gender: 'M' }, { ...base, birth:'1978-03-11' },
+      { ...calendar, time: '10:00' }, { ...calendar, birth:'1970-02-01',cat: 'calendar_year' },
       { ...duo, name: undefined, partner: '1971-01-21' },
     ];
     for (const input of changes) {
@@ -239,9 +241,9 @@ describe('재구매 전 서버 확인', () => {
     const changed = await saveReport({ ...input, partner: '1970-02-16' });
     expect(await (await prepare(changed.id, changed.token)).json()).toMatchObject({ amount: 3900 });
     const decade = await saveReport({ ...base, cat: 'decade', focusId: undefined });
-    expect(await (await prepare(decade.id, decade.token)).json()).toMatchObject({ amount: 5900 });
+    expect(await (await prepare(decade.id, decade.token)).json()).toMatchObject({ amount: 4900 });
   });
-  it('종합 결제자는 같은 조건의 세 권이 이미 포함되며 다른 동업자 또는 신년운은 구분한다', async () => {
+  it('종합 결제자는 같은 조건의 세 권이 이미 포함되며 다른 동업자는 별도이며 신년은 0원이다', async () => {
     const input = { ...base, cat: 'strategy', ownerStage: undefined, focusId: undefined, partner: '1970-02-15' };
     await paid(input, account, account, 14900);
     vi.mocked(requireUser).mockResolvedValue({ id: account } as any);
@@ -252,7 +254,8 @@ describe('재구매 전 서버 확인', () => {
     expect(createOrder).not.toHaveBeenCalled();
     for (const item of [{ ...input, cat: 'duo', partner: '1970-02-16' }, { ...input, cat: 'newyear', partner: undefined }]) {
       const fresh = await saveReport(item, account);
-      expect((await prepare(fresh.id)).status).toBe(200);
+      const remaining=item.cat==='newyear'?0:3900;
+      expect(await (await prepare(fresh.id,undefined,undefined,false,remaining)).json()).toMatchObject({amount:remaining});
     }
   });
   it('계정·기기 구매 기록이 없으면 입력한 성함과 번호만으로 과거 주문을 찾지 않는다', async () => {

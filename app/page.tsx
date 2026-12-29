@@ -56,7 +56,7 @@ export default async function Home() {
       <div className="h6-browse">
         <nav className="h6-fast" aria-label="사장님을 위한 바로가기">
           <FounderShortcut total={total} />
-          <MenuLink className="h6-cta" href="/myeongdang"><b>개운 명당 지도</b><small>주변 3곳 무료 · 맞춤 1위 {won(PRICE_MYEONGDANG_TOP)}</small></MenuLink>
+          <MenuLink className="h6-cta" href="/myeongdang"><b>개운 명당 지도</b><small>맞춤 2·3위 무료 · 1위 {won(PRICE_MYEONGDANG_TOP)}</small></MenuLink>
           <Link href="/column"><b>사장님 이야기</b><small>사업운 칼럼</small></Link>
           <Link href="/more"><b>전체 메뉴</b><small>회사 사주 · 동업 · 택일</small></Link>
         </nav>
@@ -120,7 +120,7 @@ export default async function Home() {
           <section className="h6-sec h6-faq" aria-labelledby="h6-faq">
             <h2 id="h6-faq" className="h6-h">시작 전에 궁금한 점</h2>
             <details><summary>낙찰사주는 어떤 서비스인가요?</summary><p>{BRAND.description} 나인굿즈가 운영하며, 이 홈페이지에서 무료 결과 확인과 리포트 구매·다시 보기를 이용할 수 있습니다. <Link href="/about">운영 정보와 공식 채널 보기</Link></p></details>
-            <details><summary>기본 사주 풀이는 무료인가요?</summary><p>네. 홈에서 일곱 고민 중 하나를 고르면 기본 풀이를 무료로 읽을 수 있어요. 생년월일을 다시 입력하지 않고 다른 고민도 무료로 바꿔 볼 수 있습니다. 더 깊이 읽고 싶다면 대표 사주 한 권({won(PRICE_OWNER)})에 일곱 고민의 상세 풀이가 모두 들어 있습니다. <Link href="/pricing">이용안내·요금 보기</Link></p></details>
+            <details><summary>기본 사주 풀이는 무료인가요?</summary><p>네. 홈에서 일곱 고민 중 하나를 고르면 기본 풀이를 무료로 읽을 수 있어요. 생년월일을 다시 입력하지 않고 다른 고민도 무료로 바꿔 볼 수 있습니다. 더 깊이 읽고 싶다면 대표 사주 10년({won(PRICE_OWNER)})에서 일곱 고민의 상세 풀이와 열 해의 재물운을 함께 보세요. 결제 전에는 대운을 계산할 성별이 필요합니다. <Link href="/pricing">이용안내·요금 보기</Link></p></details>
             <details><summary>입찰 담당 직원이 대표님 생일로 뽑아도 되나요?</summary><p>대표님에게 동의를 받은 뒤 홈에서 고민을 누르고 ‘우리 대표님 생일로’를 고르세요. 현직 대표로 맞춰집니다. 공유 버튼으로는 무료 테스트 링크만 보내며, 대표님의 생년월일과 풀이 원문은 보내지 않습니다.</p></details>
             <details><summary>닮은 사업가는 어떻게 고르나요?</summary><p>일간 오행, 음양, 가장 강한 기운과 약한 기운, 주도하는 십성, 신살까지 여섯 가지를 거장 {total}인의 명식과 하나씩 견줍니다. 태어난 시간을 뺀 여섯 글자를 양쪽에 적용하고, 같은 수만큼 겹치면 오행 개수가 더 비슷한 사람을 먼저 보여 드립니다. 재미로 보는 유형 비교이며 같은 성과를 뜻하지 않습니다. <Link href="/ceo">닮은 사업가 찾기</Link></p></details>
             <details><summary>태어난 시간을 몰라도 되나요?</summary><p>생년월일만 입력해도 기본 풀이를 볼 수 있습니다. 시간을 아시면 시주까지 포함해서 풀이합니다. 리포트를 볼 때 시간을 모르면 입력 화면에서 ‘모름’을 선택하세요. 시간에 따라 달라지는 해석에는 제한이 있습니다.</p></details>

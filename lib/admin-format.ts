@@ -48,14 +48,15 @@ export function payerOf(p: PayRow, reportOwner: Record<string, string | null | u
 export function payItemName(p: PayRow, reportCat?: string | null): string {
   const amount = p.amount ?? 0;
   if (p.pass_key?.startsWith('pass:top1:')) return '개운 명당 1위 열람권';
-  if (p.pass_key) return '발주처 프리미엄 패스';
+  if (p.pass_key) return p.item || '발주처 프리미엄 패스';
   if (!p.report_id && (p.level ?? 2) === 0) return '복채';
   if (p.item) return p.item;                       // 0009 이후: 결제 때 서버가 적어 둔 상품 이름
+  if(reportCat==='daepyo'&&amount!==CAT_INFO.daepyo.price)return '대표 사주';
   if (reportCat && isCatKey(reportCat)) return CAT_INFO[reportCat].name;
   // 990원이 옛 택일팩 값이던 시절의 결제. 이후에는 같은 가격의 상품이 여러 개다.
   if (amount === 990 && p.created_at && p.created_at < '2026-10-21') return '택일팩';
   // 카테고리 없이 뽑은 리포트는 결제 때 고른 상품이 저장되지 않는다 — 금액으로 좁힌다.
-  const byPrice = Object.values(CAT_INFO).filter(c => c.price === amount).map(c => c.name);
+  const byPrice = Array.from(new Set(Object.values(CAT_INFO).filter(c => c.price === amount).map(c => c.name)));
   if (byPrice.length === 1) return byPrice[0];
   // 같은 값인 상품이 셋 이상이면 금액으로는 못 가른다(개별 상품 가격이 겹침). 짐작을 늘어놓지 않는다.
   if (byPrice.length > 3) return `${won(amount)}원 상품`;

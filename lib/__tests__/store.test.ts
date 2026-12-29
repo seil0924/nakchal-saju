@@ -92,11 +92,12 @@ describe('통합 무료 리포트의 개별 상품 결제', () => {
     await confirmOrder(order.paymentId,product.price);
     await confirmOrder(order.paymentId,product.price);
     const input = (await getReport(id))!;
-    expect(input.cat).toBe(cat);
+    expect(input.cat).toBe(cat==='calendar'?'sajeong':cat);
     const result = computeReport(input,await unlockLevel(id));
     expect(result.sections.length).toBeGreaterThan(0);
     for (const section of result.sections) {
-      expect(product.mks).toContain(section.mk);
+      const keys=cat==='daepyo'?['daepyo','decade']:cat==='calendar'||cat==='sajeong'?['calendar','calendar_year','sajeong']:[cat];
+      expect(keys.flatMap(k=>CAT_INFO[k].mks)).toContain(section.mk);
       expect(section.html).toBeTruthy();
     }
     expect(result.sections.some(sec=>sec.mk==='決')).toBe(cat==='daepyo');

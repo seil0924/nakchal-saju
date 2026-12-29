@@ -3,7 +3,7 @@ import { TigerLoader } from '@/app/_components/TigerMotion';
 import { useState, useEffect } from 'react';
 import ReportCover from '@/app/_components/ReportCover';
 import Link from 'next/link';
-import { CAT_INFO } from '@/lib/report-categories';
+import { vaultTitle } from '@/lib/product-access';
 import { listVault, myReports, type VaultItem } from '@/lib/vault';
 import {readPosition} from '@/lib/book-position';
 import './shelf.css';
@@ -47,7 +47,7 @@ export default function Vault() {
   const total=active==='saved'?saved.length:records.length;
   const pages=Math.max(1,Math.ceil(total/4));
   const start=Math.min(page,pages-1)*4;
-  const name=(it:VaultItem)=>it.cat?CAT_INFO[it.cat].name:it.label;
+  const name=vaultTitle;
   return (
     <div className="app home easy-vault">
       <SiteTop />

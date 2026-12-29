@@ -30,9 +30,9 @@ describe('LEVEL / SKU — 언락 레벨·상품', () => {
 it('대표 사주는 네 주제를 한 번에 열고, 개별 리포트와 전체 발주처 패스를 구분한다', async () => {
   const { CAT_INFO } = await import('../report-categories');
   const { productPrice } = await import('../product-guide');
-  expect(productPrice('daepyo')).toBe(3900);
+  expect(productPrice('daepyo')).toBe(4900);
   for (const mk of ['決','人','財','方']) expect(CAT_INFO.daepyo.mks).toContain(mk);
-  for (const [key,item] of Object.entries(CAT_INFO)) expect(item.price).toBe(({daepyo:3900,duo:3900,decade:5900,newyear:9900,annual:9900,strategy:14900} as Record<string,number>)[key] ?? 990);
-  expect(productPrice('balju')).toBe(9900);
+  for (const [key,item] of Object.entries(CAT_INFO)) expect(item.price).toBe(({daepyo:4900,duo:3900,decade:4900,newyear:6900,annual:6900,strategy:12900} as Record<string,number>)[key] ?? 990);
+  expect(productPrice('balju')).toBe(6900);
   expect(CAT_INFO.balju.price).toBe(990);
 });

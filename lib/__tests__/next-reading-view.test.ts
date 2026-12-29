@@ -28,9 +28,9 @@ afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();});
 describe('구매한 본문 뒤 다음 풀이의 첫 화면',()=>{
   it.each([
     ['contracts','기본 달력','990원'],
-    ['expand','2027년 1·2월','9,900원'],
+    ['expand','2027년 1·2월','6,900원'],
     ['trust','두 사람의 기본 궁합','3,900원'],
-    ['continue','올해의 재물운','5,900원'],
+    ['continue','올해의 재물운','4,900원'],
   ] as const)('%s에서 기본 풀이와 선택 구매 영역을 분리한다',(concern,free,price)=>{
     const markup=view(concern);
     expect(markup).toContain(free+' 무료로 보기');
@@ -79,7 +79,7 @@ describe('구매한 본문 뒤 다음 풀이의 첫 화면',()=>{
     vi.mocked(useReports).mockReturnValue([paid('strategy'),paid('calendar')]);
     expect(view('trust')).toBe('');
     expect(view('expand')).not.toContain('2027년 신년');
-    expect(view('expand')).toContain('10년 재물운');
+    expect(view('expand')).toBe('');
     vi.mocked(useReports).mockReturnValue([paid('strategy'),paid('calendar'),paid('decade')]);
     expect(view('expand')).toBe('');
   });
@@ -97,13 +97,13 @@ describe('구매 본문에서 한 질문만 꺼내 이어 읽기',()=>{
     expect(html).toContain(tip.decade.lead);
     expect(html).toContain(tip.decade.body);
     expect(html).not.toContain(tip.calendar.question);
-    expect(html).toMatch(/<details class="after-extra"><summary>선택 구매 · 상세 풀이 5,900원 1회<\/summary>/);
+    expect(html).toMatch(/<details class="after-extra"><summary>선택 구매 · 상세 풀이 4,900원 1회<\/summary>/);
     vi.mocked(useReports).mockReturnValue([paid('decade')]);
     const after=render();
     expect(after).toContain(tip.calendar.question);
     expect(after).toContain(tip.calendar.lead);
     expect(after).not.toContain(tip.decade.body);
-    expect(after).not.toContain('5,900원');
+    expect(after).not.toContain('4,900원');
   });
   it('책에서 방금 계산한 성별로 이어갈 수 있지만 새 기록에 저장하는 동의는 비워 둔다',()=>{
     const html=renderToStaticMarkup(createElement(NextReading,{

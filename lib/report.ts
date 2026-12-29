@@ -16,7 +16,7 @@ import 'server-only';
 import {reportInvite} from './invite-server';
 import type {Invitation} from './invitation';
 import {ownerBook,type OwnerBook} from './owner-book';
-import { ownerStory, storyCards } from './owner-story';
+import { ownerStory, storyCards, storyBlock } from './owner-story';
 import { BID_CHECK, CEO_ROLE_FOCUS, entryQuestion, type Focus } from './reading-focus';
 import { bidCheckReading } from './bid-check';
 import { cleanJourney, type Journey } from './funnel';
@@ -29,6 +29,7 @@ import { growthChapter, cardPaidPreview, ceoRoleChapter, representativePaidPrevi
 import type { PaidPreview } from './paid-preview';
 import { businessPlan } from './business-plans';
 import { isDeep, catMks, isCatKey } from './report-categories';
+import { CALENDAR_KEYS, calendarOffer, needsLongCycle, offerFor, yearOffer } from './offers';
 import { taekSection, type JariInput } from './taek-report';
 import { weakElOf } from './taek-house';
 import { kstYmd, dateFromYmd } from './kst';
@@ -38,6 +39,9 @@ import { parseCands, isPurpose, BIGYO_LABEL } from './bigyo-input';
 import {ownerStageOf, stageQuestion, stageTitle, type OwnerStage} from './owner-stage';
 
 export type ReportInput = {
+  catalogVersion?:2;
+  catalogDate?:string;  // 서버가 저장한 한국 날짜. 열두 절기월의 시작점을 고정한다.
+  solo?:boolean;
   continuedFrom?:import('./report-categories').CatKey;
   ownerStage?:OwnerStage;
   focusId?: string;
@@ -75,6 +79,10 @@ function dateChart(v?: string | null): Chart | null {
 
 export type ReportResult = {
   asOf:string;
+  catalogVersion?:2;
+  productLabel?:string;
+  solo?:boolean;
+  hasGender?:boolean;
   appointments?:Appointment[];
   calendarQuestion?:string;
   invite?:Invitation; nextTip?:NextTip;
@@ -98,10 +106,32 @@ export type ReportResult = {
   seun: { hanja: string; rel: string; tilt: number }; // 대표 본인의 그해 세운
 };
 
+// 첫 세 해는 대표 사주의 실행 과제를 해당 연도의 재물운에 합쳐 한 번에 읽는다.
+function combineEarlyYears(book:OwnerBook,sections:Section[]){
+  const index=book.chapters.findIndex(ch=>ch.years?.length);
+  const chapter=book.chapters[index];
+  const years=chapter?.years;
+  const pages=['財今','財一','財二'].map(mk=>sections.find(ch=>ch.mk===mk));
+  if(years?.length!==pages.length || pages.some(page=>!page?.html))return;
+  years.forEach((year,i)=>{
+    const page=pages[i]!;
+    page.html+=storyBlock(year.title.split(' · ').slice(1).join(' · ') || year.title,
+      ...(i===0?chapter.paragraphs:[]),...year.body);
+  });
+  book.chapters.splice(index,1);
+}
+
 // level: 0 무료 · 1 택일팩(정밀값+택일) · 2 전체. (boolean 하위호환: true→2, false→0)
 // year: 세운 기준 연도(대표·회사·궁합을 그 해 것으로) — 없으면 올해
 export function computeReport(input: ReportInput, unlockedFlag: boolean | number, year?: number, baljuPremium: boolean = false, viewDay?:unknown): ReportResult {
   const level = typeof unlockedFlag === 'number' ? unlockedFlag : (unlockedFlag ? 2 : 0);
+  const v2=input.catalogVersion===2;
+  const full=v2 && level>=2;
+  const solo=v2 && input.cat==='strategy' && input.solo===true;
+  const datesTogether=full && calendarOffer(input.cat);
+  const ownerTogether=full && needsLongCycle(input.cat);
+  const pairTogether=full && (input.cat==='duo' || (input.cat==='strategy' && !solo));
+  const yearTogether=full && (yearOffer(input.cat) || input.cat==='strategy');
   const c = chartFromBirth(input.birth, input.time ?? null, input.cal ?? 'solar', input.leap ?? false, input.city);
   // 오늘은 한국 날짜로 잡는다. 서버(UTC)의 new Date() 로 잡으면 한국 새벽 0~9시에 전날 일진이 나온다.
   // 자정을 지나 저장한 파일도 어제부터 읽던 화면과 같은 날짜로 계산한다.
@@ -130,13 +160,16 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   else if (wtxt)  worry = `「고민 반영」 말씀하신 「${wtxt.slice(0, 60)}」 · ${flow}입니다.`;
 
   const cli = dateChart(input.client), legal = dateChart(input.legal),
-        partner = dateChart(input.partner), ally = dateChart(input.ally);
+        partner = solo?null:dateChart(input.partner), ally = solo?null:dateChart(input.ally);
 
   const names = { client: input.clientName, legal: input.legalName, partner: input.partnerName, ally: input.allyName };
   const daeunMeta = input.legal ? { foundYear: parseInt(input.legal.slice(0, 4), 10), curYear: selYear } : undefined;
   const nowYMD = { y: ky, m: km, d: kd };
   // 카테고리 섹션 필터 (해당 카테고리 섹션만 노출)
-  const mks = catMks(input.cat);
+  // 확대된 본문은 유료 권한을 확인한 요청에만 적용한다. 공유본에는 원래 선택한 미리보기만 남는다.
+  const mks = datesTogether ? CALENDAR_KEYS.flatMap(cat=>catMks(cat)??[])
+    : ownerTogether || pairTogether ? [...(ownerTogether?catMks('daepyo')??[]:[]),...(pairTogether?['同點','同']:[])]
+    : catMks(input.cat);
   const filt = (arr: Section[]) => mks ? arr.filter(x => mks.includes(x.mk)) : arr;
   const cc = !!input.clientCore;
   // 발주처 사주(cat=balju)를 구매한 리포트는 그 발주처의 상세(거래 사례·공식 질의·주의점·세운)를 연다(2026-10-23).
@@ -168,7 +201,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const fullSecs = filt(buildTiered(c, today, s, worry, cli, legal, partner, ally, names, daeunMeta, nowYMD, 2, selYear, seunSelf, cc, true));
   if (taek) fullSecs.push({ mk: '宅', free: false, tier: 'full', t: taek.t, html: taek.html, teaser: taek.teaser });
   fullSecs.push(...bigyoSecs(2));
-  const stage=input.cat==='daepyo'?ownerStageOf(input.ownerStage):undefined;
+  const stage=input.cat==='daepyo'||ownerTogether?ownerStageOf(input.ownerStage):undefined;
   const focusId = input.focus?.id ?? (stage && (!input.focusId || input.focusId==='preview')?'card-business':input.focusId);
   const role = input.cat === 'daepyo' && focusId === CEO_ROLE_FOCUS ? ceoRoleChapter(c,stage) : null;
   const bid = input.cat === 'sajeong' && focusId === BID_CHECK.id ? bidCheckReading(c, sit) : null;
@@ -183,21 +216,36 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
       }
     }
   }
-  const personal=input.cat==='daepyo' || input.cat==='strategy';
-  const rhythm = personal ? ownerCycle(input, c, now, input.cat==='strategy'?ky+1:undefined) : undefined;
-  const plan=isDeep(input.cat)?businessPlan(input.cat,c,rhythm??ownerCycle(input,c,now,ky+1),input.partner,now,level>=2):null;
+  const personal=input.cat==='daepyo' || input.cat==='strategy' || ownerTogether;
+  const rhythm = personal ? ownerCycle(input, c, now, ownerTogether?sajuYearOf(ky,km,kd)+10:input.cat==='strategy'?ky+1:undefined) : undefined;
+  const planKey=isDeep(input.cat)?input.cat:yearTogether?'annual':undefined;
+  const fixedDate=input.catalogDate && /^20\d{2}-\d{2}-\d{2}$/.test(input.catalogDate)
+    && dateFromYmd(input.catalogDate).toISOString().slice(0,10)===input.catalogDate ? input.catalogDate : now;
+  const annual=v2 && (planKey==='annual'||planKey==='strategy')
+    ? {date:fixedDate,rhythm:ownerCycle(input,c,fixedDate,Math.max(2027,Number(fixedDate.slice(0,4))+1))} : undefined;
+  const plan=planKey?businessPlan(planKey,c,rhythm??annual?.rhythm??ownerCycle(input,c,now,ky+1),solo?null:input.partner,now,level>=2,{solo,annual}):null;
   const periodReading=input.cat==='decade'?decadeReading:input.cat==='newyear'?newYearReading:undefined;
   const throughYear=input.cat==='newyear'?2027:sajuYearOf(ky,km,kd)+10;
-  const periodCycle=periodReading?ownerCycle(input,c,now,throughYear):undefined;
+  const periodCycle=periodReading?rhythm??annual?.rhythm??ownerCycle(input,c,now,throughYear):undefined;
   const dated=periodReading && periodCycle && periodReading(c,periodCycle,level>=2);
-  if(dated && periodReading && periodCycle) {
+  if(dated && periodReading && periodCycle && !ownerTogether) {
     sections.splice(0,sections.length,...dated.sections);
     const all=level>=2?dated:periodReading(c,periodCycle,true);
     fullSecs.splice(0,fullSecs.length,...all.sections);
   }
+  if(ownerTogether && rhythm){
+    const decade=dated??decadeReading(c,rhythm,true);
+    sections.push(...decade.sections);
+    fullSecs.push(...decade.sections);
+  }
   if(plan){
     fullSecs.push(...plan.chapters);
     sections.push(...plan.chapters.map(ch=>({...ch,html:ch.free||level>=2?ch.html:''})));
+  }
+  if(yearTogether && input.cat!=='newyear' && annual){
+    const fixed=newYearReading(c,annual.rhythm,true);
+    sections.push(...fixed.sections);
+    fullSecs.push(...fixed.sections);
   }
   if (rhythm) {
     const paragraphs=storyCards(ownerStory(c,rhythm));
@@ -219,8 +267,10 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   // 상세 사례는 해당 상품의 장에만 넣는다. 패스는 level 0이어도 발주처 한 장에만 적용된다.
   // 통합 보고서의 일부 장이나 다른 사람에게 공유된 기본 풀이로 넘어가지 않게 한다.
   if(isCatKey(input.cat)){
-    const dates=dateDepth(input,c,now,selYear);
-    const cases=relationshipDepth(input,c,now,selYear);
+    const dates:Record<string,string>=datesTogether
+      ? Object.assign({},...CALENDAR_KEYS.map(cat=>dateDepth({...input,cat},c,now,selYear)))
+      : dateDepth(input,c,now,selYear);
+    const cases=relationshipDepth(pairTogether?{...input,cat:'gunghap',ally:null}:input,c,now,selYear);
     function deepen(chapters:Section[],full:boolean){
       for(const ch of chapters){
         if(!ch.html || !mks?.includes(ch.mk))continue;
@@ -233,9 +283,6 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
     deepen(fullSecs,true);
     deepen(sections,false);
   }
-  const items = fullSecs.reduce((n, sec) => n + (sec.html.match(/<p|<div class="cbrow|<div class="ssrow/g) || []).length, 0);
-  const meta = { chapters: fullSecs.length, items };
-
   // ★게이팅: 정밀값(precise)은 택일팩(레벨 1)부터 응답에 포함
   const gauge = level >= 1
     ? { dir: s.dir, band: [s.bandLo, s.bandHi] as [string, string], pos: s.pos, precise: s.precise }
@@ -244,7 +291,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   let hero = reportHeroFor(input.cat, { c, s, level, focusId, nowYMD, cli, legal, partner, ally, seunSelf: seunSelf, selYear }); // 카테고리별 히어로
   if (growthFocus) hero = { ...hero, headline: growthFocus.question };
   // 후보 날짜 비교: 순위는 잠긴 칸이라 1순위 날짜를 히어로에 쓰지 않는다. 충 걸린 날 수만.
-  if (bigyo) {
+  if (bigyo && input.cat==='bigyo') {
     const ranked=rankCands(c, purpose, cands);
     const ch = ranked.filter(r => r.chung).length;
     hero = { score: 0, big: String(cands.length), unit: '개', label: BIGYO_LABEL[purpose] + ' 후보 날짜',
@@ -272,7 +319,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
     const [a,b]=candidates.map(day=>day.m+'월 '+day.d+'일');
     if(a&&b) calendarQuestion=a+'과 '+b+' 중 언제 견적을 '+(candidates.every(day=>day.off)?'준비할까요?':'건넬까요?');
   }
-  if (input.cat==='calendar' && level>=2) {
+  if ((input.cat==='calendar' || datesTogether) && level>=2) {
     const days=calendarDays(c,nowYMD);
     appointments=contractPairs(days).map(({pick},i)=>({
       purpose:purposes[i],ymd:new Date(Date.UTC(pick.y,pick.m-1,pick.d)).toISOString().slice(0,10),off:pick.off,
@@ -281,7 +328,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
       const {action,when,note}=appointmentLine(item);
       return action+' '+when.replace(ky+'년 ','')+(note?' ('+note+')':'');
     });
-    hero={...hero,headline:dates.join(' · '),sub:'오늘부터 30일 안에서 비교한 세 날짜입니다. 거래처와 정한 약속과 실제 마감일을 먼저 지켜 주세요.'};
+    if(input.cat==='calendar')hero={...hero,headline:dates.join(' · '),sub:'오늘부터 30일 안에서 비교한 세 날짜입니다. 거래처와 정한 약속과 실제 마감일을 먼저 지켜 주세요.'};
   }
   const who=input.name?.trim();
   const name=who && !['대표님','대표','우리 회사'].includes(who) ? who : '';
@@ -297,7 +344,7 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
   const saved = input.focus && sections.some(sec => sec.mk === input.focus!.mk) ? input.focus : null;
   const focusBase = saved ?? (requested ? { id: focusId!, question: stageQuestion(stage,focusId,requested.question), mk: requested.mk } : fallback ? { id: 'preview', question: fallback.question, mk: fallback.sectionMk } : null);
   const focus = focusBase ? { ...focusBase, ...(bid && { answer: bid.answer }), open: sections.some(sec => sec.mk === focusBase.mk && !!sec.html) } : null;
-  const selected=input.cat==='daepyo'?concernOf(input.concern):undefined;
+  const selected=input.cat==='daepyo'||ownerTogether?concernOf(input.concern):undefined;
   const consultation=selected && rhythm ? ownerConsult(c,rhythm,now,stage,selected.id,level>=2) : undefined;
   if(selected && focus) focus.question=concernQuestion(selected.id,stage);
   if((stage || selected) && focus) hero={...hero,headline:focus.question};
@@ -305,7 +352,21 @@ export function computeReport(input: ReportInput, unlockedFlag: boolean | number
     ? quoteExample(c) : undefined;
   const included=level>=2 && !consultation && personal && rhythm
     ?includedConsults(c,rhythm,now,stage):undefined;
-  const nextTip=level>0 && isCatKey(input.cat)?nextExcerpt(input.cat,c,now,focusId,selected?.id,input.gender,rhythm):undefined;
-  return {asOf:now,...(included && {included}),...(consultation && {consultation}),...(calendarQuestion && {calendarQuestion}),...(appointments && {appointments}), invite:reportInvite(c,input.cat), ...(nextTip && {nextTip}), ...(quote && { quote, months:decisionMonths(c,now), book:ownerBook(c,rhythm!,focus,stage) }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
+  const nextTip=level>0 && isCatKey(input.cat)?nextExcerpt(input.cat,c,now,focusId,selected?.id,input.gender,rhythm,{solo,catalogVersion:input.catalogVersion}):undefined;
+  const book=quote && ownerBook(c,rhythm!,focus,stage);
+  if(ownerTogether && book)combineEarlyYears(book,sections);
+  if(full){
+    for(const section of sections)delete section.teaser;
+    if(datesTogether){
+      const preferred=catMks(input.cat)??[];
+      sections.sort((a,b)=>Number(preferred.includes(b.mk))-Number(preferred.includes(a.mk)));
+    }
+  }
+  const contents=full?sections:fullSecs;
+  const items=contents.reduce((n,sec)=>n+(sec.html.match(/<p|<div class="cbrow|<div class="ssrow/g)||[]).length,0);
+  const meta={chapters:contents.length,items};
+  const productLabel=v2?offerFor(input)?.name:input.cat==='daepyo'?'대표 사주':undefined;
+  return {asOf:now,...(v2&&{catalogVersion:2}),...(productLabel&&{productLabel}),...(solo&&{solo}),hasGender:input.gender==='M'||input.gender==='F',
+    ...(included && {included}),...(consultation && {consultation}),...(calendarQuestion && {calendarQuestion}),...(appointments && {appointments}), invite:reportInvite(c,input.cat), ...(nextTip && {nextTip}), ...(quote && { quote, months:decisionMonths(c,now), book }), rhythm, focus, journey: cleanJourney(input.journey), title, dayMaster: c.dayMasterEl, wonguk: wonguk(c), gauge, hero, sections, meta, purchasePreview,
     selYear, seun: { hanja: seunSelf.hanja, rel: seunSelf.rel, tilt: seunSelf.tilt } };
 }

@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {places,regions,type Place} from '@/lib/lucky-places';
 import {wishes,type Wish} from '@/lib/lucky-guides';
+import {wishLabel} from '@/lib/lucky-reading';
 import {wishNote} from '@/lib/lucky-fit';
 import {grades} from '@/lib/lucky-ratings';
 import {photos} from '@/lib/lucky-photos';
@@ -104,12 +105,12 @@ export function BrowserView({tab,open,around,locationProps}:BrowserProps){
   const limit=5;
   return <section className="md-browser">
     <span className="md-kicker">{isMap?'지도에서 찾아보기':'낙찰사주 선정 · 전국 '+places.length+'곳 평가'}</span>
-    <h2>{isMap?'전국 명당 지도':!ranks.length?'명당 순위':'2027년 '+(region?region+' ':'')+(wish?wish+' ':'')+'명당자리 TOP '+Math.min(ranks.length,limit)}</h2>
+    <h2>{isMap?'전국 명당 지도':!ranks.length?'명당 순위':'2027년 '+(region?region+' ':'')+(wish?wishLabel(wish)+' ':'')+'명당자리 TOP '+Math.min(ranks.length,limit)}</h2>
     {!isMap&&<details><summary>등급과 순위는 어떻게 정했나요?</summary><Scoring/></details>}
-    {isMap&&<><input type="search" placeholder="명당 이름, 지역, 복돼지, 입찰 등" aria-label="명당 검색" value={search} onChange={e=>setSearch(e.target.value)} onBlur={()=>{if(search.trim())recordAction('search_spot');}}/>
+    {isMap&&<><input type="search" placeholder="명당 이름, 지역, 복돼지, 숲길 등" aria-label="명당 검색" value={search} onChange={e=>setSearch(e.target.value)} onBlur={()=>{if(search.trim())recordAction('search_spot');}}/>
     <LocationChoice {...locationProps}/></>}
     <div className="md-selects">
-      <select value={wish} aria-label="소원별 보기" onChange={e=>{recordAction('filter_spot');setWish(e.target.value as Topic);}}><option value="">모든 소원</option>{wishes.map(w=><option key={w}>{w}</option>)}</select>
+      <select value={wish} aria-label="소원별 보기" onChange={e=>{recordAction('filter_spot');setWish(e.target.value as Topic);}}><option value="">모든 소원</option>{wishes.map(w=><option key={w} value={w}>{wishLabel(w)}</option>)}</select>
       <select value={region} aria-label="방문 지역" onChange={e=>{recordAction('filter_spot');setRegion(e.target.value);}}><option value="">전국</option>{regions.map(r=><option key={r}>{r}</option>)}</select>
       <select value={grade} aria-label="명당 등급" onChange={e=>{recordAction('filter_spot');setGrade(e.target.value);}}><option value="">모든 등급</option>{Object.entries(grades).map(([k,v])=><option key={k} value={k}>{k==='L'?v:k+'급 '+v}</option>)}</select>
     </div>
@@ -153,14 +154,14 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
       <div className="md-bar"><b>{primary!==undefined?'내 사주 맞춤 추천':tier(active)}</b><button onClick={close} aria-label="상세 닫기">닫기 ×</button></div>
       <div className="md-mainpic"><Photo p={active} eager/></div>
       <article className="md-picked">
-        <small>{active.area} · {w||active.guide.wish}{origin?' · '+origin.label+'에서 직선 '+distance(distanceKm(origin,active)):''}</small>
+        <small>{active.area} · {wishLabel(w||active.guide.wish)}{origin?' · '+origin.label+'에서 직선 '+distance(distanceKm(origin,active)):''}</small>
         <h2 id="md-name">{active.name}</h2>
         <p>{active.basis}</p>
         <div className="md-links"><a onClick={()=>recordAction('kakao_map')} href={active.map} target="_blank" rel="noopener noreferrer">카카오맵 열기 ↗</a>
         <button onClick={nearby}>이곳 주변 보기</button>
         </div>
         <div className="md-story">
-          <h3>{note?w+' · 이곳에서 해볼 일':active.guide.title}</h3>
+          <h3>{note?wishLabel(w)+' · 이곳에서 해볼 일':active.guide.title}</h3>
           {note&&<p>{note}</p>}
           <strong>{active.reference?.label??'이곳을 고른 이유'}</strong>
           <p>{active.guide.why}</p>

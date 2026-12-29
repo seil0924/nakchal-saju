@@ -60,7 +60,7 @@ export function ReadingOffer({reading,starting}:{reading:ConcernPreview;starting
         <li>{bridge.issue}</li>
         <li>{starting && reading.id==='contracts'?'첫 거래와 다음 주문에서 확인할 조건':included[reading.id]}</li>
         <li>내가 반복하기 쉬운 습관과 대처법</li>
-        <li>일곱 고민 전체 · 12개월 사업 수첩 · PDF</li>
+        <li>일곱 고민 전체 · 10년 재물운과 사업 대운 · 12개월 사업 수첩 · PDF</li>
       </ul>
     </div>
   </>;

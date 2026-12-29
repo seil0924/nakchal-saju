@@ -23,7 +23,7 @@ export async function POST(req:Request){
     const mode=form.get('mode')==='inline'?'inline':'attachment';
     // 파일 목록에서 기본 풀이와 다른 구매 건을 구분한다. 성함·생일·열람키는 넣지 않는다.
     const cat=isCatKey(result.data.cat)?result.data.cat:undefined;
-    const product=cat?CAT_INFO[cat].name.replace(/[^가-힣0-9]/g,''):'사주';
+    const product=cat?(result.data.productLabel??CAT_INFO[cat].name).replace(/[^가-힣0-9]/g,''):'사주';
     const paid=form.get('edition')!=='free';
     const selected=cat && catUI(cat).yearBar ? '-'+result.data.selYear : '';
     const day=result.data.asOf || kstYmd();

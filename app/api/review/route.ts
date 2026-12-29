@@ -36,7 +36,7 @@ export async function POST(req: Request) {
           const paid=(await purchasesOf(key)).filter(p=>!!p.reportId && p.amount>0 && p.item!=='복채');
           const match=inline?paid.find(p=>p.reportId===id):paid[0];
           verified=!!match;
-          owner=inline && f.get('showOwner')==='yes' && match?.item===CAT_INFO.daepyo.name;
+          owner=inline && f.get('showOwner')==='yes' && (match?.item===CAT_INFO.daepyo.name||match?.item==='대표 사주');
         }
       } catch { /* 일반 후기 폼은 미확인 후기로 접수한다. */ }
       if(inline && !verified) return finish('이 브라우저에서 이 책의 결제를 확인할 수 없어요. 구매 표시를 해제하면 일반 후기로 남길 수 있습니다.',409);

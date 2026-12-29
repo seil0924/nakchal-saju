@@ -40,7 +40,7 @@ export default function About() {
         <div className="h6-purposes">
           <section className="h6-purpose"><h3>나의 대표 유형과 강점</h3><p>생년월일로 대표 유형과 닮은 CEO를 살펴봅니다. 더 자세한 강점·주의점은 대표 사주에서 확인할 수 있습니다.</p><ul><li><Link href="/ceo">나와 닮은 CEO →</Link></li><li><Link href="/product/daepyo">대표 사주 내용·예시 →</Link></li></ul></section>
           <section className="h6-purpose"><h3>회사와 사람의 관계</h3><p>법인 설립일로 회사의 명식을 보고, 대표와 회사·발주처·동업자의 관계를 명리 기준으로 해석합니다.</p><ul><li><Link href="/hoesa">회사 사주 →</Link></li><li><Link href="/balju">발주처 궁합 →</Link></li></ul></section>
-          <section className="h6-purpose"><h3>일정과 사업운의 흐름</h3><p>개업·계약·투찰 등 일정의 후보 날짜와 월별 흐름을 살펴봅니다. 실제 공고·마감·계약 조건을 우선하여 참고하세요.</p><ul><li><Link href="/taekil">개업·계약 택일 →</Link></li><li><Link href="/product/calendar">사업운 캘린더 →</Link></li></ul></section>
+          <section className="h6-purpose"><h3>일정과 사업운의 흐름</h3><p>개업·계약·투찰 등 일정의 후보 날짜와 월별 흐름을 살펴봅니다. 실제 공고·마감·계약 조건을 우선하여 참고하세요.</p><ul><li><Link href="/taekil">개업·계약 택일 →</Link></li><li><Link href="/product/calendar">사업 택일 달력 →</Link></li></ul></section>
         </div>
       </section>
       <section className="h6-sec" aria-labelledby="about-use">

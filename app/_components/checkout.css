@@ -250,3 +250,8 @@ html body .checkout-panel label.consent {margin:0;min-height:46px;padding-block:
 @container (max-width:17rem) {
   .checkout-panel .buyer .buyer-row {grid-template-columns:minmax(0,1fr)}
 }
+.checkout-panel .checkout-gender {padding:10px 0 2px;display:flex;gap:10px;flex-wrap:wrap}
+.checkout-panel .checkout-gender legend {font-weight:700;line-height:1.5;padding:8px 0 0;word-break:keep-all}
+.checkout-panel .checkout-gender label {display:flex;justify-content:center;align-items:center;gap:8px;flex:1 0 42%;min-height:46px;margin:0;border:1px solid #b9cadc;border-radius:10px;cursor:pointer}
+.checkout-panel .checkout-gender label:has(:checked) {background:#edf5ff;border-color:#164c83}
+.checkout-panel .checkout-gender input[type=radio] {width:20px;height:20px;accent-color:#164c83;margin:0}

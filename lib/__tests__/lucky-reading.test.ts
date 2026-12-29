@@ -2,7 +2,17 @@ import {expect,it} from 'vitest';
 import {wishes} from '../lucky-guides';
 import {elements} from '../lucky-visit';
 import {topThree,yearSelection,rankReason} from '../lucky-top';
-import {readingStory} from '../lucky-reading';
+import {readingStory,wishLabel} from '../lucky-reading';
+import {visitQuestion} from '../lucky-month';
+
+it('모든 소원에 개인의 일상을 돌아볼 월별 문구를 다르게 제공한다',()=>{
+  for(const wish of wishes){
+    const prompts=Array.from({length:12},(_,i)=>visitQuestion(wish,'2027-'+String(i+1).padStart(2,'0')+'-01'));
+    expect(new Set(prompts).size).toBe(12);
+    expect(prompts.every(q=>q?.trim())).toBe(true);
+    expect([wishLabel(wish),...prompts].join(' ')).not.toMatch(/대표님|사업운|회사|발주처|매출|입찰|낙찰운|수금|거래처|견적/);
+  }
+});
 import {placeStory,stories} from '../lucky-background';
 
 it('태어난 시간 유무와 동률을 포함한 모든 오행 분포에서 첫 추천의 배경과 소원이 맞는다',()=>{

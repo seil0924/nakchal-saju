@@ -2,6 +2,7 @@
 // 환경변수(SUPABASE_URL + SERVICE_ROLE_KEY)가 있으면 Supabase를,
 // 없으면 인메모리(데모/로컬)를 자동 선택합니다. 둘 다 같은 async API.
 import 'server-only';
+import { kstYmd } from './kst';
 import { createHash } from 'node:crypto';
 import { CAT_INFO, type CatKey, isCatKey } from './report-categories';
 import type { ReportInput } from './report';
@@ -67,23 +68,23 @@ export async function saveReport(input: ReportInput, userId?: string, label?: st
 }
 
 // 보관함: 내 리포트 목록
-type MyReport = { id:string; label?:string; unlocked:boolean; cat?:CatKey };
+type MyReport = { id:string; label?:string; unlocked:boolean; solo?:boolean;catalogVersion?:2;cat?:CatKey };
 export async function listReports(userId?: string): Promise<MyReport[]> {
   if (!userId) return [];
   const c = sb();
   if (c) {
     // 카테고리만 꺼낸다. 입력한 생일과 상대방 정보는 목록에 포함하지 않는다.
-    const { data,error } = await c.from('reports').select('id,label,unlock_level,cat:input->>cat')
+    const { data,error } = await c.from('reports').select('id,label,unlock_level,cat:input->>cat,solo:input->>solo,version:input->>catalogVersion')
       .eq('user_id',userId).order('unlock_level',{ascending:false,nullsFirst:false})
       .order('created_at',{ascending:false}).limit(250);
     if (error) throw error;
     return (data ?? []).map(r => ({ id:r.id, label:r.label, unlocked:(r.unlock_level ?? 0)>=1,
-      ...(isCatKey(r.cat) && {cat:r.cat}) }));
+      ...(r.solo==='true'&&{solo:true}),...(r.version==='2'&&{catalogVersion:2 as const}),...(isCatKey(r.cat) && {cat:r.cat}) }));
   }
   const out: MyReport[] = [];
   for (const [id, r] of memReports) if (r.userId===userId) {
     out.push({ id, label:r.label, unlocked:(memUnlockLvl.get(id) ?? 0)>=1,
-      ...(isCatKey(r.input.cat) && {cat:r.input.cat}) });
+      ...(r.input.solo&&{solo:true}),...(r.input.catalogVersion===2&&{catalogVersion:2 as const}),...(isCatKey(r.input.cat) && {cat:r.input.cat}) });
   }
   return out.reverse();
 }
@@ -107,9 +108,13 @@ export async function listCharts(userId?: string): Promise<SavedChart[]> {
 export async function getReport(id: string): Promise<ReportInput | null> {
   const c = sb();
   if (c) {
-    const { data, error } = await c.from('reports').select('input').eq('id', id).maybeSingle();
+    const { data, error } = await c.from('reports').select('input,created_at').eq('id', id).maybeSingle();
     if (error) throw error;
-    return (data?.input as ReportInput) ?? null;
+    const input=data?.input as ReportInput | undefined;
+    if(input && !input.catalogDate && data?.created_at && ['annual','newyear','strategy'].includes(input.cat??'')){
+      return {...input,catalogDate:kstYmd(new Date(data.created_at))};
+    }
+    return input ?? null;
   }
   return memReports.get(id)?.input ?? null;
 }
@@ -195,9 +200,32 @@ export async function createOrder(reportId: string, amount: number, level: numbe
 // 통합 무료 리포트에서 뒤늦게 상품을 선택하는 경우에만 적용한다.
 // 승인된 주문의 서버 상품명을 쓴다. 취소한 주문이나 다른 탭의 선택은 반영하지 않는다.
 function purchasedInput(input: ReportInput | undefined, item: string | undefined, level: number) {
-  if (!input || isCatKey(input.cat) || level !== 2 || !item) return;
-  const cat = (Object.keys(CAT_INFO) as CatKey[]).find(k => CAT_INFO[k].name === item);
-  if (cat) return { ...input, cat };
+  if(!input||level!==2||!item)return;
+  const original=isCatKey(input.cat)?input.cat:undefined;
+  const cat=original??(Object.keys(CAT_INFO) as CatKey[]).find(k=>CAT_INFO[k].name===item);
+  if(cat&&item===CAT_INFO[cat].name)return {...input,cat,catalogVersion:2 as const,catalogDate:input.catalogDate??kstYmd()};
+  if(cat==='strategy'&&input.solo&&item==='대표 세트 1인')return {...input,catalogDate:input.catalogDate??kstYmd()};
+  // 개편 전 결제창에서 돌아온 주문의 이름도 인식한다.
+  if(!original){
+    const legacy:Record<string,CatKey>={'대표 사주':'daepyo','투찰 택일 사주':'sajeong','후보 날짜 비교':'bigyo','발주처 사주':'balju','협정·궁합 사주':'gunghap','자리 사주':'ijeon','사업운 캘린더 · 30일':'calendar','사업운 캘린더 · 연간':'calendar_year'};
+    if(Object.prototype.hasOwnProperty.call(legacy,item))return {...input,cat:legacy[item]};
+  }
+}
+
+// 성별이 비어 있던 무료 보고서에만 구매자가 직접 고른 대운 계산 조건을 기록한다.
+export async function setCheckoutGender(report:CheckoutReport,gender:'M'|'F'){
+  if(report.level!==0 || report.input.gender)return false;
+  const c=sb();
+  if(!c){
+    const row=memReports.get(report.id);
+    if(!row || row.input.gender || memUnlockLvl.get(report.id))return false;
+    row.input={...row.input,gender};
+    return true;
+  }
+  const result=await c.from('reports').update({input:{...report.input,gender}})
+    .eq('id',report.id).eq('unlock_level',0).is('input->>gender',null).select('id').maybeSingle();
+  if(result.error)throw result.error;
+  return !!result.data;
 }
 
 // 실서비스: KCP 승인응답으로 검증한 실제 금액을 paidAmount로 넘김
@@ -347,20 +375,25 @@ export async function purchasedReceipts(userId:string|null,deviceKey:string|null
   if (!c) {
     return [...memOrders.values()].reverse().filter(o => o.status === 'paid' &&
       ((userId && o.userId === userId) || (deviceKey && memBuyer.get(o.paymentId)?.key === deviceKey)))
-      .slice(0, 100).flatMap(o => {
+      .flatMap(o => {
         const r = memReports.get(o.reportId);
         if (!r || o.level < 2 || (memUnlockLvl.get(o.reportId) ?? 0) < 2) return [];
         return (userId && r.userId === userId && o.userId === userId) ||
           (deviceKey && memBuyer.get(o.paymentId)?.key === deviceKey) ? [{input:r.input,amount:o.amount}] : [];
       });
   }
-  // /find와 같은 최근 100건 이내에서만 찾는다. 보고서 ID와 접근 토큰은 조회하지 않는다.
-  const query = c.from('payments').select('user_id,buyer_key,level,amount,report:reports(input,user_id,unlock_level)')
-    .eq('status', 'paid').order('paid_at', { ascending: false }).limit(100);
-  const { data, error } = await (userId && deviceKey
-    ? query.or(`user_id.eq.${userId},buyer_key.eq.${deviceKey}`)
-    : userId ? query.eq('user_id', userId) : query.eq('buyer_key', deviceKey));
-  if (error) throw error;
+  // 저장한 보고서의 결제만 읽는다. 100번째 이후의 구매액도 빠지지 않게 페이지를 나눈다.
+  const data:unknown[]=[];
+  for(let from=0;;from+=100){
+    const query = c.from('payments').select('user_id,buyer_key,level,amount,report:reports(input,user_id,unlock_level)')
+      .eq('status','paid').eq('level',2).not('report_id','is',null)
+      .order('paid_at',{ascending:false}).order('payment_id').range(from,from+99);
+    const result=await (userId&&deviceKey?query.or(`user_id.eq.${userId},buyer_key.eq.${deviceKey}`)
+      :userId?query.eq('user_id',userId):query.eq('buyer_key',deviceKey));
+    if(result.error)throw result.error;
+    data.push(...(result.data??[]));
+    if((result.data?.length??0)<100)break;
+  }
   type Completed = { amount:number; user_id: string | null; buyer_key: string | null; level: number;
     report: { input: ReportInput; user_id: string | null; unlock_level: number } | null };
   return ((data ?? []) as unknown as Completed[]).flatMap(o => {

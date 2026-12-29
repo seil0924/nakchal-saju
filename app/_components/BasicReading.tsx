@@ -8,6 +8,7 @@ import type {OwnerCycle} from '@/lib/owner-cycle';
 import type {Journey} from '@/lib/funnel';
 import type {PaidPreview} from '@/lib/paid-preview';
 import {CAT_INFO,isCatKey,type CatKey} from '@/lib/report-categories';
+import {PRICE_SOLO} from '@/lib/constants';
 import {useRef,useState} from 'react';
 import {selectedMonth} from '@/lib/book-position';
 import ReadingFocus from './ReadingFocus';
@@ -40,6 +41,7 @@ export function ReadingOpening({cat,pillars,starting,focusId}:{cat:CatKey;pillar
   </section>;
 }
 type Result = {
+  solo?:boolean;hasGender?:boolean;
   consultation?:Consultation; asOf?:string; calendarQuestion?:string;invite?:Invitation; hero?:Hero; sections:Section[]; reportId:string;token?:string; wonguk?:Pillar[]; rhythm?:OwnerCycle;
   focus?:Focus|null; purchasePreview?:PaidPreview|null; journey?:Journey|null; admin?:boolean;seun?:{hanja:string};selYear?:number;continuedFrom?:CatKey;
 };
@@ -58,9 +60,12 @@ function FreeMonths({html,id}:{html:string;id:string}) {
 export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other,switchYear,bidCheck,agency}:{cat:BasicKey;data:Result;
   switchYear?:(y:number)=>void;bidCheck?:boolean;agency?:React.ReactNode;subject?:string;onEdit?:()=>void;onOpen:()=>void;busy:boolean;other?:boolean}) {
   const {invite,hero,sections,focus,purchasePreview:preview}=data;
-  const {quote}=useStrategyQuote(cat==='strategy',false,{
-    reportId:data.reportId,price:CAT_INFO.strategy.price,
-    reportToken:cat==='strategy'&&typeof window!=='undefined'?tokParam(data.reportId,data.token??new URLSearchParams(location.search).get('t')):undefined,
+  const solo=cat==='strategy'&&data.solo===true;
+  const storyCat=solo?'annual':cat;
+  const needsGender=data.hasGender===false && (cat==='daepyo'||cat==='decade'||cat==='strategy');
+  const {quote}=useStrategyQuote(!agency&&!needsGender&&sections.some(s=>!s.free&&!s.html),false,{
+    cat,reportId:data.reportId,price:solo?PRICE_SOLO:CAT_INFO[cat].price,
+    reportToken:typeof window!=='undefined'?tokParam(data.reportId,data.token??new URLSearchParams(location.search).get('t')):undefined,
   });
   const full=useRef<HTMLDetailsElement>(null);
   const free=sections.filter(s=>s.free&&s.html);
@@ -83,7 +88,7 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other,
     {subject && <p className="basic-by">{subject} {onEdit && <button className="no-print" type="button" onClick={onEdit}>입력 내용 수정</button>}</p>}
     {from && <p className="basic-by">{from}에서 사용한 대표님의 출생 정보로 봤어요.</p>}
     {data.selYear && switchYear && ['balju','gunghap','daeun'].includes(cat) && <YearBar year={data.selYear} hanja={data.seun?.hanja} busy={busy} onChange={switchYear}/>}
-    {!reading && !answer && !hero?.headline && <ReadingOpening cat={cat} pillars={data.wonguk} starting={preview?.ownerStage==='starting'} focusId={focus?.id}/>}
+    {!reading && !answer && !hero?.headline && <ReadingOpening cat={storyCat} pillars={data.wonguk} starting={preview?.ownerStage==='starting'} focusId={focus?.id}/>}
     {reading?<ConcernAnswer reading={reading}/>:answer?<OwnerAnswer preview={answer} focus={focus}/>:hero && <div className="basic-lead rhero-text">
       <h2 dangerouslySetInnerHTML={{__html:hero.headline}}/>
       {['gunghap','bigyo','balju','sajeong','daeun','ijeon'].includes(cat)&&<p><b>{hero.label} · {hero.big??hero.score}{hero.unit??'점'}</b></p>}
@@ -93,7 +98,7 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other,
     {months && <FreeMonths key={data.reportId} html={months.html} id={data.reportId}/>}
     {!!(remaining.length||data.wonguk?.length||data.rhythm) && <details className="basic-note basic-more" ref={full} open={!!chosen}>
       <summary>{months?'내 사주 원국과 풀이 근거':cat==='newyear'?'1·2월 무료 풀이와 내 원국':cat==='sajeong'?'오늘의 해석과 7일 흐름 무료로 보기':answer||reading?'내 사주 원국과 나머지 무료 풀이':'무료 풀이 전문과 사주 원국'}</summary>
-    {!reading && hero?.headline && <ReadingOpening cat={cat} pillars={data.wonguk} starting={preview?.ownerStage==='starting'} focusId={focus?.id}/>}
+    {!reading && hero?.headline && <ReadingOpening cat={storyCat} pillars={data.wonguk} starting={preview?.ownerStage==='starting'} focusId={focus?.id}/>}
     {cat==='sajeong' && <TaekilAccess bidCheck={bidCheck}/>}
     {remaining.map((s,i)=>{
       const text=<div className="basic-text" dangerouslySetInnerHTML={{__html:s.html}}/>;
@@ -106,7 +111,7 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other,
       <OwnerRhythm rhythm={data.rhythm} focus={focus?.id}/>
     </details>}
     </details>}
-    {agency ?? ((cat==='balju'||sections.some(s=>!s.free && !s.html)) && <PaidReadingPreview quote={quote} cat={cat} pillars={data.wonguk} focusId={focus?.id} reading={reading} concern={reading?.id} contextTiming={preview?.timing} starting={preview?.ownerStage==='starting'} excerptShown={!!answer}
+    {agency ?? ((cat==='balju'||sections.some(s=>!s.free && !s.html)) && <PaidReadingPreview solo={solo} quote={quote} cat={cat} pillars={data.wonguk} focusId={focus?.id} reading={reading} concern={reading?.id} contextTiming={preview?.timing} starting={preview?.ownerStage==='starting'} excerptShown={!!answer}
       benefit={reading?insideConcern[reading.id]:undefined} question={reading?.paidTitle ?? data.calendarQuestion ?? (focus?.open ? undefined : focus?.question)} hasFree={free.length>0 || !!answer}
       chapters={sections.filter(s=>!s.free && !s.html).map(s=>s.t)}
       journey={data.journey} admin={data.admin} preview={reading?null:preview} busy={busy} onOpen={onOpen}/>)}

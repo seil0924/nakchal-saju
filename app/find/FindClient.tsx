@@ -3,7 +3,7 @@ import { TigerBusy } from '@/app/_components/TigerMotion';
 import { useState, useRef } from 'react';
 import Link from 'next/link';
 import { setTok, getTok } from '@/lib/rtok';
-import { productByName } from '@/lib/product-access';
+import { receiptProduct } from '@/lib/product-access';
 import { listVault, recordReport } from '@/lib/vault';
 import { buyerInputError } from '@/lib/buyer-input';
 import { requestJSON } from '@/lib/purchase-client';
@@ -34,7 +34,7 @@ export default function FindClient() {
       // 토큰 칸이 없는 리포트는 주소가 열쇠다. 이 브라우저에도 남겨 다음에 바로 열리게.
       for (const x of j.reports as Found['reports']) {
         setTok(x.id, x.token || x.id);
-        recordReport({ cat:productByName(x.item), id: x.id, label: x.item, when: x.paidAt ? new Date(x.paidAt).getTime() : Date.now(), unlocked: true });
+        recordReport({ ...receiptProduct(x.item), id: x.id, label: x.item, when: x.paidAt ? new Date(x.paidAt).getTime() : Date.now(), unlocked: true });
       }
       const ids = new Set(listVault().map(r => r.id));
       setStored(j.reports.every((r: Found["reports"][number]) => ids.has(r.id) && getTok(r.id)===(r.token||r.id)));

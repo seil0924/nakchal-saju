@@ -6,7 +6,7 @@ import Checkout from '../../app/_components/Checkout';
 import {CAT_INFO, type CatKey} from '../report-categories';
 import {purchaseGuide} from '../purchase-guide';
 import {MATCHING_PURCHASE, POSSIBLE_PURCHASE, PURCHASE_PENDING} from '../purchase-client';
-import {won} from '../constants';
+import {PRICE_SOLO, PRICE_STRATEGY, won} from '../constants';
 
 // 주문서의 정적 문구와 접근성만 확인한다. 브라우저 결제 모듈은 불러오지 않는다.
 vi.mock('../../app/_components/useStrategyQuote',()=>({useStrategyQuote:vi.fn()}));
@@ -21,7 +21,7 @@ vi.mock('react', async importOriginal => {
 });
 
 beforeEach(() => {
-  vi.mocked(useStrategyQuote).mockImplementation(bundle=>({quote:bundle?{price:14900,credit:0,parts:[]}:undefined,failed:false,retry:vi.fn()}));
+  vi.mocked(useStrategyQuote).mockImplementation((enabled,recovery,p)=>({quote:enabled&&!recovery?{name:'한 해 사업운',base:p.price,price:p.price,credit:0,parts:[]}:undefined,failed:false,owned:false,retry:vi.fn()}));
   vi.stubGlobal('React', React);
   vi.stubGlobal('document', {body:{}});
 });
@@ -31,7 +31,7 @@ function order(key:CatKey, overrides:Partial<ComponentProps<typeof Checkout>>={}
   const {name,price,gives} = CAT_INFO[key];
   const onPay = vi.fn();
   const result = renderToStaticMarkup(createElement(Checkout,{
-    name,price,details:gives,subject:'신청한 사주',
+    cat:key, reportId:'sample', name,price,details:gives,subject:'신청한 사주',
     buyer:{name:'',phone:'',agree:false},setBuyer:vi.fn(),consent:false,setConsent:vi.fn(),
     busy:false,error:'',recovery:false,onPay,onClose:vi.fn(),onCheck:vi.fn(),...overrides,
   }));
@@ -44,7 +44,7 @@ describe('주문 확인과 재결제 방지 화면', () => {
     const html = order(key);
     expect(html).toContain('<b>무료 범위</b> '+purchaseGuide[key].free);
     expect(html).toContain('<b>구매 후 추가</b> '+purchaseGuide[key].benefit);
-    expect(html).toContain(purchaseGuide[key].limit);
+    if(purchaseGuide[key].limit)expect(html).toContain(purchaseGuide[key].limit);
     expect(html).toContain('한 번만 결제 · 부가세 포함 · 자동 갱신 없음');
     expect(html).toContain(won(CAT_INFO[key].price)+' 카드 결제창 열기');
     expect(html).toContain('다음 화면에서 카드를 승인해야 결제됩니다.');
@@ -56,19 +56,43 @@ describe('주문 확인과 재결제 방지 화면', () => {
   });
 
   it('종합 차감 내역과 최종 결제액을 분리하고 전액 적용 시 카드 안내를 내보내지 않는다',()=>{
-    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:{price:11000,credit:3900,parts:[{cat:'daepyo',amount:3900}]},failed:false,retry:vi.fn()});
+    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:{name:'대표 세트 동업자 포함',base:PRICE_STRATEGY,price:9000,credit:3900,parts:[{cat:'daepyo',amount:3900}]},failed:false,owned:false,retry:vi.fn()});
     const partial=order('strategy');
-    expect(partial).toContain('11,000원 카드 결제창 열기');
+    expect(partial).toContain('9,000원 카드 결제창 열기');
     expect(partial).toContain('−3,900원');
-    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:{price:0,credit:14900,parts:[]},failed:false,retry:vi.fn()});
+    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:{name:'대표 세트 동업자 포함',base:PRICE_STRATEGY,price:0,credit:PRICE_STRATEGY,parts:[]},failed:false,owned:false,retry:vi.fn()});
     const full=order('strategy');
-    expect(full).toContain('0원 · 종합 풀이 열기');
+    expect(full).toContain('0원 · 풀이 열기');
     expect(full).not.toMatch(/카드 결제창 열기|승인 즉시|카드 승인 후/);
-    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:undefined,failed:true,retry:vi.fn()});
+    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:undefined,failed:true,owned:false,retry:vi.fn()});
     const failed=order('strategy');
     expect(failed).toContain('금액 다시 확인하기');
     expect(failed).not.toContain('카드 결제창 열기');
   });
+  it('동업자가 없는 1인 세트에 맞는 차액과 목차를 안내한다',()=>{
+    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:{name:'대표 세트 1인',base:PRICE_SOLO,price:5000,credit:4900,parts:[{cat:'daepyo',amount:4900}]},failed:false,owned:false,retry:vi.fn()});
+    const solo=order('strategy',{price:PRICE_SOLO,name:'대표 세트 1인'});
+    expect(solo).toContain('5,000원 카드 결제창 열기');
+    expect(solo).toContain('동업자 생년월일은 필요 없어요.');
+    expect(solo).not.toContain('첫 입금이 한 달 늦어지면, 둘 중 누가');
+    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:{name:'대표 세트 동업자 포함',base:PRICE_STRATEGY,price:3000,credit:PRICE_SOLO,parts:[{cat:'solo',amount:PRICE_SOLO}]},failed:false,owned:false,retry:vi.fn()});
+    const duo=order('strategy');
+    expect(duo).toContain('대표 세트 1인');
+    expect(duo).toContain('3,000원 카드 결제창 열기');
+  });
+  it('성별이 없으면 성별을 선택한 뒤에만 결제할 수 있다',()=>{
+    const html=order('daepyo',{needsGender:true});
+    expect(html).toContain('10년 대운을 볼 분의 성별');
+    expect(html).not.toContain('카드 결제창 열기');
+  });
+  it('발주처 전체권을 전액 차감하면 카드 대신 이용 방법을 알려 준다',()=>{
+    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:{name:'발주처 궁합 전체',base:6900,price:0,credit:6900,parts:[{cat:'balju',amount:6900}]},failed:false,owned:false,retry:vi.fn()});
+    const html=order('balju',{sku:'baljuPass',price:6900});
+    expect(html).toContain('0원 · 발주처 전체권 열기');
+    expect(html).toContain('발주처 목록에서 한 곳씩 열 수 있어요.');
+    expect(html).not.toContain('카드 결제창 열기');
+  });
+
   it('같은 입력의 기존 구매가 있으면 새 결제를 받지 않고 보관함과 구매 기록을 안내한다', () => {
     const html = order('duo',{error:MATCHING_PURCHASE,recovery:true});
     expect(html).toContain('href="/vault"');
@@ -101,7 +125,7 @@ describe('주문 확인과 재결제 방지 화면', () => {
   });
 
   it.each([0,-1,NaN,Infinity])('잘못된 주문 금액 %s에서는 카드 결제를 표시하지 않는다',price => {
-    const html = order('decade',{price});
+    const html = order('decade',{price,reportId:undefined});
     expect(html).toContain('결제 금액을 확인할 수 없습니다.');
     expect(html).not.toContain('카드 결제창 열기');
   });

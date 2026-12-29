@@ -14,22 +14,23 @@ import { useId } from 'react';
 import {ownerContents} from '@/lib/owner-topics';
 import type { PaidPreview } from '@/lib/paid-preview';
 import { CAT_INFO, type CatKey } from '@/lib/report-categories';
-import { purchaseGuide } from '@/lib/purchase-guide';
-import { won } from '@/lib/constants';
+import { purchaseGuide,soloGuide } from '@/lib/purchase-guide';
+import { PRICE_SOLO, won } from '@/lib/constants';
 import './purchase-guide.css';
 
-export default function PaidReadingPreview({ reading,quote, pillars, focusId, concern, contextTiming, starting, preview, question, benefit, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
-  reading?:ConcernPreview; quote?:import('@/lib/strategy-price').StrategyQuote; focusId?:string; concern?:OwnerConcern; contextTiming?:PaidPreview['timing']; starting?:boolean;
+export default function PaidReadingPreview({ reading,quote,solo=false, pillars, focusId, concern, contextTiming, starting, preview, question, benefit, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
+  reading?:ConcernPreview; quote?:import('./useStrategyQuote').CheckoutQuote; solo?:boolean; focusId?:string; concern?:OwnerConcern; contextTiming?:PaidPreview['timing']; starting?:boolean;
   pillars?: Pillar[]; journey?: Journey | null; admin?: boolean; excerptShown?: boolean; hasFree?: boolean;
   benefit?:string; question?:string; preview?: PaidPreview | null; cat?: CatKey; chapters?:string[]; onOpen:()=>void; busy?:boolean;
 }) {
   const id=useId();
   const key=cat ?? preview?.cat;
   if(!key) return null;
-  const example=preview || concern ? null : readingExample(key,pillars);
-  const story=purchaseStory(key,pillars,{concern,starting,focusId,timing:contextTiming??preview?.timing});
+  const example=preview || concern ? null : readingExample(solo?'annual':key,pillars);
+  const story=purchaseStory(solo?'annual':key,pillars,{concern,starting,focusId,timing:contextTiming??preview?.timing});
   const contents=key==='daepyo'?ownerContents:chapters;
-  const product=CAT_INFO[key], guide=purchaseGuide[key], price=won(quote?.price??product.price);
+  const product=solo?{name:'대표 세트 1인',price:PRICE_SOLO}:CAT_INFO[key];
+  const guide=solo?soloGuide:purchaseGuide[key], price=won(quote?.price??product.price);
   const covered=quote?.price===0;
   return <>
     <section id="paid-reading-preview" className="unlock-guide no-print" aria-labelledby={id}>
@@ -58,26 +59,26 @@ export default function PaidReadingPreview({ reading,quote, pillars, focusId, co
           <div><small>유료 상세 풀이 · 선택 구매</small><h2 id={id}>{product.name}</h2></div>
           <div><strong>{price}</strong><small>{covered?'추가 결제 없음':quote?.credit?'차감 후 금액':'1회 결제'}</small></div>
         </div>
-        {!!quote?.credit && <p className="unlock-credit">종합 {won(product.price)}에서 기존 구매액 {won(quote.credit)}을 뺐습니다.</p>}
+        {!!quote?.credit && <p className="unlock-credit">기본 금액 {won(product.price)}에서 기존 구매액 {won(quote.credit)}을 뺐습니다.</p>}
         <h3>{benefit ? '이어서 읽을 내 사주' : preview?.advice?.question || question || preview?.question || guide.question}</h3>
         {reading?.bridge?<ReadingOffer reading={reading} starting={starting}/>:<>
-        <p>{benefit ?? (key==='newyear'?'3~12월의 월별 풀이와 계약·수금 시기, 네 분기 흐름을 읽어요.':key==='daepyo'?'사업·금전·계약·동업운과 3년의 흐름을 한 권에 담았어요.':guide.benefit)}</p>
+        <p>{benefit??guide.benefit}</p>
         {reading?.dates && <>
           <ReadingDates reading={reading}/>
           <small>절기 시작일을 기준으로 두 시기의 의미를 비교해요.</small>
         </>}
         </>}
-        {!quote?.credit && <ReadingHistory cat={key}/>}
+        {!quote?.credit && !solo && <ReadingHistory cat={key}/>}
         <button type="button" className="prp-open rd-purchase-action" onClick={onOpen} disabled={busy}>{price} {covered?'열람 조건 확인하기':'· 주문 확인하기'} →</button>
         <small className="unlock-note">{covered?'구매자 정보를 확인하면 카드 결제 없이 열려요.':'다음 화면에서 확인 후 결제해요. 자동 갱신은 없어요.'}</small>
         <details className="included-preview"><summary>이 책에 담긴 내용과 예시</summary>
         {story?<PersonalQuestions story={story}/>:preview && key==='daepyo' && <ul className="unlock-points">{preview.next.slice(0,2).map(x=><li key={x}>{x}</li>)}</ul>}
         {benefit && <p>선택한 고민과 나머지 여섯 고민의 답을 한 권에 담았어요.</p>}
-        {key==='daepyo' && <p>{guide.benefit}</p>}
+        {key==='daepyo' && (benefit||reading?.bridge) && <p>{guide.benefit}</p>}
         {key!=='daepyo' && <p>{guide.sample}</p>}
         {guide.limit && <p className="unlock-limit">{guide.limit}</p>}
         {preview && <p>{preview.reason}</p>}
-        {!!contents.length && <ol>{contents.map((t,i)=><li key={i}>{t}</li>)}</ol>}
+        {!solo && !!contents.length && <ol>{contents.map((t,i)=><li key={i}>{t}</li>)}</ol>}
         </details>
         <p className="unlock-note">{!covered && '카드 승인 즉시 열려요. '}<a href="/vault">내 사주 보관함</a>에서 다시 읽거나 PDF로 저장하세요.</p>
         <a className="unlock-return"  href="/find">결제한 사주 다시 찾기</a>

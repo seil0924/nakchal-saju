@@ -199,6 +199,8 @@
 .md-admin{padding:10px 12px;border-radius:10px;background:#fff4d6;font-size:14px}
 .md-year{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
 .md-year li{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:10px 12px;border:1px solid #e3e8dd;border-radius:10px;font-size:15px}
+.md-year li{background:white;align-content:start}
+.md-month-q{flex-basis:100%;line-height:1.6;margin-top:5px}
 .md-year time{font-weight:700}
 .md-year span{color:#4b5548}
 @media(min-width:720px){.md-year{grid-template-columns:1fr 1fr}}
@@ -245,7 +247,15 @@
 .md-revealpic>div{color:white;padding:28px;font-weight:650}
 .md-revealpic h2{font-size:clamp(31px,5vw,42px)}
 .md-revealpic .md-seal{display:grid;margin-bottom:16px}
-.md-openlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}
+.md-directions{padding:0 clamp(15px,5vw,48px) 24px}
+.md-plan .md-after{margin:24px 0;padding:18px}
+.md-plan .md-after h3{margin:16px 0 9px;font-size:19px;padding-top:14px}
+.md-plan .md-after .md-line h3{border:0;margin:0;padding:0}
+.md-plan .md-after .md-line{margin-top:22px;gap:10px;flex-wrap:wrap}
+.md-plan .md-after .md-nextdate{border-radius:0 12px 12px 0;margin:10px 0 16px;padding:16px}
+.md-nextdate time{display:block;font:700 22px/1.5 var(--serif);color:var(--pine);margin:6px 0 12px}
+.md-plan .md-after .md-nextdate p:last-child{margin-bottom:0}
+.md-openlinks{display:grid;grid-template-columns:1fr;gap:10px;padding:16px}
 .md-openlinks :is(button,a){display:grid;place-items:center;text-align:center;background:#f3f6ef;border:1px solid #c8d7c7;font-weight:700;min-height:48px;border-radius:12px;padding:8px;color:var(--ink)}
 .md-openlinks a{background:#ffed90;border-color:#f8df86;color:#392d16}
 .md-first .md-after{margin:0 16px;background:#faf8f1}

@@ -2,6 +2,8 @@ import type {Wish} from './lucky-guides';
 import type {Terrain} from './lucky-background';
 import {elements,type Reading} from './lucky-visit';
 
+export const wishLabel=(w:Wish|'')=>w==='사업운'?'일과 진로':w==='계약·낙찰운'?'계약과 좋은 소식':w==='마음정리'?'마음 정리':w;
+
 // 목·화·토·금·수 순. 드러난 글자 수를 읽는 가벼운 풀이이며 강약이나 용신을 단정하지 않는다.
 const tones=[
   ['새로운 길을 찾아 나서는 마음','작은 시작을 오래 키우는 힘','초록색','새 가지가 뻗듯, 작은 일부터 시작해 차근차근 키워 가는 모습'],

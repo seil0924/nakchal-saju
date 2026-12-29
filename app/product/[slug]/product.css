@@ -146,3 +146,9 @@ html body .shell .dmain .app .product-page .moon-cover > p {font-size:var(--krds
 
 .product-page .moon-cover .fortune-book{float:right;width:clamp(68px,21%,105px);margin:0 0 6px 18px;border-color:#e0ba77;transform:rotate(4deg)}
 .product-page .moon-cover .product-lead{text-wrap:pretty}
+
+.product-page .product-starts {display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.product-page .product-starts p {flex:1 1 100%;text-align:center;margin:10px 0 0}
+.product-page .product-starts a {display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--tiger-rule);border-radius:10px;font-weight:700}
+.product-page .product-actions > a {min-width:0;white-space:normal;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.product-page .product-caption a {text-decoration:underline;text-underline-offset:3px}

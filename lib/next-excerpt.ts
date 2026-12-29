@@ -9,14 +9,14 @@ import {decadeClue} from './decade-reading';
 import type {OwnerConcern} from './owner-concern';
 import type {OwnerCycle} from './owner-cycle';
 import {nextQuestion} from './next-question';
-import {nextFocus,suggestedReadings,type NextTip} from './next-reading';
+import {nextFocus,nextChoices,type NextTip} from './next-reading';
 import {GAN_KO, ZHI_KO} from './siksin';
 import type {CatKey} from './report-categories';
 
 // 다음 상품의 무료 범위에서 한 대목만 보여 준다. 다른 사람의 정보나 주문 내역은 쓰지 않는다.
-export function nextExcerpt(source:CatKey,c:Chart,today:string,focus?:string,concern?:OwnerConcern,gender?:'M'|'F',rhythm?:OwnerCycle):NextTip {
+export function nextExcerpt(source:CatKey,c:Chart,today:string,focus?:string,concern?:OwnerConcern,gender?:'M'|'F',rhythm?:OwnerCycle,edition?:{solo?:boolean;catalogVersion?:2}):NextTip {
   const tips:NextTip={};
-  const options=suggestedReadings(source,focus,concern);
+  const options=nextChoices(source,focus,[],concern,{today,...edition});
   const pillar=GAN_KO[c.dGan]+ZHI_KO[c.dZhi]+' 일주';
   const profile=options.includes('duo')||options.includes('daepyo') ? freeFortune(c) : null;
   if(options.includes('newyear'))tips.newyear={label:pillar+'와 정미년',body:newYearLine(c)};

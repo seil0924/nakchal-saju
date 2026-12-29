@@ -51,8 +51,14 @@ function cash(i:number){
  return begin+'이 기간 입금 '+example[1+i*2]+'만 원, 지출 '+example[2+i*2]+'만 원이면 '+day+'일째 '+balance(planned)+'. '+delayed+balance(late)+'.';
 }
 
-export function ninetyDays(c:Chart,rhythm:OwnerCycle,partner:string,today:string){
- const peer=chartFromBirth(partner,null);
+// 1인 세트에는 동업자 명식을 만들지 않고 같은 세 시점에 대표 본인이 확인할 질문을 짚는다.
+const soloCheck=[
+ '“첫 주문을 끝내기까지 예약금으로 충당되지 않는 비용은 얼마죠?”',
+ '“지난달에 대신 낸 비용 중 아직 청구하지 않은 금액이 있나요?”',
+ '“다음 주문이 한 달 늦어져도 지금처럼 고정비를 낼 수 있을까요?”',
+];
+export function ninetyDays(c:Chart,rhythm:OwnerCycle,partner:string|null,today:string){
+ const peer=partner ? chartFromBirth(partner,null) : null;
  const months=decisionMonths(c,today);
  let previous='';
  return headings.map((heading,i)=>{
@@ -60,13 +66,11 @@ export function ninetyDays(c:Chart,rhythm:OwnerCycle,partner:string,today:string
    const end=stamp(today,30*i+29);
    const month=months.find(m=>m.from<=end&&m.to>=end)!;
    const g=GAN.findIndex(x=>x===month.hanja[0]),z=ZHI.findIndex(x=>x===month.hanja[1]);
-   const one=month.star,two=stemStar(peer.dGan,g);
+   const one=month.star;
    const window=show(stamp(today,30*i))+'부터 '+show(end)+'까지';
    const branch=i===0?c.mZhi:i===1?c.dZhi:c.hZhi??c.mZhi;
    const house=i===0?'월지':i===1?'일지':c.hZhi===null?'월지':'시지';
-   const other=[peer.mZhi,peer.dZhi,peer.yZhi][i];
-   const who=['월지','일지','연지'][i];
-   const both=touch(branch,z),counter=touch(other,z);
+   const both=touch(branch,z);
    const side=(p:string,n:number,match:ReturnType<typeof touch>,owner:Chart)=>match
      ?match.type==='같음'?p+' '+subject(ZHI_KO[n])+' 월지에 되풀이됩니다':
        p+' '+join(ZHI_KO[n])+' 이달의 '+subject(ZHI_KO[z])+' '+object(match.label)+' 이룹니다'
@@ -74,6 +78,21 @@ export function ninetyDays(c:Chart,rhythm:OwnerCycle,partner:string,today:string
    const cycle=activeCycle(rhythm,end);
    const cue=cycle&&cycle.ganji!==previous?'대표의 '+cycle.ganjiKo+' 대운에서 '+topic(cycle.star)+' ‘'+interests[cycle.star]+'’에 무게를 둡니다.':'';
    previous=cycle?.ganji||'';
+   if(!peer){
+     const context=window+'입니다. 마지막 날은 '+month.name+'월에 들어요. '+name(c.dGan,c.dZhi)+' 일주인 내게 이달의 천간 '+topic(GAN_KO[g])+' '+one+'입니다.';
+     return block(heading,
+       i===0?'오늘을 첫날로 세어 한 달씩 장부를 점검해 볼게요. 각 구간 마지막 날의 월운은 어떤 질문부터 꺼낼지 정하는 참고로 쓰고 실제 청구와 지급은 약속한 날에 하세요.':'',
+       context, side(house,branch,both,c)+'. '+cue,
+       lead[family[one]][i], cash(i),
+       i===0?'위 예시에서 입금이 미뤄지면 첫 30일에 돈이 모자랍니다. 예약금으로 먼저 받을 수 있는 금액과, 입금 전에는 미룰 수 있는 지출을 써 보세요.':
+       i===1?'60일째 잔액이 남아도 첫 달에 빌린 돈이나 내 통장에서 옮긴 돈이 있다면 그만큼을 따로 표시해 두세요.':
+       '입금이 밀린 예시의 마지막 500만 원은 아직 받을 돈입니다. 월말 잔액만 보면 중간에 부족했던 날을 놓칠 수 있으니 다음 주문의 재료비를 낼 날도 표시하세요.',
+       soloCheck[i]);
+   }
+   const two=stemStar(peer.dGan,g);
+   const other=[peer.mZhi,peer.dZhi,peer.yZhi][i];
+   const who=['월지','일지','연지'][i];
+   const counter=touch(other,z);
    const opening=i===0?'오늘을 첫날로, 각 구간 마지막 날의 월운을 두 사람의 일간으로 읽습니다. 날짜는 다시 상의할 시점입니다. 실제 지급일과 마감이 먼저입니다.':'';
    const context=window+'입니다. 마지막 날은 '+month.name+'월로, 월간 '+topic(GAN_KO[g])+' 대표의 '+name(c.dGan,c.dZhi)+' 일주에서 '+one+', 동업자의 '+name(peer.dGan,peer.dZhi)+' 일주에서 '+two+'입니다.';
    const lesson=i===0?'예시처럼 시작할 돈이 모자라면 입금 전에 진행할 수량을 줄이거나 계약금부터 협의해 보세요.':

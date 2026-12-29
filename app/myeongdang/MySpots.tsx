@@ -11,6 +11,7 @@ import {chartFromInput,type PChart} from '@/lib/preview';
 import {kstYmd} from '@/lib/kst';
 
 import {wishes,type Wish} from '@/lib/lucky-guides';
+import {wishLabel} from '@/lib/lucky-reading';
 import {wishesText} from '@/lib/lucky-fit';
 import {places,type Place} from '@/lib/lucky-places';
 import {balance,closest,elements,type Reading} from '@/lib/lucky-visit';
@@ -201,11 +202,11 @@ export default function MySpots(){
       <p>하나만 고르면 내 사주에서 보완할 <strong>{matches} 기운</strong>에 맞춰 추천해요.</p>
       <div className="md-wishes">{wishes.map(w=><button key={w} onClick={()=>decide(w)}>
         <i aria-hidden="true">{wishesText[w][0]}</i>
-        <span><b>{w==='마음정리'?'마음 정리':w}</b><small>{wishesText[w][1]}</small></span>
+        <span><b>{wishLabel(w)}</b><small>{wishesText[w][1]}</small></span>
       </button>)}</div>
     </section> : <>
       <section className="md-report">
-        <div className="md-line"><span className="md-kicker">{wish} · 나의 명당 여행</span>
+        <div className="md-line"><span className="md-kicker">{wishLabel(wish)} · 나의 명당 여행</span>
           <button className="md-text" onClick={()=>{recordAction('wish_edit');setWish('');focusStage();}}>소원 변경</button></div>
         {top&&<SpotReading key={wish} chart={reading.chart} r={reading} top={top} wish={wish}/>}
 
@@ -216,16 +217,19 @@ export default function MySpots(){
           {first&&top.first?<section ref={reveal} className="md-first md-revealed" tabIndex={-1} aria-label="내 명당 1위">
             <header className="md-revealpic">
               <Photo p={first} eager/>
-              <div><span className="md-seal">1위</span><span>{first.area} · {wish}</span>
+              <div><span className="md-seal">1위</span><span>{first.area} · {wishLabel(wish)}</span>
                 <h2>{first.name}</h2><p>{first.guide.sights[elements[first.primary].name]} · {elements[first.primary].name} 기운</p>
               </div>
             </header>
-            <div className="md-openlinks">
-              <button onClick={()=>open(first,wish,first.primary)}>장소와 추천일 자세히 보기</button>
-              <a href={first.map} target="_blank" rel="noreferrer" onClick={()=>recordAction('kakao_map')}>카카오맵 열기 ↗</a>
+            <VisitPlan top={top} r={reading} wish={wish} place={first}>
+              <TopAfter wish={wish} top={top} place={first.name} today={today} reading={reading}/>
+            </VisitPlan>
+            <div className="md-directions">
+              <h3>찾아가기 전에</h3>
+              <p>{first.area} · {first.note}</p><p>{first.visit}</p>
+              <div className="md-openlinks"><a href={first.map} target="_blank" rel="noreferrer" onClick={()=>recordAction('kakao_map')}>{first.name} 카카오맵 열기 ↗</a></div>
+              <Credit p={first}/>
             </div>
-            <TopAfter top={top} place={first.name} today={today}/>
-            <VisitPlan top={top} r={reading} wish={wish}/>
           </section>:<TopLock top={top} r={reading} wish={wish} birth={form} reload={()=>{revealOnOpen.current=true;return fetchTop(wish);}}/>}
           <h3 className="md-others">함께 어울리는 두 곳 · 무료</h3>
           <div className="md-deck" data-group="best">
@@ -245,8 +249,8 @@ export default function MySpots(){
         <p>지금 고른 소원에 맞는 3곳을 거리순으로 찾아요. 현재 위치는 버튼을 누르고 허용한 경우에만 이 화면에서 거리를 계산하는 데 써요.</p>
         <LocationChoice {...locationProps}/>
         {origin&&<>
-          <div className="md-line"><span>{any?'전체 장소':wish+' 명당'} 중 직선거리순</span>
-            <button className="md-text" onClick={()=>setAny(v=>!v)}>{any?wish+'만 보기':'소원 관계없이 보기'}</button></div>
+          <div className="md-line"><span>{any?'전체 장소':wishLabel(wish)+' 명당'} 중 직선거리순</span>
+            <button className="md-text" onClick={()=>setAny(v=>!v)}>{any?wishLabel(wish)+'만 보기':'소원 관계없이 보기'}</button></div>
           <div className="md-localrows" data-group="near">{near.map((p,i)=><RankRow key={p.name} p={p} km={p.km} n={i+1} w={any?'':wish} open={open} reading={reading} today={today}/>)}</div>
           <button className="md-skip" onClick={()=>{if(!showMap)recordAction('near_map');setShowMap(x=>!x);}}>{showMap?'지도 접기':'가까운 세 곳 지도에서 보기'}</button>
           {showMap&&<NearMap items={near} open={open} w={any?'':wish}/>}

@@ -4,6 +4,7 @@ import type {Consultation} from '@/lib/owner-concern';
 import BookReview from './BookReview';
 import BookPages from './BookPages';
 import BookContents,{BookReturn} from './BookContents';
+import {jumpTo} from './ContinueBook';
 import NextReading from './NextReading';
 import type {NextTip} from '@/lib/next-reading';
 import Link from 'next/link';
@@ -32,6 +33,7 @@ import './book.css';
 import AnnualReader,{FeaturedMonth} from './AnnualReader';
 
 type Report = {
+  productLabel?:string; solo?:boolean; catalogVersion?:2;
   continuedFrom?:CatKey; consultation?:Consultation; included?:Consultation['others'];
   asOf?:string; appointments?:Appointment[];
   invite?:Invitation; nextTip?:NextTip;
@@ -64,6 +66,27 @@ const ChapterBody=memo(function ChapterBody({html}:{html:string}){
   return <div className="bk-original" dangerouslySetInnerHTML={{__html:html}}/>;
 });
 
+// 진입 경로에 따라 첫 장이 달라지므로, 실제로 열린 장의 번호로 연결한다.
+const partTitles:Record<string,string>={
+  '財序':'10년 재물운','年序':'열두 절기월','丁序':'2027년 신년 풀이','策':'90일 자금 계획',
+  '同點':'기본 궁합','伴序':'동업 심층','率':'30일 투찰','曆':'30일 계약 일정',
+  '曆年要':'연간 일정표','較':'후보일 비교',
+};
+function IncludedChapters({chapters,offset}:{chapters:Section[];offset:number}){
+  const links=offset?[{index:0,text:'대표 사주'}]:[];
+  chapters.forEach((chapter,i)=>{
+    const text=partTitles[chapter.mk];
+    if(text)links.push({index:offset+i,text});
+  });
+  if(links.length<2)return null;
+  return <nav aria-label="구매한 풀이 바로가기" className="bk-parts no-print">
+    {links.map(link=><button type="button" key={link.index} onClick={()=>{
+      const target=document.getElementById('bk-section-'+link.index);
+      if(target)jumpTo(target);
+    }}>{link.text}</button>)}
+  </nav>;
+}
+
 export default function PaidBook({data,cat,level,justPaid,busy,switchYear,noticeId}:{
   data:Report; cat?:string|null; level:number; justPaid?:boolean; busy:boolean;
   switchYear:(year:number)=>void; noticeId:'purchase-status'|'purchase-success';
@@ -90,10 +113,11 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
     }catch{setError(true);}
     finally{setCalculating(false);}
   }
-  const product=isCatKey(cat) ? CAT_INFO[cat].name : '사주 리포트';
+  const product=data.productLabel??(isCatKey(cat) ? CAT_INFO[cat].name : '사주 리포트');
   const {chapters,more}=bookOrder(active?.sections ?? data.sections,level,!!book);
   const chapterNames=[...(book?.chapters.map(c=>c.label)??[]),...chapters.map(s=>s.t)];
   const annual=cat==='newyear' && level>=2;
+  const combinedDates=level>=2 && chapters.some(s=>s.mk==='曆年') && chapters.some(s=>s.mk==='擇');
   const hasMenu=!annual && (chapterNames.length>=4 || !!included?.length);
   const extras:Record<string,string>={};
   if(consultation)extras['bk-first']='처음 읽은 기본 풀이';
@@ -127,6 +151,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         </div>
         <h1>{consultation?.current.question || book?.title || product}</h1>
         <p className="bk-by">{book && !consultation ? data.title.replace(/ · [가-힣]{2} 일주$/, '') : data.title}</p>
+        {data.catalogVersion===2 && level>=2 && <IncludedChapters chapters={chapters} offset={book?.chapters.length??0}/>}
         {consultation?.answer ? <div className="bk-answer bk-consult">
           <AnswerToPreview reading={consultation.current} reply={consultation.reply} resume={justPaid}/>
           <h2>{consultation.current.paidTitle}</h2>
@@ -153,6 +178,10 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
             : <h2 dangerouslySetInnerHTML={{__html:hero.headline}} />}
           {cat!=='calendar' && <p><b>{hero.label}{!annual && <> · {hero.big ?? hero.score}{hero.unit ?? '점'}</>}</b></p>}
           <p>{hero.sub}</p>
+          {combinedDates && !chapters.some(s=>s.mk==='較詳') && <p className="no-print">
+            비교할 날짜가 있나요? <Link href="/taekil" style={{textDecoration:'underline'}}>후보일 2~3개 고르기</Link><br/>
+            같은 생년월일과 구매 기록으로 조회하고, 추가 결제 금액이 0원인지 확인하세요.
+          </p>}
           {annual && wonguk && <FeaturedMonth pillars={wonguk}/>}
         </div>}
       </header>
@@ -214,13 +243,13 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         <ReportDownload {...pdf} />
         <p>앱에서 다운로드가 안 되면 아래에서 PDF를 열어 공유 메뉴로 저장하세요.</p>
         <ReportDownload {...pdf} inline />
-        {cat==='calendar' && level>=2 && appointments?.length===3 && <>
+        {level>=2 && appointments?.length===3 && <>
           <button type="button" className="bk-calendar" onClick={()=>saveContractCalendar(appointments)}>계약 핵심 3일 달력 파일 받기 (.ics)</button>
           <p>받은 파일을 달력 앱에서 열면 견적·서명·수금 일정을 한 건씩 추가할 수 있어요. 이름과 생년월일은 들어가지 않아요.</p>
         </>}
       </div>
       {!data.admin && level>0 && isCatKey(cat) &&
-        <NextReading dates={consultation?.current.dates} key={id} id={id} source={cat} continuedFrom={data.continuedFrom} token={data.token} focus={data.focus?.id} tip={data.nextTip} rhythm={rhythm} chosenGender={active?.gender} concern={consultation?.current.id}/>}
+        <NextReading dates={consultation?.current.dates} key={id} id={id} source={cat} solo={data.solo} catalogVersion={data.catalogVersion} continuedFrom={data.continuedFrom} token={data.token} focus={data.focus?.id} tip={data.nextTip} rhythm={rhythm} chosenGender={active?.gender} concern={consultation?.current.id}/>}
       {(consultation || quote || months || rhythm || more.length>0 || wonguk?.length || chapters.some(s=>s.mk==='策')) && <section className="bk-extra app">
         <h2>부록</h2>
         {consultation && <details id="bk-first"><summary>{extras['bk-first']}</summary>

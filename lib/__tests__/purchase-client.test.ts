@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startPurchase, requestJSON, PURCHASE_PENDING, POSSIBLE_PURCHASE } from '../purchase-client';
+import { requestQuote } from '@/app/_components/useStrategyQuote';
 import { openKcpPay } from '@/app/_components/kcpPay';
 
 const flags = vi.hoisted(() => ({ enabled: true }));
@@ -16,6 +17,22 @@ describe('결제 취소·확인 지연·재결제 방지 안내', () => {
     await expect(startPurchase({},null,14900)).rejects.toThrow();
     expect(openKcpPay).not.toHaveBeenCalled();
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it('전체권 차감 견적을 주문 전에 확인하고 0원이면 카드창을 열지 않는다',async()=>{
+    const target={reportId:'sample',reportToken:'one',sku:'baljuPass' as const,price:6900};
+    const quote={name:'발주처 궁합 전체',base:6900,price:0,credit:6900,parts:[{cat:'balju',amount:6900}]};
+    vi.mocked(fetch).mockResolvedValueOnce(json(quote)).mockResolvedValueOnce(json({amount:0,unlocked:true,sku:'baljuPass'}));
+    expect(await requestQuote(target)).toEqual(quote);
+    const request=JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
+    expect(request).toEqual({reportId:'sample',t:'one',sku:'baljuPass'});
+    expect(await startPurchase({...request,strategyAmount:0},null,0)).toBe('confirmed');
+    expect(openKcpPay).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it.each([{base:14900},{credit:-10},{price:700},{parts:[{cat:'bad',amount:3900}]},{parts:[{cat:'daepyo',amount:1000}]},{price:1000.1}])('잘못되거나 변경된 차감 견적은 결제를 중단한다 %o',async delta=>{
+    vi.mocked(fetch).mockResolvedValueOnce(json({name:'대표 사주 10년',base:4900,price:1000,credit:3900,parts:[{cat:'daepyo',amount:3900}],...delta}));
+    await expect(requestQuote({reportId:'sample',cat:'daepyo',gender:'F',price:4900})).rejects.toThrow('quote_unavailable');
+    expect(openKcpPay).not.toHaveBeenCalled();
   });
   it('이미 구매했으면 결제창을 열지 않고 복구 안내를 반환한다', async () => {
     vi.mocked(fetch).mockResolvedValue(json({ error: 'already_paid' }, 409));

@@ -19,7 +19,8 @@ async function exercise(width, height, outcome = 'already_paid') {
   page.setDefaultTimeout(15000);
   const errors = [];
   const token = 'checkout-dummy-token-local-only';
-  let orders = 0, prepares = 0;
+  let orders = 0, prepares = 0, quotes = 0;
+  const credit = width === 390 ? 3900 : 0;
   let release;
   const pending = new Promise(resolve => { release = resolve; });
   page.on('pageerror', () => errors.push('페이지 오류'));
@@ -30,18 +31,27 @@ async function exercise(width, height, outcome = 'already_paid') {
     const req = route.request();
     const { origin, pathname } = new URL(req.url());
     if (req.url().includes(token)) errors.push('주소에 복구값 노출');
-    if ((origin !== url.origin || pathname !== '/api/payment/prepare') && req.postData()?.includes(token)) {
-      errors.push('결제 준비 외 요청에 복구값 포함');
+    if ((origin !== url.origin || !['/api/payment/prepare','/api/payment/strategy-quote'].includes(pathname)) && req.postData()?.includes(token)) {
+      errors.push('견적과 결제 준비 외 요청에 복구값 포함');
     }
     if (origin !== url.origin) return route.abort();
     if (pathname.startsWith('/_vercel/')) return route.fulfill({ body:'', contentType:'text/javascript' });
     if (pathname === '/api/report' && req.method() === 'POST') {
       orders++;
+      if(req.postDataJSON().gender!=='F')errors.push('10년 대운 계산에 필요한 성별 누락');
       return route.fulfill({json:{reportId:'test-order', token, level:0}});
+    }
+    if (pathname === '/api/payment/strategy-quote' && req.method() === 'POST') {
+      quotes++;
+      const body=req.postDataJSON();
+      if(body.t!==token||body.cat!=='daepyo'||body.gender!=='F')errors.push('견적과 리포트 불일치');
+      if(body.buyerName||body.buyerPhone)errors.push('견적에 불필요한 구매자 정보 전달');
+      return route.fulfill({json:{name:'대표 사주 10년',base:4900,credit,price:4900-credit,parts:credit?[{cat:'daepyo',amount:credit}]:[]}});
     }
     if (pathname === '/api/payment/prepare' && req.method() === 'POST') {
       prepares++;
       const body = req.postDataJSON();
+      if(body.strategyAmount!==4900-credit||body.gender!=='F')errors.push('최종 결제액이나 성별 누락');
       if (body.agree !== true) errors.push('동의 없이 결제 요청');
       if (body.t !== token) errors.push('주문 복구값이 다름');
       if (prepares === 1) {
@@ -60,6 +70,11 @@ async function exercise(width, height, outcome = 'already_paid') {
   const panel = page.getByRole('dialog', {name:'주문 내용 확인'});
   const pay = page.locator('button.paygo');
   const open = async () => { await page.click('.tiger-follow'); await panel.waitFor(); };
+  const gender = async () => {
+    assert(!await pay.isVisible(), '성별 반영 전 주문 가능');
+    await panel.locator('input[name=checkoutGender][value=F]').check();
+    await pay.waitFor();
+  };
   const active = selector => page.waitForFunction(s => document.activeElement?.matches(s), selector);
   async function checkLayout() {
     assert(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), '가로 스크롤 발생');
@@ -87,7 +102,7 @@ async function exercise(width, height, outcome = 'already_paid') {
     await page.click('button.bc-go[type=submit]');
     await page.waitForSelector('.concern-change select');
     const path = page.locator('.reading-path button');
-    assert.match(await path.innerText(), /3,900원 상세 풀이 안내/);
+    assert.match(await path.innerText(), /4,900원 상세 풀이 안내/);
     if (width >= 336 && height > 500) {
       await page.locator('.concern-answer summary').first().click();
       await page.locator('.personal-excerpt').evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
@@ -105,12 +120,14 @@ async function exercise(width, height, outcome = 'already_paid') {
     await active('.checkout-panel');
     assert(await page.locator('.shell').evaluate(el => el.inert));
     assert.match(await panel.innerText(), /현직 대표.*1988년/);
+    await gender();
+    await panel.focus();
     assert.match(await panel.innerText(), /한 번만 결제 · 부가세 포함 · 자동 갱신 없음/);
-    assert.match(await panel.locator('#checkout-product').innerText(), /대표 사주[\s\S]*3,900원/);
-    assert.match(await panel.locator('.checkout-help').innerText(), /승인해야 결제/);
+    assert.match(await panel.locator('#checkout-product').innerText(), /대표 사주[\s\S]*4,900원/);
+    assert.match(await panel.locator('.checkout-help').innerText(), /구매 기록 확인 후 카드 결제창/);
     assert.match(await panel.locator('.checkout-access').innerText(), /승인 즉시[\s\S]*내 사주 보관함/);
-    assert.match(await pay.innerText(), /3,900원 카드 결제창 열기/);
-    assert.equal(await panel.locator('input:checked').count(), 0);
+    assert.match(await pay.innerText(), /4,900원 카드 결제창 열기/);
+    assert.equal(await panel.locator('input[type=checkbox]:checked').count(), 0);
     await page.keyboard.press('Shift+Tab');
     await active('.checkout-find');
     await page.keyboard.press('Tab');
@@ -120,6 +137,7 @@ async function exercise(width, height, outcome = 'already_paid') {
     await active('.tiger-follow');
     assert(!await page.locator('.shell').evaluate(el => el.inert));
     await open();
+    await gender();
     await panel.locator('summary').click();
     assert(await panel.locator('details li').first().isVisible());
     await checkLayout();
@@ -162,15 +180,25 @@ async function exercise(width, height, outcome = 'already_paid') {
     await page.goBack();
     await panel.waitFor({state:'hidden'});
     await open();
+    await gender();
     assert.equal(await page.inputValue('#by-name'), name);
     assert.equal(await page.inputValue('#by-phone'), phone);
-    assert.equal(await panel.locator('input:checked').count(), 0);
+    assert.equal(await panel.locator('input[type=checkbox]:checked').count(), 0);
     await page.check('#by-agree');
     await page.check('#by-terms');
     await page.press('#by-phone','Enter');
     await active('#by-agree');
     assert.equal(orders + prepares, 0, '입력 완료만으로 결제 요청 발생');
     await pay.click();
+    if(credit){
+      await page.getByText('1,000원 카드 결제창 열기',{exact:true}).waitFor();
+      assert.equal(prepares,0,'가격이 바뀌었는데 추가 확인 없이 결제 요청');
+      assert.equal(quotes,1);
+      assert.equal(await panel.locator('input[type=checkbox]:checked').count(),0);
+      await page.check('#by-agree');
+      await page.check('#by-terms');
+      await pay.click();
+    }
     await page.waitForSelector('.paygo:disabled');
     await page.keyboard.press('Escape');
     assert(await panel.isVisible());

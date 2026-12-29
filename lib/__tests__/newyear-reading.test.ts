@@ -205,7 +205,7 @@ describe('2027년 정미년 신년 사업운',()=>{
   it('신년판은 연말·연초·입춘·윤일에 동일하며 기존 연간 분석만 조회 절기월을 따른다',()=>{
     vi.useFakeTimers({toFake:['Date']});
     const expected=newYearReading(c,rhythm,true);
-    expect(CAT_INFO.newyear.price).toBe(9900);
+    expect(CAT_INFO.newyear.price).toBe(6900);
     expect(CAT_INFO.newyear.mks).toEqual(markers);
     for(const day of ['2026-12-20','2027-01-01','2027-02-04','2027-12-31','2028-02-29']){
       vi.setSystemTime(new Date(day+'T08:00:00Z'));

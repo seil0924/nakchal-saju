@@ -24,7 +24,7 @@ const get=(id:string,token='')=>open(new Request(base+'report/get?'+new URLSearc
 let seq=0;
 let buyerName:string,device:string;
 const buyerPhone='01000000000';
-const order=(reportId:string,t:string)=>prepare(post('payment/prepare',{reportId,t,buyerName,buyerPhone,agree:true}));
+const order=(reportId:string,t:string,strategyAmount?:number)=>prepare(post('payment/prepare',{reportId,t,buyerName,buyerPhone,agree:true,gender:'F',strategyAmount}));
 beforeEach(()=>{
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL','');
   vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new Error('offline test')));
@@ -40,14 +40,15 @@ afterEach(()=>{
 });
 async function previous(input:ReportInput,amount:number,user?:string){
   const report=await saveReport(input,user);
-  const item=CAT_INFO[input.cat as CatKey].name;
+  const legacy:Partial<Record<CatKey,string>>={daepyo:'대표 사주',duo:'동업자 심층 궁합',strategy:'종합 사업가 사주'};
+  const item=legacy[input.cat as CatKey]??CAT_INFO[input.cat as CatKey].name;
   const purchase=await createOrder(report.id,amount,2,user,item,{name:buyerName,phone:buyerPhone,key:device});
   await confirmOrder(purchase.paymentId,amount);
   return {...report,paymentId:purchase.paymentId};
 }
 
 describe('가격과 구성이 바뀌기 전 구매한 책 다시 열기',()=>{
-  it.each(['ceo-role','card-growth','preview',undefined])('%s 기존 대표 사주에 일곱 고민이 함께 열리고 재구매를 막는다',async focusId=>{
+  it.each(['ceo-role','card-growth','preview',undefined])('%s 기존 대표 사주는 그대로 열리고 10년판 차액을 확인하기 전에는 새 주문을 만들지 않는다',async focusId=>{
     const {id,token}=await previous({cat:'daepyo',birth,name:'사주점검',focusId,ownerStage:'running'},3900);
     const inaccessible=await (await get(id)).json();
     expect(inaccessible).toMatchObject({level:0,mine:false});
@@ -63,6 +64,13 @@ describe('가격과 구성이 바뀌기 전 구매한 책 다시 열기',()=>{
     expect(await (await order(fresh.reportId,fresh.token)).json()).toEqual({error:'matching_purchase'});
     expect(await unlockLevel(fresh.reportId)).toBe(0);
     expect(await purchasesOf(device)).toHaveLength(1);
+    const upgrade=await (await order(fresh.reportId,fresh.token,1000)).json();
+    expect(upgrade).toMatchObject({amount:1000,orderName:'낙찰사주 대표 사주 10년'});
+    await confirmOrder(upgrade.paymentId,1000);
+    const complete=await (await get(fresh.reportId,fresh.token)).json();
+    expect(complete.sections.some((r:{mk:string})=>r.mk==='財九')).toBe(true);
+    const old=await (await get(id,token)).json();
+    expect(old.sections.some((r:{mk:string})=>r.mk==='財九')).toBe(false);
   });
   it('5,900원으로 구입한 동업 궁합은 다른 기기에서 찾고 열어도 원 구매 내용과 금액이 유지된다',async()=>{
     const input={birth,cat:'duo',partner:'1979-02-07'};
@@ -71,10 +79,10 @@ describe('가격과 구성이 바뀌기 전 구매한 책 다시 열기',()=>{
     expect(match.status).toBe(200);
     const {reports}=await match.json();
     expect(reports).toHaveLength(1);
-    expect(reports[0]).toMatchObject({id,item:CAT_INFO.duo.name});
+    expect(reports[0]).toMatchObject({id,item:'동업자 심층 궁합'});
     const result=await (await get(id,reports[0].token)).json();
     expect(result).toMatchObject({cat:'duo',level:2,unlocked:true});
-    expect(result.sections.filter((s:{html:string})=>s.html).map((s:{mk:string})=>s.mk)).toEqual(CAT_INFO.duo.mks);
+    expect(result.sections.filter((s:{html:string})=>s.html).map((s:{mk:string})=>s.mk)).toEqual(['同點','同',...CAT_INFO.duo.mks]);
     expect(await getOrder(paymentId)).toMatchObject({amount:5900,status:'paid'});
     expect(await (await order(id,reports[0].token)).json()).toEqual({error:'already_paid'});
   });
@@ -95,15 +103,15 @@ describe('첫 결제 후 새 상품 한 권을 선택하는 흐름',()=>{
     ['contracts','calendar',990],
     ['income','calendar',990],
     ['relief','calendar',990],
-    ['start','newyear',9900],
-    ['expand','newyear',9900],
-    ['continue','decade',5900],
+    ['start','newyear',6900],
+    ['expand','newyear',6900],
+    ['continue','calendar',990],
     ['trust','duo',3900],
   ] as const)('%s로 시작해 %s 기본 풀이를 본 뒤 직접 선택한 경우만 저장한다',async(concern,cat,amount)=>{
     const initial=await (await start(post('report',{birth,name:'사주점검',cat:'daepyo',ownerStage:concern==='start'?'starting':'running',concern}))).json();
     expect(initial.level).toBe(0);
     const first=await (await order(initial.reportId,initial.token)).json();
-    expect(first.amount).toBe(3900);
+    expect(first.amount).toBe(4900);
     await confirmOrder(first.paymentId,first.amount);
     vi.mocked(buyerKeyFromCookie).mockReturnValue(device);
     const paid=await (await get(initial.reportId,initial.token)).json();
@@ -111,7 +119,6 @@ describe('첫 결제 후 새 상품 한 권을 선택하는 흐름',()=>{
     expect(paid.consultation.others).toHaveLength(6);
     expect(paid.nextTip[cat].body).toBeTruthy();
     const selected={id:initial.reportId,t:initial.token,cat,reuse:true,
-      ...(cat==='decade'?{gender:'F',genderAgrees:true}:{}),
       ...(cat==='duo'?{partner:'1979-02-07',partnerAgrees:true}:{})};
     const nextResult=await next(post('report/next',selected));
     expect(nextResult.status).toBe(200);
@@ -120,7 +127,7 @@ describe('첫 결제 후 새 상품 한 권을 선택하는 흐름',()=>{
     expect(JSON.stringify(free)).not.toContain(initial.reportId);
     expect(JSON.stringify(free)).not.toContain(initial.token);
     expect(await purchasesOf(device)).toHaveLength(1);
-    expect(await getReport(initial.reportId)).not.toHaveProperty('gender');
+    expect((await getReport(initial.reportId))?.gender).toBe('F');
     const record=await getReport(free.reportId);
     for(const field of ['name','consent','genderAgrees','partnerAgrees','concern','buyerName','buyerPhone','id','token']) {
       expect(record).not.toHaveProperty(field);
@@ -136,11 +143,12 @@ describe('첫 결제 후 새 상품 한 권을 선택하는 흐름',()=>{
     await confirmOrder(second.paymentId,second.amount);
     const full=await (await get(free.reportId,free.token)).json();
     expect(full).toMatchObject({cat,unlocked:true,level:2});
-    expect(full.sections.filter((s:{html:string})=>s.html).map((s:{mk:string})=>s.mk)).toEqual(CAT_INFO[cat].mks);
+    const extra=cat==='duo'?['同點','同']:cat==='calendar'?[...CAT_INFO.sajeong.mks,...CAT_INFO.calendar_year.mks]:CAT_INFO.annual.mks;
+    expect(full.sections.filter((s:{html:string})=>s.html).map((s:{mk:string})=>s.mk).sort()).toEqual([...CAT_INFO[cat].mks,...extra].sort());
     expect(await (await next(post('report/next',selected))).json()).toEqual({error:'matching_purchase'});
     // 반대 경로도 확인한다. 이어 산 책에는 이름이 없지만 일반 입력 화면은 이름을 필수로 받는다.
     const again=await (await start(post('report',{birth,name:'사주점검',cat,
-      ...(cat==='decade'?{gender:'F'}:{}),
+      gender:'F',
       ...(cat==='duo'?{partner:'1979-02-07',partnerName:'동업자'}:{}),
     }))).json();
     const duplicate=await order(again.reportId,again.token);

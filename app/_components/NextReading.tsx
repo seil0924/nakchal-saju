@@ -17,9 +17,9 @@ import {useOwnerStage} from './OwnerStagePicker';
 import {TigerBusy} from './TigerMotion';
 import './next-reading.css';
 
-type Props={dates?:ConcernPreview["dates"];id:string;source:CatKey;token?:string;focus?:string;tip?:NextTip;rhythm?:OwnerCycle;chosenGender?:'M'|'F';concern?:OwnerConcern;continuedFrom?:CatKey};
+type Props={solo?:boolean;catalogVersion?:2;dates?:ConcernPreview["dates"];id:string;source:CatKey;token?:string;focus?:string;tip?:NextTip;rhythm?:OwnerCycle;chosenGender?:'M'|'F';concern?:OwnerConcern;continuedFrom?:CatKey};
 type Issue={message:string;field?:'partner'|'gender'|'consent';recover?:'owned'|'access'|'input'};
-export default function NextReading({dates,source,id,token,focus,tip,rhythm,chosenGender,concern,continuedFrom}:Props) {
+export default function NextReading({dates,source,id,token,focus,tip,rhythm,chosenGender,concern,continuedFrom,solo,catalogVersion}:Props) {
   const list=useReports();
   const [choice,setChoice]=useState<NextProduct>();
   const [busy,setBusy]=useState(false);
@@ -35,7 +35,7 @@ export default function NextReading({dates,source,id,token,focus,tip,rhythm,chos
   const aside=useRef<HTMLElement>(null);
   const submitting=useRef(false);
   const mode=useOwnerStage();
-  const options=list && nextChoices(source,focus,list,concern,{continuedFrom,today:kstYmd()});
+  const options=list && nextChoices(source,focus,list,concern,{continuedFrom,today:kstYmd(),solo,catalogVersion});
   const cat=choice && options?.includes(choice)?choice:options?.[0];
   const needsGender=cat==='decade' && (requestGender || !!tip?.decade?.needsGender);
   const pause=source==='daepyo' && concern==='relief' && !opened;
@@ -123,7 +123,7 @@ export default function NextReading({dates,source,id,token,focus,tip,rhythm,chos
       }
       if(!data?.reportId || !data.token)throw new Error();
       setTok(data.reportId,data.token);
-      recordReport({id:data.reportId,label:data.label,cat:next,when:Date.now(),unlocked:false});
+      recordReport({id:data.reportId,label:data.label,cat:next,catalogVersion:2,when:Date.now(),unlocked:false});
       gaEvent('next_free_reading',{source_product:source,next_product:next});
       const fallback=getTok(data.reportId)===data.token?'':'?t='+encodeURIComponent(data.token);
       location.assign('/report/'+encodeURIComponent(data.reportId)+fallback);
@@ -181,6 +181,7 @@ export default function NextReading({dates,source,id,token,focus,tip,rhythm,chos
     </div>:issue?.recover==='input'?<Link href={'/reading?cat='+cat}>생년월일을 입력해 무료로 보기 →</Link>:
     <details className="after-extra">
       <summary>선택 구매 · 상세 풀이 {won(product.price)} 1회</summary>
+      {source==='daepyo' && catalogVersion!==2 && cat==='decade' && <p>기존 대표 사주는 계속 읽을 수 있어요. 같은 분의 3,900원 구매가 확인되면 10년판은 차액 1,000원만 더 내면 돼요. 주문 전에 차감액을 확인하세요.</p>}
       <p>{offer.extra}</p>
     </details>}
     {options.length>1 && <div className="after-options">
