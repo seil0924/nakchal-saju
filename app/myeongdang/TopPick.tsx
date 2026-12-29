@@ -12,7 +12,7 @@ import {VisitPlan} from './SpotReading';
 import {GAN,ZHI,GAN_EL,ZHI_EL} from '@/lib/manse-core';
 import {visitQuestion} from '@/lib/lucky-month';
 import {wishLabel} from '@/lib/lucky-reading';
-import {elements,visitDays,type Reading} from '@/lib/lucky-visit';
+import {elements,visitDays,dateReason,type Reading} from '@/lib/lucky-visit';
 import type {Terrain} from '@/lib/lucky-background';
 import {cleanBirth,type BirthPass} from '@/lib/birth-pass';
 import {won} from '@/lib/constants';
@@ -145,7 +145,7 @@ export function TopAfter({top,place,today,reading,wish}:{wish:Wish;top:TopData;p
     </li>)}</ul>
     <div className="md-line"><h3>한 달 안에 가고 싶다면</h3><label className="md-check"><input type="checkbox" checked={weekend} onChange={e=>{recordAction('weekend');setWeekend(e.target.checked)}}/>주말만</label></div>
     <p>월별 추천일에 가기 어렵다면 내일부터 30일 안에 이런 날도 있어요.</p>
-    {options.map(d=><p key={d.ymd}><b>{format(d)} · {d.ganji}</b>　{d.reason}</p>)}
+    {options.map(d=><p key={d.ymd}><b>{format(d)} · {d.ganji}</b>　{dateReason(d,i)}</p>)}
     {!options.length&&<p>이 기간에 더 추천할 날이 없어요. 위 달력의 다음 방문일도 살펴보세요.</p>}
     <small>한국 날짜 기준입니다. 휴무·예약·날씨는 방문 전에 확인하세요.</small>
   </section>;

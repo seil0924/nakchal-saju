@@ -35,6 +35,8 @@ export default function MySpots(){
   const [locating,setLocating]=useState(false);
   const [message,setMessage]=useState('');
   const [pick,setPick]=useState<Pick|null>(null);
+  const [detailWish,setDetailWish]=useState<Wish|''>('');
+  const [resume,setResume]=useState<Pick|null>(null);
   const [around,setAround]=useState<Place|null>(null);
   const [any,setAny]=useState(false);
   const [showMap,setShowMap]=useState(false);
@@ -63,12 +65,14 @@ export default function MySpots(){
     requestAnimationFrame(()=>{stage.current?.focus({preventScroll:true});stage.current?.scrollIntoView({block:'start'});});
   }
   function navigate(t:Tab){
-    setTab(t);setPick(null);setAround(null);
+    setTab(t);setPick(null);setAround(null);setResume(null);
     history.replaceState(history.state,'',location.pathname+(t==='mine'?'':'#'+t));
     focusStage();
   }
   function edit(){
     recordAction('birth_edit');
+    ++asked.current;revealOnOpen.current=false;
+    setPaid('');setTop(null);setTopError('');setDetailWish('');
     setReading(null);setWish('');setEditing(true);setError('');navigate('mine');
   }
   function show(p:BirthPass,scroll=true){
@@ -82,7 +86,10 @@ export default function MySpots(){
     const next=balance(chart);
     setForm(p);setError('');setToday(kstYmd());setReading({...next,chart});setEditing(false);
     setWish('');
-    if(scroll){recordAction('wish_view');focusStage();}
+    if(scroll&&resume){
+      setPick(resume);setResume(null);
+      if(resume.w){setWish(resume.w);setTop(null);void fetchTop(resume.w,p);}
+    }else if(scroll){recordAction('wish_view');focusStage();}
     return true;
   }
   useEffect(()=>{
@@ -145,7 +152,7 @@ export default function MySpots(){
   }
   function decide(w:Wish){
     recordAction('wish');
-    setWish(w);setAny(false);setAround(null);setShowMap(false);setTop(null);void fetchTop(w);
+    setWish(w);setDetailWish('');setAny(false);setAround(null);setShowMap(false);setTop(null);void fetchTop(w);
     revealOnOpen.current=false;
     focusStage();
   }
@@ -175,7 +182,8 @@ export default function MySpots(){
       </div>
       <section className="md-start">
         <span className="md-kicker">첫 번째 · 내 사주</span>
-        <h2>생년월일을 알려주세요</h2>
+        <h2>{resume?resume.p.name+'에서 빌 소원을 내 사주로 풀어볼까요?':'생년월일을 알려주세요'}</h2>
+      {resume&&<p>생년월일을 입력하면 {wishLabel(resume.w)} 풀이로 돌아가요.</p>}
       <SavedBirth skip={editing} onNew={()=>setEditing(true)} action="이 생일로 소원 고르기" onUse={p=>{recordAction('birth_saved');setEditing(true);if(!show(p))recordAction('birth_error');}}>
         <form onSubmit={e=>{e.preventDefault();recordAction('birth_submit');if(!show({...form,birth:readNumericBirth(form.birth).date}))recordAction('birth_error');}}>
           <div className="md-line"><label htmlFor="md-birth">생년월일</label>
@@ -189,7 +197,7 @@ export default function MySpots(){
             {form.time && <BirthCity city={form.city} onChange={city=>setForm({...form,city})}/>}
           </details>
           {error && <p role="alert">{error}</p>}
-          <button className="md-primary" type="submit" disabled={!today}>내 사주로 소원 고르기 →</button>
+          <button className="md-primary" type="submit" disabled={!today}>{resume?'이곳 풀이와 방문일 보기':'내 사주로 소원 고르기 →'}</button>
           <small>생년월일은 추천 순위를 계산하는 데만 쓰고 저장하지 않아요. 열람권을 사면 알아볼 수 없게 바꾼 표식만 남깁니다. 시간을 모르면 여섯 글자로 봅니다.</small>
         </form>
       </SavedBirth>
@@ -259,10 +267,10 @@ export default function MySpots(){
       <div className="md-next"><button onClick={()=>{recordAction('ranking');navigate('ranking');}}>전국 순위 보기</button><button onClick={()=>{recordAction('map');navigate('map');}}>전국 지도 보기</button></div>
     </> : <BrowserView key={tab} tab={tab} open={open} around={around} locationProps={locationProps}/>}
     </div>
-    {pick && <SpotDialog key={pick.p.name} {...pick} reading={reading} today={today} origin={origin}
+    {pick && <SpotDialog key={pick.p.name} {...pick} w={pick.w||detailWish||wish} rememberWish={setDetailWish} reading={reading} today={today} origin={origin}
       close={()=>{recordAction('spot_close');setPick(null);if(location.hash.startsWith('#spot='))history.replaceState(history.state,'',location.pathname);}}
-      start={()=>{recordAction('visit_date');navigate('mine');}} nearby={()=>{
-        recordAction('nearby');
+      start={w=>{recordAction('visit_date');navigate('mine');setResume({p:pick.p,w});}} nearby={current=>{
+        recordAction('nearby');setDetailWish(current);
         navigate('map');changeOrigin({...pick.p,label:pick.p.name});setAround(pick.p);
       }}/>}
     <details className="md-credits"><summary>사진 출처와 이용 조건</summary>

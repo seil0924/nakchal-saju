@@ -2,6 +2,7 @@
 // 전승·유래를 소개하는 곳에는 본문에서 확인할 수 있는 별도 출처를 둔다.
 export const wishes=['재물운','사업운','계약·낙찰운','합격운','인연운','가족운','소원성취','마음정리'] as const;
 export type Wish=typeof wishes[number];
+export const wishLabel=(w:Wish|'')=>w==='사업운'?'일과 진로':w==='계약·낙찰운'?'계약과 좋은 소식':w==='마음정리'?'마음 정리':w;
 type Guide={
   wish:Wish;
   title:string;

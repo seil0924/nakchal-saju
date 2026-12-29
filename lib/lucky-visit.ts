@@ -1,5 +1,5 @@
 import { fits, wishPoints } from './lucky-fit';
-import type { Wish } from './lucky-guides';
+import {wishes,wishLabel,type Wish} from './lucky-guides';
 import { GAN_EL, ZHI_EL, jdn, pil } from './manse-core';
 import { AVOID, officerOf } from './daypicker-en';
 import { elCounts, weakElOf, type ElChart } from './taek-house';
@@ -36,7 +36,8 @@ export function findSpots(region:string,tag:string,query:string,origin:Point|nul
   const q=query.replace(/\s/g,'');
   return places.filter(p=>(!prayerOnly||p.prayer) && (!region||p.region===region) && p.tags.includes(tag)
     && fits(p,wish) && (!storiesOnly||p.reference)
-    && (p.area+p.name+p.note+p.guide.wish+p.guide.title+p.guide.why+p.guide.tryIt).replace(/\s/g,'').includes(q))
+    && (!q||(p.area+p.name+p.note+p.guide.wish+p.guide.title+p.guide.why+p.guide.tryIt).replace(/\s/g,'').includes(q)
+      ||wishes.some(w=>fits(p,w)&&wishLabel(w).replace(/\s/g,'').includes(q))))
     .map(p=>({...p,km:origin?distanceKm(origin,p):null}))
     .sort((a,b)=>origin?a.km!-b.km!:b.heritage-a.heritage);
 }
@@ -55,6 +56,15 @@ export function national(wish:Wish|''='',region=''){
 // 맞춤 TOP 3(topThree)는 lib/lucky-top.ts 로 옮겼다. 1위를 결제한 손님에게만 보내려고 서버에서만 계산한다.
 export function closest(origin:Point,wish:Wish|'',exclude=''){
   return findSpots('','','',origin,false,wish).filter(p=>p.name!==exclude).slice(0,3);
+}
+
+// 낯선 용어인 일간·일지를 방문일의 첫 글자와 두 번째 글자로 설명한다.
+export function dateReason(day:{ganji:string;rank:number},element:number){
+  const name=elements[element].name;
+  if(day.rank===0)return '첫 글자 '+day.ganji[0]+'에 '+name+' 기운이 있어요.';
+  if(day.rank===1)return '두 번째 글자 '+day.ganji[1]+'에 '+name+' 기운이 있어요.';
+  if(day.rank===2)return '첫 글자 '+day.ganji[0]+'의 '+elements[(element+4)%5].name+' 기운이 '+name+' 기운을 도와요.';
+  return '태어난 날의 두 번째 글자와 부딪히지 않는 날이에요.';
 }
 
 // 한국 달력의 내일부터 30일. 파·위·폐와 일지 충을 제외하고 일간, 일지, 상생 순으로 본다.

@@ -5,7 +5,7 @@ import type {PChart} from '@/lib/preview';
 import type {Wish} from '@/lib/lucky-guides';
 import {elements,type Reading} from '@/lib/lucky-visit';
 import type {Place} from '@/lib/lucky-places';
-import {wishNote} from '@/lib/lucky-fit';
+import {placePlan} from '@/lib/lucky-personal';
 import {readingStory} from '@/lib/lucky-reading';
 import type {TopData} from './TopPick';
 
@@ -70,22 +70,26 @@ export function VisitPlan({top,r,wish,place,children}:{top:TopData;r:Reading;wis
   const t=top.tease;
   const i=elements.findIndex(e=>e.name===t.element);
   const s=readingStory(r,wish,i,t.terrain);
+  const plan=place?placePlan(place,wish,r,i):null;
   return <div className="md-plan">
     <h3>{place?place.name+'에 깃든 이야기':'이곳에 전해 오는 이야기'}</h3>
     <p>{t.background}</p>
     {top.first?.source&&<a href={top.first.source} target="_blank" rel="noreferrer">장소 이야기 출처 ↗</a>}
     <h3>왜 내게 1위일까요?</h3>
-    {place&&<p><strong>{place.basis}</strong><br/>{wishNote(place,wish)||place.guide.why}</p>}
+    {place&&plan&&<p><strong>{plan.sight} · {plan.scene} 기운</strong><br/>{plan.own?place.guide.why:plan.landscape}</p>}
     <p>이곳의 풍경에서 내 사주에 적은 <b>{t.element} 기운</b>을 읽었어요. 여기서 떠올릴 말은 <b>‘{s.focus}’</b>입니다.</p>
     <p>{s.why}</p>
     <p className="md-rankwhy">{t.reason}</p>
     {children}
-    {top.first&&<><h3>도착하면 여기서 잠시 멈춰 보세요</h3><p>{top.first.onsite}</p></>}
+    {top.first&&plan&&<><h3>도착하면 여기서 잠시 멈춰 보세요</h3>
+      <p>{plan.own?top.first.onsite:plan.onsite}</p>
+      {!plan.own&&plan.native&&<p>{plan.native}</p>}
+      <p className="md-wish-question">{plan.question}</p></>}
     <h3>소원은 이렇게 빌어 보세요</h3>
     <p>편히 서거나 앉아서 숨을 천천히 고르세요. 가장 간절한 한 가지를 떠올리며 내 말로 조용히 빌어 보세요.</p>
     <blockquote>“{s.prayer}”</blockquote>
     <h3>어떤 옷을 입고 갈까요?</h3>
-    <p>{s.outfit} {t.element} 기운을 떠올리고 싶다면 <b>{s.color}</b> 손수건이나 양말 하나면 충분해요. 색은 취향대로 고르셔도 돼요.</p>
+    <p>{plan?.outfit??s.outfit} {t.element} 기운을 떠올리고 싶다면 <b>{s.color}</b> 손수건이나 양말 하나면 충분해요. 색은 취향대로 고르셔도 돼요.</p>
     <h3>다녀온 뒤 한 가지</h3><p>{s.after}</p>
     <small>전통 오행의 상징에서 얻은 나들이 제안이에요. 소원이 이뤄질 가능성을 나타내는 순위는 아니에요.</small>
   </div>;

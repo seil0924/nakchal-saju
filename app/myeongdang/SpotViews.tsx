@@ -5,11 +5,12 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {places,regions,type Place} from '@/lib/lucky-places';
 import {wishes,type Wish} from '@/lib/lucky-guides';
 import {wishLabel} from '@/lib/lucky-reading';
-import {wishNote} from '@/lib/lucky-fit';
+import {wishNote,wishesText} from '@/lib/lucky-fit';
+import {placePlan} from '@/lib/lucky-personal';
 import {grades} from '@/lib/lucky-ratings';
 import {photos} from '@/lib/lucky-photos';
 import {distanceKm} from '@/lib/taek-map';
-import {elements,elementFor,findSpots,national,symbols,visitDays,type Reading,type Listed,type Point} from '@/lib/lucky-visit';
+import {elements,elementFor,findSpots,national,visitDays,dateReason,type Reading,type Listed,type Point} from '@/lib/lucky-visit';
 
 const SpotMap=dynamic(()=>import('./SpotMap'),{ssr:false,loading:()=> <div className="md-leaf">지도를 불러오는 중…</div>});
 export type Origin=Point & {label:string};
@@ -132,16 +133,15 @@ export function BrowserView({tab,open,around,locationProps}:BrowserProps){
   </section>;
 }
 
-type DetailProps={p:Place;primary?:number;w:Topic;origin:Origin|null;reading:Reading|null;today:string;close:()=>void;nearby:()=>void;start:()=>void};
-export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby,start}:DetailProps){
+type DetailProps={p:Place;primary?:number;w:Topic;origin:Origin|null;reading:Reading|null;today:string;close:()=>void;nearby:(current:Wish)=>void;rememberWish:(current:Wish)=>void;start:(wish:Wish)=>void};
+export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby,rememberWish,start}:DetailProps){
   const ref=useRef<HTMLDialogElement>(null);
   const [weekend,setWeekend]=useState(false);
   const [copyFallback,setCopyFallback]=useState('');
   const [copied,setCopied]=useState('');
-  const matched=primary??reading?.tied.find(i=>active.tags.includes(elements[i].name));
-  const el=matched??reading?.first??0;
-  const focus=matched===undefined?active.tags[0]:elements[matched].name;
-  const note=wishNote(active,w);
+  const [wish,setWish]=useState<Wish>(w||active.guide.wish);
+  const plan=placePlan(active,wish,reading,primary);
+  const el=plan.need;
   const days=reading&&today?visitDays(today,reading.branch,el,weekend):[];
   useEffect(()=>{
     const d=ref.current!,before=document.body.style.overflow;
@@ -151,39 +151,66 @@ export function SpotDialog({p:active,w,primary,origin,reading,today,close,nearby
   return <dialog className="md-dialog" aria-labelledby="md-name" ref={ref} onCancel={e=>{e.preventDefault();close();}}
     onClick={e=>{if(e.target===ref.current)close();}}>
     <div className="md-paper">
-      <div className="md-bar"><b>{primary!==undefined?'내 사주 맞춤 추천':tier(active)}</b><button onClick={close} aria-label="상세 닫기">닫기 ×</button></div>
+      <div className="md-bar"><b>{reading?'내 사주로 보는 명당':tier(active)}</b><button onClick={close} aria-label="상세 닫기">닫기 ×</button></div>
       <div className="md-mainpic"><Photo p={active} eager/></div>
       <article className="md-picked">
-        <small>{active.area} · {wishLabel(w||active.guide.wish)}{origin?' · '+origin.label+'에서 직선 '+distance(distanceKm(origin,active)):''}</small>
+        <small>{active.area} · {wishLabel(wish)}{origin?' · '+origin.label+'에서 직선 '+distance(distanceKm(origin,active)):''}</small>
         <h2 id="md-name">{active.name}</h2>
         <p>{active.basis}</p>
         <div className="md-links"><a onClick={()=>recordAction('kakao_map')} href={active.map} target="_blank" rel="noopener noreferrer">카카오맵 열기 ↗</a>
-        <button onClick={nearby}>이곳 주변 보기</button>
+        <button onClick={()=>nearby(wish)}>이곳 주변 보기</button>
         </div>
         <div className="md-story">
-          <h3>{note?wishLabel(w)+' · 이곳에서 해볼 일':active.guide.title}</h3>
-          {note&&<p>{note}</p>}
-          <strong>{active.reference?.label??'이곳을 고른 이유'}</strong>
-          <p>{active.guide.why}</p>
-          {active.reference&&<a onClick={()=>recordAction('story')} href={active.reference.url} target="_blank" rel="noopener noreferrer">이야기 출처 보기 ↗</a>}
-          <div className="md-symbol">
-            <strong>{matched!==undefined?'내 사주와 만나는 풍경':'오행으로 보는 풍경'}</strong>
-            <p>{matched!==undefined && reading && <>내 사주에서 {focus} 기운은 {reading.counts[matched]}개로 가장 적어요. </>}
-              여기서는 <b>{active.guide.sights[focus]}</b>에 눈길을 줘 보세요.</p>
-            <p>오행에서 {focus} 기운은 {symbols[focus]}{focus==='수'?'를':'을'} 상징해요.</p>
+          <label className="md-mywish">여기서 빌고 싶은 소원
+            <select value={wish} onChange={e=>{setWish(e.target.value as Wish);rememberWish(e.target.value as Wish);recordAction('wish_edit');}}>
+              {wishes.map(v=><option key={v} value={v}>{wishLabel(v)}</option>)}
+            </select>
+          </label>
+          <div className="md-reading-copy" aria-live="polite" aria-atomic="true">
+            <h3>{plan.own?active.guide.title:wishesText[wish][1]}</h3>
+            {plan.chart?<p>{plan.chart.head} <b>{plan.chart.missing}</b></p>:<p>{plan.lead}</p>}
+            <div className="md-symbol">
+              <strong>{plan.sight} · {plan.scene} 기운</strong>
+              <p>{plan.connection}</p>
+              <p>{plan.bridge}</p>
+            </div>
+            <strong>{plan.focus}</strong>
+            <p>{plan.why}</p>
+            <p className="md-wish-question">{plan.question}</p>
           </div>
-          {!note&&<><strong>여기서 해볼 일 · 낙찰사주 제안</strong><p>{active.guide.tryIt}</p></>}
-          <small>찾아갈 때 · {active.note} · {active.visit}</small>
+          {!reading&&<div className="md-prompt">
+            <p>지금은 이곳의 풍경으로만 풀었어요. 생년월일을 입력하면 같은 장소에서 내 사주 풀이와 방문일을 이어서 볼 수 있어요.</p>
+            <button className="md-primary" onClick={()=>start(wish)}>내 사주로 이곳 풀이와 방문일 보기</button>
+          </div>}
+          <h3>{active.name}에 머무는 동안</h3>
+          <p>{plan.landscape}</p>
+          {plan.own&&!active.reference&&<p>{active.guide.why}</p>}
+          {active.reference&&<>
+            <strong>{active.reference.label}</strong>
+            <p>{active.guide.why}</p>
+            <a onClick={()=>recordAction('story')} href={active.reference.url} target="_blank" rel="noopener noreferrer">이야기 출처 보기 ↗</a>
+          </>}
+          <h3>여기서 잠시 멈춰 보세요</h3>
+          <p>{plan.onsite}</p>
+          {plan.native&&<p>{plan.native}</p>}
+          <h3>소원은 이렇게 빌어 보세요</h3>
+          <blockquote>“{plan.prayer}”</blockquote>
+          <h3>옷차림과 준비물</h3>
+          <p>{plan.outfit}</p>
+          <p>{plan.chosen} 기운을 떠올리고 싶다면 <b>{plan.color}</b> 소품을 하나 골라 보세요. 평소 좋아하는 색도 괜찮아요.</p>
+          <h3>다녀온 뒤 한 가지</h3>
+          <p>{plan.after}</p>
+          <small>찾아갈 때 · {active.note} · {active.visit}<br/>오행과 소원을 연결한 나들이 제안이에요. 소원 성취를 보장하지 않아요.</small>
         </div>
-        {reading?<div className="md-when">
+        {reading&&<div className="md-when">
           <div className="md-line"><h3>방문하기 좋은 날</h3><label className="md-check"><input type="checkbox" checked={weekend} onChange={e=>{recordAction('weekend');setWeekend(e.target.checked);}}/> 주말만</label></div>
-          <p>{matched!==undefined?'이곳의 풍경과 어울리고 내 사주에서 보완할 ': '선택한 풍경과 별개로 내 사주에서 보완할 '}{elements[el].name} 기운을 기준으로 날짜를 골랐어요.</p>
-          <ul>{days.map(day=><li key={day.ymd}><time dateTime={day.ymd}>{day.ymd.replaceAll('-','.')} ({day.dow})</time><span>{day.ganji} · {day.reason}</span></li>)}</ul>
+          <p>내 사주에 적은 {plan.chosen} 기운을 기준으로 내일부터 30일 안에서 골랐어요. 소원에 따라 풀이가 달라져도 같은 기운을 기준으로 고른 날짜는 같아요.</p>
+          <ul>{days.map(day=><li key={day.ymd}><time dateTime={day.ymd}>{day.ymd.replaceAll('-','.')} ({day.dow})</time><span>{day.ganji} · {dateReason(day,el)}</span></li>)}</ul>
           {!days.length && <p>이 기간에는 조건에 맞는 주말이 없어요. 평일도 함께 확인하세요.</p>}
           <details><summary>어떻게 고른 날인가요?</summary><p>한국 시간으로 내일부터 30일 중 내 일지와 충하는 날, 전통 택일에서 피하는 파·위·폐일을 뺐습니다. 보완할 오행이 일간이나 일지에 있는 날, 그 오행을 돕는 날 순으로 최대 세 날을 골라 날짜순으로 표시해요. 같은 오행이면 장소가 달라도 날짜가 같습니다.</p></details>
           <small>휴무·예약·날씨는 반영되지 않아요. 방문 전 운영 여부를 확인하세요.</small>
 
-        </div>:<button className="md-primary" onClick={start}>내 생년월일로 방문일 찾기</button>}
+        </div>}
         <details><summary>사진과 위치 정보</summary><Credit p={active}/><a href={active.source} target="_blank" rel="noopener noreferrer">대표 좌표 출처 ↗</a></details>
         <div className="md-links">
               <a href={'#spot='+encodeURIComponent(active.name)} onClick={async e=>{

@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Place } from './lucky-places';
+import {fields} from './lucky-personal';
 export type Terrain='walk'|'open'|'temple'|'quiet'|'water'|'coast'|'stairs';
 type Story={scene:string;terrain:Terrain;background:string;onsite:string;source?:string};
 
@@ -226,5 +227,8 @@ export const stories:Record<string,Story>={
   },
 };
 export function placeStory(p:Place):Story {
-  return stories[p.name]??{scene:'잠시 걸음을 멈추기 좋은 곳',terrain:'walk',background:'이곳의 풍경과 소원에 담긴 뜻을 함께 살폈어요.',onsite:p.guide.tryIt};
+  if(stories[p.name])return stories[p.name];
+  const [background,onsite]=fields[p.name];
+  const terrain:Terrain=p.prayer?'quiet':p.access===4?'stairs':p.tags.includes('수')?'water':p.tags.includes('목')?'walk':'open';
+  return {scene:p.guide.sights[p.tags[0]],terrain,background,onsite};
 }

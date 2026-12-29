@@ -290,3 +290,14 @@
 @keyframes md-step{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes md-uncover{from{clip-path:inset(0 49%);transform:scale(1.07)}to{clip-path:inset(0);transform:none}}
 @keyframes md-stamp{from{opacity:0;transform:scale(1.45) rotate(-14deg)}70%{transform:scale(.94)}to{opacity:1;transform:none}}
+.md-dialog .md-mywish{display:flex;gap:8px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 0;border-block:1px solid #d6e4de;color:#184938;font-weight:700}
+.md-dialog .md-mywish select{flex:1;max-width:270px;min-width:170px;color:#125848;background-color:#f4faf5}
+.md-dialog .md-symbol{padding:16px 18px;background:#edf5ed;line-height:1.75}
+.md-dialog .md-reading-copy{padding-bottom:12px}
+.md-dialog .md-reading-copy b,.md-dialog .md-picked b{color:#115a45}
+.md-dialog .md-story>h3{border-top:1px solid #ede7da;padding-top:18px}
+.md-dialog .md-story blockquote{margin:12px 0;padding:16px 20px;border-radius:0 12px 12px 0;color:#174e42;background:#edf5ed;border-left:4px solid #45856d;font:700 19px/1.7 var(--serif)}
+.md-page .md-wish-question{padding:13px 16px;background:#faf6ec;border-radius:9px;color:#6a4416;font-weight:650;margin:12px 0 4px}
+.md-dialog .md-prompt{font-size:16px;color:#46625b}
+.md-dialog .md-prompt button{width:100%}
+@media(max-width:460px){.md-dialog .md-mywish select{flex-basis:100%;max-width:none}.md-dialog .md-story blockquote{padding:13px 14px;font-size:18px}}
