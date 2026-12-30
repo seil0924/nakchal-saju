@@ -2,7 +2,7 @@
 import { classifyControl } from './site-clicks';
 import { blogPost, isClick, type Action } from './blog-events';
 import { skipTraffic } from './track';
-import { channelOf, IDLE, LIFE, parseVisit, type Screen, type Visit } from './visit';
+import { channelOf, IDLE, LIFE, parseVisit, validId, type Screen, type Visit } from './visit';
 
 export const VISIT_KEY = 'nv:visit-v1';
 export const OPT_OUT = 'nv:visit-off';
@@ -74,7 +74,7 @@ export function recordVisit(screen: Screen) {
       post: resume?.post ?? post, via:resume?.via ?? via,
     };
     save({...visit,born:prior?.born ?? now,last:now});
-    send(visit,{...screen,first:!prior});
+    send(visit,{...screen,first:!prior,milestones:2});
   } catch { /* 저장소를 사용할 수 없으면 개인별 이동을 추정하지 않는다. */ }
 }
 
@@ -152,4 +152,25 @@ export function orderVisit(): Visit | undefined {
     save({...prior, last: Math.max(prior.last, now)});
     return parseVisit(prior) ?? undefined;
   } catch { return; }
+}
+
+// 책에서 바로 이동한 경우만 익명 풀이 키를 한 탭에서 1회 이어 쓴다.
+// 구매 여부와 추가 결제 여부는 서버에서 별개로 검증한다.
+const SOLO_SOURCE='nv:solo-source';
+export function rememberSoloSource(reading?:string) {
+  try {
+    sessionStorage.removeItem(SOLO_SOURCE);
+    if(allowed() && validId(reading))sessionStorage.setItem(SOLO_SOURCE,JSON.stringify({reading,at:Date.now()}));
+  } catch {}
+}
+export function recordSoloEntry() {
+  let reading:string|undefined;
+  try {
+    const raw=sessionStorage.getItem(SOLO_SOURCE);
+    sessionStorage.removeItem(SOLO_SOURCE);
+    const from=JSON.parse(raw || 'null');
+    const age=Date.now()-from?.at;
+    if(age>=0 && age<60000 && validId(from?.reading))reading=from.reading;
+  } catch {}
+  recordAction('solo_move',reading?{reading}:undefined);
 }

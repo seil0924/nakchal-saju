@@ -69,3 +69,21 @@ export async function getOwnerComparison(period:Period='release',now=Date.now())
     return {window,full,summary:{...comparePaths(paths,window,now),excluded,mixed}};
   }catch{return {window,full,summary:null};}
 }
+
+// 첫 방문 표시와 기기 구분이 도입되기 전의 화면 조회는 첫 방문으로 추정하지 않는다.
+export async function getFirstSteps(days:7|28,now=Date.now()){
+  noStore();
+  if(!adminEnabled())return null;
+  try {
+    const db=supabaseAdmin();
+    const start=new Date(Math.max(MEASURED_FROM,now-days*86400000)).toISOString();
+    const stop=new Date(now).toISOString();
+    const [rows,orders]=await Promise.all([
+      fetchAll<FunnelRow>((a,b)=>db.from('page_views').select('slug,created_at').eq('kind',VISIT_KIND)
+        .gte('created_at',start).lt('created_at',stop).order('id').range(a,b)),
+      readFunnelOrders(db,start,stop)
+    ]);
+    if(rows.length>=200000)throw Error('visit_range');
+    return {...ownerPaths(rows,orders,now),start,now};
+  }catch{return null;}
+}

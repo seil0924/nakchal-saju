@@ -226,6 +226,11 @@ export default function BossCard({ total, place = 'home', head, passages,landing
       });
       return;
     }
+    // 유효한 날짜로 제출한 시점. 예시와 검증 실패는 제외하고 입력값은 전송하지 않는다.
+    if(!example) {
+      if(!draftJourney.current)startJourney();
+      trackFunnel(draftJourney.current,'birth_complete');
+    }
     const id = ++request.current;
     setBusy(true); setStep(0);
     const tick = setInterval(() => setStep(s => Math.min(s + 1, STEPS.length - 1)), 600);

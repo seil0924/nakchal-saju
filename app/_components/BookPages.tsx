@@ -54,7 +54,8 @@ export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
   const [index,setIndex]=useState(0);
   const [continuous,setContinuous]=useState(false);
   const go=useRef<(n:number,continuous:boolean)=>void>();
-  const last=useRef<{id:string;n:number;continuous:boolean}>();
+  const review=useRef<()=>void>();
+  const last=useRef<{id:string;n:number;continuous:boolean;review?:boolean}>();
   useEffect(()=>{
     const book=nav.current?.closest<HTMLElement>('.paid-book');
     const article=book?.querySelector<HTMLElement>('#rep');
@@ -71,7 +72,7 @@ export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
       const sheet=list[n];
       if(!sheet)return;
       current=n;all=unfold;
-      last.current={id,n,continuous:all};
+      last.current={id,n,continuous:all,review:!remember};
       for(const block of blocks)block.toggleAttribute('data-book-hidden',!all && block!==sheet.root);
       for(const entry of list)for(const part of entry.parts)part.toggleAttribute('data-book-hidden',!all && entry!==sheet);
       setIndex(n);setContinuous(all);
@@ -101,7 +102,22 @@ export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
     const requested=annual&&!admin ? selectedMonth(id):null;
     const requestedIndex=requested?list.findIndex(s=>s.title.startsWith(requested+'월 ·')):-1;
     const start=prior?.n ?? (requestedIndex>=0?requestedIndex:saved && saved.total===list.length?saved.page-1:0);
-    select(Math.min(start,list.length-1),prior?.continuous??false);
+    select(Math.min(start,list.length-1),prior?.continuous??false,!prior?.review);
+    const form=admin?null:article.querySelector<HTMLDetailsElement>('#book-review');
+    review.current=form?()=>{
+      // 후기만 쓰려고 건너뛸 때 읽던 쪽을 마지막 쪽으로 덮어쓰지 않는다.
+      select(indexOf(form),false,false);
+      form.open=true;
+      form.querySelector('summary')?.focus({preventScroll:true});
+      form.scrollIntoView({block:'start',behavior:'instant'});
+    }:undefined;
+    const openReview=()=>{
+      if(location.hash!=='#book-review' || !review.current)return;
+      review.current();
+      history.replaceState(history.state,'',location.pathname+location.search);
+    };
+    const reviewFrame=requestAnimationFrame(openReview);
+    window.addEventListener('hashchange',openReview);
     book.addEventListener('book:visit',visit);
     let frame=0;
     function scroll(){
@@ -120,6 +136,9 @@ export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
     }
     window.addEventListener('scroll',scroll,{passive:true});
     return ()=>{
+      cancelAnimationFrame(reviewFrame);
+      window.removeEventListener('hashchange',openReview);
+      review.current=undefined;
       window.removeEventListener('scroll',scroll);
       book.removeEventListener('book:visit',visit);
       cancelAnimationFrame(frame);
@@ -139,6 +158,7 @@ export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
         <button type="button" onClick={()=>go.current?.(index,!continuous)}>{continuous?'한 쪽씩 읽기':'전체 이어 읽기'}</button>
         {index>0&&<Link href="/vault">내 보관함</Link>}
         {index<count-1&&<button type="button" onClick={()=>go.current?.(count-1,false)}>저장·부록</button>}
+        {!firstVisit && index<count-1 && review.current && <button type="button" onClick={()=>review.current?.()}>후기 남기기</button>}
       </div>
     </>}
   </nav>;

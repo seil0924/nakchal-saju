@@ -152,7 +152,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { sen
             </div>
 
             <ReviewQuestions/>
-            <p className="rv-proof-note">구매 확인을 선택하면 이 브라우저의 결제 기록을 대조해요. 주문 정보와 생년월일은 후기에 저장하지 않아요. <Link href="/find">구매 기록 찾기</Link></p>
+            <p className="rv-proof-note">실명, 생년월일과 연락처는 빼 주세요. 구매 확인을 선택하면 이 브라우저의 결제 기록을 대조해요. 주문 정보는 후기에 저장하지 않아요. <Link href="/find">구매 기록 찾기</Link></p>
             <button className="rvgo" type="submit">후기 남기기 →</button>
           </form>
           <p className="note">

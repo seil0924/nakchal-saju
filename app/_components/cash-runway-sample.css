@@ -15,6 +15,7 @@
 .cash-sample figcaption {display:flex;flex-direction:column;gap:3px}
 .cash-sample figcaption span {font-weight:600;color:#40546c}
 .cash-sample figcaption b {font-size:21px}
+.cash-sample figcaption .cash-question {color:#193b61;font-weight:500;margin-bottom:6px}
 .cash-sample table {width:100%;margin:4px 0 10px;table-layout:fixed;border-collapse:collapse;font:inherit;font-variant-numeric:tabular-nums}
 .cash-sample table caption {text-align:left;padding:0 0 10px;color:#40546c}
 .cash-sample caption span {display:inline-block;float:right}

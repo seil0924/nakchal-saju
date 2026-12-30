@@ -28,7 +28,7 @@ export type Visit = BlogOrigin & { visitor: string; session: string; seq: number
 export type Device = 'mobile' | 'desktop' | 'tablet';
 export type Screen = {
   kind: Kind; slug?: string; action?: Action;
-  release?: 'v3' | 'v4'; first?: boolean; device?: Device;
+  release?: 'v3' | 'v4'; first?: boolean; device?: Device; milestones?: 2;
   reading?: string; stage?: 'running' | 'starting';
 };
 export const validId = (x: unknown): x is string => typeof x === 'string' && /^[a-f0-9]{32}$/.test(x);
@@ -43,10 +43,10 @@ export function parseVisit(x: unknown): Visit | null {
 }
 export function parseScreen(raw: unknown): Screen | null {
   if (!raw || typeof raw !== 'object') return null;
-  const {kind, slug, action, release, first, device, reading, stage} = raw as Screen;
+  const {kind, slug, action, release, first, device, reading, stage, milestones} = raw as Screen;
   const version = release === 'v3' || release === 'v4' ? { release } : {};
   const entry = {
-    ...version, ...(first === true && {first}),
+    ...version, ...(first === true && {first}), ...(milestones === 2 && {milestones}),
     ...((device === 'mobile' || device === 'desktop' || device === 'tablet') && {device}),
   };
   if (typeof kind !== 'string' || !isKind(kind)) return null;

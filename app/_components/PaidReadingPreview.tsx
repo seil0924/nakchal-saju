@@ -19,6 +19,8 @@ import type { PaidPreview } from '@/lib/paid-preview';
 import { CAT_INFO, type CatKey } from '@/lib/report-categories';
 import { purchaseGuide,soloGuide } from '@/lib/purchase-guide';
 import { PRICE_SOLO, won } from '@/lib/constants';
+import {coverKey} from '@/lib/offer-menu';
+import NextReview from './NextReview';
 import './purchase-guide.css';
 const OwnerSample=dynamic(()=>import('./OwnerSample'));
 
@@ -84,6 +86,7 @@ export default function PaidReadingPreview({ reading,quote,solo=false, needsGend
           {offer&&!covered?<>{offer[1]} <span>{price}</span></>:<>{price} {covered?'열람 조건 확인하기':'· 주문 확인하기'} →</>}
         </button>
         <small className="unlock-note">{covered?'구매자 정보를 확인하면 카드 결제 없이 열려요.':'다음 화면에서 확인 후 결제해요. 자동 갱신은 없어요.'}</small>
+        {!covered && !admin && <NextReview product={solo?'solo':coverKey(key)}/>}
         <details className="included-preview"><summary>이 책에 담긴 내용과 예시</summary>
         {story?<PersonalQuestions story={story}/>:preview && key==='daepyo' && <ul className="unlock-points">{preview.next.slice(0,2).map(x=><li key={x}>{x}</li>)}</ul>}
         {benefit && <p>선택한 고민과 나머지 여섯 고민의 답을 한 권에 담았어요.</p>}

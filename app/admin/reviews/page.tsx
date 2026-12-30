@@ -12,7 +12,7 @@ const touch = () => { revalidatePath('/admin/reviews'); revalidatePath('/review'
 function Source({source}:{source?:string|null}) {
   const proof=reviewProof(source);
   const label=source && !proof.verifiedBuyer ? source+'로 받음' : reviewBadge(proof);
-  return <span>{label}{proof.caseConsent ? ' · 구매 안내에 두 답변 공개 동의' : proof.product && ' · 상품명 공개'}</span>;
+  return <span>{label}{proof.answersConsent ? ' · 상품 소개·구매 안내에 선택 답변 공개 동의' : proof.caseConsent ? ' · 구매 안내에 두 답변 공개 동의' : proof.product && ' · 상품명 공개'}</span>;
 }
 
 // 서버 액션은 레이아웃의 관리자 확인을 거치지 않는다 — 액션 주소만 알면 누구나 POST 할 수 있다.
@@ -127,6 +127,7 @@ export default async function AdminReviews() {
             </div>
 
             <div className="atop" style={{ marginTop: 4 }}><div><h1 style={{ fontSize: 'var(--krds-pc-font-size-body-medium)' }}>승인 대기 {pending.length}건</h1></div></div>
+            {!!pending.length && <p>공개 전 별명과 본문에 실명, 생년월일, 전화번호, 주소 등 개인정보가 없는지 확인해 주세요.</p>}
             <div className="acard">
               {pending.length === 0 && <div className="empty">대기 중인 후기가 없습니다.</div>}
               {pending.map(r => (

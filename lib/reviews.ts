@@ -26,6 +26,8 @@ export type Review = ReviewInput & {
   product?:ReviewProduct;
   /** 작성자가 별도 공개에 동의하고 관리자가 승인한 두 답변. */
   caseAnswers?:CaseAnswers;
+  /** 선택 답변을 상품 안내에 쓰는 데 별도 동의한 경우만 채운다. */
+  publicAnswers?:ReviewAnswer[];
 };
 
 export const DIFFERENCE_MIN=10;
@@ -47,7 +49,7 @@ export function caseAnswers(chapter:unknown, comparison:unknown):CaseAnswers|und
   const n=Number(/^([1-9]\d?)장/.exec(chapter)?.[1]);
   if(!n || chapter!==publicChapter(n-1,chapter.split(' · ')[1]))return;
   const difference=comparison.trim().replace(/\s+/g,' ');
-  if(difference.length<DIFFERENCE_MIN||difference.length>DIFFERENCE_MAX||looksPromotional(difference))return;
+  if(difference.length<DIFFERENCE_MIN||difference.length>DIFFERENCE_MAX||looksPromotional(difference)||containsPrivateInfo(difference))return;
   return {chapter,difference};
 }
 
@@ -57,25 +59,66 @@ export function reviewBadge(review:Pick<Review,'verifiedBuyer'|'verifiedOwner'|'
 }
 
 export const reviewQuestions = [
-  {name:'concern', label:'어떤 고민으로 풀이를 보셨나요?', topic:'고민',
+  {name:'concern', label:'어떤 고민으로 구매하셨나요?', topic:'고민',
     choices:[...ownerConcerns.map(c=>c.brief),'입찰과 택일','발주처와의 관계','사업장 이전','기타']},
-  {name:'difference', label:'무료 풀이와 비교해 어떤 차이가 있었나요?', topic:'무료와 비교',
+  {name:'difference', label:'무료 풀이와 비교했을 때 어떤 점이 달랐나요?', topic:'무료와 비교',
     choices:['시기를 더 자세히 봤어요','사업 사례를 볼 수 있었어요','다른 고민까지 살펴봤어요','차이가 크지 않았어요','무료 풀이가 더 좋았어요','비교하기 어려워요']},
-  {name:'similarity', label:'내 사업 성향과 비슷하다고 느낀 부분은요?', topic:'나와 닮은 점',
-    choices:['일을 맡는 방식','가격을 정하는 습관','돈을 관리하는 방식','사람을 대하는 태도','비슷한 점이 없었어요','잘 모르겠어요']},
-  {name:'memorable', label:'가장 기억에 남는 내용은 무엇인가요?', topic:'기억에 남은 내용',
+  {name:'memorable', label:'가장 인상 깊었던 내용은 무엇인가요?', topic:'기억에 남은 내용',
     choices:['사업 성향','고민별 풀이','연도별 흐름','월별 계획','거래 사례와 질문','사람과의 관계','날짜별 풀이','계산기','딱히 없어요']},
-  {name:'recommend', label:'지인에게 추천하고 싶으신가요?', topic:'지인 추천',
-    choices:['추천하고 싶어요','잘 모르겠어요','추천하지 않아요']},
+  {name:'reflection', label:'사업을 돌아보는 데 도움이 된 부분이 있나요?', topic:'사업을 돌아본 부분',
+    choices:['일을 맡는 방식','가격을 정하는 습관','돈을 관리하는 방식','사람을 대하는 태도','도움이 된 부분은 없었어요','잘 모르겠어요']},
+  {name:'value', label:'가격 대비 만족도는 어떠셨나요?', topic:'가격 대비 만족도',
+    choices:['매우 만족해요','만족해요','보통이에요','아쉬워요','매우 아쉬워요','판단하기 어려워요']},
 ] as const;
 
+export type ReviewAnswer={topic:typeof reviewQuestions[number]['topic'];value:string};
 // 원문과 함께 검수되고 삭제되도록, 허용한 선택지의 짧은 답만 후기 끝에 붙인다.
-export function reviewBody(body:string, form:FormData) {
-  const answers=reviewQuestions.flatMap(q=>{
+export function selectedAnswers(form:FormData):ReviewAnswer[] {
+  return reviewQuestions.flatMap(q=>{
     const selected=form.get(q.name);
-    return q.choices.some(value=>value===selected) ? [q.topic+' · '+selected] : [];
+    const value=q.choices.find(choice=>choice===selected);
+    return value ? [{topic:q.topic,value}] : [];
   });
-  return answers.length ? body+'\n\n'+answers.join('\n') : body;
+}
+const answerLines=(answers:ReviewAnswer[])=>answers.map(a=>a.topic+' · '+a.value).join('\n');
+export function reviewBody(body:string, form:FormData) {
+  const lines=answerLines(selectedAnswers(form));
+  return lines ? body+'\n\n'+lines : body;
+}
+
+// v4 동의는 선택지에만 적용된다. 마지막 답변 묶음 전체가 허용된 형식일 때만 되살린다.
+export function readPublicAnswers(body:string):ReviewAnswer[]|undefined {
+  const start=body.lastIndexOf('\n\n');
+  if(start<=0)return;
+  const suffix=body.slice(start+2);
+  const lines=suffix.split('\n');
+  const answers=reviewQuestions.flatMap(q=>{
+    const value=q.choices.find(choice=>lines.includes(q.topic+' · '+choice));
+    return value ? [{topic:q.topic,value}] : [];
+  });
+  return answers.length && answerLines(answers)===suffix ? answers : undefined;
+}
+
+// 별점과 평가 방향은 순위에 쓰지 않는다. 같은 단계에서는 조회한 최신순을 지킨다.
+export function reviewPriority(review:Review) {
+  const answers=review.publicAnswers??readPublicAnswers(review.body)??[];
+  const has=(topic:ReviewAnswer['topic'],...except:string[])=>answers.some(a=>a.topic===topic&&!except.includes(a.value));
+  if(review.verifiedBuyer && review.product && (review.caseAnswers || has('기억에 남은 내용','딱히 없어요')))return 1;
+  if(has('무료와 비교','비교하기 어려워요') || /무료.{0,45}유료|유료.{0,45}무료/.test(review.body))return 2;
+  if(has('고민','기타') || has('사업을 돌아본 부분','잘 모르겠어요','도움이 된 부분은 없었어요') ||
+    /계약|수금|미수금|동업|자금|인건비|창업|투찰|입찰|매출|견적/.test(review.body))return 3;
+  return 4;
+}
+
+// 별명, 본문, 공개 비교 답변에 모두 적용한다. 이름·주소 등 맥락이 필요한 항목은 관리자가 추가로 확인한다.
+export function containsPrivateInfo(text:string) {
+  const s=text.normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g,'');
+  const compact=s.replace(/[\s().·\-‐–—]/g,'');
+  return /(?:0(?:1[016789]|2|[3-6]\d|70)|\+8210)\d{7,8}/.test(compact)
+    || /[\w.+-]+\s*@\s*[\w.-]+\s*\.[a-z]{2,}/i.test(s)
+    || /(?:^|\D)(?:19|20)\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:\D|$)/.test(s)
+    || /(?:^|\D)(?:19|20)?\d\d[년./\s-]+(?:0?[1-9]|1[0-2])[월./\s-]+(?:0?[1-9]|[12]\d|3[01])(?:\D|$)/.test(s)
+    || /(?:생년월일|생일|태어난 날|출생일)\D{0,8}\d|\d{6}[-\s]?[1-4]\d{6}|\/report\/|[?&](?:t|token)=/i.test(s);
 }
 
 export const NICK_MAX = 20;
@@ -103,6 +146,7 @@ export function validateReview(raw: Partial<Record<keyof ReviewInput, unknown>>)
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return no('별점을 골라 주세요.');
   if (body.length < BODY_MIN) return no(`후기를 ${BODY_MIN}자 이상 적어 주세요.`);
   if (body.length > BODY_MAX) return no(`후기는 ${BODY_MAX}자까지입니다.`);
+  if (containsPrivateInfo(nickname) || containsPrivateInfo(body)) return no('별명과 후기에서 생년월일, 전화번호, 이메일, 개인 링크를 빼 주세요.');
 
   // 업종은 선택이지만, 목록에 없는 값이 들어오면 버린다(폼을 우회한 입력).
   const biz = (BIZ as readonly string[]).includes(bizRaw) ? bizRaw : '';

@@ -1,4 +1,5 @@
 import StrategyPrice from '@/app/_components/StrategyPrice';
+import CashRunwaySample from '@/app/_components/CashRunwaySample';
 import { purchaseGuide } from '@/lib/purchase-guide';
 import ReportCover from '@/app/_components/ReportCover';
 import ReviewStrip from '@/app/_components/ReviewStrip';
@@ -77,7 +78,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
       <StartOptions page={p} />
       <p className="product-caption">무료 풀이는 카드 등록 없이 볼 수 있어요.</p>
     </header>
-    <TopicPanels label="상품 안내" panels={[
+    <TopicPanels key={p.slug} label="상품 안내" panels={[
       {id:'example',label:'풀이 예시',content:<section className="product-section" aria-labelledby="example-title">
         <h2 id="example-title">상세 풀이에서 더 읽을 수 있는 내용</h2>
         <Preview k={p.key} />
@@ -90,7 +91,14 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
           <article className="product-scope paid"><h3>구매하면 추가되는 내용</h3><ul>{p.paid.map(x => <li key={x}>{x}</li>)}</ul></article>
         </div>
         <p className="product-caption">{guide.scope}</p>
-        {bundled && <p className="product-caption">이 풀이가 포함된 대표 세트를 이미 샀다면 <Link href="/vault">보관함에서 다시 보세요.</Link> 나중에 세트로 바꿀 때는 확인된 단품 결제액만큼 차감해요. <Link className="product-text-link" href="/product/strategy">대표 세트 구성과 차감 조건 보기 →</Link></p>}
+        {bundled && <>
+          <p className="product-caption">이 풀이가 포함된 대표 세트를 이미 샀다면 <Link href="/vault">보관함에서 다시 보세요.</Link> 나중에 세트로 바꿀 때는 확인된 단품 결제액만큼 차감해요.</p>
+          {canonicalKey==='daepyo' && <>
+            <p><b>대표 세트에는 90일 자금표가 더 있어요.</b> 대표 사주 단품에는 포함되지 않아요.</p>
+            <CashRunwaySample ownerIntro/>
+          </>}
+          <Link className="product-text-link" data-strategy-credit-link href="/product/strategy#strategy-credit">대표 세트 구성과 차감 조건 보기 →</Link>
+        </>}
         {p.key==='daepyo' && <OwnerTopics />}
       </section>},
       {id:'prepare',label:'준비 정보',content:<section className="product-section" aria-labelledby="prepare-title">

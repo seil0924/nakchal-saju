@@ -2,6 +2,7 @@ import 'server-only';
 import { fingerprint, stepOf, type Step } from './visit-server';
 import { IDLE, type Channel, type Device } from './visit';
 import type { Journey, FunnelRow } from './funnel';
+import { concernOf, type OwnerConcern } from './owner-concern';
 import type { OwnerStage } from './owner-stage';
 
 export type ComparisonOrder = {
@@ -13,6 +14,8 @@ export type OwnerPath = {
   at:number; release:Release; channel:Channel; device:Device|'unknown'; stage:OwnerStage|'unknown';
   free:boolean; preview:boolean; checkout:boolean; approved:boolean;
   directCheckout:boolean; directApproval:boolean;
+  concern?:OwnerConcern; milestones?:2; started?:boolean; completed?:boolean;
+  clicked?:boolean; submitted?:boolean; card?:boolean;
 };
 
 // 방문은 첫 브라우저 세션에 고정하고, 무료 결과부터는 같은 대표 풀이 한 건만 이어 본다.
@@ -49,19 +52,28 @@ export function ownerPaths(rows:FunnelRow[],orders:ComparisonOrder[],now:number,
       mixed++;continue;
     }
     let stage:OwnerPath['stage']='unknown';
+    let concern:OwnerConcern|undefined;
+    const started=new Set<string>(),completed=new Set<string>();
+    let clicked=false,submitted=false,card=false;
     let reading:string|undefined, preview=false, checkout=false, approved=false, directCheckout=false, directApproval=false;
     for(const s of steps){
       if('screen' in s){
         const sc=s.screen;
         if(sc.release!==release || sc.kind!=='home')continue;
+        if(!reading && !concern && sc.action?.startsWith('concern_'))concern=concernOf(sc.action.slice(8))?.id;
         if(!reading && sc.action==='stage_starting')stage='starting';
         if(!reading && sc.action==='stage_running')stage='running';
         if(!sc.reading)continue;
+        if(!reading && sc.action==='birth_start')started.add(sc.reading);
+        if(!reading && sc.action==='birth_complete' && started.has(sc.reading))completed.add(sc.reading);
         if(!reading && sc.action==='free_result'){
           reading=sc.reading;stage=sc.stage??stage;
         }
         if(sc.reading!==reading || (sc.stage && sc.stage!==stage))continue;
         if(!directCheckout && (sc.action==='sample_view'||sc.action==='sample_open'))preview=true;
+        if(sc.action==='bridge_click' && !checkout && !directCheckout)clicked=true;
+        if((checkout||directCheckout) && sc.action==='order_submit')submitted=true;
+        if((checkout||directCheckout) && sc.action==='card_window')card=true;
         if(sc.action==='checkout_open'){
           if(preview)checkout=true;
           else directCheckout=true;
@@ -80,7 +92,10 @@ export function ownerPaths(rows:FunnelRow[],orders:ComparisonOrder[],now:number,
       }
     }
     paths.push({at,release,channel:first.channel,device:first.screen.device??'unknown',stage,
-      free:!!reading,preview,checkout,approved,directCheckout,directApproval});
+      free:!!reading,preview,checkout,approved,directCheckout,directApproval,
+      concern,milestones:first.screen.milestones,clicked,submitted,card,
+      started:reading?started.has(reading):started.size>0,
+      completed:reading?completed.has(reading):completed.size>0});
   }
   return {paths,excluded,mixed};
 }

@@ -34,7 +34,7 @@ export function skipTraffic() {
   if (typeof window === 'undefined') return false;
   try {
     const q = new URLSearchParams(window.location?.search);
-    if (q.get('qa') === '1' || q.get('test') === '1' || /^(qa|test|internal)$/i.test(q.get('utm_source') || '')) {
+    if (q.get('qa') === '1' || q.get('test') === '1' || /^(qa|test|internal)$/i.test(q.get('utm_source')?.trim() || '')) {
       qaTab = true;
       sessionStorage.setItem('nv:qa', '1');
     }
@@ -64,7 +64,7 @@ export async function track(kind: Kind, slug?: string) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ kind, slug, src: visitSrc() }),
-      keepalive: true,
+      keepalive: true, credentials:'omit', referrerPolicy:'no-referrer',
     });
     if (!res.ok) return;
     const result = await res.json();

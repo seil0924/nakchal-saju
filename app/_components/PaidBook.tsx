@@ -34,6 +34,7 @@ import './book.css';
 import AnnualReader,{FeaturedMonth} from './AnnualReader';
 
 type Report = {
+  journey?:import('@/lib/funnel').Journey|null;
   productLabel?:string; solo?:boolean; catalogVersion?:2;
   continuedFrom?:CatKey; consultation?:Consultation; included?:Consultation['others'];
   asOf?:string; appointments?:Appointment[];
@@ -246,7 +247,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         </>}
       </div>
       {!data.admin && level>0 && isCatKey(cat) &&
-        <NextReading dates={consultation?.current.dates} key={id} id={id} source={cat} solo={data.solo} catalogVersion={data.catalogVersion} continuedFrom={data.continuedFrom} token={data.token} focus={data.focus?.id} tip={data.nextTip} rhythm={rhythm} chosenGender={active?.gender} concern={consultation?.current.id}/>}
+        <NextReading sourceReading={!data.admin && cat==='daepyo'?data.journey?.id:undefined} dates={consultation?.current.dates} key={id} id={id} source={cat} solo={data.solo} catalogVersion={data.catalogVersion} continuedFrom={data.continuedFrom} token={data.token} focus={data.focus?.id} tip={data.nextTip} rhythm={rhythm} chosenGender={active?.gender} concern={consultation?.current.id}/>}
       {(consultation || quote || months || rhythm || more.length>0 || wonguk?.length || chapters.some(s=>s.mk==='策')) && <section className="bk-extra app">
         <h2>부록</h2>
         {consultation && <details id="bk-first"><summary>{extras['bk-first']}</summary>

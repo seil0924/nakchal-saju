@@ -1,3 +1,4 @@
+import {CashRunwayBrief} from '@/app/_components/CashRunwaySample';
 import StrategyPrice from '@/app/_components/StrategyPrice';
 import TopicPanels from '../product/TopicPanels';
 import GuideDetails from './GuideDetails';
@@ -57,9 +58,10 @@ function CoreComparison(){
       </tbody>
     </table>
     <p>사업 수첩과 월별 거래 사례는 절기 기준으로 달을 나눕니다. 한 해 사업운에는 양력 2027년 신년 풀이도 포함돼요. 두 사람의 생년월일을 비교하려면 동업 심층 또는 동업자 포함 세트를 고르세요.</p>
+    <CashRunwayBrief/>
     <p className="compare-credit"><b>같은 대표가 1인 세트로 바꿀 때</b><br/>
       {listings.daepyo.name}을 {won(listings.daepyo.price)}에 샀다면 추가 <b>{won(listings.solo.price-listings.daepyo.price)}</b>, {listings.annual.name}을 {won(listings.annual.price)}에 샀다면 추가 <b>{won(listings.solo.price-listings.annual.price)}</b>입니다.
-      두 상품을 이 가격에 모두 샀다면 추가 결제는 없고 한도 초과분은 돌려드리지 않습니다. 주문 화면에서 실제 차감액을 확인하세요. <a href="#prices-deep">세트별 차감 조건 보기 →</a>
+      두 상품을 이 가격에 모두 샀다면 추가 결제는 없고 한도 초과분은 돌려드리지 않습니다. 주문 화면에서 실제 차감액을 확인하세요. <a href="#prices-deep">세트별 차감 조건과 90일 자금표 예시 보기 →</a>
     </p>
   </section>;
 }
@@ -86,7 +88,7 @@ function PriceRow({item}:{item:ListingKey}) {
       {item==='pass'&&<p>서로 다른 발주처를 {Math.ceil(price/listings.balju.price)}곳 이상 보려면 전체가 저렴해요.</p>}
       <div className="guide-price-links">
         <Link href={href} aria-label={name+' '+label}>{label} →</Link>
-        {key==='strategy' ? <Link href="/product/strategy">두 세트 비교 →</Link> : page && <Link href={`/samples?product=${page.slug}#sample-report`} aria-label={name+' 내용 예시 보기'}>내용 예시 →</Link>}
+        {key==='strategy' ? <Link data-strategy-credit-link href="/product/strategy#strategy-credit">두 세트 비교 →</Link> : page && <Link href={`/samples?product=${page.slug}#sample-report`} aria-label={name+' 내용 예시 보기'}>내용 예시 →</Link>}
       </div>
     </dd>
   </div>;
@@ -109,8 +111,8 @@ export default function Pricing() {
       <TopicPanels label="상품 종류" panels={GROUPS.map(g=>({
         id:'prices-'+g.key,label:g.title,content:<div className="guide-group">
           <p>{g.intro}</p>
-          <dl className="guide-price-list" id={g.key==='owner'?'single-products':undefined}>{g.items.map(item=><PriceRow key={item} item={item} />)}</dl>
           {g.key==='deep'&&<StrategyPrice />}
+          <dl className="guide-price-list" id={g.key==='owner'?'single-products':undefined}>{g.items.map(item=><PriceRow key={item} item={item} />)}</dl>
         </div>
       }))}/>
       <p className="support-caption">상품 소개와 예시는 무료입니다. 결제는 대상과 최종 금액을 확인한 뒤 신용·체크카드로 진행합니다.</p>

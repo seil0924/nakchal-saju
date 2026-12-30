@@ -12,6 +12,10 @@ export const siteTags = `(function(){
     document.head.appendChild(tag);
   }
   function start(){
+    // 앱의 방문 통계가 제외하는 점검 트래픽을 자동 페이지 조회에도 섞지 않는다.
+    var query=new URLSearchParams(location.search);
+    if(/^\\/admin(?:\\/|$)/.test(location.pathname)||query.get('qa')==='1'||query.get('test')==='1'||/^(qa|test|internal)$/i.test((query.get('utm_source')||'').trim()))return;
+    try{if(sessionStorage.getItem('nv:qa')||localStorage.getItem('nv:skip')||localStorage.getItem('nv:visit-off'))return;}catch(e){}
     if(location.pathname.startsWith('/report/')&&new URLSearchParams(location.search).has('t'))return;
     window.removeEventListener('nk:report-url-clean',start);
     window.dataLayer=window.dataLayer||[];

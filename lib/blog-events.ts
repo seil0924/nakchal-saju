@@ -30,7 +30,7 @@ export const clicks = {
   checkout_close:'주문창 닫기', order_submit:'결제 요청',
 };
 export const stages = {
-  owner_v3:'개인화 대표 풀이 시작', birth_start:'생년월일 입력 시작', trait_open:'상세 기질 펼침', sample_view:'유료 예시 본문 노출',
+  owner_v3:'개인화 대표 풀이 시작', birth_start:'생년월일 입력 시작', birth_complete:'생년월일 확인 완료', solo_move:'1인 세트 입력 화면 진입', trait_open:'상세 기질 펼침', sample_view:'유료 예시 본문 노출',
   buyer_start:'주문자 정보 입력 시작', card_window:'카드 결제창 호출',
   stage_missing:'사업 단계 선택 필요', input_invalid:'입력 정보 확인 필요', review_view:'입력 내용 확인 화면',
   entry_result:'첫 결과 표시', input_view:'풀이 입력 화면', free_result:'무료 결과 표시', preview_view:'유료 안내 노출',

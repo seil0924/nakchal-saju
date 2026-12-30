@@ -119,7 +119,36 @@ describe('주문하는 상품과 소개하는 상품이 같은지 확인한다',
     for(const slug of ['daepyo','annual','duo']){
       const html=renderToStaticMarkup(createElement(Product,{params:{slug}}));
       expect(html).toContain('대표 세트 구성과 차감 조건 보기');
-      expect(html).toContain('href="/product/strategy"');
+      expect(html).toMatch(/href="\/product\/strategy#strategy-credit"[^>]*>대표 세트 구성과 차감 조건 보기/);
+    }
+  });
+
+  it('대표 사주에서 세트 구매 안내로 이어지고 가격표와 세트 소개에는 같은 자금표를 한 번만 싣는다',()=>{
+    const product=(slug:string)=>renderToStaticMarkup(createElement(Product,{params:{slug}}));
+    const owner=product('daepyo');
+    expect(owner.match(/class="cash-sample"/g)).toHaveLength(1);
+    const scope=owner.slice(owner.indexOf('id="scope"'),owner.indexOf('id="prepare"'));
+    expect(scope).toContain('대표 사주 단품에는 포함되지 않아요');
+    expect(scope).toContain('앞으로 90일의 입금과 지출');
+    expect(scope).toContain('가상 거래 예시');
+    expect(scope.indexOf('class="cash-sample"')).toBeLessThan(scope.indexOf('href="/product/strategy#strategy-credit"'));
+    for(const slug of ['annual','duo','calendar'])expect(product(slug)).not.toContain('class="cash-sample"');
+    const pricing=renderToStaticMarkup(createElement(Pricing));
+    expect(pricing).toContain('30일째 예정 잔액은 450만 원');
+    expect(pricing).toContain('150만 원이 부족해요.');
+    expect(pricing).toContain('href="#prices-deep">세트별 차감 조건과 90일 자금표 예시 보기');
+    for(const [html,panel] of [[product('strategy'),'purchase'],[pricing,'prices-deep']]){
+      expect(html.match(/class="cash-sample"/g)).toHaveLength(1);
+      expect(html.match(/id="strategy-credit"/g)).toHaveLength(1);
+      const target=html.slice(html.indexOf('id="strategy-credit"'),html.indexOf('class="cash-sample"'));
+      expect(html.indexOf('id="'+panel+'"')).toBeLessThan(html.indexOf('id="strategy-credit"'));
+      expect(target).toContain('data-open-on-link="strategy-credit prices-deep"');
+      expect(target).toContain('이미 산 풀이가 있다면 얼마를 더 내나요?');
+      expect(target).toMatch(/대표 사주 10년 4,900원 구매<\/span><b>추가 5,000원/);
+      expect(target).toMatch(/한 해 사업운 6,900원 구매<\/span><b>추가 3,000원/);
+      expect(target).toContain('실제 추가 금액은 기존 구매 내역에 따라 달라요');
+      expect(target).not.toContain(' open=""');
+      expect(html).toContain('거래처 입금이 한 달 늦어지면 우리 회사에는 얼마가 부족할까요?');
     }
   });
 

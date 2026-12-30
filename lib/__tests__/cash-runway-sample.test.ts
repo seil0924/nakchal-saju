@@ -26,6 +26,7 @@ describe('주문 전 90일 자금표 한 장',()=>{
       expect(calculator).toContain(value.toLocaleString('ko-KR')+'원');
     }
     expect(html).toContain('가상 거래 예시');
+    expect(html).toContain('거래처 입금이 한 달 늦어지면 우리 회사에는 얼마가 부족할까요?');
     expect(html).toContain('시작 잔액 300만 원');
     expect(html).toContain('만 원 단위');
     expect(html).toContain('입금이 매번 30일씩 늦어지면');
@@ -58,5 +59,10 @@ describe('주문 전 90일 자금표 한 장',()=>{
     const next=renderToStaticMarkup(createElement(NextReading,{id:'test',source:'daepyo',catalogVersion:2,concern:'contracts'}));
     expect(next).toContain('href="/report/mine"');
     expect(next).not.toContain('cash-sample');
+  });
+  it('형편이 어려운 대표에게는 기존의 무료 안내만 유지한다',()=>{
+    const html=renderToStaticMarkup(createElement(NextReading,{id:'test',source:'daepyo',catalogVersion:2,concern:'relief'}));
+    expect(html).not.toContain('cash-sample');
+    expect(html).not.toContain('/reading?cat=strategy');
   });
 });

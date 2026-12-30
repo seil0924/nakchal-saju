@@ -61,7 +61,7 @@ function submitChoices(choice:string, inline=true,extra:Record<string,string>={}
   const body = new URLSearchParams({
     nickname:'시험',rating:'1',body:'상품 게시 동의 검증을 위한 테스트 입력입니다.',checkPurchase:choice,
     reportId:'private-report',source:'site_buyer_daepyo_v2',product:'daepyo',buyerPhone:'private-phone',
-    biz:'전기공사',concern:'private-text',recommend:'추천하지 않아요',difference:'차이가 크지 않았어요',
+    biz:'전기공사',concern:'private-text',value:'매우 아쉬워요',difference:'차이가 크지 않았어요',
     ...extra,
   });
   return POST(new Request('https://example.org/api/review',{method:'POST',body,headers:inline ? {accept:'application/json'} : {}}));
@@ -72,7 +72,7 @@ it.each(reviewProducts)('%s 상품 게시 동의는 일치하는 유료 결제�
   expect((await submitChoices('publish:'+product)).status).toBe(200);
   const [entry,verified,,published]=mocks.insert.mock.calls[0];
   expect([verified,published]).toEqual([true,product]);
-  expect(entry.body).toContain('지인 추천 · 추천하지 않아요');
+  expect(entry.body).toContain('가격 대비 만족도 · 매우 아쉬워요');
   expect(entry.body).toContain('무료와 비교 · 차이가 크지 않았어요');
   expect(entry.biz).toBe('전기공사');
   expect(JSON.stringify(entry)).not.toMatch(/private-|site_buyer|reportId|buyerPhone/);
@@ -116,7 +116,7 @@ it('같은 유료 책을 구매하고 별도 공개 동의를 선택한 경우�
   expect(JSON.stringify(mocks.insert.mock.calls[0])).not.toContain(form.freeDifference);
   expect((await submitChoices('publish:daepyo',true,{...form,publishCase:'yes'})).status).toBe(200);
   const call=mocks.insert.mock.calls[1];
-  expect(call.slice(1)).toEqual([true,false,'daepyo',{chapter:form.readChapter,difference:form.freeDifference}]);
+  expect(call.slice(1)).toEqual([true,false,'daepyo',{chapter:form.readChapter,difference:form.freeDifference},false]);
   expect(JSON.stringify(call)).not.toMatch(/private-|site_buyer|reportId|buyerPhone/);
 });
 
@@ -148,4 +148,32 @@ it('공개 조회는 해당 상품의 동의한 답 두 개와 별명·별점·�
   expect(response.headers.get('cache-control')).toBe('no-store');
   expect(await response.json()).toEqual({review:approved});
   expect(mocks.buyer).not.toHaveBeenCalled();
+});
+
+it('선택 응답은 결제한 상품과 명시적 노출 동의, 허용된 선택지가 모두 있어야 상품에 표시한다',async()=>{
+  mocks.list.mockResolvedValue([{reportId:'private-report',amount:4900,item:listings.daepyo.name}]);
+  const consent={publishAnswers:'yes'};
+  expect((await submitChoices('publish:daepyo',true,{...consent,reportId:'wrong'})).status).toBe(409);
+  expect((await submitChoices('publish:annual',true,consent)).status).toBe(409);
+  expect((await submitChoices('yes',true,consent)).status).toBe(400);
+  expect((await submitChoices('publish:daepyo',true,{...consent,publishCase:'yes',...form})).status).toBe(400);
+  expect((await submitChoices('publish:daepyo',true,{...consent,value:'',difference:'입력 조작'})).status).toBe(400);
+  expect(mocks.insert).not.toHaveBeenCalled();
+  expect((await submitChoices('publish:daepyo',true,consent)).status).toBe(200);
+  expect((await submitChoices('publish:daepyo',false,consent)).headers.get('location')).toContain('sent=1');
+  for(const call of mocks.insert.mock.calls)expect(call.slice(1)).toEqual([true,false,'daepyo',undefined,true]);
+  const selected={product:'daepyo',verifiedBuyer:true,nickname:'모의 입력',rating:1,publicAnswers:[{topic:'가격 대비 만족도',value:'매우 아쉬워요'}]};
+  mocks.public.mockResolvedValue({rows:[{...selected,source:'private-source',biz:'private-biz',body:'private-text'}]});
+  expect(await (await GET(new Request('https://example.org/api/review?product=daepyo'))).json()).toEqual({review:selected});
+});
+
+it('별명과 본문, 자유 답변에 적은 전화번호·생년월일·이메일·개인 링크를 접수하지 않는다',async()=>{
+  for(const value of ['010-0000-0000','０１０ ００００ ００００','010.0000.0000','19760504','1976-05-04','76년 5월 4일','1976. 5. 4.',
+    '생일은 760504','example@test.invalid','/report/private?t=test']){
+    for(const extra of [{nickname:value},{body:'개인정보 차단 모의 검증 '+value},{...form,publishCase:'yes',freeDifference:'개인정보 차단 모의 검증 '+value}]){
+      expect((await submitChoices('publish:daepyo',true,extra)).status,value).toBe(400);
+    }
+  }
+  expect(mocks.insert).not.toHaveBeenCalled();
+  expect(mocks.list).not.toHaveBeenCalled();
 });

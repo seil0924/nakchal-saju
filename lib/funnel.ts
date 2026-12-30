@@ -9,7 +9,7 @@ export function productName(cat:string) {
 export const FUNNEL_KIND = 'funnel_v1';
 // 유료 본문에서 새로 시작한 무료 풀이는 원래 주문과 별도로 집계한다.
 export const SOURCES = ['home', 'ceo', 'sajang', 'direct', 'tool', 'followup'] as const;
-export const EVENTS = ['birth_start', 'trait_open', 'sample_view', 'sample_open', 'offer_jump', 'buyer_start', 'card_window', 'entry_result', 'bridge_click', 'input_view', 'free_result', 'preview_view', 'checkout_open', 'checkout_close', 'buyer_invalid', 'consent_missing', 'order_submit', 'report_error',
+export const EVENTS = ['birth_start', 'birth_complete', 'trait_open', 'sample_view', 'sample_open', 'offer_jump', 'buyer_start', 'card_window', 'entry_result', 'bridge_click', 'input_view', 'free_result', 'preview_view', 'checkout_open', 'checkout_close', 'buyer_invalid', 'consent_missing', 'order_submit', 'report_error',
   'prepare_error', 'window_error', 'approval_error', 'duplicate', 'covered', 'payment_start', 'payment_cancel', 'payment_pending', 'payment_error', 'paid_open'] as const;
 export type FunnelEvent = typeof EVENTS[number];
 export type Journey = { id: string; source: typeof SOURCES[number]; cat: string; edition?:2|3|4; ownerStage?:OwnerStage };

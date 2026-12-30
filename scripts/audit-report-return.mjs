@@ -74,6 +74,20 @@ async function run(width,blocked){
     assert.equal(await page.locator('.bk-feedback select option[value="publish:daepyo"]').count(),1);
     await page.click('.bk-feedback form details > summary');
     assert.equal(await page.locator('.bk-feedback select:visible').count(),7);
+    for(const q of ['어떤 고민으로 구매하셨나요?','무료 풀이와 비교했을 때 어떤 점이 달랐나요?','가장 인상 깊었던 내용은 무엇인가요?',
+      '사업을 돌아보는 데 도움이 된 부분이 있나요?','가격 대비 만족도는 어떠셨나요?']){
+      assert((await page.innerText('.bk-feedback')).includes(q),q);
+    }
+    await page.selectOption('.bk-feedback [name=checkPurchase]','publish:daepyo');
+    await page.selectOption('.bk-feedback [name=difference]','차이가 크지 않았어요');
+    const choices=page.locator('.bk-feedback [name=publishAnswers]');
+    assert.equal(await choices.isChecked(),false);
+    await choices.check();
+    assert.equal(await page.locator('.bk-feedback [name=publishCase]').count(),0);
+    await page.selectOption('.bk-feedback [name=checkPurchase]','yes');
+    assert.equal(await choices.count(),0);
+    await page.selectOption('.bk-feedback [name=checkPurchase]','publish:daepyo');
+    assert.equal(await choices.isChecked(),false);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await page.click('.bk-help summary');
     assert(await page.isVisible('.bk-help .bk-inline'));
@@ -94,6 +108,23 @@ async function run(width,blocked){
       await page.waitForSelector('.paid-book');
       assert.equal(await page.locator('.checkout-panel,.prp-open').count(),0);
       assert.equal(new URL(page.url()).searchParams.has('t'),false);
+      await page.getByRole('button',{name:'‹ 이전 쪽',exact:true}).click();
+      const progress=await page.innerText('.bk-turn [role=status]');
+      await page.getByRole('button',{name:'후기 남기기',exact:true}).click();
+      await page.waitForSelector('#book-review[open] [name=nickname]');
+      await page.goto('/vault',{waitUntil:'domcontentloaded'});
+      const feedback=page.locator('.recent-book + .shelf-review');
+      await feedback.waitFor();
+      assert((await saved.innerText()).includes(progress),'재열람 후기 버튼은 읽던 쪽을 유지해야 함');
+      assert.equal(await feedback.getAttribute('href'),'/report/'+encodeURIComponent(r.reportId)+'#book-review');
+      await feedback.click();
+      await page.waitForSelector('#book-review[open] [name=nickname]');
+      assert.equal(await page.inputValue('#book-review [name=checkPurchase]'),'');
+      assert.equal(new URL(page.url()).searchParams.has('t'),false);
+      await page.waitForURL(url=>!url.hash);
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForSelector('.bk-turn [role=status]');
+      assert.equal(await page.innerText('.bk-turn [role=status]'),progress,'후기 링크가 읽던 위치를 바꾸지 않아야 함');
       const comparison=await post('/api/report',{...person,cat:'gunghap',partner:'1971-02-11'});
       await buy(comparison,990);
       fail=true;

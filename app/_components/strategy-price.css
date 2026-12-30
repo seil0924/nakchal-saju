@@ -1,4 +1,5 @@
 .strategy-price {
+  scroll-margin-block-start:10px;
   margin-block:var(--krds-gap-5);
   border-block:1px solid var(--tiger-rule);
   padding-block:var(--krds-padding-5);
@@ -21,8 +22,8 @@
   margin-block:var(--krds-gap-2);
   color:var(--tiger-blue);
 }
-.strategy-price div > :last-child {margin-inline-start:auto;white-space:nowrap;}
-.strategy-price div strong {
+.strategy-price > div > :last-child, .strategy-price details > div > :last-child {margin-inline-start:auto;white-space:nowrap;}
+.strategy-price > div strong {
   font-size:var(--krds-mobile-font-size-body-large);
   color:var(--c-accent);
 }

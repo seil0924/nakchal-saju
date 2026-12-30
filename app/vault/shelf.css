@@ -20,3 +20,5 @@
 .recent-book .fortune-book{justify-self:center}
 .shelf-row .fortune-book{width:47px;flex:none}
 .shelf-row .fortune-book+span{flex:1}
+.my-shelf .shelf-review{display:flex;align-items:center;width:fit-content;min-height:44px;margin-left:auto;color:var(--tiger-blue);font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.my-shelf .recent-book:has(+.shelf-review){margin-bottom:0}

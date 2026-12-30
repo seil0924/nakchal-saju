@@ -12,3 +12,11 @@
 .adminroot .owner-compare .compare-group {background:#ebf2f4;color:#173c51}
 .adminroot .compare-group span {font-weight:500;margin-inline-start:20px}
 .adminroot .compare-status {background:#fbf4e2;padding:10px 14px;color:#674300;border-radius:6px}
+
+.adminroot .purchase-filter {display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:14px 0}
+.adminroot .purchase-filter label {display:grid;gap:3px;font-size:15px;font-weight:600}
+.adminroot .purchase-filter :is(button,select) {font:inherit;padding:8px 12px;border:1px solid #bac7cd;border-radius:6px;min-height:44px;background:white;color:#203f57}
+.adminroot .purchase-filter button {background:#203f57;color:white;cursor:pointer}
+.adminroot .purchase-steps h3 {margin:18px 0 4px}
+.adminroot .purchase-steps table {min-width:540px;width:100%}
+.adminroot .purchase-steps tr td {white-space:nowrap}

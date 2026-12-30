@@ -4,11 +4,22 @@ import './cash-runway-sample.css';
 const result=cashRunway(cashRunwayExample)!;
 const man=(n:number)=>(n/10000).toLocaleString('ko-KR');
 
-export default function CashRunwaySample(){
+export function CashRunwayBrief(){
+  const first=result.rows[0];
+  return <p><b>90일 자금표 · 가상 거래 예시</b><br/>
+    시작 잔액이 {man(Number(cashRunwayExample[0]))}만 원이면 {first.day}일째 예정 잔액은 {man(first.planned)}만 원이에요.
+    입금이 한 달 늦어지면 같은 날 <b>{man(-first.late)}만 원이 부족해요.</b>
+  </p>;
+}
+
+export default function CashRunwaySample({ownerIntro=false}:{ownerIntro?:boolean}={}){
   return <figure className="cash-sample">
     <figcaption>
       <span>대표 세트 1인 · 가상 거래 예시</span>
       <b>90일 자금표</b>
+      <span className="cash-question">{ownerIntro
+        ?'매출은 있는데 통장에 돈이 남지 않는 이유, 앞으로 90일의 입금과 지출을 함께 점검해 보세요.'
+        :'거래처 입금이 한 달 늦어지면 우리 회사에는 얼마가 부족할까요?'}</span>
     </figcaption>
     <table>
       <caption>시작 잔액 {man(Number(cashRunwayExample[0]))}만 원 <span>만 원 단위</span></caption>

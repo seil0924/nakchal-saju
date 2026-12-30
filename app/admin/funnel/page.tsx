@@ -6,20 +6,25 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 import { redirect } from 'next/navigation';
 import { authEnabled, isAdmin } from '@/lib/supabase/server';
-import { getOwnerComparison } from '@/lib/admin-owner-comparison';
+import PurchaseSteps from './PurchaseSteps';
+import {getRepeatMetrics} from '@/lib/admin-repeat-metrics';
+import { getFirstSteps,getOwnerComparison } from '@/lib/admin-owner-comparison';
 import OwnerComparison from './OwnerComparison';
 import Review, { SOURCE, percent } from './Review';
 const STAGES = [
-  ['birth_start','생일 입력 시작'], ['trait_open','상세 기질'], ['offer_jump','가격 안내 클릭'], ['sample_view','예시 노출'], ['sample_open','예시 열람'], ['buyer_start','주문자 입력'], ['card_window','카드창 호출'],
+  ['birth_start','생일 입력 시작'], ['birth_complete','생일 확인 완료'], ['trait_open','상세 기질'], ['offer_jump','가격 안내 클릭'], ['sample_view','예시 노출'], ['sample_open','예시 열람'], ['buyer_start','주문자 입력'], ['card_window','카드창 호출'],
   ['entry_result','유입 결과'], ['bridge_click','이어 보기'], ['input_view','정보 확인'], ['free_result','무료 결과'],
   ['preview_view','유료 안내 노출'], ['checkout_open','구매 확인창'], ['order_submit','주문 제출'], ['payment_start','결제 준비 요청'], ['paid','결제 완료'], ['paid_open','유료 풀이 열림'],
 ] as const;
 const LABEL: Record<string,string> = Object.fromEntries(STAGES);
-export default async function FunnelPage({searchParams}:{searchParams:{days?:string;compare?:string}}) {
+export default async function FunnelPage({searchParams}:{searchParams:{days?:string;compare?:string;device?:string;channel?:string}}) {
   if (authEnabled() && !(await isAdmin())) redirect('/');
   const period = searchParams.compare==='day'||searchParams.compare==='week'?searchParams.compare:'release';
   const days=searchParams.days==='28'?28:7;
-  const [s,comparison] = await Promise.all([getFunnelStats(days),getOwnerComparison(period)]);
+  const now=Date.now();
+  const [s,comparison,steps,repeat] = await Promise.all([
+    getFunnelStats(days),getOwnerComparison(period,now),getFirstSteps(days,now),getRepeatMetrics(days,now)
+  ]);
   const active=s.rows.filter(r=>Object.values(r.counts).some(Boolean));
   const products=PRODUCTS.filter(cat=>cat!=='bokchae' && active.some(r=>r.cat===cat));
   const problems=[
@@ -33,6 +38,7 @@ export default async function FunnelPage({searchParams}:{searchParams:{days?:str
       <a key={n} href={'/admin/funnel?days='+n+'&compare='+period} aria-current={n===days?'page':undefined}>상품별 {n}일</a>
     )}</nav></div>
     <div className="abody">
+      <PurchaseSteps steps={steps} repeat={repeat} days={days} period={period} device={searchParams.device} channel={searchParams.channel}/>
       <OwnerComparison days={days} result={comparison}/>
       <h2>상품별 전환 · 최근 {days}일</h2>
       <div className="acard" style={{padding:20,lineHeight:1.8}}>

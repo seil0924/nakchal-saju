@@ -35,7 +35,7 @@ import {ownerConcerns, concernQuestion,type OwnerConcern} from '@/lib/owner-conc
 import {stageNames,stageQuestion} from '@/lib/owner-stage';
 import { cleanJourney, type Journey } from '@/lib/funnel';
 import FunnelObserver from '@/app/_components/FunnelObserver';
-import { recordAction } from '@/lib/visit-client';
+import { recordSoloEntry, recordAction } from '@/lib/visit-client';
 import { newJourney, trackFunnel } from '@/lib/funnel-client';
 import PaidReadingPreview from '@/app/_components/PaidReadingPreview';
 import type { PaidPreview } from '@/lib/paid-preview';
@@ -177,6 +177,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
   const [clientPick, setClientPick] = useState(false);   // 발주처 고르기 창(입력 화면 안에서)   // 성함·시간·성별: 접어 두고 필요한 사람만 연다
   const [solo,setSolo]=useState(false);
   const soloMode=cat==='strategy'&&solo;
+  useEffect(()=>{if(soloMode)recordSoloEntry();},[soloMode]);
   const catInfo = offerFor({cat,solo:soloMode});
   const startsBidCheck = cat === 'sajeong' && focusId !== 'preview';
   const entryPrompt = startsBidCheck ? BID_CHECK.question :
