@@ -1,6 +1,5 @@
 'use client';
 import BrandMark from '@/app/_components/BrandMark';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const BASIC = [
@@ -21,10 +20,11 @@ const OWN = [
 export default function AdminSidebar() {
   const path = usePathname() || '/admin';
   const on = (h: string) => (h === '/admin' ? path === '/admin' : path.startsWith(h));
+  // 공유 레이아웃·라우터 캐시의 과거 집계를 쓰지 않고 매번 새 문서로 진입한다.
   const item = (n: { href: string; label: string; d: string }) => (
-    <Link key={n.href} href={n.href} aria-current={on(n.href) ? 'page' : undefined} className={'anav' + (on(n.href) ? ' on' : '')}>
+    <a key={n.href} href={n.href} aria-current={on(n.href) ? 'page' : undefined} className={'anav' + (on(n.href) ? ' on' : '')}>
       <svg viewBox="0 0 24 24"><path d={n.d} /></svg>{n.label}
-    </Link>
+    </a>
   );
   return (
     <aside className="aside">

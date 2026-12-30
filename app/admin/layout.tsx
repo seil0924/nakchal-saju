@@ -6,6 +6,7 @@ import MarkOperator from './MarkOperator';
 
 // 정적으로 굳으면 빌드 때 한 번 검사하고 끝이라, 로그인 없이도 열린다. 매 요청 검사하도록 못을 박는다.
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 export const metadata = { title: '관리자 · 낙찰사주' };
 

@@ -8,7 +8,9 @@ import { kstDayStartIso, kstMonthStartIso, kstStamp, payerOf, payItemName, paySt
 import { splitDeletable, isReportId } from './report-cleanup';
 import { fetchAll } from './sb-page';
 import { dashPhone } from './buyer';
-import { isTestName, isTestProfile, testIdsOf, isNamelessSetupOrder } from './admin-test';
+import { testIdsOf } from './admin-test';
+import { isOperatorOrder, reconcileLedger, type SettledOrder } from './admin-ledger';
+import { unstable_noStore as noStore } from 'next/cache';
 
 const won = (n: number) => n.toLocaleString('ko-KR');
 
@@ -41,55 +43,55 @@ type SB = ReturnType<typeof supabaseAdmin>;
 async function reportMeta(sb: SB, ids: string[]) {
   const owner: Record<string, string | null> = {}, cat: Record<string, string | undefined> = {}, nameOf: Record<string, string | undefined> = {};
   for (let i = 0; i < ids.length; i += 200) {
-    const { data } = await sb.from('reports').select('id,user_id,input').in('id', ids.slice(i, i + 200));
-    for (const r of (data ?? []) as any[]) { owner[r.id] = r.user_id ?? null; cat[r.id] = r.input?.cat; nameOf[r.id] = r.input?.name || undefined; }
+    const { data, error } = await sb.from('reports').select('id,user_id,cat:input->>cat,subject:input->>name').in('id', ids.slice(i, i + 200));
+    if (error) throw error;
+    for (const r of (data ?? []) as any[]) { owner[r.id] = r.user_id ?? null; cat[r.id] = r.cat; nameOf[r.id] = typeof r.subject === 'string' ? r.subject : undefined; }
   }
   return { owner, cat, nameOf };
 }
 
 const PAY_COLS = 'payment_id,user_id,report_id,pass_key,amount';
 
-const EMPTY_STATS = { members: 0, todaySignup: 0, paid: 0, convRate: '0.0', mrr: 0, subs: 0, guestPaid: 0, todayReports: 0, testReports: 0, todayPay: 0, todayPayAmt: 0, todayTries: 0, refunded: 0, testPaid: 0 };
+async function paymentProfiles(sb: SB) {
+  return fetchAll<{id: string; name: string | null; email: string | null; role: string | null}>((a,b) =>
+    sb.from('profiles').select('id,name,email,role').order('id').range(a,b));
+}
+
+const EMPTY_STATS = { ledgerCount: null as number | null, zero: 0, members: 0, todaySignup: 0, paid: 0, convRate: '0.0', mrr: 0, subs: 0, guestPaid: 0, todayReports: 0, testReports: 0, todayPay: 0, todayPayAmt: 0, todayTries: 0, refunded: 0, testPaid: 0 };
 
 export { fetchAll };
 
 export async function getStats() {
+  noStore();
   if (!adminEnabled()) return EMPTY_STATS;
   try {
     const sb = supabaseAdmin();
     const dayStart = kstDayStartIso(), monthStart = kstMonthStartIso();
-    const [mAll, mToday, rToday, rTest, paidAll, tries, refunds] = await Promise.all([
+    const [mAll, mToday, rToday, rTest, paidAll, confirmed, profiles, tries, refunds] = await Promise.all([
       sb.from('profiles').select('*', { count: 'exact', head: true }),
       sb.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', dayStart),
       sb.from('reports').select('*', { count: 'exact', head: true }).gte('created_at', dayStart),
       // 점검 로봇이 '점검용' 이름으로 뽑은 리포트 — 실제 손님 수에서 뺀다
       sb.from('reports').select('*', { count: 'exact', head: true }).gte('created_at', dayStart).eq('input->>name', '점검용'),
-      fetchAll<any>((a, b) => sb.from('payments').select(PAY_COLS + ',paid_at').eq('status', 'paid').order('created_at', { ascending: true }).range(a, b)),
+      fetchAll<SettledOrder>((a, b) => sb.from('payments').select(`${PAY_COLS},paid_at,created_at,buyer_name` as const)
+        .eq('status', 'paid').order('payment_id').range(a, b)),
+      sb.from('payments').select('payment_id', { count: 'exact', head: true }).eq('status', 'paid'),
+      paymentProfiles(sb),
       sb.from('payments').select('*', { count: 'exact', head: true }).gte('created_at', dayStart),
       sb.from('payments').select('*', { count: 'exact', head: true }).eq('status', 'cancelled'),
     ]);
     const members = mAll.count ?? 0;
-    const { owner, nameOf } = await reportMeta(sb, [...new Set(paidAll.map((p: any) => p.report_id).filter(Boolean))] as string[]);
-    // 운영자가 직접 해 본 결제는 매출·건수에서 뺀다(lib/admin-test). 가려내는 조회가 실패하면 빼지 않고 그대로 센다.
-    const testUsers = new Set<string>(), testPays = new Set<string>(), namedPays = new Set<string>();
-    try {
-      const profs = await fetchAll<any>((a, b) => sb.from('profiles').select('id,name,email,role').range(a, b));
-      testIdsOf(profs).forEach(id => testUsers.add(id));
-    } catch { /* 회원 표를 못 읽으면 가려내지 않는다 */ }
-    try {
-      const named = await fetchAll<any>((a, b) => sb.from('payments').select('payment_id,buyer_name').eq('status', 'paid').not('buyer_name', 'is', null).range(a, b));
-      named.forEach(p => { namedPays.add(p.payment_id); if (isTestName(p.buyer_name)) testPays.add(p.payment_id); });
-    } catch { /* buyer_name 칸이 없는 환경 */ }
-    const isTestPay = (p: any) => testPays.has(p.payment_id) || testUsers.has(payerOf(p, owner) ?? '') || isTestName(p.report_id ? nameOf[p.report_id] : null)
-      || isNamelessSetupOrder(p, namedPays.has(p.payment_id) || !!payerOf(p, owner) || !!(p.report_id && nameOf[p.report_id]));
-    const testPaid = paidAll.filter(isTestPay).length;
-    const paidList = paidAll.filter((p: any) => !isTestPay(p));
-    const payers = paidList.map((p: any) => payerOf(p, owner));
+    const { owner, nameOf } = await reportMeta(sb, [...new Set(paidAll.map(p => p.report_id).filter((id): id is string => !!id))]);
+    if (confirmed.error || tries.error || tries.count === null || refunds.error || refunds.count === null) throw new Error('payment_totals_unavailable');
+    const ledger = reconcileLedger(paidAll, confirmed.count, { owner, nameOf, operators: testIdsOf(profiles) });
+    const { customers: paidList, testPaid, zero } = ledger;
+    const payers = paidList.map((p) => payerOf(p, owner));
     const paidUsers = new Set(payers.filter(Boolean)).size;
-    const monthAmt = paidList.filter((p: any) => p.paid_at && p.paid_at >= monthStart).reduce((a: number, p: any) => a + (p.amount || 0), 0);
-    const todayList = paidList.filter((p: any) => p.paid_at && p.paid_at >= dayStart);
+    const monthAmt = paidList.filter(p => p.paid_at && Date.parse(p.paid_at) >= Date.parse(monthStart)).reduce((a, p) => a + p.amount, 0);
+    const todayList = paidList.filter(p => p.paid_at && Date.parse(p.paid_at) >= Date.parse(dayStart));
     const test = rTest.count ?? 0;
     return {
+      ledgerCount: ledger.rows, zero,
       members, todaySignup: mToday.count ?? 0,
       paid: paidList.length,                        // 결제 완료 '건수'
       convRate: members ? ((paidUsers / members) * 100).toFixed(1) : '0.0',
@@ -97,7 +99,7 @@ export async function getStats() {
       guestPaid: payers.filter(x => !x).length,     // 회원을 찾지 못한 결제(비회원 결제)
       todayReports: Math.max(0, (rToday.count ?? 0) - test), testReports: test,
       todayPay: todayList.length,
-      todayPayAmt: todayList.reduce((a: number, p: any) => a + (p.amount || 0), 0),
+      todayPayAmt: todayList.reduce((a, p) => a + p.amount, 0),
       todayTries: tries.count ?? 0, refunded: refunds.count ?? 0, testPaid,
     };
   } catch { return EMPTY_STATS; }
@@ -146,6 +148,7 @@ export async function listMembers() {
 
 // q 를 주면 구매자 성함이나 휴대폰 번호로 찾는다(숫자 4자리 이상이면 번호, 아니면 성함).
 export async function listPayments(q?: string) {
+  noStore();
   if (!adminEnabled()) return [];
   try {
     const sb = supabaseAdmin();
@@ -158,7 +161,7 @@ export async function listPayments(q?: string) {
       // buyer_*(0011)·tno(0010)·item(0009)·fail_reason(0008) 컬럼이 없는 환경도 있다. 있는 만큼만 읽는다.
       for (const extra of [',fail_reason,item,tno,buyer_name,buyer_phone', ',fail_reason,item', ',fail_reason', '']) {
         if ((byPhone || byName) && !extra.includes('buyer_')) break;   // 구매자 칸이 없으면 찾을 수 없다
-        let r = sb.from('payments').select(cols + extra).order('created_at', { ascending: false });
+        let r = sb.from('payments').select(cols + extra).order('created_at', { ascending: false }).order('payment_id');
         if (byPhone) r = r.like('buyer_phone', `%${digits}%`);
         if (byName) r = r.eq('buyer_name', q!.trim());
         const res = await r.limit(byPhone || byName ? 300 : 100);
@@ -166,11 +169,12 @@ export async function listPayments(q?: string) {
       }
     }
     const rows = (pays ?? []) as any[];
+    if (!rows.length) return [];
     const rids = [...new Set(rows.map(p => p.report_id).filter(Boolean))] as string[];
     const { owner, cat, nameOf } = await reportMeta(sb, rids);
     const payer = rows.map(p => payerOf(p, owner));
-    const uids = [...new Set(payer.filter(Boolean))] as string[];
-    const profs = uids.length ? (await sb.from('profiles').select('id,name,email,role').in('id', uids)).data ?? [] : [];
+    const profs = await paymentProfiles(sb);
+    const operators = testIdsOf(profs);
     const pmap: Record<string, any> = {};
     profs.forEach((p: any) => { pmap[p.id] = p; });
     return rows.map((p, i) => {
@@ -186,11 +190,10 @@ export async function listPayments(q?: string) {
         tno: p.tno ?? '',
         refundable: p.status === 'paid',
         // 운영자가 직접 해 본 결제. 목록에서 기본으로 숨기고 합계에서 뺀다.
-        test: isTestName(p.buyer_name) || (who ? isTestProfile(pmap[who] ?? {}) : false) || isTestName(p.report_id ? nameOf[p.report_id] : null)
-          || isNamelessSetupOrder(p, !!p.buyer_name || !!who || !!(p.report_id && nameOf[p.report_id])),
+        test: isOperatorOrder(p, { owner, nameOf, operators }),
         item: payItemName(p, p.report_id ? cat[p.report_id] : null),
         amount: p.amount ?? 0,
-        status: payStatusLabel(p.status),
+        status: p.status === 'paid' && p.amount === 0 ? '0원 열람' : payStatusLabel(p.status),
         // 왜 승인까지 못 갔는지. confirm:* 는 승인은 났는데 우리 저장이 실패한 것이라 제일 위험하다.
         why: whyLabel(p.fail_reason),
         at: kstStamp(p.paid_at ?? p.created_at),

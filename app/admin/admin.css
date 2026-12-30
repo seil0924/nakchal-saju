@@ -45,3 +45,6 @@
   .adminroot .atop { position:static; }
 }
 .adminroot .acard .h a { color:var(--c-accent); }
+.adminroot .ledger-check {padding:14px 18px;margin-bottom:18px;line-height:1.65;font-size:16px}
+.adminroot .ledger-check summary {cursor:pointer;font-weight:700;color:var(--tiger-blue)}
+.adminroot .ledger-check p {margin-top:8px}

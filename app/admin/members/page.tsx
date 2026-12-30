@@ -1,5 +1,8 @@
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { authEnabled, isAdmin } from '@/lib/supabase/server';
 import { getStats, listMembers, won } from '@/lib/admin-data';
 
 type M = Awaited<ReturnType<typeof listMembers>>[number];
@@ -13,12 +16,13 @@ const FILTERS: [string, string, (m: M) => boolean][] = [
 ];
 
 export default async function AdminMembers({ searchParams }: { searchParams?: { f?: string } }) {
+  if (authEnabled() && !(await isAdmin())) redirect('/');
   const [all, s] = await Promise.all([listMembers(), getStats()]);
   const f = FILTERS.find(x => x[0] === searchParams?.f) ?? FILTERS[0];
   const mems = all.filter(f[2]);
   return (
     <>
-      <div className="atop"><div><h1>회원 관리</h1><div className="sub">전체 회원 {s.members.toLocaleString('ko-KR')}명 · 최근 가입 {all.length}명 중 점검·운영 {all.filter(m => m.test).length}명은 따로 모음 · 가입일은 한국시간</div></div></div>
+      <div className="atop"><div><h1>회원 관리</h1><div className="sub">전체 회원 {s.ledgerCount === null ? '조회 불가' : s.members.toLocaleString('ko-KR') + '명'} · 최근 가입 {all.length}명 중 점검·운영 {all.filter(m => m.test).length}명은 따로 모음 · 가입일은 한국시간</div></div></div>
       <div className="abody">
         <div className="filters">
           {FILTERS.map(([k, label, fn]) => (

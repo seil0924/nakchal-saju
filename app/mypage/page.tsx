@@ -47,7 +47,7 @@ export default async function MyPage() {
           <>
             <div className="sechd"><span className="t"><span className="b" />운영</span></div>
             <div className="setrow">
-              <Link href="/admin" style={{ color: 'var(--navy)' }}>관리자 페이지<span className="r">운영자 ›</span></Link>
+              <a href="/admin" style={{ color: 'var(--navy)' }}>관리자 페이지<span className="r">운영자 ›</span></a>
             </div>
           </>
         )}

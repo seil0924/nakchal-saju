@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
-import Link from 'next/link';
+export const fetchCache = 'force-no-store';
+import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { listPayments, markRefunded, won } from '@/lib/admin-data';
 import { purgeOldBuyers } from '@/lib/store';
@@ -21,7 +22,8 @@ async function refund(formData: FormData) {
 // 운영자가 직접 해 본 결제는 기본으로 숨기고 '점검·운영' 칸에 모은다(lib/admin-test).
 const FILTERS: [string, string, string[]][] = [
   ['all', '손님 전체', []],
-  ['done', '완료', ['완료']],
+  ['done', '유상 완료', ['완료']],
+  ['zero', '0원 열람', ['0원 열람']],
   ['wait', '대기(결제창 이탈)', ['대기']],
   ['fail', '실패', ['실패']],
   ['refund', '환불', ['환불']],
@@ -29,6 +31,7 @@ const FILTERS: [string, string, string[]][] = [
 ];
 
 export default async function AdminPayments({ searchParams }: { searchParams?: { f?: string; q?: string } }) {
+  if (authEnabled() && !(await isAdmin())) redirect('/');
   const q = String(searchParams?.q ?? '').trim().slice(0, 20);
   // 보관 기간(5년)이 지난 구매자 성함·번호는 이 화면을 열 때 지운다. 거래 기록은 남는다.
   await purgeOldBuyers(BUYER_KEEP_YEARS);
@@ -38,23 +41,24 @@ export default async function AdminPayments({ searchParams }: { searchParams?: {
   const all = q ? listed : listed.filter(p => !p.test);
   const f = FILTERS.find(x => x[0] === searchParams?.f) ?? FILTERS[0];
   const pays = f[0] === 'test' ? tests : f[2].length ? all.filter(p => f[2].includes(p.status)) : all;
-  const done = all.filter(p => p.status === '완료');
+  const done = all.filter(p => p.status === '완료' && p.amount > 0);
+  const zero = all.filter(p => p.status === '0원 열람').length;
   const total = done.reduce((a, p) => a + p.amount, 0);
   return (
     <>
-      <div className="atop"><div><h1>결제·주문 내역</h1><div className="sub">{q ? `‘${q}’ 로 찾은 주문 ` : '최근 주문 '}{all.length}건 · 그중 완료 {done.length}건 ₩{won(total)}{!q && tests.length ? ` · 점검 결제 ${tests.length}건은 따로 모음` : ''} · 한국시간 · 누적 합계는 대시보드</div></div></div>
+      <div className="atop"><div><h1>결제·주문 내역</h1><div className="sub">{q ? `‘${q}’ 로 찾은 주문 ` : '최근 주문 '}{all.length}건 · 그중 유상 완료 {done.length}건 ₩{won(total)}{zero>0 && ` · 0원 열람 ${zero}건`}{!q && tests.length ? ` · 점검 결제 ${tests.length}건은 따로 모음` : ''} · 한국시간 · 누적 합계는 대시보드</div></div></div>
       <div className="abody">
         <form method="get" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 }}>
           <input name="q" defaultValue={q} maxLength={20} placeholder="구매자 성함 또는 휴대폰 번호" aria-label="구매자 성함 또는 휴대폰 번호로 찾기"
             style={{ padding: '9px 12px', fontSize: 'var(--krds-pc-font-size-body-small)', border: '1px solid var(--krds-color-light-gray-10)', borderRadius: 8, minWidth: 240, fontFamily: 'inherit' }} />
           <button type="submit" style={{ padding: '9px 14px', fontSize: 13.5, fontWeight: 'var(--krds-font-weight-bold)', borderRadius: 8, border: '1px solid var(--krds-color-light-gray-90)', background: 'var(--krds-color-light-gray-90)', color: '#fff', cursor: 'pointer', minHeight: 38 }}>찾기</button>
-          {q && <Link href="/admin/payments" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>전체로</Link>}
+          {q && <a href="/admin/payments" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>전체로</a>}
         </form>
         <div className="filters">
-          {FILTERS.map(([k, label, st]) => (
-            <Link key={k} href={k === 'all' ? '/admin/payments' : `/admin/payments?f=${k}`} className={'fx' + (f[0] === k ? ' on' : '')} style={{ textDecoration: 'none' }}>
+          {FILTERS.filter(([k]) => k !== 'zero' || zero > 0).map(([k, label, st]) => (
+            <a key={k} href={k === 'all' ? '/admin/payments' : `/admin/payments?f=${k}`} className={'fx' + (f[0] === k ? ' on' : '')} style={{ textDecoration: 'none' }}>
               {label} {k === 'test' ? tests.length : st.length ? all.filter(p => st.includes(p.status)).length : all.length}
-            </Link>
+            </a>
           ))}
         </div>
         <div className="acard">
