@@ -3,6 +3,8 @@ import {CHANNEL} from '@/lib/visit';
 import {kstStamp} from '@/lib/admin-format';
 import type {getFirstSteps} from '@/lib/admin-owner-comparison';
 import type {RepeatCounts,RepeatMetrics} from '@/lib/repeat-metrics';
+import Insights from './Insights';
+import type {getRepeatMetrics} from '@/lib/admin-repeat-metrics';
 import {firstSteps} from '@/lib/purchase-steps';
 import './comparison.css';
 
@@ -11,7 +13,7 @@ const channels={...CHANNEL,unknown:'경로 미확인'};
 const pct=(n:number,d:number)=>d?(100*n/d).toFixed(1)+'%':'—';
 const fraction=(n:number,d:number)=>d?n+' / '+d+' · '+pct(n,d):'—';
 type Props={
-  steps:Awaited<ReturnType<typeof getFirstSteps>>;repeat:RepeatMetrics|null;
+  steps:Awaited<ReturnType<typeof getFirstSteps>>;repeat:RepeatMetrics|Awaited<ReturnType<typeof getRepeatMetrics>>;
   days:number;period:string;channel?:string;device?:string;
 };
 function Repeat({row:r}:{row:RepeatCounts}) {
@@ -86,5 +88,6 @@ export default function PurchaseSteps({steps,repeat,days,period,channel,device}:
       <p>세트 이동률은 이동 기록 기능이 있는 화면에서 4,900원을 결제한 고객 중 이후 1인 세트 입력 화면에 도착한 비율입니다. 차액 주문은 이동 후 5,000원 주문을 만든 고객 수입니다. 재시도와 중복 승인은 한 고객으로 셉니다.</p>
       <p>재구매율은 기간 내 각 상품을 구매한 고객 중 그 뒤 같은 기간에 재결제한 고객의 비율입니다. 모든 상품은 같은 상품과 다른 상품을 포함하고, 복채는 제외합니다. {repeat && <>전체 조건에서 구매 고객을 구분할 수 없는 {repeat.unidentified}건은 재구매율에서 제외했습니다.</>}</p>
     </details>
+    {repeat && 'insights' in repeat && <Insights stats={repeat}/>}
   </section>;
 }

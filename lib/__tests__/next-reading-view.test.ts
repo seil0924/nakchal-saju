@@ -27,6 +27,45 @@ beforeEach(()=>{
 afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();});
 
 describe('구매한 본문 뒤 다음 풀이의 첫 화면',()=>{
+  it.each([['daepyo',4900,5000],['annual',6900,3000],['newyear',6900,3000]] as const)('%s 구매 후 1인 세트 구성·자금표와 현재 대표의 차액을 함께 보인다',(source,credit,price)=>{
+    const quote=vi.spyOn(quoteHook,'useStrategyQuote').mockReturnValue({
+      quote:{name:'대표 세트 1인',base:9900,price,credit,parts:[{cat:source,amount:credit}]},
+      failed:false,owned:false,retry:()=>{},
+    });
+    try{
+      const html=renderToStaticMarkup(createElement(NextReading,{source,id:'mine',catalogVersion:2}));
+      expect(html).toContain((source==='daepyo'?'대표 사주 10년':'한 해 사업운')+' · 보유 중');
+      expect(html).toContain('대표 사주 10년과 한 해 사업운에 90일 자금 계산표');
+      expect(html).toContain('가상 거래 예시');
+      expect(html).toContain('대표 세트 1인 · 추가 '+price.toLocaleString('ko-KR')+'원');
+      expect(html).toContain('최종 금액을 확인');
+      expect(html).toContain('href="/reading?cat=strategy&amp;solo=1"');
+    }finally{quote.mockRestore();}
+  });
+  it('두 단품으로 처음 여는 0원 세트와 이미 열어 둔 세트의 경로를 구별한다',()=>{
+    const source={id:'mine',source:'annual' as const,catalogVersion:2 as const};
+    const value:quoteHook.CheckoutQuote={name:'대표 세트 1인',base:9900,credit:9900,price:0,parts:[{cat:'daepyo',amount:4900},{cat:'annual',amount:5000}]};
+    const quote=vi.spyOn(quoteHook,'useStrategyQuote');
+    try{
+      const base={failed:false,owned:false,retry:()=>{}};
+      quote.mockReturnValue({...base,quote:value});
+      const fresh=renderToStaticMarkup(createElement(NextReading,source));
+      expect(fresh).toContain('추가 0원');
+      expect(fresh).toContain('기존 책도 계속 읽을 수 있어요');
+      expect(fresh).toContain('href="/reading?cat=strategy&amp;solo=1"');
+      quote.mockReturnValue({...base,quote:{...value,hasSet:true}});
+      const opened=renderToStaticMarkup(createElement(NextReading,source));
+      expect(opened).toContain('추가 결제가 필요 없어요');
+      expect(opened).toContain('href="/vault"');
+      expect(opened).toContain('href="/find"');
+      expect(opened).not.toMatch(/cash-sample|href="\/reading\?cat=strategy/);
+      quote.mockReturnValue({...base,failed:true,quote:undefined});
+      const failed=renderToStaticMarkup(createElement(NextReading,source));
+      expect(failed).toContain('차감할 구매 기록이 확인되지 않았어요');
+      expect(failed).toContain('href="/find"');
+      expect(failed).not.toMatch(/추가 [\d,]+원/);
+    }finally{quote.mockRestore();}
+  });
   it('10년판에서 다른 상황과 보유 상품을 구분하고 같은 세트의 구성품은 보관함으로 연결한다',()=>{
     vi.mocked(useReports).mockReturnValue([{...paid('strategy'),solo:true,id:'solo-copy'},paid('calendar')]);
     const html=renderToStaticMarkup(createElement(NextReading,{source:'daepyo',id:'sample',catalogVersion:2,concern:'contracts'}));

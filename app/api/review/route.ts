@@ -32,10 +32,10 @@ export async function POST(req: Request) {
   }
   try {
     const f = await req.formData();
-    if (String(f.get('company') || '').trim()) return finish();
+    if (String(f.get('company') || '').trim()) return inline?finish('후기 내용을 다시 확인해 주세요.'):finish();
 
     const v = validateReview({
-      nickname: f.get('nickname'), biz: f.get('biz'),
+      nickname: String(f.get('nickname')??'').trim() || '익명', biz: f.get('biz'),
       rating: f.get('rating'), body: f.get('body'),
     });
     if (!v.ok || !v.value) return finish(v.reason);

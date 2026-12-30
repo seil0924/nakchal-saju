@@ -129,8 +129,8 @@ export default async function ReviewPage({ searchParams }: { searchParams: { sen
             </div>
 
             <div>
-              <label htmlFor="nickname">표시할 이름</label>
-              <input id="nickname" name="nickname" type="text" required maxLength={NICK_MAX} placeholder="대전 K대표" />
+              <label htmlFor="nickname">공개할 별명 (선택)</label>
+              <input id="nickname" name="nickname" type="text" autoComplete="off" maxLength={NICK_MAX} placeholder="비워 두면 익명으로 표시돼요" />
             </div>
 
             <div>

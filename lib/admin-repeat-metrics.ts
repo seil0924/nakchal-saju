@@ -11,7 +11,9 @@ import {payerOf} from './admin-format';
 import {receiptProduct} from './product-access';
 import {isCatKey} from './report-categories';
 import {coverKey} from './offer-menu';
-import {repeatMetrics,type RepeatMetrics,type RepeatOrder} from './repeat-metrics';
+import {purchaseInsights, type Segment} from './purchase-insights';
+import {reviewProof} from './reviews-db';
+import {repeatMetrics,visitIndex,type RepeatOrder} from './repeat-metrics';
 
 type DB=ReturnType<typeof supabaseAdmin>;
 type Payment={
@@ -38,7 +40,7 @@ async function readOrders(db:DB,since:string):Promise<RepeatOrder[]>{
   // 미완료 주문도 읽어 점검용 세션을 찾고 차액 주문 시도를 승인과 구별한다.
   const payments=await fetchAll<Payment>((a,b)=>db.from('payments')
     .select('payment_id,status,amount,created_at,paid_at,buyer_key,buyer_name,user_id,report_id,item,pass_key,level')
-    .or('created_at.gte.'+since+',paid_at.gte.'+since).order('payment_id').range(a,b));
+    .or('created_at.gte.'+since+',paid_at.gte.'+since+',status.eq.paid').order('payment_id').range(a,b));
   if(payments.length>=200000)throw Error('order_range');
   if(!payments.length)return [];
   const ids=Array.from(new Set(payments.flatMap(p=>p.report_id?[p.report_id]:[])));
@@ -78,19 +80,39 @@ async function readOrders(db:DB,since:string):Promise<RepeatOrder[]>{
   });
 }
 
-export async function getRepeatMetrics(days:7|28,now=Date.now()):Promise<RepeatMetrics|null>{
+// 후기 원문, 별명, 별점 없이 승인 상태와 상품 소개 공개 동의만 대조한다.
+async function readReviews(db:DB,since:string){
+  try{
+    const rows=await fetchAll<{source:string|null;approved:boolean}>((a,b)=>db.from('reviews')
+      .select('source,approved').gte('created_at',since).order('id').range(a,b));
+    if(rows.length>=200000)return null;
+    let verified=0,publicCases=0;
+    for(const r of rows){
+      const proof=reviewProof(r.source);
+      if(!proof.verifiedBuyer)continue;
+      verified++;
+      if(r.approved && (proof.caseConsent || proof.answersConsent))publicCases++;
+    }
+    return {verified,publicCases};
+  }catch{return null;}
+}
+
+export async function getRepeatMetrics(days:7|28,now=Date.now(),events:Promise<FunnelRow[]|null>=Promise.resolve(null),filter:Segment={}){
   noStore();
   if(!adminEnabled())return null;
   try{
     const db=supabaseAdmin();
     const since=now-days*day;
     // 자정이나 조회 기간 경계 전에 시작한 방문의 유입처와 기기도 함께 찾는다.
-    const [rows,orders]=await Promise.all([
+    const [rows,orders,reviews,free]=await Promise.all([
       fetchAll<FunnelRow>((a,b)=>db.from('page_views').select('slug,created_at')
         .eq('kind',VISIT_KIND).gte('created_at',new Date(since-day).toISOString()).order('id').range(a,b)),
-      readOrders(db,new Date(since).toISOString()),
+      // 이전 승인도 읽어 재구매를 처음부터 세트를 산 고객으로 오인하지 않는다.
+      readOrders(db,new Date(since).toISOString()),readReviews(db,new Date(since).toISOString()),events,
     ]);
     if(rows.length>=200000)throw Error('visit_range');
-    return repeatMetrics(rows,orders,since,now);
+    const index=visitIndex(rows,orders,now);
+    return {...repeatMetrics(rows,orders,since,now,index),
+      insights:purchaseInsights(index,orders,free,since,now,filter),reviews};
   }catch{return null;}
 }

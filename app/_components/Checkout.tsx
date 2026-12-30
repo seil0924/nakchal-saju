@@ -83,8 +83,9 @@ export default function Checkout(p: Props) {
   const waitingGender=!!p.needsGender&&!gender;
   const requireQuote=!p.deferred&&!!(p.reportId||pass);
   const {quote:estimate,failed,retry,owned}=useStrategyQuote(requireQuote&&!waitingGender,p.recovery||matchingPurchase,{...p,gender});
-  const recovery = p.recovery || matchingPurchase || owned;
   const quote=p.deferred?p.directQuote:estimate;
+  const hasSet=solo && quote?.price===0 && quote.hasSet===true;
+  const recovery = p.recovery || matchingPurchase || owned || hasSet;
   const price=requireQuote&&!recovery?quote?.price:(quote?.price??p.price);
   const hasPrice=price!==undefined&&Number.isSafeInteger(price)&&(price>0||(quote&&price===0));
   const covered=quote?.price===0;
@@ -288,9 +289,9 @@ export default function Checkout(p: Props) {
         </>}
       </div>
       {recovery ? <>
-        <div className="checkout-notice checkout-recovery" role="alert" tabIndex={-1} ref={notice}>{owned?'이미 구매한 상품입니다. 구매 기록에서 다시 열어 주세요.':p.error || PURCHASE_PENDING}</div>
+        <div className="checkout-notice checkout-recovery" role="alert" tabIndex={-1} ref={notice}>{hasSet?'이미 구매한 대표 세트가 있어요. 추가 결제 없이 다시 열어 주세요.':owned?'이미 구매한 상품입니다. 구매 기록에서 다시 열어 주세요.':p.error || PURCHASE_PENDING}</div>
         <div className="purchase-actions">
-          {matchingPurchase ? <>
+          {matchingPurchase || hasSet ? <>
             <Link href="/vault">내 사주 보관함 열기</Link>
             <Link href="/find">구매 기록 찾기</Link>
           </> : <>

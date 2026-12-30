@@ -1,0 +1,33 @@
+.offer {
+  margin-top:18px;
+  border-top:1px solid #d5dce5;
+  padding-top:18px;
+  color:#364b64;
+  font:16px/1.55 var(--sans);
+  text-align:left;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+.offer > strong {
+  display:block;
+  font-size:18px;
+  color:#1a3554;
+  text-wrap:pretty;
+}
+.offer[data-set-offer] > p {
+  margin:8px 0 0;
+  font:inherit;
+}
+.offer span {
+  font-weight:700;
+  white-space:nowrap;
+}
+.offer a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  color:#174875;
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}

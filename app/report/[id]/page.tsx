@@ -275,12 +275,6 @@ export default function ReportView({ params }: { params: { id: string } }) {
             {res.cat==='balju' && offerPurchase && res.sections.some(s=>s.passLock) &&
               <PaidReadingPreview pillars={res.wonguk} cat="balju" busy={busy || checking} onOpen={()=>openModal()} />}
             {level >= 1 && res.sections?.some((s: any) => s.mk === "率") && <div className="unlocked-note">✓ 결제 확인됨 · 오늘부터 30일 투찰 길일과 유리한 시진이 전부 열렸습니다</div>}
-            {/* 본인 리포트에서만 후기를 청한다: 공유받은 사람은 아직 써 본 게 아니다 */}
-            {res.mine && (
-              <p className="no-print" style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.7, textAlign: 'center', margin: '16px 0 0' }}>
-                사용해 본 의견을 들려주세요. <Link href="/review#review-write" style={{ color: 'var(--navy)', fontWeight: 'var(--krds-font-weight-bold)' }}>후기 남기기</Link>
-              </p>
-            )}
             <InviteShare place="report" invite={res.invite}/>
             <SupportLinks reportId={id} />
             <ReportDownload asOf={res.asOf} id={res.reportId} token={res.token} year={res.selYear} paid={level>0} />

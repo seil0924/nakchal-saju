@@ -49,11 +49,6 @@ export default async function ThanksPage({ searchParams }: { searchParams: { kin
           <Link href="/" style={{ display: 'block', textAlign: 'center', color: 'var(--krds-color-light-gray-60)', padding: '8px', fontSize: 'var(--krds-pc-font-size-body-xsmall)', fontWeight: 'var(--krds-font-weight-bold)', textDecoration: 'none' }}>홈으로 돌아가기</Link>
         </div>
 
-        {!needsCheck && <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.7, margin: '22px auto 0', maxWidth: 340 }}>
-          써 보신 뒤 한 줄 남겨 주시면 다음 대표님께 도움이 됩니다: {' '}
-          <Link href="/review" style={{ color: 'var(--navy)', fontWeight: 'var(--krds-font-weight-bold)' }}>후기 남기기</Link>
-        </p>}
-
         <p style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', lineHeight: 1.65, margin: '26px auto 0', maxWidth: 340 }}>영수증과 결제 내역은 결제한 카드사나 간편결제 앱에서 봅니다. 확인이 어려우면 <Link href={supportHref('pay')}>결제 문의하기</Link>를 이용해주세요.</p>
       </div>
     </div>

@@ -3,7 +3,7 @@ import {useState,useEffect} from 'react';
 import {isCatKey,type CatKey} from '@/lib/report-categories';
 import {requestJSON} from '@/lib/purchase-client';
 
-export type CheckoutQuote = import('@/lib/strategy-price').StrategyQuote;
+export type CheckoutQuote = import('@/lib/strategy-price').StrategyQuote & {hasSet?:true};
 type Selection = {
   reportId?:string;reportToken?:string;price:number;cat?:CatKey;
   sku?:'baljuPass';gender?:'M'|'F';soloUpgrade?:boolean;

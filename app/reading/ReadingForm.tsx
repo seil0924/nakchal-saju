@@ -666,6 +666,7 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             const url=new URL(location.href);if(one)url.searchParams.set('solo','1');else url.searchParams.delete('solo');history.replaceState(history.state,'',url);
           }}>{one?'대표 1인':'동업자 포함'} · {won(offerFor({cat,solo:one})!.price)}</button>)}</div>
           <p>{catInfo?.lead}</p>
+          {soloMode && <p>표시된 가격은 차감 전 금액입니다. 같은 대표의 출생 정보로 풀이하면 기존 구매액을 확인해요. 다른 기기에서 샀다면 먼저 <Link href="/find">구매 기록을 복원해 주세요.</Link></p>}
         </section>}
         {cat==='daepyo' && mode.picker()}
         {cat==='daepyo' && !focusId && <label className="rd-concern">
@@ -1097,7 +1098,6 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
             {level >= 1 && ui.gauge && (
               <div className="unlocked-note">✓ 결제 확인됨 · 오늘부터 30일 투찰 길일과 유리한 시진이 전부 열렸습니다</div>
             )}
-            {level>=2 && <p className="no-print report-trust"><Link href="/review#review-write">사용한 리포트 후기 남기기</Link></p>}
             <InviteShare invite={res.invite} other={otherPerson} place="reading"/>
             <ReportDownload asOf={res.asOf} id={res.reportId} token={res.token} year={res.selYear} paid={level>0} />
             <SupportLinks reportId={res.reportId} />

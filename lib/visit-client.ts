@@ -2,7 +2,7 @@
 import { classifyControl } from './site-clicks';
 import { blogPost, isClick, type Action } from './blog-events';
 import { skipTraffic } from './track';
-import { channelOf, IDLE, LIFE, parseVisit, validId, type Screen, type Visit } from './visit';
+import { channelOf, IDLE, LIFE, parseScreen, parseVisit, validId, type Screen, type Visit } from './visit';
 
 export const VISIT_KEY = 'nv:visit-v1';
 export const OPT_OUT = 'nv:visit-off';
@@ -41,10 +41,57 @@ function save(v:Stored) {
   try { sessionStorage.setItem(VISIT_KEY,s); } catch {}
 }
 function send(visit:Visit,screen:Screen) {
-  void fetch('/api/visit', {
+  return fetch('/api/visit', {
     method:'POST', body:JSON.stringify({visit,screen:{...screen,release:HOME_RELEASE}}), keepalive:true,
     headers:{'Content-Type':'application/json'}, referrerPolicy:'no-referrer', credentials:'omit',
-  }).catch(()=>{});
+  });
+}
+
+// 첫 화면 전송이 끊겨도 다음 화면을 새 방문자로 바꾸지 않는다. 같은 탭에서 원래 순번만 잠시 재시도한다.
+const RETRY_KEY='nv:entry-pending';
+type Entry={visit:Visit;screen:Screen;at:number;attempts:number};
+let sending:Entry|undefined;
+function rememberEntry(entry?:Entry) {
+  try {
+    if(entry)sessionStorage.setItem(RETRY_KEY,JSON.stringify(entry));
+    else sessionStorage.removeItem(RETRY_KEY);
+  } catch {}
+}
+async function sendEntry(entry:Entry){
+  if(sending)return;
+  try {
+    const prior=read(Date.now());
+    const age=Date.now()-entry.at;
+    if(!allowed() || prior?.session!==entry.visit.session || prior.visitor!==entry.visit.visitor ||
+        !(age>=0 && age<60000) || !Number.isInteger(entry.attempts) || entry.attempts<0 || entry.attempts>=3){
+      rememberEntry();return;
+    }
+    sending=entry;
+    entry.attempts++;
+    rememberEntry(entry);
+    try {
+      const res=await send(entry.visit,entry.screen);
+      if(res.ok){
+        const data=await res.json();
+        if(data?.ok===true || data?.skipped){rememberEntry();return;}
+      } else if(res.status>=400 && res.status<500 && res.status!==429){rememberEntry();return;}
+    }catch { /* 일시적인 통신 실패 */ }
+    if(entry.attempts<3)setTimeout(()=>void sendEntry(entry),entry.attempts===1?1200:4000);
+    else rememberEntry();
+  }catch { rememberEntry(); }
+  finally { if(sending===entry)sending=undefined; }
+}
+function resumeEntry(){
+  if(sending)return;
+  try{
+    const value=JSON.parse(sessionStorage.getItem(RETRY_KEY)||'null');
+    if(!value)return;
+    const visit=parseVisit(value.visit),screen=parseScreen(value.screen);
+    if(visit?.seq!==1 || !screen?.first || screen.action || !screen.setGuide || screen.release!==HOME_RELEASE){
+      rememberEntry();return;
+    }
+    void sendEntry({visit,screen,at:value.at,attempts:value.attempts});
+  }catch {}
 }
 
 // 새로고침과 같은 날의 재방문도 순서에는 남긴다. 일별 조회수의 중복 제거와 독립적이다.
@@ -62,6 +109,7 @@ export function recordVisit(screen: Screen) {
     const blog = incoming === 'naver_blog';
     const post = blog ? blogPost(window.location.search,window.location.hash || '') : undefined;
     const via = blog ? channelOf(ref,'') : undefined;
+    const newDocument=!entered;
     entered = true;
     // 외부 결제창에서 돌아올 때는 주문을 시작한 방문을 유지한다.
     const returning = new URLSearchParams(window.location.search).has('paid') && !blog;
@@ -74,7 +122,13 @@ export function recordVisit(screen: Screen) {
       post: resume?.post ?? post, via:resume?.via ?? via,
     };
     save({...visit,born:prior?.born ?? now,last:now});
-    send(visit,{...screen,first:!prior,milestones:2});
+    const page={...screen,release:HOME_RELEASE,first:!prior,milestones:2,setGuide:true} as const;
+    if(!prior)void sendEntry({visit,screen:page,at:now,attempts:0});
+    else {
+      if(!resume)rememberEntry();
+      else if(newDocument)resumeEntry();
+      void send(visit,page).catch(()=>{});
+    }
   } catch { /* 저장소를 사용할 수 없으면 개인별 이동을 추정하지 않는다. */ }
 }
 
@@ -135,7 +189,7 @@ function writeAction(action:Action,owner?:Pick<Screen,'reading'|'stage'>) {
     const visit=parseVisit({...prior,seq:prior.seq+1});
     if (!visit) return;
     save({...visit,born:prior.born,last:now});
-    send(visit,{kind:current.kind,...(current.slug==='myeongdang' && {slug:current.slug}),action,...owner});
+    send(visit,{kind:current.kind,...(current.slug==='myeongdang' && {slug:current.slug}),action,...owner}).catch(()=>{});
   } catch { /* 분석 실패가 화면이나 주문을 막지 않게 한다. */ }
 }
 

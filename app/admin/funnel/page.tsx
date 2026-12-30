@@ -1,6 +1,6 @@
 import {productName,PRODUCTS} from '@/lib/funnel';
 import {stageNames} from '@/lib/owner-stage';
-import { getFunnelStats } from '@/lib/admin-funnel';
+import { getFunnelStats, readFunnelEvents } from '@/lib/admin-funnel';
 import { kstStamp } from '@/lib/admin-format';
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -22,8 +22,9 @@ export default async function FunnelPage({searchParams}:{searchParams:{days?:str
   const period = searchParams.compare==='day'||searchParams.compare==='week'?searchParams.compare:'release';
   const days=searchParams.days==='28'?28:7;
   const now=Date.now();
+  const events=readFunnelEvents(days,now);
   const [s,comparison,steps,repeat] = await Promise.all([
-    getFunnelStats(days),getOwnerComparison(period,now),getFirstSteps(days,now),getRepeatMetrics(days,now)
+    getFunnelStats(days,now,events),getOwnerComparison(period,now),getFirstSteps(days,now),getRepeatMetrics(days,now,events,{channel:searchParams.channel,device:searchParams.device})
   ]);
   const active=s.rows.filter(r=>Object.values(r.counts).some(Boolean));
   const products=PRODUCTS.filter(cat=>cat!=='bokchae' && active.some(r=>r.cat===cat));

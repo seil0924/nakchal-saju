@@ -17,6 +17,7 @@ export function blogPost(search:string, hash:string) {
 }
 export const clicks = {
   ...siteClicks,
+  set_offer_click:'홈 무료 결과에서 대표 세트 상세보기',
   offer_jump:'4,900원 상세 안내로 이동', sample_open:'유료 예시 펼침',
   spot_close:'명당 상세 닫기', visit_date:'내 생년월일로 방문일 찾기', nearby:'이곳 주변 보기',
   kakao_map:'카카오맵 열기', story:'이야기 출처 보기', share_spot:'명당 링크 공유',
@@ -30,6 +31,7 @@ export const clicks = {
   checkout_close:'주문창 닫기', order_submit:'결제 요청',
 };
 export const stages = {
+  set_offer_view:'홈 무료 결과에서 세트 안내 노출', review_open:'구매 후기 작성 시작', review_done:'구매 후기 등록 완료',
   owner_v3:'개인화 대표 풀이 시작', birth_start:'생년월일 입력 시작', birth_complete:'생년월일 확인 완료', solo_move:'1인 세트 입력 화면 진입', trait_open:'상세 기질 펼침', sample_view:'유료 예시 본문 노출',
   buyer_start:'주문자 정보 입력 시작', card_window:'카드 결제창 호출',
   stage_missing:'사업 단계 선택 필요', input_invalid:'입력 정보 확인 필요', review_view:'입력 내용 확인 화면',

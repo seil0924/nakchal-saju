@@ -1,5 +1,7 @@
 .paid-book .bk-feedback {border-block:1px solid #d3dce6;padding-block:10px;margin:24px 0;color:#162f4c;font:400 17px/1.6 var(--sans)}
 .paid-book .bk-feedback summary {min-height:46px;padding:10px 0;font-weight:700;cursor:pointer}
+.paid-book .bk-feedback>summary span {display:block;font-weight:400;color:#40546c;margin:5px 0 10px}
+.paid-book .bk-feedback>summary b {color:#163b60;text-decoration:underline;text-underline-offset:4px}
 .bk-feedback form,.bk-feedback label {display:grid;gap:8px;min-width:0}
 .bk-feedback form {gap:18px;margin-block:14px}
 .bk-feedback :is(input[type=text],textarea) {font:inherit;width:100%;min-width:0;background:white;color:#192d40;border:1px solid #8d9aab;border-radius:8px;padding:10px;box-sizing:border-box}

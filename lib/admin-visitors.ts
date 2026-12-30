@@ -58,8 +58,12 @@ export function aggregateVisitors(rows:Row[], payments:Payment[], since:number) 
     if (!entry || !('screen' in entry)) continue;
     const flow: Activity[] = [];
     const sales: Sale[] = [];
-    let orders = 0, last = 0;
+    let orders = 0, last = 0, entryReceived = false;
     for (const s of steps) {
+      if ('screen' in s && s.seq===1 && s.screen.first) {
+        if (entryReceived) continue;
+        entryReceived = true;
+      }
       last = Math.max(last,Date.parse(s.at));
       if ('screen' in s) {
         flow.push({at:s.at,screen:s.screen});

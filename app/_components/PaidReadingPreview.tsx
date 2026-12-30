@@ -39,6 +39,14 @@ export default function PaidReadingPreview({ reading,quote,solo=false, needsGend
   const product=solo?{name:'대표 세트 1인',price:PRICE_SOLO}:CAT_INFO[key];
   const guide=solo?soloGuide:purchaseGuide[key], price=won(quote?.price??product.price);
   const covered=quote?.price===0;
+  if(solo && covered && quote?.hasSet)return <section id="paid-reading-preview" className="unlock-guide no-print" aria-labelledby={id}>
+    <div id="reading-price" tabIndex={-1} className="unlock-box">
+      <h2 id={id}>이미 구매한 대표 세트가 있어요</h2>
+      <p>같은 대표의 1인 세트 내용이 모두 포함되어 있어요. 추가 결제 없이 기존 풀이를 다시 여세요.</p>
+      <a className="unlock-return" href="/vault">내 사주 보관함에서 다시 보기 →</a>
+      <a className="unlock-return" href="/find">다른 기기에서 구매한 사주 찾기 →</a>
+    </div>
+  </section>;
   const offer=key==='daepyo' && concern ? ownerOffers[concern] : undefined;
   return <>
     <section id="paid-reading-preview" className="unlock-guide no-print" aria-labelledby={id}>

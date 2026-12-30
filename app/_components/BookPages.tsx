@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import {sset} from '@/lib/scope';
 import {readPosition,selectedMonth} from '@/lib/book-position';
+import {readingProgress} from '@/lib/review-progress';
 import './book-pages.css';
 
 type Sheet = {root:HTMLElement; parts:HTMLElement[]; title:string};
@@ -47,8 +48,8 @@ export function showBookTarget(node:HTMLElement) {
   node.closest('.paid-book')?.dispatchEvent(new CustomEvent('book:visit',{detail:node}));
 }
 
-type Props={id:string;sections:ReadonlyArray<unknown>;admin?:boolean;annual:boolean;firstVisit?:boolean};
-export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
+type Props={id:string;sections:ReadonlyArray<unknown>;admin?:boolean;annual:boolean;firstVisit?:boolean;showReview?:boolean;onRead?:()=>void};
+export default function BookPages({id,sections,admin,annual,firstVisit,showReview,onRead}:Props) {
   const nav=useRef<HTMLElement>(null);
   const [pages,setPages]=useState<Sheet[]>([]);
   const [index,setIndex]=useState(0);
@@ -65,6 +66,9 @@ export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
     setPages(list);
     const blocks=new Set(list.map(s=>s.root));
     let current=-1, all=false;
+    const progress=onRead && !showReview ? readingProgress(id,onRead):undefined;
+    const observePage=()=>progress?.visit(current,!!list[current]?.root.matches('.bk-chapter,.bk-questions'));
+    document.addEventListener('visibilitychange',observePage);
     const save=(n:number)=>{
       if(!admin)sset('nk_page_'+id,JSON.stringify({page:n+1,total:list.length,at:Date.now()}));
     };
@@ -76,6 +80,7 @@ export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
       for(const block of blocks)block.toggleAttribute('data-book-hidden',!all && block!==sheet.root);
       for(const entry of list)for(const part of entry.parts)part.toggleAttribute('data-book-hidden',!all && entry!==sheet);
       setIndex(n);setContinuous(all);
+      observePage();
       if(remember)save(n);
       book!.dispatchEvent(new Event('book:changed'));
     }
@@ -103,7 +108,7 @@ export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
     const requestedIndex=requested?list.findIndex(s=>s.title.startsWith(requested+'월 ·')):-1;
     const start=prior?.n ?? (requestedIndex>=0?requestedIndex:saved && saved.total===list.length?saved.page-1:0);
     select(Math.min(start,list.length-1),prior?.continuous??false,!prior?.review);
-    const form=admin?null:article.querySelector<HTMLDetailsElement>('#book-review');
+    const form=!admin && showReview?article.querySelector<HTMLDetailsElement>('#book-review'):null;
     review.current=form?()=>{
       // 후기만 쓰려고 건너뛸 때 읽던 쪽을 마지막 쪽으로 덮어쓰지 않는다.
       select(indexOf(form),false,false);
@@ -131,11 +136,13 @@ export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
           n++;
         }
         n=Math.max(0,n-1);
-        if(n!==current){current=n;last.current={id,n,continuous:true};setIndex(n);save(n);}
+        if(n!==current){current=n;last.current={id,n,continuous:true};setIndex(n);save(n);observePage();}
       });
     }
     window.addEventListener('scroll',scroll,{passive:true});
     return ()=>{
+      progress?.clear();
+      document.removeEventListener('visibilitychange',observePage);
       cancelAnimationFrame(reviewFrame);
       window.removeEventListener('hashchange',openReview);
       review.current=undefined;
@@ -145,7 +152,7 @@ export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
       for(const block of blocks)block.removeAttribute('data-book-hidden');
       for(const s of list)for(const part of s.parts)part.removeAttribute('data-book-hidden');
     };
-  },[id,sections,annual,admin,firstVisit]);
+  },[id,sections,annual,admin,firstVisit,onRead,showReview]);
   const count=pages.length;
   return <nav className="bk-turn no-print" aria-label="책장 넘기기" ref={nav}>
     {!!count && <>
@@ -158,7 +165,7 @@ export default function BookPages({id,sections,admin,annual,firstVisit}:Props) {
         <button type="button" onClick={()=>go.current?.(index,!continuous)}>{continuous?'한 쪽씩 읽기':'전체 이어 읽기'}</button>
         {index>0&&<Link href="/vault">내 보관함</Link>}
         {index<count-1&&<button type="button" onClick={()=>go.current?.(count-1,false)}>저장·부록</button>}
-        {!firstVisit && index<count-1 && review.current && <button type="button" onClick={()=>review.current?.()}>후기 남기기</button>}
+        {showReview && !firstVisit && !continuous && index<count-1 && <button type="button" onClick={()=>review.current?.()}>구매 후기 남기기</button>}
       </div>
     </>}
   </nav>;

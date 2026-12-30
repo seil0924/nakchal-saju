@@ -15,6 +15,13 @@ async function send(verify=true){
   expect(mocks.insert.mock.calls[0][0]).not.toHaveProperty('source');
   return mocks.insert.mock.calls[0][1];
 }
+it('별명은 선택이며 별점을 빼거나 허니팟을 채우면 성공 처리하지 않는다',async()=>{
+  expect((await submitChoices('',true,{nickname:'',rating:''})).status).toBe(400);
+  expect((await submitChoices('',true,{company:'filled'})).status).toBe(400);
+  expect(mocks.insert).not.toHaveBeenCalled();
+  expect((await submitChoices('',true,{nickname:'   ',rating:'1'})).status).toBe(200);
+  expect(mocks.insert.mock.calls[0][0]).toMatchObject({nickname:'익명',rating:1});
+});
 it('직접 보낸 구매 표시는 무시하고 선택 동의가 없으면 조회하지 않는다',async()=>{
   expect(await send(false)).toBe(false);expect(mocks.list).not.toHaveBeenCalled();
 });

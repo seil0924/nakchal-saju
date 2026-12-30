@@ -1,10 +1,13 @@
 'use client';
 import dynamic from 'next/dynamic';
+import {usePathname} from 'next/navigation';
+import {purchasesFor} from '@/lib/product-access';
 import {ownerOffers} from '@/lib/owner-offer';
 import {type ConcernPreview} from '@/lib/owner-concern';
 import {orderStory} from '@/lib/purchase-story';
 import {ReadingDates} from './ReadingPath';
-import ReadingHistory from './ReadingHistory';
+import {ReadingHistoryNotice,useReports} from './ReadingHistory';
+import HomeSetOffer from './HomeSetOffer';
 import ReadingClue from './ReadingClue';
 import type {Review} from '@/lib/reviews';
 import ReviewCase from './ReviewCase';
@@ -37,6 +40,10 @@ const continuations: Partial<Record<Props['focusId'], string>> = {
 };
 
 export default function HomePurchase({ typeName,onGenderChange,review,reading,founderSample,founderName,id, journey, input, boss, topic, focusId, preview, onReturn, onEdit }: Props) {
+  const path=usePathname();
+  const reports=useReports();
+  // 같은 결과 카드를 쓰는 다른 페이지는 제외한다. 조회 중이거나 이미 세트를 보유하면 권하지 않는다.
+  const showSet=path==='/' && reading && reports && !purchasesFor('strategy',reports,true).length;
   const question = ENTRY_QUESTIONS[focusId];
   const starting=input.ownerStage==='starting';
   const story=orderStory('daepyo',input,{starting,concern:reading?.id,focusId,timing:preview.timing});
@@ -85,13 +92,14 @@ export default function HomePurchase({ typeName,onGenderChange,review,reading,fo
           <li>12개월 사업 수첩과 두 달 비교, 견적 계산기</li>
           <li>PDF 저장과 보관함 다시 보기</li>
         </ul>
-        <ReadingHistory cat="daepyo"/>
+        <ReadingHistoryNotice cat="daepyo" items={reports}/>
         <button type="button" className="tiger-follow" onClick={openOrder}>
           {pending?'결제 상태 확인하기':<>{offer?.[1]??'상세 풀이 주문 확인하기'} <strong>{price}</strong></>}
         </button>
         <small>주문 확인 후 결제 · 자동결제 없음<br/><Link href="/vault">내 사주 보관함</Link>에서 다시 읽을 수 있어요.</small>
         <ReviewCase product="daepyo" review={review}/>
         <Link className="simple-find" href="/find">이미 결제한 사주 다시 찾기</Link>
+        {showSet && !pending && <HomeSetOffer journey={journey}/>}
       </div>
       </FunnelObserver>
       <button type="button" className="simple-return" onClick={onReturn}>무료 결과 계속 보기 ↑</button>

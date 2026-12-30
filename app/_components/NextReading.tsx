@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import {Fragment,useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {CAT_INFO,type CatKey} from '@/lib/report-categories';
 import {nextChoices,nextOffer,nextTurningPoint,type NextProduct,type NextTip} from '@/lib/next-reading';
 import type {OwnerCycle} from '@/lib/owner-cycle';
@@ -16,6 +16,7 @@ import {kstYmd} from '@/lib/kst';
 import {useReports} from './ReadingHistory';
 import {productChoice} from '@/lib/product-choice';
 import {coverKey,listings} from '@/lib/offer-menu';
+import {yearOffer} from '@/lib/offers';
 import NextReview from './NextReview';
 import {useStrategyQuote} from './useStrategyQuote';
 import type {VaultItem} from '@/lib/vault';
@@ -27,7 +28,8 @@ import './next-reading.css';
 type Props={sourceReading?:string;solo?:boolean;catalogVersion?:2;dates?:ConcernPreview["dates"];id:string;source:CatKey;token?:string;focus?:string;tip?:NextTip;rhythm?:OwnerCycle;chosenGender?:'M'|'F';concern?:OwnerConcern;continuedFrom?:CatKey};
 type Issue={message:string;field?:'partner'|'gender'|'consent';recover?:'owned'|'access'|'input'};
 
-function OwnerOptions({sourceReading,items,id,token,current,choices,choose,busy}:{
+function OwnerOptions({annual,sourceReading,items,id,token,current,choices,choose,busy}:{
+  annual:boolean;
   sourceReading?:string;items:VaultItem[];id:string;token?:string;current?:NextProduct;choices:NextProduct[];choose:(k:NextProduct)=>void;busy:boolean;
 }){
   const solo=productChoice('solo',items);
@@ -36,33 +38,44 @@ function OwnerOptions({sourceReading,items,id,token,current,choices,choose,busy}
     cat:'strategy',price:solo.price,reportId:id,soloUpgrade:true,
     reportToken:typeof window!=='undefined'?tokParam(id,token??new URLSearchParams(location.search).get('t')):undefined,
   });
-  const topics=['annual','calendar','balju','duo','solo'] as const;
+  const topics=[annual?'daepyo':'annual','calendar','balju','duo'] as const;
+  const hasSet=quote?.price===0 && quote.hasSet===true;
+  const showOffer=!hasSet && (!solo.reopen || !!quote?.credit);
   return <nav className="owner-options" aria-label="상황별 다음 풀이">
     <h3>지금 필요한 풀이를 찾아보세요</h3>
-    <p>대표 사주 10년 · 보유 중</p>
+    <p>{annual?listings.annual.name:listings.daepyo.name} · 보유 중</p>
     {topics.map(key=>{
       const next=key==='annual'&&choices.includes('newyear')?'newyear':key;
       if(current===next)return null;
       const {label,name,price,href,reopen}=productChoice(key,items);
-      const upgrade=key==='solo' && quote?.credit?quote:undefined;
-      const amount=upgrade?'추가 '+won(upgrade.price):won(price);
-      const content=<><span>{label}</span><b>{name} · {reopen?'보유 중 · 다시 보기':amount} →</b></>;
-      if(!reopen && next!=='balju'&&next!=='solo'&&choices.includes(next)){
+      const content=<><span>{label}</span><b>{name} · {reopen?'보유 중 · 다시 보기':won(price)} →</b></>;
+      if(!reopen && next!=='balju'&&choices.includes(next)){
         return <button key={key} type="button" disabled={busy} onClick={()=>choose(next)}>{content}</button>;
       }
-      return <Fragment key={key}>
-        {key==='solo' && (!reopen || (quote && quote.price>0)) && <><CashRunwaySample/><NextReview product="solo"/></>}
-        <Link prefetch={false} href={reopen??href} onClick={key==='solo'&&!reopen?()=>rememberSoloSource(sourceReading):undefined}>{content}</Link>
-      </Fragment>;
+      return <Link key={key} prefetch={false} href={reopen??href}>{content}</Link>;
     })}
-    {solo.reopen && !!quote?.credit && quote.price>0 && <p aria-live="polite">
-      보관함의 세트가 다른 분의 것이라면 <Link href={solo.href} onClick={()=>rememberSoloSource(sourceReading)}>이 대표의 1인 세트</Link>는 {won(quote.base)}에서 {won(quote.credit)}을 뺀 추가 {won(quote.price)}입니다. 주문 확인에서 최종 금액을 확인하세요.
+    {(solo.reopen || hasSet) && <Link href={solo.reopen??'/vault'} prefetch={false}>
+      <b>대표 세트 1인 · 보유 중 · 다시 보기 →</b>
+    </Link>}
+    {hasSet && <p>같은 대표의 세트가 있어 추가 결제가 필요 없어요. 다른 기기라면 <Link href="/find">구매 기록 찾기</Link>에서 다시 여세요.</p>}
+    {showOffer && <>
+      <p><b>{solo.name}</b> · {solo.detail}</p>
+      <CashRunwaySample/>
+      <NextReview product="solo"/>
+    </>}
+    {!hasSet && <p aria-live="polite">
+      {quote?.credit?<>
+        {solo.reopen && '보관함의 세트가 다른 분의 것이라면 이 대표의 금액을 확인해 주세요. '}
+        {quote.price===0
+          ? <>기존 구매액이 세트 가격 {won(quote.base)}을 모두 채워 <b>추가 0원</b>입니다. 기존 책도 계속 읽을 수 있어요. 카드 승인은 없습니다.</>
+          : <>{solo.name} {won(quote.base)}에서 기존 구매액 {won(quote.credit)}을 뺀 추가 {won(quote.price)}입니다.</>}
+        {' '}같은 대표의 출생 정보로 신청하고 주문 확인에서 최종 금액을 확인하세요.
+      </>:failed || quote?<>차감할 구매 기록이 확인되지 않았어요. 다른 기기에서 샀다면 먼저 <Link href="/find">구매 기록 찾기</Link>에서 결제한 성함과 휴대폰 번호로 복원하세요.</>:
+       !solo.reopen && '기존 구매액을 확인하는 중입니다.'}
     </p>}
-    {!solo.reopen && <p aria-live="polite">
-      {quote?.credit?<>{listings.solo.name} {won(quote.base)}에서 이 책과 같은 대표의 구매액 {won(quote.credit)}을 뺀 금액입니다. 같은 정보로 신청한 뒤 주문 확인에서 최종 금액을 확인하세요.</>:
-       failed || quote?<><Link href="/find">구매 기록 찾기</Link>에서 내역을 복원하면 주문할 때 세트 차감액을 확인할 수 있어요.</>:
-       '기존 구매액을 확인하는 중입니다.'}
-    </p>}
+    {showOffer && <Link prefetch={false} href={solo.href} onClick={()=>rememberSoloSource(sourceReading)}>
+      <span>{solo.label}</span><b>{solo.name} · {quote?.credit?'추가 '+won(quote.price):'기본 '+won(solo.price)} →</b>
+    </Link>}
     <p>보유 중인 풀이의 대상이 같은지 먼저 확인하세요. <Link href="/vault">보관함 →</Link></p>
   </nav>;
 }
@@ -117,8 +130,8 @@ export default function NextReading({sourceReading,dates,source,id,token,focus,t
     gaEvent('next_topic',{source_product:source,next_product:k});
     focusHeading();
   }
-  const ownerOptions=list && options && !pause && (source==='decade'||(source==='daepyo'&&catalogVersion===2)) && concern!=='relief'
-    ?<OwnerOptions sourceReading={sourceReading} items={list} id={id} token={token} current={cat} choices={options} choose={choose} busy={busy}/>:null;
+  const ownerOptions=list && options && !pause && (yearOffer(source)||source==='decade'||(source==='daepyo'&&catalogVersion===2)) && concern!=='relief'
+    ?<OwnerOptions annual={yearOffer(source)} sourceReading={sourceReading} items={list} id={id} token={token} current={cat} choices={options} choose={choose} busy={busy}/>:null;
   if (!cat || !options?.length) return ownerOptions?<aside className="after-book no-print">{ownerOptions}</aside>:null;
   const offer=nextOffer(source,cat,focus,concern);
   const sample=tip?.[cat];

@@ -5,15 +5,23 @@ import { adminEnabled, supabaseAdmin } from './supabase/admin';
 import { fetchAll } from './sb-page';
 import { ownerConversions, aggregateFunnel, decodeEvent, FUNNEL_KIND, type FunnelRow, type Journey } from './funnel';
 
-export async function getFunnelStats(days:7|28=7) {
+export async function readFunnelEvents(days:7|28,now:number){
+  if(!adminEnabled())return null;
+  try{
+    const db=supabaseAdmin();
+    const since=new Date(now-days*86400000).toISOString();
+    const events=await fetchAll<FunnelRow>((a,b)=>db.from('page_views').select('slug,created_at')
+      .eq('kind',FUNNEL_KIND).gte('created_at',since).order('id').range(a,b));
+    return events.length<200000?events:null;
+  }catch{return null;}
+}
+
+export async function getFunnelStats(days:7|28=7,now=Date.now(),source=readFunnelEvents(days,now)) {
   if (!adminEnabled()) return { ready: false, paidReady: false, cohorts: [], rows: aggregateFunnel([], []), first: null as string | null };
   const sb = supabaseAdmin();
-  const since = new Date(Date.now() - days * 86400000).toISOString();
-  let events: FunnelRow[];
-  try {
-    events = await fetchAll<FunnelRow>((a,b) => sb.from('page_views').select('slug,created_at').eq('kind', FUNNEL_KIND)
-      .gte('created_at', since).order('id').range(a,b));
-  } catch { return { ready: false, paidReady: false, cohorts: [], rows: aggregateFunnel([], []), first: null }; }
+  const since = new Date(now - days * 86400000).toISOString();
+  let events=await source;
+  if(!events)return {ready:false,paidReady:false,cohorts:[],rows:aggregateFunnel([],[]),first:null};
   let paidReady = true;
   const paid: Journey[] = [];
   try {

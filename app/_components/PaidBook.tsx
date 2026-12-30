@@ -2,6 +2,8 @@
 import {consultChapters} from '@/lib/consult-chapters';
 import {concernRecap,type Consultation} from '@/lib/owner-concern';
 import BookReview from './BookReview';
+import useReviewedProducts from './useReviewedProducts';
+import {enoughReading,finishedReview,rememberReview} from '@/lib/review-progress';
 import {publicPartTitles as partTitles} from '@/lib/reviews';
 import BookPages from './BookPages';
 import BookContents,{BookReturn} from './BookContents';
@@ -11,7 +13,7 @@ import type {NextTip} from '@/lib/next-reading';
 import Link from 'next/link';
 import InviteShare from '@/app/_components/InviteShare';
 import type {Invitation} from '@/lib/invitation';
-import {memo,useState} from 'react';
+import {memo,useCallback,useEffect,useState} from 'react';
 import {tokParam} from '@/lib/rtok';
 import ReportDownload from './ReportDownload';
 import {bookOrder} from '@/lib/book-order';
@@ -111,6 +113,13 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
     finally{setCalculating(false);}
   }
   const product=data.productLabel??(isCatKey(cat) ? CAT_INFO[cat].name : '사주 리포트');
+  const [readId,setReadId]=useState<string>();
+  const [sentId,setSentId]=useState<string>();
+  const onRead=useCallback(()=>setReadId(id),[id]);
+  useEffect(()=>{if(enoughReading(id))setReadId(id);},[id]);
+  const eligible=!data.admin && level>0 && readId===id && !finishedReview(id,product);
+  const reviewed=useReviewedProducts(eligible);
+  const showReview=!!(eligible && reviewed && !finishedReview(id,product,reviewed));
   const {chapters,more}=bookOrder(active?.sections ?? data.sections,level,!!book);
   // 무료 참고 자료는 선택지에서 빼되, 뒤에 오는 유료 장의 실제 번호는 그대로 둔다.
   const chapterNames=[...(book?.chapters.map(c=>c.label)??[]),...chapters.map(s=>s.free?'':partTitles[s.mk]??s.t)];
@@ -235,7 +244,9 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         </details>)}
       </section>}
       <div data-book-block="" aria-label="저장과 부록">
-      {!data.admin && level>0 && <BookReview key={id} id={id} product={product} chapters={chapterNames}/>}
+      {showReview && <BookReview key={id} id={id} product={product} chapters={chapterNames} reading={data.journey?.id}
+        onSent={()=>{rememberReview(id,product);setSentId(id);}}/>}
+      {sentId===id && <p className="no-print" role="status">후기를 받았습니다. 관리자가 확인한 뒤 공개됩니다.</p>}
       <InviteShare place="finish" invite={data.invite}/>
       <div className="bk-save no-print">
         <ReportDownload {...pdf} />
@@ -276,6 +287,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
       </footer>
       </div>
     </article>
-    <BookPages key={'pages-'+id} id={id} annual={annual} sections={active?.sections??data.sections} admin={data.admin} firstVisit={justPaid}/>
+    <BookPages key={'pages-'+id} id={id} annual={annual} sections={active?.sections??data.sections} admin={data.admin} firstVisit={justPaid}
+      showReview={showReview} onRead={!data.admin && level>0 ? onRead : undefined}/>
   </main>;
 }

@@ -3,7 +3,7 @@ import {PRICE_OWNER, PRICE_SOLO} from './constants';
 import {listings, type ListingKey} from './offer-menu';
 import type {FunnelRow} from './funnel';
 import type {Channel, Device, Screen} from './visit';
-import {fingerprint, stepOf} from './visit-server';
+import {fingerprint, stepOf, type Step} from './visit-server';
 
 export type RepeatOrder={
   payment_id:string; created_at:string; paid_at:string|null; status:string; amount:number;
@@ -23,7 +23,7 @@ export type RepeatMetrics={
   bySegment:(RepeatCounts & Source)[];
   unidentified:number;
 };
-type Session={visitor:string;channel:Channel;entry?:Screen;test:boolean};
+type Session={visitor:string;channel:Channel;entry?:Screen;test:boolean;steps:Step[]};
 type Purchase={order:RepeatOrder;at:number;session?:Session};
 type Anchor={customer:string;at:number};
 const empty=():RepeatCounts=>({payments:0,owners:0,eligible:0,moved:0,attempted:0,approved:0,products:[]});
@@ -38,7 +38,7 @@ function group<K,V>(map:Map<K,V>,key:K,create:()=>V){
 
 // 구매자 정보가 없는 방문 기록은 서버가 발급한 주문 연결값으로만 결제와 연결한다.
 // 같은 기기를 여러 고객이 쓴 경우, 원래 풀이를 특정할 수 없는 이동은 귀속하지 않는다.
-function visitIndex(rows:FunnelRow[],orders:RepeatOrder[],now:number){
+export function visitIndex(rows:FunnelRow[],orders:RepeatOrder[],now:number){
   const sessions=new Map<string,Session>();
   const linked=new Map<string,Session>();
   const moves:{session:Session;reading?:string;at:number}[]=[];
@@ -47,17 +47,18 @@ function visitIndex(rows:FunnelRow[],orders:RepeatOrder[],now:number){
   for(const row of rows){
     const s=stepOf(row);
     if(!s || Date.parse(s.at)>now)continue;
-    const session=group(sessions,s.visitor+':'+s.session,():Session=>({visitor:s.visitor,channel:s.channel,test:false}));
+    const session=group(sessions,s.visitor+':'+s.session,():Session=>({visitor:s.visitor,channel:s.channel,test:false,steps:[]}));
+    session.steps.push(s);
     if('order' in s){
       if(tests.has(s.order))session.test=true;
       linked.set(s.order,session);
       continue;
     }
     if(s.screen.reading && testReadings.has(s.screen.reading))session.test=true;
-    if(s.seq===1 && !s.screen.action)session.entry=s.screen;
+    if(s.seq===1 && !s.screen.action && !session.entry)session.entry=s.screen;
     if(s.screen.action==='solo_move')moves.push({session,reading:s.screen.reading,at:Date.parse(s.at)});
   }
-  return {linked,moves};
+  return {linked,moves,sessions,testReadings};
 }
 
 function label(product:NonNullable<RepeatOrder['product']>){
@@ -66,7 +67,7 @@ function label(product:NonNullable<RepeatOrder['product']>){
   return listings[product].name;
 }
 
-export function repeatMetrics(rows:FunnelRow[],orders:RepeatOrder[],since:number,now:number):RepeatMetrics{
+export function repeatMetrics(rows:FunnelRow[],orders:RepeatOrder[],since:number,now:number,index=visitIndex(rows,orders,now)):RepeatMetrics{
   const overall=empty();
   const channels=new Map<Source['channel'],RepeatCounts>();
   const devices=new Map<Source['device'],RepeatCounts>();
@@ -76,7 +77,7 @@ export function repeatMetrics(rows:FunnelRow[],orders:RepeatOrder[],since:number
     return [overall,group(channels,channel,empty),group(devices,device,empty),
       group(segments,channel+':'+device,()=>({...empty(),channel,device}))];
   }
-  const {linked,moves}=visitIndex(rows,orders,now);
+  const {linked,moves}=index;
   const purchases=new Map<string,Purchase[]>();
   const attempts=new Map<string,RepeatOrder[]>();
   const seen=new Set<string>();

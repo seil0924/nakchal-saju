@@ -4,6 +4,8 @@ import {POST as prepare} from '@/app/api/payment/prepare/route';
 import {POST as register} from '@/app/api/payment/kcp/register/route';
 import {POST as pcReturn} from '@/app/api/payment/kcp/pc-return/route';
 import {POST as mobileReturn} from '@/app/api/payment/kcp/mobile-return/route';
+import {POST as find} from '@/app/api/report/find/route';
+import {GET as reopen} from '@/app/api/report/get/route';
 import {backend, getOrder, purchasesOf, saveReport, unlockLevel} from '../store';
 import {BUYER_COOKIE, buyerKey} from '../buyer';
 
@@ -21,7 +23,7 @@ const {transport,jar}=vi.hoisted(()=>{
   return {transport,jar:new Map<string,{value:string}>()};
 });
 vi.mock('next/headers',()=>({cookies:()=>jar}));
-vi.mock('../supabase/server',()=>({requireUser:async()=>null}));
+vi.mock('../supabase/server',()=>({requireUser:async()=>null,authEnabled:()=>true,isAdmin:async()=>false}));
 vi.mock('../notify',()=>({notifyPayment:vi.fn()}));
 
 const origin='https://test.invalid';
@@ -88,6 +90,28 @@ async function purchaseOwner(){
   expect(jar.has(BUYER_COOKIE)).toBe(true);
   return owner;
 }
+async function buy(cat:'annual'|'newyear'|'strategy',price:number){
+  const saved=await saveReport({...identity,cat,...(cat==='strategy'&&{solo:true})});
+  const response=await order(saved,price);
+  expect(response.status).toBe(200);
+  const {paymentId,amount}=await response.json();
+  expect(amount).toBe(price);
+  expect((await callback(paymentId,'pc')).searchParams.get('paid')).toBe('1');
+  return saved;
+}
+async function read(saved:Saved){
+  const response=await reopen(new Request(origin+'/api/report/get?id='+saved.id+'&t='+saved.token));
+  expect(response.status).toBe(200);
+  const result=await response.json();
+  expect(result).toMatchObject({level:2,mine:true,unlocked:true});
+  return result;
+}
+const preview=(source:Saved)=>({reportId:source.id,t:source.token,cat:'strategy',soloUpgrade:true});
+const estimate=async(input:object)=>{
+  const response=await quote(request('strategy-quote',input));
+  expect(response.status).toBe(200);
+  return response.json();
+};
 
 describe('대표 사주에서 1인 세트로 이어지는 격리 결제',()=>{
   it('PC 첫 결제 4,900원 → 모바일 차액 5,000원만 승인하고 반복 콜백과 새 주문을 막는다',async()=>{
@@ -160,5 +184,77 @@ describe('대표 사주에서 1인 세트로 이어지는 격리 결제',()=>{
     expect((await callback(paymentId,'pc')).searchParams.get('paid')).toBe('0');
     expect(approvals.map(a=>a.amount)).toEqual([4900,5000]);
     expect((await purchasesOf(customer())).map(p=>p.amount)).toEqual([4900]);
+  });
+  it.each(['annual','newyear'] as const)('%s 6,900원 승인 뒤 견적부터 추가 승인까지 3,000원을 유지한다',async cat=>{
+    const annual=await buy(cat,6900);
+    const target=await saveReport(solo);
+    for(const input of [preview(annual),payload(target)]){
+      expect(await estimate(input)).toEqual({name:'대표 세트 1인',base:9900,price:3000,credit:6900,parts:[{cat:'annual',amount:6900}]});
+    }
+    expect((await quote(request('strategy-quote',{...preview(annual),t:'wrong'}))).status).toBe(403);
+    expect((await order(target,9900)).status).toBe(409);
+    const {paymentId,amount}=await (await order(target,3000)).json();
+    expect(amount).toBe(3000);
+    expect((await callback(paymentId,'mobile')).searchParams.get('paid')).toBe('1');
+    expect(approvals.map(a=>a.amount)).toEqual([6900,3000]);
+    expect((await read(annual)).cat).toBe(cat);
+    expect((await read(target)).solo).toBe(true);
+    expect(await estimate(preview(annual))).toMatchObject({hasSet:true,price:0});
+  });
+  it('두 단품을 보유하면 카드 요청 없이 0원 열람을 한 번만 발급하고 기존 세 권을 함께 다시 연다',async()=>{
+    const owner=await purchaseOwner();
+    const annual=await buy('annual',6900);
+    const target=await saveReport(solo);
+    for(const input of [preview(owner),preview(annual),payload(target)]){
+      const q=await estimate(input);
+      expect(q).toMatchObject({base:9900,price:0,credit:9900});
+      expect(q.hasSet).toBeUndefined();
+    }
+    const free=await order(target,0);
+    expect(await free.json()).toEqual({amount:0,unlocked:true,sku:'full'});
+    expect((await order(target,0)).status).toBe(409);
+    const copy=await saveReport(solo);
+    expect(await estimate(payload(copy))).toMatchObject({price:0,hasSet:true});
+    expect(await (await order(copy,0)).json()).toMatchObject({error:'matching_purchase'});
+    expect((await purchasesOf(customer())).map(p=>p.amount)).toEqual([4900,6900,0]);
+    for(const saved of [owner,annual,target])await read(saved);
+    expect(transport).toHaveBeenCalledTimes(2);
+  });
+  it('세트를 먼저 보유한 대표는 기존 세트를 안내하고 다른 대표에게는 정가를 보여 준다',async()=>{
+    const owned=await buy('strategy',9900);
+    const copy=await saveReport(solo);
+    expect(await estimate(payload(copy))).toMatchObject({price:0,hasSet:true});
+    const duplicate=await order(copy,0,{differentSubject:true});
+    expect(duplicate.status).toBe(409);
+    expect(await duplicate.json()).toMatchObject({error:'matching_purchase'});
+    const other=await saveReport({...solo,birth:'1975-11-02'});
+    const q=await estimate(payload(other));
+    expect(q.price).toBe(9900);
+    expect(q.hasSet).toBeUndefined();
+    expect((await read(owned)).solo).toBe(true);
+    expect(transport).toHaveBeenCalledTimes(1);
+  });
+  it.each([['daepyo',4900,5000],['annual',6900,3000]] as const)('%s를 다른 기기에서 복원한 후에만 차액 주문을 승인한다',async(cat,credit,due)=>{
+    const original=cat==='daepyo'?await purchaseOwner():await buy('annual',6900);
+    const target=await saveReport(solo);
+    jar.clear();
+    const restore=(name:string)=>find(new Request(origin+'/api/report/find',{
+      method:'POST',body:JSON.stringify({name,phone:guest().buyerPhone}),
+    }));
+    expect((await restore('다른성함')).cookies.get(BUYER_COOKIE)).toBeUndefined();
+    expect(await estimate(payload(target))).toMatchObject({credit:0,price:9900});
+    expect((await order(target,due)).status).toBe(409);
+    const restored=await restore(guest().buyerName);
+    const {reports}=await restored.json();
+    expect(reports).toMatchObject([{id:original.id,token:original.token}]);
+    const key=restored.cookies.get(BUYER_COOKIE)!;
+    expect(key.httpOnly).toBe(true);
+    jar.set(BUYER_COOKIE,key);
+    expect(await estimate(preview(original))).toMatchObject({credit,price:due});
+    expect(await estimate(payload(target))).toMatchObject({credit,price:due});
+    const {paymentId}=await (await order(target,due)).json();
+    expect((await callback(paymentId,'pc')).searchParams.get('paid')).toBe('1');
+    expect(approvals.map(a=>a.amount)).toEqual([credit,due]);
+    await read(original);
   });
 });

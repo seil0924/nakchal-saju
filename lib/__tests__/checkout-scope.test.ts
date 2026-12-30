@@ -40,6 +40,26 @@ function order(key:CatKey, overrides:Partial<ComponentProps<typeof Checkout>>={}
 }
 
 describe('주문 확인과 재결제 방지 화면', () => {
+  it.each([[4900,5000],[6900,3000],[9900,0]])('1인 세트 %i원 차감 뒤 최종 %i원만 안내한다',(credit,price)=>{
+    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:{name:'대표 세트 1인',base:9900,price,credit,
+      parts:credit===9900?[{cat:'daepyo',amount:4900},{cat:'annual',amount:5000}]:[{cat:credit===4900?'daepyo':'annual',amount:credit}]},
+      failed:false,owned:false,retry:vi.fn()});
+    const html=order('strategy',{price:9900});
+    expect(html).toContain('기본 금액 <span>9,900원');
+    expect(html).toContain('−'+credit.toLocaleString('ko-KR')+'원');
+    expect(html).toContain('최종 결제금액</b><b>'+price.toLocaleString('ko-KR')+'원');
+    if(price)expect(html).toContain(price.toLocaleString('ko-KR')+'원 카드 결제창 열기');
+    else expect(html).not.toContain('카드 결제창 열기');
+  });
+  it('같은 대표의 세트 보유 확인 후 주문 양식 대신 보관함과 복원으로 연결한다',()=>{
+    vi.mocked(useStrategyQuote).mockReturnValueOnce({quote:{name:'대표 세트 1인',base:9900,price:0,credit:9900,
+      parts:[{cat:'solo',amount:9900}],hasSet:true},failed:false,owned:false,retry:vi.fn()});
+    const html=order('strategy',{price:9900});
+    expect(html).toContain('이미 구매한 대표 세트');
+    expect(html).toContain('href="/vault"');
+    expect(html).toContain('href="/find"');
+    expect(html).not.toMatch(/<form|카드 결제창 열기|id="by-name"/);
+  });
   it('성별을 고르기 전에 선택한 고민과 주요 구매 혜택이 모두 보인다',()=>{
     const title='매출은 있는데 돈이 안 남아요';
     const html=order('daepyo',{needsGender:true,selectedConcern:title});

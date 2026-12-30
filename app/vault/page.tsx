@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { vaultTitle } from '@/lib/product-access';
 import { listVault, myReports, type VaultItem } from '@/lib/vault';
 import {readPosition} from '@/lib/book-position';
+import {enoughReading,finishedReview} from '@/lib/review-progress';
+import useReviewedProducts from '@/app/_components/useReviewedProducts';
 import './shelf.css';
 import { sget } from '@/lib/scope';
 import { savedBusiness } from '@/lib/business-device';
@@ -17,11 +19,11 @@ import Mascot from '@/app/_components/Mascot';
 const KIND_LABEL: Record<string, string> = { self: '대표 사주', legal: '법인', client: '발주처', partner: '동업 상대', ally: '상대 회사' };
 type Saved = { kind: string; name: string; date: string };
 
-function VaultReview({item}:{item:VaultItem}) {
-  if(!item.unlocked)return null;
+function VaultReview({item,reviewed}:{item:VaultItem;reviewed:ReturnType<typeof useReviewedProducts>}) {
+  if(!item.unlocked || !reviewed || !enoughReading(item.id) || finishedReview(item.id,vaultTitle(item),reviewed))return null;
   return <Link className="shelf-review" prefetch={false}
     href={'/report/'+encodeURIComponent(item.id)+'#book-review'}
-    aria-label={vaultTitle(item)+' 후기 남기기'}>후기 남기기 →</Link>;
+    aria-label={vaultTitle(item)+' 구매 후기 남기기'}>구매 후기 남기기 →</Link>;
 }
 
 export default function Vault() {
@@ -48,6 +50,7 @@ export default function Vault() {
   const paid=items.filter(i=>i.unlocked).map(item=>({item,pos:readPosition(item.id)}))
     .sort((a,b)=>(b.pos?.at??b.item.when)-(a.pos?.at??a.item.when));
   const first=paid[0];
+  const reviewed=useReviewedProducts(paid.some(({item})=>enoughReading(item.id)));
   const free=items.filter(i=>!i.unlocked);
   const active=tab==='paid'&&!paid.length?'free':tab;
   const records=active==='paid'?paid.slice(1).map(x=>x.item):free;
@@ -68,7 +71,7 @@ export default function Vault() {
             <b>{first.pos?'이어 읽기':'책 열기'} →</b>
           </span>
         </Link>}
-        {first && active==='paid' && <VaultReview item={first.item}/>}
+        {first && active==='paid' && <VaultReview item={first.item} reviewed={reviewed}/>}
         {!!(items.length||saved.length) && <>
           <div className="shelf-tabs" role="group" aria-label="보기 선택">
             {(['paid','free','saved'] as const).map((t,i)=>t==='paid'&&!paid.length?null:
@@ -78,7 +81,7 @@ export default function Vault() {
             records.slice(start,start+4).map(it=><Fragment key={it.id}><Link className="shelf-row" href={'/report/'+encodeURIComponent(it.id)}>
               {it.unlocked&&<ReportCover item={it.cat}/>}<span><strong>{name(it)}</strong>{it.label!==name(it)&&<span>{it.label}</span>}</span>
               <b>{it.unlocked?'다시 읽기':'무료 보기'} ›</b>
-            </Link><VaultReview item={it}/></Fragment>)}
+            </Link><VaultReview item={it} reviewed={reviewed}/></Fragment>)}
           {!total && <p>{active==='paid'?'위 책을 누르면 추가 결제 없이 열립니다.':active==='free'?'보관된 무료 풀이가 없습니다.':'저장된 정보가 없습니다.'}</p>}
           {pages>1&&<div className="shelf-pager"><button disabled={!start} onClick={()=>setPage(page-1)}>‹ 이전</button>
             <span role="status">{start/4+1} / {pages}</span><button disabled={start/4+1>=pages} onClick={()=>setPage(page+1)}>다음 ›</button></div>}

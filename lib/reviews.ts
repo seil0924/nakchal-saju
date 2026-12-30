@@ -122,7 +122,7 @@ export function containsPrivateInfo(text:string) {
 }
 
 export const NICK_MAX = 20;
-export const BODY_MIN = 15;
+export const BODY_MIN = 5;
 export const BODY_MAX = 600;
 
 // 판별 유니온이 아니라 한 모양으로 돌려준다 — tsconfig 가 strict:false 라

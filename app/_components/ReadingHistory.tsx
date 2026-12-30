@@ -27,8 +27,14 @@ export function useReports() {
   return items;
 }
 
-export default function ReadingHistory({cat,solo=false}:{cat:CatKey;solo?:boolean}) {
+type HistoryProps={cat:CatKey;solo?:boolean};
+export default function ReadingHistory(props:HistoryProps) {
   const items=useReports();
+  return <ReadingHistoryNotice {...props} items={items}/>;
+}
+
+// 무료 결과에서는 보유 상품 안내와 세트 제안 여부를 한 번 조회한 목록으로 판단한다.
+export function ReadingHistoryNotice({cat,solo=false,items}:HistoryProps & {items:VaultItem[]|undefined}) {
   if(!items) return null;
   const records=purchasesFor(cat,items,solo);
   const found=records[0];

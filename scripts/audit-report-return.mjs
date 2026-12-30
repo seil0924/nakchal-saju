@@ -21,7 +21,7 @@ async function run(width,blocked){
   const errors=[];
   const page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
-  let fail=false;
+  let fail=false, reviewed=false;
   if (blocked) await context.addInitScript(()=>{
     for (const storage of ['localStorage','sessionStorage']){
       Object.defineProperty(window,storage,{get(){throw new DOMException('blocked','SecurityError');}});
@@ -32,6 +32,8 @@ async function run(width,blocked){
     if(url.origin!==base.origin)return route.abort();
     if(url.pathname.startsWith('/api/payment/')&&url.pathname!=='/api/payment/strategy-quote'){errors.push('화면에서 재주문 시도');return route.abort();}
     if(url.pathname==='/api/report/get' && fail) return route.fulfill({status:503,json:{error:'report_unavailable'}});
+    if(url.pathname==='/api/review' && req.method()==='POST')throw new Error('후기를 전송하지 않는 검사입니다');
+    if(url.pathname==='/api/review/status' && reviewed)return route.fulfill({json:{products:['daepyo']}});
     return route.continue();
   });
   async function post(url,data,expected=200){
@@ -68,8 +70,20 @@ async function run(width,blocked){
     const output=await readFile(await pdf.path());
     assert.equal(output.subarray(0,5).toString(),'%PDF-');
     assert(output.length>20000 && output.subarray(-32).toString().includes('%%EOF'));
+    assert.equal(await page.locator('#book-review').count(),0,'구매 직후에는 요청하지 않음');
+    let bodyPages=0;
+    for(let i=0;i<16 && bodyPages<2;i++){
+      await page.getByRole('button',{name:'다음 쪽 ›',exact:true}).click();
+      if(await page.locator('#rep .bk-chapter:visible').count())bodyPages++;
+    }
+    assert.equal(bodyPages,2);
+    await page.waitForSelector('#book-review',{state:'attached'});
     await page.getByRole('button',{name:'저장·부록',exact:true}).click();
+    assert.equal(await page.locator('.bk-feedback > summary:visible').count(),1);
+    assert.equal(await page.getByRole('button',{name:'구매 후기 남기기',exact:true}).count(),0);
     await page.click('.bk-feedback > summary');
+    assert.equal(await page.locator('#book-review [name=nickname]').getAttribute('required'),null);
+    assert.equal(await page.locator('#book-review [name=rating]:checked').count(),0);
     assert.equal(await page.inputValue('.bk-feedback select[name=checkPurchase]'),'');
     assert.equal(await page.locator('.bk-feedback select option[value="publish:daepyo"]').count(),1);
     await page.click('.bk-feedback form details > summary');
@@ -110,7 +124,7 @@ async function run(width,blocked){
       assert.equal(new URL(page.url()).searchParams.has('t'),false);
       await page.getByRole('button',{name:'‹ 이전 쪽',exact:true}).click();
       const progress=await page.innerText('.bk-turn [role=status]');
-      await page.getByRole('button',{name:'후기 남기기',exact:true}).click();
+      await page.getByRole('button',{name:'구매 후기 남기기',exact:true}).click();
       await page.waitForSelector('#book-review[open] [name=nickname]');
       await page.goto('/vault',{waitUntil:'domcontentloaded'});
       const feedback=page.locator('.recent-book + .shelf-review');
@@ -125,6 +139,17 @@ async function run(width,blocked){
       await page.reload({waitUntil:'domcontentloaded'});
       await page.waitForSelector('.bk-turn [role=status]');
       assert.equal(await page.innerText('.bk-turn [role=status]'),progress,'후기 링크가 읽던 위치를 바꾸지 않아야 함');
+      // 텍스트를 생성하거나 전송하지 않고, 다른 기기에서 작성했다는 상태 응답만 대체한다.
+      reviewed=true;
+      for(const path of ['/report/'+encodeURIComponent(r.reportId),'/vault']){
+        const checked=page.waitForResponse(res=>new URL(res.url()).pathname==='/api/review/status' && res.ok());
+        await page.goto(path,{waitUntil:'domcontentloaded'});
+        await checked;
+        await page.waitForSelector(path==='/vault'?'.recent-book':'.bk-turn [role=status]');
+        assert.equal(await page.locator('#book-review,.shelf-review').count(),0);
+        assert.equal(await page.getByRole('button',{name:'구매 후기 남기기',exact:true}).count(),0);
+      }
+      reviewed=false;
       const comparison=await post('/api/report',{...person,cat:'gunghap',partner:'1971-02-11'});
       await buy(comparison,990);
       fail=true;
