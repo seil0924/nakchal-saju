@@ -4,7 +4,7 @@
 // 이름·생년월일 같은 개인 정보는 보내지 않는다. 어디서(place) 무엇을(event) 했는지만 보낸다.
 'use client';
 import {isCatKey, type CatKey} from './report-categories';
-import { SKIP_KEY, visitSrc } from './track';
+import { skipTraffic, visitSrc } from './track';
 
 type Params = Record<string, unknown>;
 
@@ -15,7 +15,7 @@ const GA_ID = 'G-F4LMTCDCRX';
 export function gaEvent(name: string, params: Params = {}) {
   if (typeof window === 'undefined') return;
   try {
-    if (localStorage.getItem(SKIP_KEY)) return;   // 운영자 기기는 세지 않는다
+    if (skipTraffic()) return;   // 운영자 기기는 세지 않는다
   } catch { /* 저장소가 막혀도 보낸다 */ }
   try {
     const host = window.location?.hostname ?? '';

@@ -31,3 +31,17 @@ it('공개 API는 페이지 전용이고 서버만 주문을 연결한다',async
   expect((await send({kind:'home'})).status).toBe(503);
   await expect(linkVisitOrder('any',visit)).resolves.toBeUndefined();
 });
+
+it('기기 범주만 서버에서 정하고 대표 풀이 연결값도 원문으로 저장하지 않는다',async()=>{
+  insert.mockImplementation(row=>({select:()=>({single:async()=>({data:row})})}));
+  const ua='Mozilla/5.0 (Linux; Android 12; privateModel) Mobile';
+  await send({kind:'home',release:'v3',first:true,device:'desktop'},ua);
+  const entry=JSON.parse(insert.mock.calls.at(-1)![0].slug);
+  expect(entry.screen).toEqual({kind:'home',release:'v3',first:true,device:'mobile'});
+  const reading='d'.repeat(32);
+  await send({kind:'home',release:'v3',action:'free_result',reading,stage:'running'},ua);
+  const slug=insert.mock.calls.at(-1)![0].slug;
+  expect(slug).not.toContain(reading);
+  expect(slug).not.toContain('privateModel');
+  expect(JSON.parse(slug).screen).toMatchObject({reading:fingerprint(reading),stage:'running'});
+});

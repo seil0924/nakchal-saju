@@ -1,18 +1,20 @@
 'use client';
 import { classifyControl } from './site-clicks';
 import { blogPost, isClick, type Action } from './blog-events';
-import { SKIP_KEY } from './track';
+import { skipTraffic } from './track';
 import { channelOf, IDLE, LIFE, parseVisit, type Screen, type Visit } from './visit';
 
 export const VISIT_KEY = 'nv:visit-v1';
 export const OPT_OUT = 'nv:visit-off';
+// 실제 노출한 화면에 버전을 고정한다. 이전 탭이 남아도 새 버전에 합치지 않는다.
+export const HOME_RELEASE = 'v3' as const;
 type Stored = Visit & { born: number; last: number };
 const id = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
 let entered = false;
 let current: Screen | undefined;
 
 function allowed() {
-  return typeof window !== 'undefined' && !localStorage.getItem(SKIP_KEY) && !localStorage.getItem(OPT_OUT)
+  return typeof window !== 'undefined' && !skipTraffic() && !localStorage.getItem(OPT_OUT)
     && navigator.doNotTrack !== '1' && !(navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl;
 }
 
@@ -40,7 +42,7 @@ function save(v:Stored) {
 }
 function send(visit:Visit,screen:Screen) {
   void fetch('/api/visit', {
-    method:'POST', body:JSON.stringify({visit,screen}), keepalive:true,
+    method:'POST', body:JSON.stringify({visit,screen:{...screen,release:HOME_RELEASE}}), keepalive:true,
     headers:{'Content-Type':'application/json'}, referrerPolicy:'no-referrer', credentials:'omit',
   }).catch(()=>{});
 }
@@ -72,7 +74,7 @@ export function recordVisit(screen: Screen) {
       post: resume?.post ?? post, via:resume?.via ?? via,
     };
     save({...visit,born:prior?.born ?? now,last:now});
-    send(visit,screen);
+    send(visit,{...screen,first:!prior});
   } catch { /* 저장소를 사용할 수 없으면 개인별 이동을 추정하지 않는다. */ }
 }
 
@@ -115,12 +117,12 @@ export function listenForClicks() {
     }
   };
 }
-export function recordAction(action:Action) {
+export function recordAction(action:Action, owner?:Pick<Screen,'reading'|'stage'>) {
   if (isClick(action)) pending=undefined;
   else flushClick();
-  writeAction(action);
+  writeAction(action,owner);
 }
-function writeAction(action:Action) {
+function writeAction(action:Action,owner?:Pick<Screen,'reading'|'stage'>) {
   try {
     if (!current || !allowed()) return;
     let now=Date.now(), prior=read(now);
@@ -133,7 +135,7 @@ function writeAction(action:Action) {
     const visit=parseVisit({...prior,seq:prior.seq+1});
     if (!visit) return;
     save({...visit,born:prior.born,last:now});
-    send(visit,{kind:current.kind,...(current.slug==='myeongdang' && {slug:current.slug}),action});
+    send(visit,{kind:current.kind,...(current.slug==='myeongdang' && {slug:current.slug}),action,...owner});
   } catch { /* 분석 실패가 화면이나 주문을 막지 않게 한다. */ }
 }
 

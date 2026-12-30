@@ -25,7 +25,7 @@ export function stepOf(row: {slug: string | null; created_at: string}): Step | n
 let nextCleanup = 0;
 export async function writeVisit(v: Visit, screen: Screen) {
   const db = supabaseAdmin();
-  const slug = payload(v, {screen});
+  const slug = payload(v, {screen:screen.reading ? {...screen,reading:fingerprint(screen.reading)} : screen});
   const {data, error} = await db.from('page_views').insert({kind:VISIT_KIND, slug}).select('slug').single();
   if (error || data?.slug !== slug) return false;
   const now = Date.now();

@@ -25,7 +25,12 @@ export function channelOf(ref: string, search: string): Channel {
 }
 export type BlogOrigin = { post?: string; via?: Channel };
 export type Visit = BlogOrigin & { visitor: string; session: string; seq: number; channel: Channel };
-export type Screen = { kind: Kind; slug?: string; action?: Action };
+export type Device = 'mobile' | 'desktop' | 'tablet';
+export type Screen = {
+  kind: Kind; slug?: string; action?: Action;
+  release?: 'v3' | 'v4'; first?: boolean; device?: Device;
+  reading?: string; stage?: 'running' | 'starting';
+};
 export const validId = (x: unknown): x is string => typeof x === 'string' && /^[a-f0-9]{32}$/.test(x);
 export function parseVisit(x: unknown): Visit | null {
   if (!x || typeof x !== 'object') return null;
@@ -38,14 +43,21 @@ export function parseVisit(x: unknown): Visit | null {
 }
 export function parseScreen(raw: unknown): Screen | null {
   if (!raw || typeof raw !== 'object') return null;
-  const {kind, slug, action} = raw as Screen;
+  const {kind, slug, action, release, first, device, reading, stage} = raw as Screen;
+  const version = release === 'v3' || release === 'v4' ? { release } : {};
+  const entry = {
+    ...version, ...(first === true && {first}),
+    ...((device === 'mobile' || device === 'desktop' || device === 'tablet') && {device}),
+  };
   if (typeof kind !== 'string' || !isKind(kind)) return null;
   if (action !== undefined) {
     if (!isAction(action)) return null;
-    return {kind, ...(kind==='tool' && slug==='myeongdang' && {slug}), action};
+    const owner = validId(reading)
+      ? {reading, ...((stage === 'starting' || stage === 'running') && {stage})} : {};
+    return {kind, ...(kind==='tool' && slug==='myeongdang' && {slug}), action, ...version, ...owner};
   }
-  if (['reading','report','home','sajang'].includes(kind)) return {kind};
-  if (slug == null) return {kind};
+  if (['reading','report','home','sajang'].includes(kind)) return {kind,...entry};
+  if (slug == null) return {kind,...entry};
   if (typeof slug !== 'string' || !isViewSlug(slug)) return null;
-  return {kind, slug};
+  return {kind, slug,...entry};
 }

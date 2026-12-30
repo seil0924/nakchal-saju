@@ -27,6 +27,22 @@ export function visitSrc(): string {
 // 운영자와 점검 로봇이 하루에 여러 상품을 눌러 보는 것이 손님 조회수에 섞여 있었다(2026-10-23).
 export const SKIP_KEY = 'nv:skip';
 let operator = false;
+// QA 링크는 같은 탭의 후속 화면에서도 실제 방문·전환에서 제외한다.
+let qaTab = false;
+export function skipTraffic() {
+  if (operator || qaTab) return true;
+  if (typeof window === 'undefined') return false;
+  try {
+    const q = new URLSearchParams(window.location?.search);
+    if (q.get('qa') === '1' || q.get('test') === '1' || /^(qa|test|internal)$/i.test(q.get('utm_source') || '')) {
+      qaTab = true;
+      sessionStorage.setItem('nv:qa', '1');
+    }
+  } catch {}
+  if (qaTab) return true;
+  try { if (sessionStorage.getItem('nv:qa')) return true; } catch {}
+  try { return !!localStorage.getItem(SKIP_KEY); } catch { return false; }
+}
 export function markOperatorDevice() {
   operator = true;
   try { localStorage.setItem(SKIP_KEY, '1'); } catch { /* 현재 탭에서는 계속 제외 */ }
@@ -35,7 +51,7 @@ export function markOperatorDevice() {
 const pending = new Set<string>();
 const confirmed = new Set<string>();
 export async function track(kind: Kind, slug?: string) {
-  if (typeof window === 'undefined' || operator) return;
+  if (typeof window === 'undefined' || skipTraffic()) return;
   const key = `nv:${kind}:${slug || '-'}:${kstYmd().replace(/-/g, '')}`;
   if (pending.has(key) || confirmed.has(key)) return;
   try {
