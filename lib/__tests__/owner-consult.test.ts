@@ -27,7 +27,7 @@ describe('고민을 고른 날부터 보관함까지',()=>{
       const free=computeReport(v,0);
       const paid=computeReport({...v,focus:free.focus},2);
       const preview=card.concerns[id];
-      expect(Object.keys(preview).sort()).toEqual(['basis','bridge','clue','dates','excerpt','id','lead','now','opening','paidTitle','past','question']);
+      expect(Object.keys(preview).sort()).toEqual(['basis','bridge','clue','dates','excerpt','id','lead','now','opening','paidTitle','past','personal','question']);
       expect(free.consultation).toEqual({current:preview});
       expect(free.included).toBeUndefined();
       expect(free.focus?.question).toEqual(concernQuestion(id,ownerStage));

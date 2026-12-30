@@ -4,6 +4,8 @@ vi.mock('@/lib/buyer',()=>({buyerKeyFromCookie:mocks.buyer}));
 vi.mock('@/lib/store',()=>({purchasesOf:mocks.list}));
 vi.mock('@/lib/reviews-db',()=>({insertReview:mocks.insert}));
 import {POST} from '@/app/api/review/route';
+import {reviewProducts} from '../reviews';
+import {listings} from '../offer-menu';
 beforeEach(()=>{vi.resetAllMocks();mocks.insert.mockResolvedValue({ok:true});mocks.buyer.mockReturnValue('test');});
 async function send(verify=true){
   const body=new URLSearchParams({nickname:'시험',biz:'기타',rating:'4',body:'구매 여부가 올바르게 처리되는지 확인하기 위한 모의 입력입니다.',verifiedBuyer:'true',source:'site_buyer_v1'});
@@ -53,4 +55,53 @@ it('다른 책을 샀거나 결제 확인이 안 되면 동의한 표시를 몰�
   mocks.list.mockRejectedValue(new Error('unavailable'));
   expect((await fromBook('else')).status).toBe(409);
   expect(mocks.insert).not.toHaveBeenCalled();
+});
+
+function submitChoices(choice:string, inline=true) {
+  const body = new URLSearchParams({
+    nickname:'시험',rating:'1',body:'상품 게시 동의 검증을 위한 테스트 입력입니다.',checkPurchase:choice,
+    reportId:'private-report',source:'site_buyer_daepyo_v2',product:'daepyo',buyerPhone:'private-phone',
+    biz:'전기공사',concern:'private-text',recommend:'추천하지 않아요',difference:'차이가 크지 않았어요',
+  });
+  return POST(new Request('https://example.org/api/review',{method:'POST',body,headers:inline ? {accept:'application/json'} : {}}));
+}
+
+it.each(reviewProducts)('%s 상품 게시 동의는 일치하는 유료 결제와 함께 검증한다',async product=>{
+  mocks.list.mockResolvedValue([{reportId:'private-report',amount:990,item:listings[product].name}]);
+  expect((await submitChoices('publish:'+product)).status).toBe(200);
+  const [entry,verified,,published]=mocks.insert.mock.calls[0];
+  expect([verified,published]).toEqual([true,product]);
+  expect(entry.body).toContain('지인 추천 · 추천하지 않아요');
+  expect(entry.body).toContain('무료와 비교 · 차이가 크지 않았어요');
+  expect(entry.biz).toBe('전기공사');
+  expect(JSON.stringify(entry)).not.toMatch(/private-|site_buyer|reportId|buyerPhone/);
+});
+
+it('일반 후기 폼에서도 최근 주문 대신 동의한 상품의 실제 구매를 찾는다',async()=>{
+  mocks.list.mockResolvedValue([{reportId:'other',amount:6900,item:listings.annual.name},{reportId:'first',amount:4900,item:listings.daepyo.name}]);
+  const result=await submitChoices('publish:daepyo',false);
+  expect(result.headers.get('location')).toContain('sent=1');
+  expect(mocks.insert.mock.calls[0][3]).toBe('daepyo');
+});
+
+it('다른 리포트, 다른 상품, 구판, 0원, 미확인은 상품별 후기 접수를 막는다',async()=>{
+  mocks.list.mockResolvedValue([
+    {reportId:'other',amount:4900,item:listings.daepyo.name},
+    {reportId:'private-report',amount:6900,item:listings.annual.name},
+    {reportId:'private-report',amount:3900,item:'대표 사주'},
+    {reportId:'private-report',amount:0,item:listings.daepyo.name},
+  ]);
+  expect((await submitChoices('publish:daepyo')).status).toBe(409);
+  mocks.list.mockRejectedValue(new Error('offline'));
+  expect((await submitChoices('publish:daepyo',false)).headers.get('location')).toContain('err=');
+  expect(mocks.insert).not.toHaveBeenCalled();
+});
+
+it('구매 확인만 동의하거나 허용하지 않은 상품을 보내도 상품별 게시는 하지 않는다',async()=>{
+  mocks.list.mockResolvedValue([{reportId:'private-report',amount:4900,item:listings.daepyo.name}]);
+  await submitChoices('yes');
+  await submitChoices('publish:unknown');
+  await submitChoices('');
+  expect(mocks.list).toHaveBeenCalledTimes(1);
+  expect(mocks.insert.mock.calls.map(([,verified,,product])=>[verified,product])).toEqual([[true,undefined],[false,undefined],[false,undefined]]);
 });

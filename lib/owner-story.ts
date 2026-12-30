@@ -6,7 +6,7 @@ import { stemStar } from './ilgan';
 import { GAN_KO, ZHI_KO, type Star } from './siksin';
 import type { OwnerCycle } from './owner-cycle';
 
-const dayLens=[
+export const dayLens=[
   '새로 벌일 일의 방향을 잡을 때', '기존 고객의 요구에 맞게 제안을 다듬을 때',
   '여럿 앞에서 아이디어를 설명할 때', '누구도 눈여겨보지 않은 한 가지 불편을 해결할 때',
   '일의 큰 틀을 정하고 버틸 때', '고객을 오래 돌보며 반복되는 문제를 찾을 때',

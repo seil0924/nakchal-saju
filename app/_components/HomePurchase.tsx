@@ -1,10 +1,13 @@
 'use client';
-import {insideConcern, type ConcernPreview} from '@/lib/owner-concern';
+import dynamic from 'next/dynamic';
+import {ownerOffers} from '@/lib/owner-offer';
+import {type ConcernPreview} from '@/lib/owner-concern';
 import {orderStory} from '@/lib/purchase-story';
+import {ReadingDates} from './ReadingPath';
 import ReadingHistory from './ReadingHistory';
 import ReadingClue from './ReadingClue';
 import type {Review} from '@/lib/reviews';
-import {ReadingDates,ReadingOffer} from './ReadingPath';
+import './owner-offer.css';
 import Link from 'next/link';
 import FunnelObserver from './FunnelObserver';
 import type { Journey } from '@/lib/funnel';
@@ -14,8 +17,10 @@ import { CAT_INFO } from '@/lib/report-categories';
 import { won } from '@/lib/constants';
 import DirectOrder, { type OrderInput } from './DirectOrder';
 
+const OwnerSample=dynamic(()=>import('./OwnerSample'));
 const price = won(CAT_INFO.daepyo.price);
 type Props = {
+  typeName?:string; onGenderChange?:(g:'M'|'F')=>void;
   review?:Review; founderSample?:React.ReactNode; founderName?:string; id: string; journey: Journey | null; boss: boolean; topic: string;
   focusId: keyof typeof ENTRY_QUESTIONS; preview: PaidPreview;
   input: OrderInput; reading?:ConcernPreview;
@@ -30,13 +35,19 @@ const continuations: Partial<Record<Props['focusId'], string>> = {
   'ceo-role': '담당자에게 일을 넘기는 방법과 대표님이 다시 나설 순간을 짚어 드려요.',
 };
 
-export default function HomePurchase({ review,reading,founderSample,founderName,id, journey, input, boss, topic, focusId, preview, onReturn, onEdit }: Props) {
+export default function HomePurchase({ typeName,onGenderChange,review,reading,founderSample,founderName,id, journey, input, boss, topic, focusId, preview, onReturn, onEdit }: Props) {
   const question = ENTRY_QUESTIONS[focusId];
   const starting=input.ownerStage==='starting';
   const story=orderStory('daepyo',input,{starting,concern:reading?.id,focusId,timing:preview.timing});
+  const offer=reading && ownerOffers[reading.id];
+  const questions=reading && offer ? [
+    reading.personal?.nextQuestion ?? story?.topics[0],
+    starting && reading.id==='contracts'?'첫 계약에서 정할 조건과 다음 주문을 위해 남겨 둘 말은 어떻게 다를까요?':offer[2],
+    story?.topics[2] ?? '10년 동안 내 재물운은 해마다 어떻게 달라질까요?',
+  ].filter(Boolean) : [];
   const continuation = starting ? preview.next.slice(0,2).join(' · ') : focusId==='card-business' && input.ownerStage==='running'
     ? '기존 거래처에 건넬 제안과 다음 일감으로 이어질 신호를 짚어요.' : continuations[focusId];
-  return <DirectOrder journey={journey} cat="daepyo" input={input} boss={boss} focusId={focusId} adviceQuestion={reading?.bridge?.issue ?? reading?.paidTitle ?? preview.advice?.question} onEdit={onEdit}>
+  return <DirectOrder onGenderChange={onGenderChange} journey={journey} cat="daepyo" input={input} boss={boss} focusId={focusId} adviceQuestion={reading?.personal?.nextQuestion ?? reading?.bridge?.issue ?? reading?.paidTitle ?? preview.advice?.question} onEdit={onEdit}>
     {(openOrder,pending) => (
     <section id={id} tabIndex={-1} className="simple-owner" aria-label="대표 사주 상세 풀이">
       {!reading && <>
@@ -47,35 +58,38 @@ export default function HomePurchase({ review,reading,founderSample,founderName,
       <ReadingClue timing={preview.timing} />
       </>}
       {founderSample}
-      <p className="simple-stop">여기까지 무료 풀이입니다.</p>
+      <p className="simple-stop" tabIndex={-1} id={id+"-price"}>여기까지 무료 풀이입니다.{!input.gender && <span>개인 대운은 태어난 해의 음양과 성별에 따라 흐름을 읽는 방향이 달라요. 10년 풀이를 주문할 때 성별을 선택해 주세요.</span>}</p>
       <FunnelObserver journey={journey} event="preview_view">
-      <div className="tiger-next simple-paid" tabIndex={-1} id={id+"-price"}>
-        <header><span>유료 · 대표 사주</span><strong>{price} 한 번만</strong></header>
-        <h2>{reading ? (story?.dayName ? story.dayName+' 일주, ' : '')+({
-          contracts:'계약과 수금의 시기',income:'매출이 내 몫으로 남는 조건',
-          continue:'계속할 일과 덜어낼 일',trust:'믿고 맡길 일과 직접 챙길 일',
-          expand:'규모를 키우기 전에 볼 신호',relief:'숨을 돌릴 수 있는 시기',start:'첫 손님에게 내놓을 일',
-        })[reading.id] : preview.advice?.question ?? question.question}</h2>
-        {reading?.bridge?<ReadingOffer reading={reading} starting={starting}/>:<>
-        <p className="simple-first">{reading ? (reading.id==='contracts' && !starting
-          ? '견적 후 답이 없을 때 건넬 말, 서명과 수금에 해당하는 달, 내년 재계약 흐름까지 이어서 읽어요.'
-          : starting && reading.id==='contracts'
-          ? '첫 계약과 첫 입금에 해당하는 달을 비교하고, 다음 주문을 위해 손님에게 건넬 말까지 읽어요.'
-          : insideConcern[reading.id]) : continuation ?? preview.next.slice(0,2).join(' · ')}</p>
-        {reading?.dates && <>
-          <ReadingDates reading={reading}/>
-          <small>두 절기의 차이를 해석해 드려요. 표시한 날은 절기가 시작되는 날입니다.</small>
+      <div className="tiger-next simple-paid owner-offer">
+        <header><span>대표 사주 10년</span><strong>{price}</strong></header>
+        {reading && offer ? <>
+          <p className="oo-concern">선택한 고민 · {reading.question}</p>
+          <h2><span>{[story?.dayName && story.dayName+' 일주',typeName].filter(Boolean).join(' · ')}</span>{offer[0]}</h2>
+          <h3>내 사주에서 더 확인할 내용</h3>
+          <ol>{questions.map(q=><li key={q}>{q}</li>)}</ol>
+          {!!reading.dates?.length && <>
+            <ReadingDates reading={reading}/>
+            <small>상세 풀이에서 비교할 두 달입니다. 날짜는 각 절기의 시작일입니다.</small>
+          </>}
+          <OwnerSample key={reading.id} concern={reading.id} journey={journey}/>
+        </> : <>
+          <h2>{preview.advice?.question ?? question.question}</h2>
+          <p className="simple-first">{continuation ?? preview.next.slice(0,2).join(' · ')}</p>
         </>}
-        </>}
+        <h3>한 번 결제로 일곱 고민을 모두 읽어요</h3>
+        <ul>
+          <li>{reading?'선택한 고민과 나머지 여섯 고민':'일곱 가지 사업 고민'}의 상세 풀이</li>
+          <li>사업운·금전운·계약운·동업운과 {founderName?'나와 닮은 '+founderName+'의 사례':'닮은 사업가 사례'}</li>
+          <li>첫 3년의 사업 과제와 이후 7년까지 이어지는 재물운·사업 대운</li>
+          <li>12개월 사업 수첩과 두 달 비교, 견적 계산기</li>
+          <li>PDF 저장과 보관함 다시 보기</li>
+        </ul>
         <ReadingHistory cat="daepyo"/>
-        <button type="button" className="tiger-follow" onClick={openOrder}>{pending?'결제 상태 확인하기':price+' · 주문 확인하기'} →</button>
-        <small>카드 승인 후 전체 풀이가 열려요. 자동 결제는 없어요.</small>
-        <details className="demo-toggle">
-          <summary>한 번에 받는 풀이와 PDF 안내</summary>
-          <p>일곱 고민과 올해부터 3년의 사업 흐름, {founderName?'나와 닮은 '+founderName+'의 사례':'닮은 사업가의 사례'}까지 한 권에 담았어요.{!input.gender && ' 성별을 선택하면 대운도 추가 비용 없이 볼 수 있어요.'}</p>
-          <p>12개월 사업 수첩과 PDF는 <Link href="/vault">내 사주 보관함</Link>에서 다시 볼 수 있어요.</p>
-        </details>
-        {review?.verifiedOwner && <aside className="verified-note">
+        <button type="button" className="tiger-follow" onClick={openOrder}>
+          {pending?'결제 상태 확인하기':<>{offer?.[1]??'상세 풀이 주문 확인하기'} <strong>{price}</strong></>}
+        </button>
+        <small>주문 확인 후 결제 · 자동결제 없음<br/><Link href="/vault">내 사주 보관함</Link>에서 다시 읽을 수 있어요.</small>
+        {review?.verifiedOwner && review.product==='daepyo' && <aside className="verified-note">
           <b>대표 사주 구매 확인 · {review.nickname}</b>
           <p>{review.body}</p>
           <Link href="/review">전체 이용 후기 보기 →</Link>

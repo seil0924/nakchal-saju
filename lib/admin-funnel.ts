@@ -18,8 +18,8 @@ export async function getFunnelStats(days:7|28=7) {
   const paid: Journey[] = [];
   try {
     // 결제 상태를 브라우저에서 받지 않는다. 실제 결제 원장과 저장한 여정만 연결한다.
-    const payments = await fetchAll<{payment_id:string;report_id:string|null;user_id:string|null;buyer_name:string|null}>((a,b) =>
-      sb.from('payments').select('payment_id,report_id,user_id,buyer_name')
+    const payments = await fetchAll<{payment_id:string;item:string|null;report_id:string|null;user_id:string|null;buyer_name:string|null}>((a,b) =>
+      sb.from('payments').select('payment_id,item,report_id,user_id,buyer_name')
       .eq('status', 'paid').gt('amount',0).gte('paid_at', since).order('payment_id').range(a,b));
     const ids = [...new Set(payments.flatMap(p=>p.report_id?[p.report_id]:[]))];
     const reports=new Map<string,Journey>();
@@ -41,7 +41,7 @@ export async function getFunnelStats(days:7|28=7) {
     const pass=passOrderIndex(events);
     for(const payment of payments){
       if(isTestName(payment.buyer_name)||staff.has(payment.user_id??''))continue;
-      const j=pass(payment.payment_id) ?? (payment.report_id && reports.get(payment.report_id));
+      const j=pass(payment.payment_id) ?? (payment.item!=='복채' && payment.report_id && reports.get(payment.report_id));
       if(j)paid.push(j);
     }
   } catch { paidReady = false; }

@@ -94,3 +94,37 @@ html body .shell .pricing-page #prices .guide-price-links a:first-child {backgro
   .help-page.pricing-page #prices .guide-price-links{margin-left:-67px}
   .help-page.pricing-page #prices .guide-price-links a{flex:auto}
 }
+
+.pricing-page .price-jumps {display:flex;flex-wrap:wrap;gap:0 20px}
+.pricing-page .price-jumps a,.pricing-page #compare a {display:inline-flex;align-items:center;min-height:44px;color:#143b67;font-weight:700;font-size:16px;text-underline-offset:4px}
+.pricing-page :is(#finder,#compare) {container-type:inline-size;margin-block:24px 36px;color:#1c314b;font-size:17px;line-height:1.6}
+.pricing-page :is(#finder,#compare,#prices) h2 {font-size:clamp(21px,4vw,26px);font-weight:800;line-height:1.4;margin-bottom:14px}
+.pricing-page .finder-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));column-gap:26px;border-top:2px solid #18395c}
+.pricing-page .finder-options>div {border-bottom:1px solid #c6d0db}
+.pricing-page .finder-options a {display:block;padding:13px 1px;text-decoration:none;color:#354a65;min-height:44px}
+.pricing-page .finder-options a:hover strong {text-decoration:underline;text-underline-offset:4px}
+.pricing-page .finder-options strong {display:flex;flex-wrap:wrap;gap:0 8px;justify-content:space-between;color:#102e52;font-size:18px}
+.pricing-page .finder-options b {white-space:nowrap;font-size:17px;color:#855007}
+.pricing-page .finder-options a+a {font-size:16px;color:#15576d;text-decoration:underline;text-underline-offset:4px;padding-block:6px 10px}
+.pricing-page #compare p {margin-block:12px;font-size:17px;color:#30425c}
+.pricing-page #compare table {width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center;font-size:16px;line-height:1.5}
+.pricing-page #compare :is(th,td) {padding:10px 8px;border-bottom:1px solid #d4dae0;vertical-align:middle}
+.pricing-page #compare thead {position:sticky;top:0;z-index:1}
+.pricing-page #compare thead th {background:#163758;color:white;font-size:17px}
+.pricing-page #compare thead th:first-child {width:19%}
+.pricing-page #compare tbody th {background:#eff3f7;color:#193b61}
+.pricing-page #compare td {background:#fff}
+.pricing-page #compare td+td {border-left:1px solid #d4dae0}
+.pricing-page #compare td b {white-space:nowrap;font-size:17px;color:#815018}
+.pricing-page #compare .compare-credit {background:#fcf7eb;border-left:3px solid #a5793e;padding:14px 16px;color:#4c3821}
+.pricing-page #compare .compare-credit b {white-space:nowrap}
+@container (max-width:610px){
+  .pricing-page #compare :is(table,thead,tbody) {display:block}
+  .pricing-page #compare tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pricing-page #compare thead th:first-child {display:none}
+  .pricing-page #compare thead th {display:grid;align-items:center;font-size:16px}
+  .pricing-page #compare tbody th {grid-column:1/-1;padding:6px}
+  .pricing-page #compare :is(th,td) {padding:8px 4px}
+  .pricing-page #compare td {display:grid;align-items:center}
+  .pricing-page #compare td b {font-size:16px}
+}

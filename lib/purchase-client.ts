@@ -54,7 +54,11 @@ export async function startPurchase(body: unknown, journey?: Journey | null, dis
       gaPurchaseStart(prep.paymentId, prep.amount, prep.orderName ?? '낙찰사주 리포트',via);
       // PC 결제는 콜백에서 바로 form.submit() 하므로 창을 열기 전에 보관한다.
       if(pass)try{sessionStorage.setItem('nf:return:'+journey.cat,JSON.stringify(cleanJourney(journey)));}catch{}
-      const auth = await openKcpPay({ paymentId: prep.paymentId, amount: prep.amount, goodName: prep.orderName ?? '낙찰사주 리포트' }).catch(error => {
+      const auth = await openKcpPay({
+        paymentId:prep.paymentId, amount:prep.amount, goodName:prep.orderName ?? '낙찰사주 리포트',
+        // 준비 요청과 구분한다. 외부 창의 실제 표시 여부는 브라우저에서 알 수 없다.
+        onOpen:()=>{try{trackFunnel(journey,'card_window');}catch{/* 통계 오류와 무관하게 결제를 진행한다. */}},
+      }).catch(error => {
         // 준비 단계에서 멈춘 경우만 다시 시도할 수 있다. 다른 예외는 기존 승인 확인 절차를 유지한다.
         if (!(error instanceof PaymentWindowError)) throw error;
         failure='window_error';

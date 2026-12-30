@@ -40,6 +40,21 @@ function order(key:CatKey, overrides:Partial<ComponentProps<typeof Checkout>>={}
 }
 
 describe('주문 확인과 재결제 방지 화면', () => {
+  it('성별을 고르기 전에 선택한 고민과 주요 구매 혜택이 모두 보인다',()=>{
+    const title='매출은 있는데 돈이 안 남아요';
+    const html=order('daepyo',{needsGender:true,selectedConcern:title});
+    const visible=html.split('<details')[0];
+    for(const text of [title,'나머지 여섯 고민','첫 3년','이후 7년','사업 수첩','견적 계산기','PDF 저장','무료 범위']) {
+      expect(visible).toContain(text);
+    }
+    expect(html).toContain('대운을 읽는 방향과 시작 시기');
+    expect(html).not.toContain('id="by-name"');
+    const back=order('daepyo',{needsGender:true,initialGender:'F',selectedConcern:title});
+    expect(back).toContain('value="F"');
+    expect(back).toContain('최종 결제금액');
+    expect(back).toContain('id="by-name"');
+    expect(back).not.toMatch(/type="checkbox"[^>]*checked/);
+  });
   it.each(['calendar','daepyo','decade','newyear','duo','annual','strategy'] as const)('%s의 무료 범위, 구매 후 추가 내용, 카드 결제 금액과 복구 경로', key => {
     const html = order(key);
     expect(html).toContain('<b>무료 범위</b> '+purchaseGuide[key].free);

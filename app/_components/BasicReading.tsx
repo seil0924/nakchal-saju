@@ -6,6 +6,7 @@ import type {Hero,Section} from '@/lib/report-copy';
 import type {Focus} from '@/lib/reading-focus';
 import type {OwnerCycle} from '@/lib/owner-cycle';
 import type {Journey} from '@/lib/funnel';
+import {trackFunnel} from '@/lib/funnel-client';
 import type {PaidPreview} from '@/lib/paid-preview';
 import {CAT_INFO,isCatKey,type CatKey} from '@/lib/report-categories';
 import {PRICE_SOLO} from '@/lib/constants';
@@ -84,12 +85,12 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other,
       <h2 id="rd-result-title" tabIndex={-1}>무료 기본 풀이</h2>
       <InviteShare compact invite={invite} place={onEdit?'reading':'report'} other={other}/>
     </header>
-    {!agency && sections.some(s=>!s.free && !s.html) && <ReadingPath target="reading-price" cat={cat} price={quote?.price}/>}
+    {!agency && sections.some(s=>!s.free && !s.html) && <ReadingPath target="reading-price" cat={cat} price={quote?.price} onJump={()=>trackFunnel(data.journey,'offer_jump',data.admin)}/>}
     {subject && <p className="basic-by">{subject} {onEdit && <button className="no-print" type="button" onClick={onEdit}>입력 내용 수정</button>}</p>}
     {from && <p className="basic-by">{from}에서 사용한 대표님의 출생 정보로 봤어요.</p>}
     {data.selYear && switchYear && ['balju','gunghap','daeun'].includes(cat) && <YearBar year={data.selYear} hanja={data.seun?.hanja} busy={busy} onChange={switchYear}/>}
     {!reading && !answer && !hero?.headline && <ReadingOpening cat={storyCat} pillars={data.wonguk} starting={preview?.ownerStage==='starting'} focusId={focus?.id}/>}
-    {reading?<ConcernAnswer reading={reading}/>:answer?<OwnerAnswer preview={answer} focus={focus}/>:hero && <div className="basic-lead rhero-text">
+    {reading?<ConcernAnswer reading={reading} onTraitOpen={()=>trackFunnel(data.journey,'trait_open',data.admin)}/>:answer?<OwnerAnswer preview={answer} focus={focus}/>:hero && <div className="basic-lead rhero-text">
       <h2 dangerouslySetInnerHTML={{__html:hero.headline}}/>
       {['gunghap','bigyo','balju','sajeong','daeun','ijeon'].includes(cat)&&<p><b>{hero.label} · {hero.big??hero.score}{hero.unit??'점'}</b></p>}
       <p>{hero.sub}</p>
@@ -112,7 +113,7 @@ export default function BasicReading({cat,data,subject,onEdit,onOpen,busy,other,
     </details>}
     </details>}
     {agency ?? ((cat==='balju'||sections.some(s=>!s.free && !s.html)) && <PaidReadingPreview solo={solo} quote={quote} cat={cat} pillars={data.wonguk} focusId={focus?.id} reading={reading} concern={reading?.id} contextTiming={preview?.timing} starting={preview?.ownerStage==='starting'} excerptShown={!!answer}
-      benefit={reading?insideConcern[reading.id]:undefined} question={reading?.paidTitle ?? data.calendarQuestion ?? (focus?.open ? undefined : focus?.question)} hasFree={free.length>0 || !!answer}
+      needsGender={needsGender} benefit={reading?insideConcern[reading.id]:undefined} question={reading?.paidTitle ?? data.calendarQuestion ?? (focus?.open ? undefined : focus?.question)} hasFree={free.length>0 || !!answer}
       chapters={sections.filter(s=>!s.free && !s.html).map(s=>s.t)}
       journey={data.journey} admin={data.admin} preview={reading?null:preview} busy={busy} onOpen={onOpen}/>)}
     <footer className="basic-save">

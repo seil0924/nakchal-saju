@@ -34,7 +34,8 @@ export function PathInsights({paths,ready,blog=false}:{paths:Path[];ready:boolea
   const steps:[string,number][]=[
     ['방문',total.visits],['주요 버튼 클릭',total.clicked],
     ['무료 결과',paths.filter(p=>p.events.includes('free_result') || p.events.includes('entry_result')).length],
-    ['유료 미리보기',paths.filter(p=>p.events.includes('preview_view')).length],
+    ['유료 안내 노출',paths.filter(p=>p.events.includes('preview_view')).length],
+    ['리포트 예시 노출',paths.filter(p=>p.events.includes('sample_view')).length],
     ['주문창 열림',paths.filter(p=>p.events.includes('checkout_open')).length],
     ['주문 생성',total.orders],...(ready?[['결제 완료',total.paid] as [string,number]]:[]),
   ];

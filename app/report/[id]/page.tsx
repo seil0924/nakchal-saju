@@ -61,6 +61,7 @@ export default function ReportView({ params }: { params: { id: string } }) {
   const id = params.id;
   const [res, setRes] = useState<Result | null>(null);
   const [modal, setModal] = useState(false);
+  const [orderGender,setOrderGender]=useState<{reportId:string;gender:'M'|'F'}>();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [consent, setConsent] = useState(false);
@@ -294,6 +295,8 @@ export default function ReportView({ params }: { params: { id: string } }) {
 
       {modal && <Checkout cat={isCatKey(res?.cat)?res.cat:isCatKey(pending)?pending:undefined} needsGender={needsLongCycle(res?.cat??pending)&&!res?.hasGender} adviceQuestion={res?.consultation?.current.bridge?.issue ?? res?.consultation?.current.paidTitle ?? res?.purchasePreview?.advice?.question} journey={res?.journey} focus={res?.focus} admin={res?.admin} reportId={id} reportToken={tokParam(id,new URLSearchParams(location.search).get('t'))} name={orderProduct?.name ?? '선택한 풀이'}
         price={orderProduct?.price ?? 0} subject={via ? CAT_INFO[via.source_product].name+'와 같은 대표님의 출생 정보' : res?.title}
+        initialGender={orderGender?.reportId===id?orderGender.gender:undefined} onGenderChange={gender=>setOrderGender({reportId:id,gender})}
+        ownerStage={res?.purchasePreview?.ownerStage} selectedConcern={res?.consultation?.current.question}
         details={((bidCheck || answer) && res?.purchasePreview ? res.purchasePreview.next : orderProduct?.gives) ?? ['선택한 상품의 유료 풀이가 열립니다']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent} busy={busy || checking}
         error={err} recovery={recovery} onPay={(different,amount,gender) => pay(sku,different,amount,gender)} onClose={() => setModal(false)} onCheck={() => load()} />}

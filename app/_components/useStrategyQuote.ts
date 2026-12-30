@@ -6,13 +6,13 @@ import {requestJSON} from '@/lib/purchase-client';
 export type CheckoutQuote = import('@/lib/strategy-price').StrategyQuote;
 type Selection = {
   reportId?:string;reportToken?:string;price:number;cat?:CatKey;
-  sku?:'baljuPass';gender?:'M'|'F';
+  sku?:'baljuPass';gender?:'M'|'F';soloUpgrade?:boolean;
 };
 
 // 주문 화면에서 동의한 금액과 서버 견적이 다르면 결제를 진행하지 않는다.
 export async function requestQuote(p:Selection):Promise<CheckoutQuote> {
   const {ok,data}=await requestJSON('/api/payment/strategy-quote',{
-    reportId:p.reportId,t:p.reportToken,cat:p.cat,sku:p.sku,gender:p.gender,
+    reportId:p.reportId,t:p.reportToken,cat:p.cat,sku:p.sku,gender:p.gender,soloUpgrade:p.soloUpgrade,
   });
   if(!ok || !data || !Number.isSafeInteger(p.price) || p.price<=0 ||
      data.base!==p.price || typeof data.name!=='string' || !data.name.trim() ||
@@ -30,7 +30,7 @@ export function useStrategyQuote(enabled:boolean,recovery:boolean,p:Selection){
   const [attempt,retry]=useState(0);
   const [estimate,setEstimate]=useState<{key:string;quote?:CheckoutQuote;owned?:boolean}>();
   // 같은 보고서에서 단건과 전체권을 바꿔 눌러도 앞선 응답을 재사용하지 않는다.
-  const key=JSON.stringify([p.reportId,p.reportToken,p.cat,p.sku,p.price,p.gender,attempt]);
+  const key=JSON.stringify([p.reportId,p.reportToken,p.cat,p.sku,p.price,p.gender,p.soloUpgrade,attempt]);
   useEffect(()=>{
     if(!enabled||recovery||(!p.reportId&&!p.sku))return;
     let cancelled=false;

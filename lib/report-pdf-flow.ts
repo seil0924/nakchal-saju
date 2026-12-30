@@ -1,5 +1,6 @@
 import 'server-only';
 import {consultChapters} from './consult-chapters';
+import {concernRecap} from './owner-concern';
 import {money,quoteInput,quotePractice,quoteFields} from './quote-practice';
 import type {ReportResult} from './report';
 
@@ -72,14 +73,17 @@ export function readingPassages(data:ReportResult,chapters:PrintSection[],append
     reply.forEach(write);
   };
   const recall=consultation?.current.bridge;
+  const recap=()=>{
+    if(!consultation)return;
+    if(consultation.current.personal)head(consultation.current.personal.question);
+    concernRecap(consultation.current).forEach(write);
+  };
   if(!book && consultation){
+    recap();
     if(recall){
-      write(recall.when+' · '+recall.ask+' '+recall.echo);
       head(recall.issue);
       write(recall.hint);
     }
-    const {basis,past,now,clue}=consultation.current;
-    [consultation.current.lead,basis,past,now,clue].filter(Boolean).forEach(write);
   }
   if(book){
     if(consultation?.answer){
@@ -92,9 +96,7 @@ export function readingPassages(data:ReportResult,chapters:PrintSection[],append
         consultation.depth.forEach(write);
       }
       part('기본 풀이','처음 읽은 기본 풀이');
-      if(recall)write(recall.when+' · '+recall.ask+' '+recall.echo);
-      const {basis,past,now,clue}=consultation.current;
-      [consultation.current.lead,basis,past,now,clue].filter(Boolean).forEach(write);
+      recap();
     }else{
       part('첫 풀이',book.advice.preview.question);
       book.advice.steps.forEach(write);

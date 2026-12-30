@@ -12,10 +12,15 @@ import ServiceShelf from '../../app/_components/ServiceShelf';
 import { CAT_INFO, catOfMk, catPrice, catUI, productOfMk, type CatKey } from '../report-categories';
 import { PRODUCT_PAGES, productComparison, productPageByKey } from '../product-pages';
 import { PRODUCT_GUIDES, productOffers } from '../product-guide';
-import { listings,shelf } from '../offer-menu';
+import { coverKey,listings,shelf } from '../offer-menu';
 import { purchaseGuide } from '../purchase-guide';
 import { PRICE_BALJU_PASS, STRATEGY_SEPARATE_TOTAL, won } from '../constants';
 
+// React 18 정적 렌더에서는 비동기 서버 컴포넌트를 직접 렌더할 수 없어 전달 상품을 검사한다.
+// 실제 후기 목록과 비공개·빈 목록 렌더는 review-product.test.ts에서 따로 검사한다.
+vi.mock('@/app/_components/ReviewStrip',()=>({
+  default:({products}:{products:string[]})=>createElement('div',{'data-review-products':products.join(',')}),
+}));
 beforeAll(() => { vi.stubGlobal('React', React); });
 afterAll(() => { vi.unstubAllGlobals(); });
 
@@ -58,6 +63,7 @@ describe('주문하는 상품과 소개하는 상품이 같은지 확인한다',
     expect(PRODUCT_GUIDES[key].prepare.join(' ')).toMatch(/성함.*생년월일/);
     expect(catPrice(key)).toBe(price);
     const html = renderToStaticMarkup(createElement(Product,{params:{slug:page.slug}}));
+    expect(html).toContain('data-review-products="'+(key==='strategy'?'solo,strategy':coverKey(key))+'"');
     expect(html).toContain('href="'+page.href.replace('&','&amp;')+'"');
     expect(html).toContain(PRODUCT_GUIDES[key].startLabel);
     if(key!=='strategy') expect(html).toContain(purchaseGuide[key].benefit);

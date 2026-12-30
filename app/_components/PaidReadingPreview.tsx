@@ -1,4 +1,7 @@
 'use client';
+import dynamic from 'next/dynamic';
+import {ownerOffers} from '@/lib/owner-offer';
+import './owner-offer.css';
 import {purchaseStory} from '@/lib/purchase-story';
 import {ReadingDates,ReadingOffer} from './ReadingPath';
 import type {ConcernPreview,OwnerConcern} from '@/lib/owner-concern';
@@ -17,8 +20,10 @@ import { CAT_INFO, type CatKey } from '@/lib/report-categories';
 import { purchaseGuide,soloGuide } from '@/lib/purchase-guide';
 import { PRICE_SOLO, won } from '@/lib/constants';
 import './purchase-guide.css';
+const OwnerSample=dynamic(()=>import('./OwnerSample'));
 
-export default function PaidReadingPreview({ reading,quote,solo=false, pillars, focusId, concern, contextTiming, starting, preview, question, benefit, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
+export default function PaidReadingPreview({ reading,quote,solo=false, needsGender, pillars, focusId, concern, contextTiming, starting, preview, question, benefit, cat, chapters=[], onOpen, busy=false, journey, admin, excerptShown=false, hasFree=true }: {
+  needsGender?:boolean;
   reading?:ConcernPreview; quote?:import('./useStrategyQuote').CheckoutQuote; solo?:boolean; focusId?:string; concern?:OwnerConcern; contextTiming?:PaidPreview['timing']; starting?:boolean;
   pillars?: Pillar[]; journey?: Journey | null; admin?: boolean; excerptShown?: boolean; hasFree?: boolean;
   benefit?:string; question?:string; preview?: PaidPreview | null; cat?: CatKey; chapters?:string[]; onOpen:()=>void; busy?:boolean;
@@ -32,6 +37,7 @@ export default function PaidReadingPreview({ reading,quote,solo=false, pillars, 
   const product=solo?{name:'대표 세트 1인',price:PRICE_SOLO}:CAT_INFO[key];
   const guide=solo?soloGuide:purchaseGuide[key], price=won(quote?.price??product.price);
   const covered=quote?.price===0;
+  const offer=key==='daepyo' && concern ? ownerOffers[concern] : undefined;
   return <>
     <section id="paid-reading-preview" className="unlock-guide no-print" aria-labelledby={id}>
       {preview?.advice && !excerptShown && <div className="unlock-advice">
@@ -60,7 +66,9 @@ export default function PaidReadingPreview({ reading,quote,solo=false, pillars, 
           <div><strong>{price}</strong><small>{covered?'추가 결제 없음':quote?.credit?'차감 후 금액':'1회 결제'}</small></div>
         </div>
         {!!quote?.credit && <p className="unlock-credit">기본 금액 {won(product.price)}에서 기존 구매액 {won(quote.credit)}을 뺐습니다.</p>}
-        <h3>{benefit ? '이어서 읽을 내 사주' : preview?.advice?.question || question || preview?.question || guide.question}</h3>
+        {offer && reading && <p><b>선택한 고민</b> · {reading.question}</p>}
+        <h3>{offer ? (story?.dayName?story.dayName+' 일주 · ':'')+offer[0] : benefit ? '이어서 읽을 내 사주' : preview?.advice?.question || question || preview?.question || guide.question}</h3>
+        {reading?.personal && <p>{reading.personal.nextQuestion}</p>}
         {reading?.bridge?<ReadingOffer reading={reading} starting={starting}/>:<>
         <p>{benefit??guide.benefit}</p>
         {reading?.dates && <>
@@ -68,8 +76,13 @@ export default function PaidReadingPreview({ reading,quote,solo=false, pillars, 
           <small>절기 시작일을 기준으로 두 시기의 의미를 비교해요.</small>
         </>}
         </>}
-        {!quote?.credit && !solo && <ReadingHistory cat={key}/>}
-        <button type="button" className="prp-open rd-purchase-action" onClick={onOpen} disabled={busy}>{price} {covered?'열람 조건 확인하기':'· 주문 확인하기'} →</button>
+        {offer && concern && <OwnerSample key={concern} concern={concern} journey={admin?null:journey??null}/>}
+        {key==='daepyo' && !reading?.bridge && <p><b>한 번에 일곱 고민 전체</b> · 첫 3년의 사업 흐름과 이후 7년의 재물운, 12개월 사업 수첩과 견적 계산기, PDF 저장</p>}
+        {needsGender && <p>태어난 해의 음양과 성별에 따라 대운을 읽는 방향이 달라져요. 주문 확인에서 성별을 선택해 주세요.</p>}
+        {!quote?.credit && <ReadingHistory cat={key} solo={solo}/>}
+        <button type="button" className="prp-open rd-purchase-action" onClick={onOpen} disabled={busy}>
+          {offer&&!covered?<>{offer[1]} <span>{price}</span></>:<>{price} {covered?'열람 조건 확인하기':'· 주문 확인하기'} →</>}
+        </button>
         <small className="unlock-note">{covered?'구매자 정보를 확인하면 카드 결제 없이 열려요.':'다음 화면에서 확인 후 결제해요. 자동 갱신은 없어요.'}</small>
         <details className="included-preview"><summary>이 책에 담긴 내용과 예시</summary>
         {story?<PersonalQuestions story={story}/>:preview && key==='daepyo' && <ul className="unlock-points">{preview.next.slice(0,2).map(x=><li key={x}>{x}</li>)}</ul>}

@@ -52,6 +52,24 @@ beforeEach(()=>{
 });
 afterEach(()=>{vi.unstubAllEnvs();vi.clearAllMocks();});
 describe('서버의 주문가 검증',()=>{
+  it('구매한 대표 사주에서 같은 대표의 1인 세트 차액만 읽고 결제나 열람권을 변경하지 않는다',async()=>{
+    const report=await saveReport({...profile,cat:'daepyo',catalogVersion:2});
+    const form={reportId:report.id,t:report.token,cat:'strategy',soloUpgrade:true};
+    expect((await preview(req(form))).status).toBe(403);
+    const order=await createOrder(report.id,4900,2,null,'대표 사주 10년',{key:key(),name:details().buyerName,phone:details().buyerPhone});
+    await confirmOrder(order.paymentId,4900);
+    expect((await (await preview(req({...form,...details()}))).json()).credit).toBe(0);
+    vi.mocked(buyerKeyFromCookie).mockReturnValue(key());
+    expect((await preview(req({...form,t:'wrong'}))).status).toBe(403);
+    expect((await preview(req({...form,soloUpgrade:false}))).status).toBe(409);
+    const response=await preview(req(form));
+    expect(response.headers.get('Cache-Control')).toContain('no-store');
+    expect(await response.json()).toEqual({name:'대표 세트 1인',base:9900,price:5000,credit:4900,parts:[{cat:'daepyo',amount:4900}]});
+    expect(await purchasesOf(key())).toHaveLength(1);
+    expect(await unlockLevel(report.id)).toBe(2);
+    await paid(1);
+    expect(await (await preview(req(form))).json()).toMatchObject({price:0,credit:9900});
+  });
   it('이름·전화번호만으로 차감하지 않고, 소유 확인 후에도 새로 조회한 주문가가 다르면 결제를 막는다',async()=>{
     await paid(1);
     const {id,token}=await saveReport(bundle);

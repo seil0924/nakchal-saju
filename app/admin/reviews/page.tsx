@@ -3,11 +3,17 @@
 // 광고로 보이는 글은 표시만 해 두고 판단은 사람이 한다 — 자동 반려는 멀쩡한 후기를 먹는다.
 export const dynamic = 'force-dynamic';
 import { revalidatePath } from 'next/cache';
-import { listAllReviews, setApproved, insertAdminReview, deleteReview, SOURCES } from '@/lib/reviews-db';
-import { looksPromotional, stars, validateReview, BIZ, NICK_MAX, BODY_MAX } from '@/lib/reviews';
+import { listAllReviews, setApproved, insertAdminReview, deleteReview, SOURCES, reviewProof } from '@/lib/reviews-db';
+import { reviewBadge, looksPromotional, stars, validateReview, BIZ, NICK_MAX, BODY_MAX } from '@/lib/reviews';
 import { authEnabled, isAdmin } from '@/lib/supabase/server';
 
-const touch = () => { revalidatePath('/admin/reviews'); revalidatePath('/review'); revalidatePath('/'); };
+const touch = () => { revalidatePath('/admin/reviews'); revalidatePath('/review'); revalidatePath('/'); revalidatePath('/product/[slug]', 'page'); };
+
+function Source({source}:{source?:string|null}) {
+  const proof=reviewProof(source);
+  const label=source && !proof.verifiedBuyer ? source+'로 받음' : reviewBadge(proof);
+  return <span>{label}{proof.product && ' · 상품 화면 게시 동의'}</span>;
+}
 
 // 서버 액션은 레이아웃의 관리자 확인을 거치지 않는다 — 액션 주소만 알면 누구나 POST 할 수 있다.
 // 여기가 비어 있어서, 관리자가 아니어도 후기를 올리고(홈·/review 에 공개된다) 지우고 지어 넣을 수 있었다.
@@ -57,7 +63,7 @@ export default async function AdminReviews() {
       <div className="atop">
         <div>
           <h1>후기</h1>
-          <div className="sub">접수는 숨김으로 들어옵니다 · 올려야 /review 에 보입니다</div>
+          <div className="sub">승인하면 이용 후기와 동의한 상품 화면에 공개됩니다. 개인정보나 낙찰·매출 증가를 서비스 효과로 단정하는 글은 게시하지 마세요.</div>
         </div>
       </div>
 
@@ -127,6 +133,7 @@ export default async function AdminReviews() {
                 <div key={r.id} style={{ borderTop: '1px solid var(--krds-color-light-gray-10)', padding: '12px 0' }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
                     <b>{r.nickname}</b>
+                    <Source source={r.source}/>
                     {r.biz && <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{r.biz}</span>}
                     <span style={{ color: 'var(--krds-color-light-secondary-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)' }}>{stars(r.rating)}</span>
                     <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{(r.created_at || '').slice(0, 16).replace('T', ' ')}</span>
@@ -156,7 +163,7 @@ export default async function AdminReviews() {
                     {r.biz && <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{r.biz}</span>}
                     <span style={{ color: 'var(--krds-color-light-secondary-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)' }}>{stars(r.rating)}</span>
                     <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{(r.created_at || '').slice(0, 16).replace('T', ' ')}</span>
-                    {r.source && <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)', background: 'var(--krds-color-light-gray-5)', border: '1px solid var(--krds-color-light-gray-10)', borderRadius: 'var(--krds-radius-max)', padding: '2px 8px' }}>{r.source === 'site_buyer_daepyo_v1' ? '대표 사주 구매 확인' : r.source === 'site_buyer_v1' ? '리포트 구매 확인' : r.source + '로 받음'}</span>}
+                    <Source source={r.source}/>
                   </div>
                   <p style={{ fontSize: 13.5, lineHeight: 1.75, color: 'var(--krds-color-light-gray-80)', margin: '6px 0 9px', whiteSpace: 'pre-wrap' }}>{r.body}</p>
                   <div style={{ display: 'flex', gap: 8 }}>

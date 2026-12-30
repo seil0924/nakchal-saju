@@ -28,7 +28,17 @@ export function concernQuestion(id:OwnerConcern,stage?:OwnerStage) {
 
 export type ConcernPreview = {
   id:OwnerConcern;
+  // 주문서와 목차의 고민 이름은 그대로 두고, 명식으로 좁힌 질문을 별도로 싣는다.
   question:string;
+  personal?:{
+    question:string;
+    trait:string;
+    habit:string;
+    action:string;
+    nextQuestion:string;
+    basis:string;
+    cycle?:string;
+  };
   opening:string;
   basis:string;
   past:string;
@@ -41,6 +51,22 @@ export type ConcernPreview = {
   dates:{from:string;term:string;star:string}[];
 };
 export type ConcernPreviews = Record<OwnerConcern,ConcernPreview>;
+
+// 기존 풀이의 기질 문장을 첫 화면으로 옮긴 뒤, 명리 근거에서는 중복해서 읽지 않는다.
+export function concernBasis(reading:ConcernPreview){
+  const habit=reading.personal?.habit;
+  return habit && reading.basis.endsWith(habit) ? reading.basis.slice(0,-habit.length).trim() : reading.basis;
+}
+
+// 웹과 인쇄본의 기본 풀이 부록에 같은 질문과 해석을 싣는다. 예전 자료에는 personal이 없다.
+export function concernRecap(reading:ConcernPreview){
+  const {personal,bridge,lead,past,now,clue}=reading;
+  return [
+    personal?.trait,personal?.habit,concernBasis(reading),personal?.basis,past,
+    bridge && bridge.when+' · '+bridge.ask+' '+bridge.echo,
+    lead,now,personal?.cycle,clue,personal?.action,
+  ].filter((line):line is string=>!!line);
+}
 export type Consultation = {
   current:ConcernPreview;
   answer?:string[];

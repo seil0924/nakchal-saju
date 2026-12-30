@@ -6,13 +6,50 @@
 //
 // 검증은 순수 함수로 떼어 두고(테스트 가능), 저장은 서버에서만 한다.
 
+import {listings, type ListingKey} from './offer-menu';
+import {ownerConcerns} from './owner-concern';
+
 export const BIZ = [
   '건설·토목', '전기공사', '정보통신공사', '소방시설', '기계설비',
   '조경', '시설관리·용역', '물품·구매', 'IT·콘텐츠', '교육·컨설팅', '제조·가공', '유통·소매', '음식·숙박', '전문 서비스', '기타',
 ] as const;
 
 export type ReviewInput = { nickname: string; biz: string; rating: number; body: string };
-export type Review = ReviewInput & { id: number; created_at: string; verifiedBuyer?:boolean; verifiedOwner?:boolean };
+// 보고서별 결제 내역으로 대조할 수 있는 현행 상품만 선택할 수 있다.
+export const reviewProducts = ['daepyo','annual','solo','strategy','calendar','daeun','ijeon','balju','gunghap','duo'] as const satisfies readonly ListingKey[];
+export type ReviewProduct = typeof reviewProducts[number];
+export type Review = ReviewInput & {
+  id:number; created_at:string; verifiedBuyer?:boolean; verifiedOwner?:boolean;
+  /** 현재 상품의 구매를 대조하고 상품별 게시에 따로 동의한 경우에만 설정한다. */
+  product?:ReviewProduct;
+};
+
+export function reviewBadge(review:Pick<Review,'verifiedBuyer'|'verifiedOwner'|'product'>) {
+  if (!review.verifiedBuyer) return '일반 이용 후기';
+  return (review.product ? listings[review.product].name : review.verifiedOwner ? '대표 사주' : '리포트')+' 구매 확인';
+}
+
+export const reviewQuestions = [
+  {name:'concern', label:'어떤 고민으로 풀이를 보셨나요?', topic:'고민',
+    choices:[...ownerConcerns.map(c=>c.brief),'입찰과 택일','발주처와의 관계','사업장 이전','기타']},
+  {name:'difference', label:'무료 풀이와 비교해 어떤 차이가 있었나요?', topic:'무료와 비교',
+    choices:['시기를 더 자세히 봤어요','사업 사례를 볼 수 있었어요','다른 고민까지 살펴봤어요','차이가 크지 않았어요','무료 풀이가 더 좋았어요','비교하기 어려워요']},
+  {name:'similarity', label:'내 사업 성향과 비슷하다고 느낀 부분은요?', topic:'나와 닮은 점',
+    choices:['일을 맡는 방식','가격을 정하는 습관','돈을 관리하는 방식','사람을 대하는 태도','비슷한 점이 없었어요','잘 모르겠어요']},
+  {name:'memorable', label:'가장 기억에 남는 내용은 무엇인가요?', topic:'기억에 남은 내용',
+    choices:['사업 성향','고민별 풀이','연도별 흐름','월별 계획','거래 사례와 질문','사람과의 관계','날짜별 풀이','계산기','딱히 없어요']},
+  {name:'recommend', label:'지인에게 추천하고 싶으신가요?', topic:'지인 추천',
+    choices:['추천하고 싶어요','잘 모르겠어요','추천하지 않아요']},
+] as const;
+
+// 원문과 함께 검수되고 삭제되도록, 허용한 선택지의 짧은 답만 후기 끝에 붙인다.
+export function reviewBody(body:string, form:FormData) {
+  const answers=reviewQuestions.flatMap(q=>{
+    const selected=form.get(q.name);
+    return q.choices.some(value=>value===selected) ? [q.topic+' · '+selected] : [];
+  });
+  return answers.length ? body+'\n\n'+answers.join('\n') : body;
+}
 
 export const NICK_MAX = 20;
 export const BODY_MIN = 15;

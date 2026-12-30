@@ -33,7 +33,7 @@ export default function ReadingHistory({cat,solo=false}:{cat:CatKey;solo?:boolea
   const records=purchasesFor(cat,items,solo);
   const found=records[0];
   if(found) return <aside className="reading-history" aria-label="기존 구매 확인">
-    <strong>{itemProduct(found)==='strategy'&&cat!=='strategy'?vaultTitle(found)+'에 포함된 풀이입니다.':'이 상품을 구매한 기록이 있어요.'}</strong>
+    <strong>보유 중 · {itemProduct(found)==='strategy'&&cat!=='strategy'?vaultTitle(found)+'에 포함된 풀이입니다.':'이 상품을 구매한 기록이 있어요.'}</strong>
     <p>{ownerOffer(cat)?'같은 분의 같은 사업 상황이라면 구매한 책에서 일곱 고민과 10년 재물운을 함께 읽을 수 있어요.':
       calendarOffer(cat)?'구매한 달력에는 투찰과 계약 일정, 연간 일정표가 함께 있어요. 후보일을 새로 비교할 때는 같은 정보로 조회하고 추가 금액이 0원인지 확인하세요.':
       cat==='annual'||cat==='newyear'?'2027년 신년 풀이와 처음 풀이한 절기월부터 열두 달을 한 권에서 확인하세요.':

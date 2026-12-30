@@ -1126,7 +1126,10 @@ export default function ReadingForm({ initialCat = '' }: { initialCat?: string }
 
       {modal && res && mounted && <Checkout cat={isCatKey(cat)?cat:undefined} sku={passMode?'baljuPass':undefined} needsGender={!passMode&&needsLongCycle(cat)&&!res.hasGender} adviceQuestion={passMode ? undefined : res.consultation?.current.bridge?.issue ?? res.consultation?.current.paidTitle ?? res.purchasePreview?.advice?.question} journey={passMode ? passJourney : res.journey} focus={passMode ? null : res.focus} admin={res.admin} reportId={res.reportId} reportToken={tokParam(res.reportId,res.token)}
         name={passMode ? '발주처 궁합 전체' : catInfo?.name ?? '선택한 풀이'}
-        price={passMode ? PRICE_BALJU_PASS : unlockPrice} subject={res.title}
+        price={passMode ? PRICE_BALJU_PASS : unlockPrice} subject={passMode?res.title:[res.title,displayBirth(f.birth,f.cal,f.leap),res.hasGender&&f.gender?(f.gender==='M'?'남성':'여성'):''].filter(Boolean).join(' · ')}
+        ownerStage={mode.stage} selectedConcern={passMode?undefined:res.consultation?.current.question}
+        initialGender={f.gender||undefined} onGenderChange={g=>set('gender',g)}
+        onEdit={!passMode&&!level&&!recovery?editInput:undefined}
         details={passMode ? [`목록의 발주처 ${CLIENTS.length}곳 상세 풀이`, '한 곳씩 선택해 가상 거래 사례와 서류, 질문 예시 확인'] : ((bidCheck || answer) && res.purchasePreview ? res.purchasePreview.next : catInfo?.gives) ?? [catInfo?.lead ?? '선택한 리포트의 유료 풀이']}
         buyer={buyer} setBuyer={setBuyerPart} consent={consent} setConsent={setConsent}
         busy={busy} error={err} recovery={recovery} onPay={(different,amount,gender) => passMode ? payPass(different,amount) : pay(sku,different,amount,gender)}

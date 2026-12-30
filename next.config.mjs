@@ -28,6 +28,7 @@ const nextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      { source: '/owner-sample.:ext(pdf|png)', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
       // 명당 페이지의 ‘가까운 순’에서만 같은 출처의 위치 권한을 요청할 수 있다.
       { source: '/myeongdang', headers: [
         { key:'Permissions-Policy',value:'geolocation=(self), microphone=(), camera=(), payment=(self)' },

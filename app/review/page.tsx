@@ -13,7 +13,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ogCard, ogCardUrl } from '@/lib/og';
 import { bizFooterLine } from '@/lib/bizinfo';
-import { BIZ, NICK_MAX, BODY_MIN, BODY_MAX, stars, averageRating } from '@/lib/reviews';
+import { reviewBadge, NICK_MAX, BODY_MIN, BODY_MAX, stars, averageRating } from '@/lib/reviews';
+import ReviewQuestions from '@/app/_components/ReviewQuestions';
 import { listPublicReviews } from '@/lib/reviews-db';
 import SiteTop from '@/app/_components/SiteTop';
 import Mascot from '@/app/_components/Mascot';
@@ -104,11 +105,11 @@ export default async function ReviewPage({ searchParams }: { searchParams: { sen
             </>
           )}
 
-          {ready && rows.length>0 && <p className="rv-proof-note">‘대표 사주 구매 확인’은 해당 책의 결제를, ‘리포트 구매 확인’은 유료 리포트 결제를 확인한 경우에만 붙습니다. 표시는 작성자가 선택합니다.</p>}
+          {ready && rows.length>0 && <p className="rv-proof-note">‘구매 확인’은 작성자가 동의하고 결제 내역이 확인된 후기예요. ‘일반 이용 후기’는 구매 표시를 선택하지 않았거나 결제가 확인되지 않은 글이에요.</p>}
           {ready && rows.map(r => (
             <div className="rvitem" key={r.id}>
               <div className="rvhd">
-                <span className="who">{r.nickname}</span>{r.verifiedBuyer && <span className="biz">{r.verifiedOwner?'대표 사주':'리포트'} 구매 확인</span>}
+                <span className="who">{r.nickname}</span><span className="biz">{reviewBadge(r)}</span>
                 {r.biz && <span className="biz">{r.biz}</span>}
                 <span className="st" aria-label={`5점 만점에 ${r.rating}점`}>{stars(r.rating)}</span>
                 <span className="dt">{fmt(r.created_at)}</span>
@@ -133,14 +134,6 @@ export default async function ReviewPage({ searchParams }: { searchParams: { sen
             </div>
 
             <div>
-              <label htmlFor="biz">업종 <span style={{ fontWeight: 'var(--krds-font-weight-regular)', color: 'var(--krds-color-light-gray-60)' }}>(선택)</span></label>
-              <select id="biz" name="biz" defaultValue="">
-                <option value="">고르지 않음</option>
-                {BIZ.map(b => <option key={b} value={b}>{b}</option>)}
-              </select>
-            </div>
-
-            <div>
               <label>별점</label>
               <div className="rvstars">
                 {[1, 2, 3, 4, 5].map(n => (
@@ -158,8 +151,8 @@ export default async function ReviewPage({ searchParams }: { searchParams: { sen
                 placeholder="어떤 상황에서 보셨고, 실제로 도움이 됐는지 적어 주시면 다음 대표님께 도움이 됩니다." />
             </div>
 
-            <label className="rv-proof"><input name="checkPurchase" type="checkbox" value="yes"/> 리포트 구매 여부를 확인하고 표시하기 (선택)</label>
-            <p className="rv-proof-note">이 브라우저에서 확인되는 구매 기록만 대조합니다. 주문이나 상품명은 공개하지 않아요. 확인되지 않으면 일반 후기로 접수됩니다. 후기에는 구매 확인 여부만 함께 저장됩니다. <Link href="/find">구매 기록 찾기</Link></p>
+            <ReviewQuestions/>
+            <p className="rv-proof-note">구매 확인을 선택하면 이 브라우저의 결제 기록을 대조해요. 주문 정보와 생년월일은 후기에 저장하지 않아요. <Link href="/find">구매 기록 찾기</Link></p>
             <button className="rvgo" type="submit">후기 남기기 →</button>
           </form>
           <p className="note">

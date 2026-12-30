@@ -12,7 +12,7 @@ it('개편 전후 승인 비율은 원장의 유상 승인만 사용하고, 명�
   const staff:Journey={...j,id:'c'.repeat(32)};
   const events=[j,top,staff].map(who=>({slug:encodeEvent(who,'free_result'),created_at:'2026-12-21'}));
   events.push({slug:orderLink('p2',top),created_at:'2026-12-21'});
-  const payments=[{payment_id:'p1',report_id:'r1'},{payment_id:'p2',report_id:null},{payment_id:'p3',report_id:'r2',user_id:'u'}];
+  const payments=[{payment_id:'tip',report_id:'r2',item:'복채'},{payment_id:'p1',report_id:'r1'},{payment_id:'p2',report_id:null},{payment_id:'p3',report_id:'r2',user_id:'u'}];
   const reports=[{id:'r1',journey:j},{id:'r2',journey:staff}];
   const eq=vi.fn().mockReturnThis(),gt=vi.fn().mockReturnThis();
   db.from.mockImplementation((table:string)=>({

@@ -1,6 +1,6 @@
 'use client';
 import {consultChapters} from '@/lib/consult-chapters';
-import type {Consultation} from '@/lib/owner-concern';
+import {concernRecap,type Consultation} from '@/lib/owner-concern';
 import BookReview from './BookReview';
 import BookPages from './BookPages';
 import BookContents,{BookReturn} from './BookContents';
@@ -237,7 +237,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         </details>)}
       </section>}
       <div data-book-block="" aria-label="저장과 부록">
-      {!data.admin && level>0 && <BookReview key={id} id={id} owner={cat==='daepyo'}/>}
+      {!data.admin && level>0 && <BookReview key={id} id={id} product={product}/>}
       <InviteShare place="finish" invite={data.invite}/>
       <div className="bk-save no-print">
         <ReportDownload {...pdf} />
@@ -254,8 +254,8 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         <h2>부록</h2>
         {consultation && <details id="bk-first"><summary>{extras['bk-first']}</summary>
           <h3>{consultation.current.question}</h3>
-          {consultation.current.bridge && <p>{consultation.current.bridge.when} · {consultation.current.bridge.ask} {consultation.current.bridge.echo}</p>}
-          {(['opening','basis','past','now','clue'] as const).map(k=><p key={k}>{consultation.current[k]}</p>)}
+          <p><b>{consultation.current.personal?.question??consultation.current.opening}</b></p>
+          {concernRecap(consultation.current).map((line,index)=><p key={index}>{line}</p>)}
         </details>}
         {quote && <details><summary>내 금액으로 견적 계산하기</summary><QuotePractice key={id} example={quote}/></details>}
         {months && <details id="bk-months"><summary>{extras['bk-months']}</summary><DecisionCalendar key={id} months={months} focus={data.focus?.id} /></details>}

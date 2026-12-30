@@ -24,7 +24,7 @@ export default function BuyerFields({ v, set, invalid, message }: { invalid:stri
     <>
       <div className="buyer">
         <h3 id="buyer-title">구매자 정보</h3>
-        <p className="buyer-why" id="buyer-why">구매한 풀이를 다시 찾을 때 필요해요.</p>
+        <p className="buyer-why" id="buyer-why">결제를 확인하고, 다른 기기에서 이 성함과 번호로 구매한 풀이를 다시 찾을 수 있어요.</p>
         <div className="buyer-row">
           <label htmlFor="by-name">성함</label>
           <input {...field('by-name', 'buyer-why')} value={v.name} onChange={e => set({ name: e.target.value })}

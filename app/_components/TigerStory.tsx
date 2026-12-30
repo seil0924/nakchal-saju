@@ -134,7 +134,7 @@ export default function TigerStory({landing,blocked,onStory,onChoose}:Props){
         </div>
         {topic&&<div className="ts-flourish" aria-hidden="true"/>}
       </div>
-      {topic&&!landing&&<button type="button" className="ts-read" onClick={()=>{setPaused(true);onChoose(topic);}}>{current.label} 무료로 보기 <span aria-hidden="true">→</span></button>}
+      {topic&&!landing&&<button type="button" className="ts-read" data-concern={topic} onClick={()=>{setPaused(true);onChoose(topic);}}>{current.label} 무료로 보기 <span aria-hidden="true">→</span></button>}
     </div>
     <div className="ts-nav">
       {arrow(prev,'이전 이야기')}

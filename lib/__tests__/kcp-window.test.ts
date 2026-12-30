@@ -56,6 +56,7 @@ describe('PC 카드 결제창을 열기 전의 오류', () => {
     (window as any).KCP_Pay_Execute_Web = execute;
     scripts[1].onload!(new Event('load'));
     expect(await result).toBe('cancelled');
+    expect((await import('../funnel-client')).trackFunnel).toHaveBeenCalledWith(undefined,'card_window');
     expect(execute).toHaveBeenCalledOnce();
     expect(network).toHaveBeenCalledOnce();
     expect(submit).not.toHaveBeenCalled();
@@ -72,6 +73,7 @@ describe('PC 카드 결제창을 열기 전의 오류', () => {
     if (reason === 'missing') scripts[0].onload!(new Event('load'));
     await vi.advanceTimersByTimeAsync(30_000);
     await first;
+    expect((await import('../funnel-client')).trackFunnel).not.toHaveBeenCalledWith(undefined,'card_window');
     expect(scripts[0].remove).toHaveBeenCalledOnce();
     expect(scripts[0].onload).toBeNull();
     expect(scripts).toHaveLength(1);
@@ -111,6 +113,7 @@ describe('모바일 거래 등록은 카드 승인 전 단계다', () => {
     expect(clear).toHaveBeenCalledOnce();
     network.mockResolvedValueOnce(prepared()).mockResolvedValueOnce(registered());
     expect(await purchase({})).toBe('redirect');
+    expect((await import('../funnel-client')).trackFunnel).toHaveBeenCalledWith(undefined,'card_window');
     expect(submit).toHaveBeenCalledOnce();
     expect(network.mock.calls.map(([url]) => url)).toEqual([
       '/api/payment/prepare', '/api/payment/kcp/register',
@@ -130,6 +133,7 @@ describe('모바일 거래 등록은 카드 승인 전 단계다', () => {
     });
     expect(clear).toHaveBeenCalledOnce();
     expect(submit).not.toHaveBeenCalled();
+    expect((await import('../funnel-client')).trackFunnel).not.toHaveBeenCalledWith(undefined,'card_window');
     expect(network).toHaveBeenCalledTimes(2);
     expect(vi.getTimerCount()).toBe(0);
   });

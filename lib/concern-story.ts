@@ -30,8 +30,12 @@ const position=(s:string)=>s.replace('년지','연지').replace('년간','태어
 const seatOf=(r:Interpretation)=>r.hidden[2].stems.at(-1)!;
 const leadOf=(r:Interpretation)=>r.leaders.includes(r.monthGroup)?r.monthGroup:r.leaders[0];
 
-function anchorOf(r:Interpretation,topic:Concern) {
-  return topic==='continue'||topic==='trust'||topic==='relief' ? seatOf(r).star : r.monthStar;
+export function usesDayBranch(topic:OwnerConcern) {
+  return topic==='continue'||topic==='trust'||topic==='relief';
+}
+
+export function anchorOf(r:Interpretation,topic:OwnerConcern) {
+  return usesDayBranch(topic) ? seatOf(r).star : r.monthStar;
 }
 
 function basis(c:Chart,r:Interpretation,topic:Concern) {

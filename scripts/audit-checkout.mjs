@@ -112,7 +112,12 @@ async function exercise(width, height, outcome = 'already_paid') {
       }), '본문을 읽을 때 상세 풀이 안내가 가려짐');
     }
     await path.click();
-    await active('.simple-paid');
+    await active('.simple-stop');
+    assert.match(await page.innerText('.simple-stop'),/성별에 따라/);
+    assert(await page.locator('.simple-paid header strong').evaluate(el => {
+      const r=el.getBoundingClientRect();
+      return r.top>=0 && r.bottom<=innerHeight && el.textContent.includes('4,900원');
+    }), '성별 안내 다음에 최종 상품 가격이 보이지 않음');
     assert.equal(await page.locator('.reading-dates time').count(), 2);
     assert(!await panel.isVisible(), '안내만 눌렀는데 주문창이 열림');
     assert.equal(orders + prepares, 0);
@@ -137,7 +142,9 @@ async function exercise(width, height, outcome = 'already_paid') {
     await active('.tiger-follow');
     assert(!await page.locator('.shell').evaluate(el => el.inert));
     await open();
-    await gender();
+    assert(await panel.locator('input[name=checkoutGender][value=F]').isChecked(), '주문을 다시 열었을 때 성별 유지');
+    assert.match(await panel.locator('.order-concern').innerText(),/올해 계약이 잘 안 됩니다/);
+    assert.match(await panel.locator('.order-includes').innerText(),/나머지 여섯 고민[\s\S]*12개월 사업 수첩/);
     await panel.locator('summary').click();
     assert(await panel.locator('details li').first().isVisible());
     await checkLayout();
@@ -180,7 +187,7 @@ async function exercise(width, height, outcome = 'already_paid') {
     await page.goBack();
     await panel.waitFor({state:'hidden'});
     await open();
-    await gender();
+    assert(await panel.locator('input[name=checkoutGender][value=F]').isChecked(), '뒤로가기 후 성별 유지');
     assert.equal(await page.inputValue('#by-name'), name);
     assert.equal(await page.inputValue('#by-phone'), phone);
     assert.equal(await panel.locator('input[type=checkbox]:checked').count(), 0);

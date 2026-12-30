@@ -1,0 +1,6 @@
+.fields { min-width:0; color:#183552; font:400 16px/1.6 var(--sans); overflow-wrap:anywhere; }
+.fields label { display:block; font:600 16px/1.55 var(--sans); margin:12px 0 6px; color:#183552; }
+.fields select { display:block; width:100%; max-width:100%; min-width:0; min-height:46px; margin-top:6px; padding:8px; font:400 16px/1.5 var(--sans); color:#122943; background-color:white; border:1px solid #8999a9; border-radius:8px; box-sizing:border-box; }
+.fields p { margin:0; font:400 16px/1.6 var(--sans); color:#43566e; }
+.fields details { margin-top:14px; border-block:1px solid #d3dce6; padding-block:6px; }
+.fields summary { min-height:44px; padding:10px 0; font-weight:700; cursor:pointer; }

@@ -13,12 +13,53 @@ import {recordReport} from '@/lib/vault';
 import {birthDateError,readNumericBirth} from '@/lib/reading-input';
 import {kstYmd} from '@/lib/kst';
 import {useReports} from './ReadingHistory';
+import {productChoice} from '@/lib/product-choice';
+import {listings} from '@/lib/offer-menu';
+import {useStrategyQuote} from './useStrategyQuote';
+import type {VaultItem} from '@/lib/vault';
 import {useOwnerStage} from './OwnerStagePicker';
 import {TigerBusy} from './TigerMotion';
 import './next-reading.css';
 
 type Props={solo?:boolean;catalogVersion?:2;dates?:ConcernPreview["dates"];id:string;source:CatKey;token?:string;focus?:string;tip?:NextTip;rhythm?:OwnerCycle;chosenGender?:'M'|'F';concern?:OwnerConcern;continuedFrom?:CatKey};
 type Issue={message:string;field?:'partner'|'gender'|'consent';recover?:'owned'|'access'|'input'};
+
+function OwnerOptions({items,id,token,current,choices,choose,busy}:{
+  items:VaultItem[];id:string;token?:string;current?:NextProduct;choices:NextProduct[];choose:(k:NextProduct)=>void;busy:boolean;
+}){
+  const solo=productChoice('solo',items);
+  // 같은 기기에 저장된 세트의 주인과 이 책의 대표가 다를 수 있다.
+  const {quote,failed}=useStrategyQuote(true,false,{
+    cat:'strategy',price:solo.price,reportId:id,soloUpgrade:true,
+    reportToken:typeof window!=='undefined'?tokParam(id,token??new URLSearchParams(location.search).get('t')):undefined,
+  });
+  const topics=['annual','calendar','balju','duo','solo'] as const;
+  return <nav className="owner-options" aria-label="상황별 다음 풀이">
+    <h3>지금 필요한 풀이를 찾아보세요</h3>
+    <p>대표 사주 10년 · 보유 중</p>
+    {topics.map(key=>{
+      const next=key==='annual'&&choices.includes('newyear')?'newyear':key;
+      if(current===next)return null;
+      const {label,name,price,href,reopen}=productChoice(key,items);
+      const upgrade=key==='solo' && quote?.credit?quote:undefined;
+      const amount=upgrade?'추가 '+won(upgrade.price):won(price);
+      const content=<><span>{label}</span><b>{name} · {reopen?'보유 중 · 다시 보기':amount} →</b></>;
+      if(!reopen && next!=='balju'&&next!=='solo'&&choices.includes(next)){
+        return <button key={key} type="button" disabled={busy} onClick={()=>choose(next)}>{content}</button>;
+      }
+      return <Link key={key} prefetch={false} href={reopen??href}>{content}</Link>;
+    })}
+    {solo.reopen && !!quote?.credit && quote.price>0 && <p aria-live="polite">
+      보관함의 세트가 다른 분의 것이라면 <Link href={solo.href}>이 대표의 1인 세트</Link>는 {won(quote.base)}에서 {won(quote.credit)}을 뺀 추가 {won(quote.price)}입니다. 주문 확인에서 최종 금액을 확인하세요.
+    </p>}
+    {!solo.reopen && <p aria-live="polite">
+      {quote?.credit?<>{listings.solo.name} {won(quote.base)}에서 이 책과 같은 대표의 구매액 {won(quote.credit)}을 뺀 금액입니다. 같은 정보로 신청한 뒤 주문 확인에서 최종 금액을 확인하세요.</>:
+       failed || quote?<><Link href="/find">구매 기록 찾기</Link>에서 내역을 복원하면 주문할 때 세트 차감액을 확인할 수 있어요.</>:
+       '기존 구매액을 확인하는 중입니다.'}
+    </p>}
+    <p>보유 중인 풀이의 대상이 같은지 먼저 확인하세요. <Link href="/vault">보관함 →</Link></p>
+  </nav>;
+}
 export default function NextReading({dates,source,id,token,focus,tip,rhythm,chosenGender,concern,continuedFrom,solo,catalogVersion}:Props) {
   const list=useReports();
   const [choice,setChoice]=useState<NextProduct>();
@@ -65,7 +106,14 @@ export default function NextReading({dates,source,id,token,focus,tip,rhythm,chos
     window.addEventListener('pageshow',returned);
     return ()=>window.removeEventListener('pageshow',returned);
   },[cat,chosenGender]);
-  if (!cat || !options?.length) return null;
+  function choose(k:NextProduct){
+    setChoice(k);mode.select();
+    gaEvent('next_topic',{source_product:source,next_product:k});
+    focusHeading();
+  }
+  const ownerOptions=list && options && !pause && (source==='decade'||(source==='daepyo'&&catalogVersion===2)) && concern!=='relief'
+    ?<OwnerOptions items={list} id={id} token={token} current={cat} choices={options} choose={choose} busy={busy}/>:null;
+  if (!cat || !options?.length) return ownerOptions?<aside className="after-book no-print">{ownerOptions}</aside>:null;
   const offer=nextOffer(source,cat,focus,concern);
   const sample=tip?.[cat];
   const product=CAT_INFO[cat];
@@ -184,15 +232,11 @@ export default function NextReading({dates,source,id,token,focus,tip,rhythm,chos
       {source==='daepyo' && catalogVersion!==2 && cat==='decade' && <p>기존 대표 사주는 계속 읽을 수 있어요. 같은 분의 3,900원 구매가 확인되면 10년판은 차액 1,000원만 더 내면 돼요. 주문 전에 차감액을 확인하세요.</p>}
       <p>{offer.extra}</p>
     </details>}
-    {options.length>1 && <div className="after-options">
+    {ownerOptions ?? (options.length>1 && <div className="after-options">
       <span>다른 주제로 보기</span>
       {options.filter(k=>k!==cat).map(k=>
-        <button type="button" key={k} disabled={busy} onClick={()=>{
-          setChoice(k);mode.select();
-          gaEvent('next_topic',{source_product:source,next_product:k});
-          focusHeading();
-        }}>{nextOffer(source,k).option}</button>
+        <button type="button" key={k} disabled={busy} onClick={()=>choose(k)}>{nextOffer(source,k).option}</button>
       )}
-    </div>}
+    </div>)}
   </aside>;
 }

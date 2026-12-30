@@ -5,7 +5,7 @@ import {won} from '@/lib/constants';
 import './reading-path.css';
 
 // 이동만 한다. 가격과 상품 범위를 본 뒤 주문 버튼을 눌러야 확인창이 열린다.
-export function ReadingPath({target,cat,price}:{target:string;cat:CatKey;price?:number}){
+export function ReadingPath({target,cat,price,onJump}:{target:string;cat:CatKey;price?:number;onJump?:()=>void}){
   const item=CAT_INFO[cat];
   if(cat==='strategy' && price===undefined)return null;
   return <div className="reading-path no-print">
@@ -13,6 +13,7 @@ export function ReadingPath({target,cat,price}:{target:string;cat:CatKey;price?:
     <button type="button" onClick={()=>{
       const dest=document.getElementById(target);
       if(!dest)return;
+      onJump?.();
       dest.focus({preventScroll:true});
       dest.scrollIntoView({block:'start',behavior:'instant'});
     }}>{price===0?'추가 결제 없는 열람 안내':won(price??item.price)+' 상세 풀이 안내'} ↓</button>
@@ -21,7 +22,7 @@ export function ReadingPath({target,cat,price}:{target:string;cat:CatKey;price?:
 
 const theme:Record<string,string>={
   정관:'서명',정재:'수금',편재:'새 거래',편관:'책임',식신:'내 역량',
-  비견:'역할',겁재:'분배',정인:'도움',상관:'첫 제안',
+  비견:'역할',겁재:'분배',정인:'도움',편인:'새로운 관점',상관:'첫 제안',
 };
 export function ReadingDates({reading}:{reading:ConcernPreview}){
   if(!reading.dates?.length)return null;
@@ -60,7 +61,8 @@ export function ReadingOffer({reading,starting}:{reading:ConcernPreview;starting
         <li>{bridge.issue}</li>
         <li>{starting && reading.id==='contracts'?'첫 거래와 다음 주문에서 확인할 조건':included[reading.id]}</li>
         <li>내가 반복하기 쉬운 습관과 대처법</li>
-        <li>일곱 고민 전체 · 10년 재물운과 사업 대운 · 12개월 사업 수첩 · PDF</li>
+        <li>일곱 고민 전체, 첫 3년의 사업 흐름과 이후 7년의 재물운·사업 대운</li>
+        <li>12개월 사업 수첩과 견적 계산기, PDF 저장</li>
       </ul>
     </div>
   </>;

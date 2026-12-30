@@ -55,7 +55,13 @@ it('경로 필터, 실제 승인 금액, 원장 오류 안내를 렌더링하고
   for (const name of ['payment-one',token(1),fingerprint('payment-two')]) expect(html).not.toContain(name);
   const disabled = renderToStaticMarkup(createElement(VisitorsReport,{data:{...data,paidReady:false,people:aggregateVisitors(records,[],start).people},days:1,filters:{}}));
   expect(disabled).toContain('결제 내역을 확인하지 못해');
-  expect(disabled).not.toContain('0.0%');
+  // 원장 오류가 있어도 일반 재방문율은 관측 가능하다. 결제 관련 비율만 미확인으로 남겨야 한다.
+  expect(disabled).toContain('기간 내 재방문 브라우저');
+  for(const key of ['전환율','같은 방문 결제','방문 → 결제']){
+    expect(disabled).toContain('data-label="'+key+'">—</td>');
+    expect(disabled).not.toMatch(new RegExp('data-label="'+key+'">[0-9]'));
+  }
+  expect(disabled).not.toContain('>0.0%<');
 });
 it('방문자 키, 허용된 화면 및 채널만 남긴다',()=>{
   expect(parseVisit({...visit,email:'private'})).toEqual(visit);

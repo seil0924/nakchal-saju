@@ -40,8 +40,9 @@ export function preloadKcp(): void {
 }
 
 type Auth = { enc_data: string; enc_info: string; tran_cd: string };
+type CardRequest = { paymentId: string; amount: number; goodName: string; onOpen?:()=>void };
 
-async function payPC(p: { paymentId: string; amount: number; goodName: string }): Promise<Auth | null> {
+async function payPC(p: CardRequest): Promise<Auth | null> {
   // 사전 로드돼 있으면 resolved 프라미스(마이크로태스크) → 사용자 클릭 활성 유지된 채 팝업 오픈
   await loadScript();
   if (!scriptReady()) throw new PaymentWindowError('script');
@@ -93,6 +94,7 @@ async function payPC(p: { paymentId: string; amount: number; goodName: string })
       resolve(null);
     };
     (window as any).m_Cancelpayment = (closeEvent?: any) => { form.remove(); closeLayer(closeEvent); resolve(null); };   // 사용자 취소
+    p.onOpen?.();
     try { (window as any).KCP_Pay_Execute_Web(form); } catch { /* 정상 종료 시 throw */ }
   });
 }
@@ -127,7 +129,7 @@ async function registerMobile(paymentId: string, goodName: string): Promise<Regi
   finally { clearTimeout(timer); }
 }
 
-async function payMobile(p: { paymentId: string; amount: number; goodName: string }) {
+async function payMobile(p: CardRequest) {
   const reg = await registerMobile(p.paymentId, p.goodName);
   if (!reg) throw new Error('order_closed');
   const form = document.createElement('form'); form.setAttribute('name', 'order_info'); form.method = 'post';
@@ -137,11 +139,13 @@ async function payMobile(p: { paymentId: string; amount: number; goodName: strin
   add('site_cd', reg.siteCd || SITE_CD); add('pay_method', 'CARD'); add('currency', '410'); add('shop_name', '낙찰사주');
   add('Ret_URL', location.origin + '/api/payment/kcp/mobile-return'); add('approval_key', reg.approvalKey); add('PayUrl', reg.PayUrl);
   add('ordr_idxx', p.paymentId); add('good_name', p.goodName); add('good_mny', String(p.amount));
-  document.body.appendChild(form); form.submit();   // 전체 페이지 이동 → 결과는 서버 mobile-return이 처리
+  document.body.appendChild(form);
+  p.onOpen?.();
+  form.submit();   // 전체 페이지 이동 → 결과는 서버 mobile-return이 처리
 }
 
 // PC면 인증결과(enc) 반환, 모바일이면 'redirect'(페이지 이동), 취소/실패면 null
-export async function openKcpPay(p: { paymentId: string; amount: number; goodName: string }): Promise<Auth | null | 'redirect'> {
+export async function openKcpPay(p: CardRequest): Promise<Auth | null | 'redirect'> {
   if (isMobile()) { await payMobile(p); return 'redirect'; }
   return await payPC(p);
 }

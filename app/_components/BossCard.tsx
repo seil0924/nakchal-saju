@@ -21,7 +21,8 @@ import { GAN_KO, ZHI_KO } from '@/lib/siksin';
 import { kstYmd } from '@/lib/kst';
 import { sset } from '@/lib/scope';
 import InviteShare from './InviteShare';
-import SpotBanner from './SpotBanner';
+import {FREE_START} from '@/lib/nav';
+import {listings} from '@/lib/offer-menu';
 import FortuneArt from './FortuneArt';
 import TigerStory from './TigerStory';
 import {storyFor} from '@/lib/tiger-stories';
@@ -170,12 +171,14 @@ export default function BossCard({ total, place = 'home', head, passages,landing
   const [picked,setPicked]=useState<OwnerConcern>(landing??'contracts');
   const [entryOpen,setEntryOpen]=useState(false);
   const story=landing&&storyFor(landing);
+  const related=({contracts:'calendar',income:'annual',trust:'duo',expand:'daeun',continue:'annual',relief:'annual',start:'annual'} as const)[picked];
   const topic=subjects.findIndex(s=>s.focus===topicFocus(concernOf(picked)!.topic));
   const reading=res?.concerns?.[picked];
   const [sample, setSample] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const entry = useRef<HTMLDialogElement>(null);
   const request = useRef(0);
+  const checkoutGender=useRef<Input['gender']>();
   const draftJourney=useRef<Journey|null>(null);
   const [journey,setJourney]=useState<Journey|null>(null);
   const [resultId, setResultId] = useState(0);
@@ -197,6 +200,16 @@ export default function BossCard({ total, place = 'home', head, passages,landing
     out.current?.scrollIntoView({ block: 'start' });
   }, [res]);
 
+  function startJourney(){
+    const j=newJourney('home','daepyo');
+    draftJourney.current=j && {...j,edition:3};
+    recordAction('owner_v3');
+    trackFunnel(draftJourney.current,'input_view');
+  }
+  function beginBirth(){
+    if(!draftJourney.current)startJourney();
+    trackFunnel(draftJourney.current,'birth_start');
+  }
   async function run(input: Input, example = false) {
     setExampleError(''); setErr('');
     if(!example && !mode.requireStage()) { recordAction('stage_missing'); return; }
@@ -222,7 +235,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
       const j = await r.json() as Card;
       if (id !== request.current) return;
       entry.current?.close();
-      setEditing(null);
+      setEditing(null);checkoutGender.current=undefined;
       setResultStage(ownerStage); setExpanded(false); setSample(example); setResultId(id); setRes(j);
       if (example) return;
       const currentJourney=draftJourney.current ?? newJourney('home','daepyo');
@@ -230,7 +243,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
       draftJourney.current=null;
       setJourney(resultJourney);
       trackFunnel(resultJourney,'entry_result');
-      gaEvent('card_generate', { place, who, boss_type: j.boss.name, twin_level: j.twin.level });
+      gaEvent('card_generate', { place, who });
       if (!remember) return;
       if (who === 'boss') sset(BOSS_KEY, JSON.stringify(input));
       else rememberBirth(input);
@@ -254,6 +267,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
         if (!choice) return;
         window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + '#card');
         setShowMore(ownerConcerns.slice(4).some(c => c.id === choice.id));
+        recordAction(`concern_${choice.id}`);
         setPicked(choice.id);
         openForm();
         return;
@@ -285,13 +299,13 @@ export default function BossCard({ total, place = 'home', head, passages,landing
     { ...res.partner, detail: res.partner.tip },
   ][topic]);
   function openForm() {
-    draftJourney.current=newJourney('home','daepyo');
-    trackFunnel(draftJourney.current,'input_view');
+    startJourney();
     ++request.current;
     setBusy(false); setErr(''); setExampleError(''); entry.current?.showModal(); setEntryOpen(true);
   }
   function editResult(clear: boolean) {
-    setMoreBirth(!clear && !!(f.time || f.gender));
+    setMoreBirth(!clear && !!(f.time || f.gender || checkoutGender.current));
+    if(!clear && checkoutGender.current)setF(prev=>({...prev,gender:checkoutGender.current}));
     mode.select(clear?undefined:resultStage);
     setEditing({ input: f, remember, who });
     setManual(true); setPickDate(false);
@@ -324,6 +338,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
   function switchPerson(next: Who) {
     if (next === who) return;
     setMoreBirth(false);
+    if(next==='boss')recordAction('stage_running');
     mode.select(next==='boss'?'running':undefined); setManual(false); setWho(next); setErr(''); setPickDate(false);
     setF({ birth: '', cal: 'solar', leap: false });
   }
@@ -365,11 +380,13 @@ export default function BossCard({ total, place = 'home', head, passages,landing
           <SavedBirth key={who} other={boss} skip={manual || !!f.birth} action="이 정보로 보기"
             onNew={() => { setManual(true); requestAnimationFrame(() => document.getElementById(birthId)?.focus()); }}
             onEdit={({ birth, time, city, cal, leap, gender }) => {
+              beginBirth();
               setMoreBirth(!!(time || gender));
               setF({ birth, time, city, cal, leap, gender });
               requestAnimationFrame(() => document.getElementById(birthId)?.focus());
             }}
             onUse={({ birth, time, city, cal, leap, gender }) => {
+              beginBirth();
               if(!mode.requireStage()) return;
               const input = { birth, time, city, cal, leap, gender };
               setF(input); void run(input);
@@ -380,7 +397,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
               <button type="button" className={f.cal === 'lunar' && !f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && !f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: false }))}>음력</button>
               <button type="button" className={f.cal === 'lunar' && f.leap ? 'on' : undefined} aria-pressed={f.cal === 'lunar' && f.leap} onClick={() => setF(s => ({ ...s, cal: 'lunar', leap: true }))}>음력 윤달</button>
             </div>
-            <div className="bc-birth">
+            <div className="bc-birth" onChangeCapture={beginBirth}>
               <div className="bc-birth-heading">
                 {pickDate ? <span id={`${birthId}-label`}>{birthLabel}</span> : <label htmlFor={birthId}>{birthLabel}</label>}
                 <button type="button" className="bc-date-mode" onClick={() => { setPickDate(!pickDate); setErr(''); }}>
@@ -463,7 +480,6 @@ export default function BossCard({ total, place = 'home', head, passages,landing
           <NextImage src="/tiger/smile.webp" width={768} height={512} sizes="(max-width: 550px) 96vw, 480px" alt="" priority />
         </div>
         <div className="h6-picker concern-choices">
-          <SpotBanner />
           {!embed && !landing && <ReturnMonth choose={id=>{setPicked(id);switchPerson('me');setManual(false);openForm();}}/>}
           <div className="h6-prompt"><h2>내 고민으로 사주 보기</h2><span>기본 무료</span></div>
           <div className="concern-list" id={birthId+'-choices'} role="group" aria-label="고민을 골라 내 사주 무료로 보기">
@@ -481,6 +497,15 @@ export default function BossCard({ total, place = 'home', head, passages,landing
             }}>
             {showMore?'다른 고민 접기':'다른 고민도 보기'} <span aria-hidden="true">{showMore?'⌃':'⌄'}</span>
           </button>
+          <nav className="bid-links" aria-label="입찰과 계약 바로가기">
+            <h3>오늘 입찰이나 중요한 계약을 앞두셨나요?</h3>
+            <div>
+              <Link href={FREE_START.href}>오늘의 투찰운</Link>
+              <Link href="/reading?cat=calendar">사업 택일 달력</Link>
+              <Link href="/balju">발주처 궁합</Link>
+            </div>
+            <p>명리 참고용입니다. 낙찰 확률이나 투찰금액을 예측하지 않습니다.</p>
+          </nav>
           <Link className="h6-year-front" href="/fortune/2027">
             <img src="/tiger/red-sheep.svg" alt="" width="78" height="63"/>
             <span><small>정미년 · 붉은 양의 해</small><b>2027 신년운세</b></span>
@@ -501,21 +526,14 @@ export default function BossCard({ total, place = 'home', head, passages,landing
                 <h2>{res.boss.name}</h2>
                 <img src="/tiger/result.webp" width="382" height="177" alt="" />
                 <p className="easy-verdict">{res.boss.one}</p>
-                {!sample && <InviteShare compact place="home" invite={res.twin} other={boss}/>}
 
               </div>
             </div>
             <div className="tiger-story">
-              {!sample && <ReadingPath cat="daepyo" target={birthId+'-offer-price'}/>}
+              {!sample && <ReadingPath cat="daepyo" onJump={()=>trackFunnel(journey,'offer_jump')} target={birthId+'-offer-price'}/>}
               <div className="tiger-panel">
-                <label className="concern-change">
-                  <span>다른 고민 보기</span>
-                  <select value={picked} onChange={event=>{setPicked(event.target.value as OwnerConcern);setExpanded(false);}}>
-                    {ownerConcerns.map(({id,brief})=><option key={id} value={id}>{brief}</option>)}
-                  </select>
-                </label>
                 <div className="tiger-flower">✿　{sample ? '무료 풀이 예시' : (resultStage?stageNames[resultStage]+' · ':'')+'무료 기본 풀이'}</div>
-                {reading ? <ConcernAnswer reading={reading} sample={sample}/> : <>
+                {reading ? <ConcernAnswer key={picked} reading={reading} sample={sample} onTraitOpen={sample?undefined:()=>trackFunnel(journey,'trait_open')}/> : <>
                 <div aria-live="polite"><h3 key={topic}>{current.question}</h3><p>{current.body}</p></div>
                 <h4>✿　내 사주를 들여다보면</h4>
                 <p>{current.detail}</p>
@@ -557,39 +575,28 @@ export default function BossCard({ total, place = 'home', head, passages,landing
               </div>
             </div>
           </div>
-          {!sample && <HomePurchase review={review} founderName={res.twin.name} key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
+          {!sample && <HomePurchase typeName={res.boss.name} onGenderChange={gender=>{checkoutGender.current=gender;}} review={review} founderName={res.twin.name} key={resultId} id={birthId+'-offer'} topic={subjects[topic].title}
             reading={reading} input={{...submitted,ownerStage:resultStage,concern:reading?.id}} journey={journey} boss={boss} focusId={subjects[topic].focus}
             preview={res.examples[subjects[topic].focus]}
             onEdit={embed ? undefined : ()=>editResult(false)}
             onReturn={()=>{out.current?.focus({preventScroll:true});out.current?.scrollIntoView({block:'start'});}}/>}
+          <div className="other-concern">
+            <label className="concern-change">
+              <span>다른 고민 무료로 보기</span>
+              <select value={picked} onChange={event=>{
+                const next=event.target.value as OwnerConcern;
+                if(!sample)recordAction(`concern_${next}`);
+                setPicked(next);setExpanded(false);
+                requestAnimationFrame(()=>{out.current?.focus({preventScroll:true});out.current?.scrollIntoView({block:'start'});});
+              }}>
+                {ownerConcerns.map(({id,brief})=><option key={id} value={id}>{brief}</option>)}
+              </select>
+            </label>
+          </div>
           {!sample && <div className="tiger-actions">
                 {!embed && <button type="button" className="tiger-link" onClick={() => editResult(false)}>사업 상황·입력 정보 수정</button>}
                 <button type="button" className="tiger-link" onClick={restart}>다른 생일로 보기</button>
           </div>}
-          <h2 className="easy-more">더 볼 수 있는 무료 운세</h2>
-          {!sample && <a className="tiger-ceo" href="/myeongdang?bp=1" onClick={carry}>
-            <TigerScene mood="read"/><span><small>개운 명당 지도</small><b>내 오행에 맞는 장소와 방문일</b></span><strong>→</strong>
-          </a>}
-          <details className="extra-reading" key={'today'+resultId} open={sample}>
-            <summary>오늘 살펴볼 사업·금전·계약·동업운</summary>
-          <div className="bc-free-more">
-              <div className="easy-today">
-                  <h3>오늘 살펴볼 네 가지</h3>
-                  <ul>{subjects.map((x,i)=><li key={x.focus}><b>{x.title}</b><span>{res.brief[0].actions[i]}</span></li>)}</ul>
-                </div>
-          </div>
-          </details>
-          {!sample && <div className="bc-acts">
-            <InviteShare place="home" invite={res.twin} other={boss} save={save}/>
-          </div>}
-          <details className="extra-reading" key={'years'+resultId} open={sample}>
-          <summary>내 대운표와 올해 운세</summary>
-          <div id={birthId + '-cycles'}>
-            <OwnerRhythm key={resultId} rhythm={res.rhythm} topic={topic}
-              onEdit={!sample && !embed ? () => editResult(false) : undefined}
-              birthLabel={sample ? '예시 사주' : displayBirth(submitted.birth, submitted.cal, submitted.leap)} />
-          </div>
-          </details>
           {sample ? <p className="bc-note">예시 명식으로 본 풀이입니다. 입력 정보는 저장되지 않습니다.</p> : <>
           <Link id={birthId + '-match'} className="tiger-ceo" href="/ceo?bp=1" onClick={() => { carry(); gaEvent('founder_test_start', { place: 'result' }); }}>
             <TigerScene mood="celebrate"/><span><small>무료 · 나와 사주가 닮은 사업가 3인</small><b>{res.twin.name} 말고 또 누구?</b></span><strong>→</strong>
@@ -627,6 +634,38 @@ export default function BossCard({ total, place = 'home', head, passages,landing
             </div>
           </div>
           </details>
+          </>}
+          {!sample && <div className="bc-acts">
+            <InviteShare place="home" invite={res.twin} other={boss} save={save}/>
+          </div>}
+          {!sample && <div className="result-related">
+            <Link href={'/product/'+related}>
+              {{calendar:'계약 날짜를 비교하려면',duo:'동업자와 두 사람의 역할을 보려면',daeun:'우리 회사의 흐름을 보려면',annual:'월별 거래 사례와 계획을 보려면'}[related]}
+              <b>{listings[related].name} 안내 →</b>
+            </Link>
+          </div>}
+          <h2 className="easy-more">더 볼 수 있는 무료 운세</h2>
+          {!sample && <a className="tiger-ceo" href="/myeongdang?bp=1" onClick={carry}>
+            <TigerScene mood="read"/><span><small>개운 명당 지도</small><b>내 오행에 맞는 장소와 방문일</b></span><strong>→</strong>
+          </a>}
+          <details className="extra-reading" key={'today'+resultId} open={sample}>
+            <summary>오늘 살펴볼 사업·금전·계약·동업운</summary>
+          <div className="bc-free-more">
+              <div className="easy-today">
+                  <h3>오늘 살펴볼 네 가지</h3>
+                  <ul>{subjects.map((x,i)=><li key={x.focus}><b>{x.title}</b><span>{res.brief[0].actions[i]}</span></li>)}</ul>
+                </div>
+          </div>
+          </details>
+          <details className="extra-reading" key={'years'+resultId} open={sample}>
+          <summary>내 대운표와 올해 운세</summary>
+          <div id={birthId + '-cycles'}>
+            <OwnerRhythm key={resultId} rhythm={res.rhythm} topic={topic}
+              onEdit={!sample && !embed ? () => editResult(false) : undefined}
+              birthLabel={sample ? '예시 사주' : displayBirth(submitted.birth, submitted.cal, submitted.leap)} />
+          </div>
+          </details>
+          {!sample && <>
           <details className="extra-reading" key={'week'+resultId}>
           <summary>주간 운세와 투찰 날짜</summary>
           <div className="bc-card">

@@ -37,7 +37,7 @@ export default function ReturnMonth({choose}:{choose:(id:OwnerConcern)=>void}){
           <p>{m.body}</p>
         </div>;
       })}
-      <button type="button" onClick={()=>choose(reading.current.concern)}>{concernOf(reading.current.concern)?.brief} · 무료 풀이 보기 →</button>
+      <button type="button" data-concern={reading.current.concern} onClick={()=>choose(reading.current.concern)}>{concernOf(reading.current.concern)?.brief} · 무료 풀이 보기 →</button>
     </div>:<p>저장한 본인 정보를 확인해 주세요.</p>}
   </details>;
 }

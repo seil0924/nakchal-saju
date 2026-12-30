@@ -6,6 +6,7 @@ import type {CatKey} from '../report-categories';
 import type {VaultItem} from '../vault';
 import {useReports} from '@/app/_components/ReadingHistory';
 import NextReading from '@/app/_components/NextReading';
+import * as quoteHook from '@/app/_components/useStrategyQuote';
 
 vi.mock('@/app/_components/ReadingHistory',()=>({useReports:vi.fn()}));
 
@@ -26,6 +27,30 @@ beforeEach(()=>{
 afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();});
 
 describe('구매한 본문 뒤 다음 풀이의 첫 화면',()=>{
+  it('10년판에서 다른 상황과 보유 상품을 구분하고 같은 세트의 구성품은 보관함으로 연결한다',()=>{
+    vi.mocked(useReports).mockReturnValue([{...paid('strategy'),solo:true,id:'solo-copy'},paid('calendar')]);
+    const html=renderToStaticMarkup(createElement(NextReading,{source:'daepyo',id:'sample',catalogVersion:2,concern:'contracts'}));
+    expect(html).toContain('대표 사주 10년 · 보유 중');
+    expect(html).toContain('한 해 사업운 · 보유 중');
+    expect(html).toContain('사업 택일 달력 · 보유 중');
+    expect(html).toContain('대표 세트 1인 · 보유 중');
+    expect(html).toContain('href="/report/solo-copy"');
+    expect(html).toContain('href="/product/balju"');
+    expect(html).not.toContain('href="/reading?cat=strategy');
+  });
+  it('다른 대표의 세트가 같은 보관함에 있어도 현재 대표의 차감액을 별도로 확인한다',()=>{
+    vi.mocked(useReports).mockReturnValue([{...paid('strategy'),solo:true,id:'other-solo'}]);
+    const quote=vi.spyOn(quoteHook,'useStrategyQuote').mockReturnValue({
+      quote:{name:'대표 세트 1인',base:9900,price:5000,credit:4900,parts:[{cat:'daepyo',amount:4900}]},
+      failed:false,owned:false,retry:()=>{},
+    });
+    try{
+      const html=renderToStaticMarkup(createElement(NextReading,{source:'daepyo',id:'mine',catalogVersion:2,concern:'income'}));
+      expect(quote).toHaveBeenCalledWith(true,false,expect.objectContaining({reportId:'mine',soloUpgrade:true}));
+      expect(html).toContain('href="/report/other-solo"');
+      expect(html).toContain('4,900원을 뺀 추가 5,000원');
+    }finally{quote.mockRestore();}
+  });
   it.each([
     ['contracts','기본 달력','990원'],
     ['expand','2027년 1·2월','6,900원'],

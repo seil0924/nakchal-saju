@@ -55,7 +55,7 @@ export default function AddToHome() {
     return () => { window.removeEventListener('beforeinstallprompt', onPrompt); clearTimeout(t); };
   }, [path]);
 
-  if (!show) return null;
+  if (path!=='/' || !show) return null;
   if (!deferred && !ios) return null;   // 설치할 방법이 없으면 말도 꺼내지 않는다
 
   const close = () => {
@@ -72,6 +72,7 @@ export default function AddToHome() {
   return (
     <div className="a2hs" role="dialog" aria-label="홈 화면에 추가">
       <style>{`
+        body:has(.bc-out,dialog[open]) .a2hs{display:none}
         .a2hs{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:60;
           display:flex;align-items:center;gap:11px;padding:11px 12px;background:#fff;
           border:1px solid var(--krds-color-light-gray-10);border-radius:14px;box-shadow:0 8px 28px rgba(32,36,44,.14)}

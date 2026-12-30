@@ -208,6 +208,10 @@ const hiddenMeaning:Record<Star,string>={
   정인:'어떤 경험을 믿고 대표님을 다시 찾는지',
 };
 
+export function contractNature(star:Star) {
+  return reading[star].nature;
+}
+
 function character(c:Chart) {
   const day=GAN_KO[c.dGan]+ZHI_KO[c.dZhi];
   const stem=ILGAN[c.dGan].slug;

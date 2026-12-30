@@ -1,4 +1,5 @@
 import React from 'react';
+import OwnerInsights from './OwnerInsights';
 import { type getVisitors } from '@/lib/admin-visitors';
 import { allPaths, groupPaths, stats, type Path } from '@/lib/admin-blog';
 import { kstStamp } from '@/lib/admin-format';
@@ -96,6 +97,7 @@ export default function VisitorsReport({data,days,filters}:Props) {
         {ready && <> 환불·0원·점검 결제는 제외합니다. 전체 결제 중 경로 미연결 {n(data.unlinked)}건은 전환율에 포함하지 않습니다.</>}
       </p>
       <section className="acard vr-wide"><div className="h"><h2>어떤 화면으로 들어왔나요?</h2><span>{source?CHANNEL[source]:'전체 유입처'}</span></div>{table(landings)}</section>
+      <OwnerInsights paths={paths} ready={ready}/>
       <PathInsights paths={paths} ready={ready}/>
       <p className="vr-note">30분 이상 활동 기록이 없고 연결된 결제가 없는 방문을 이탈로 추정합니다. 이탈 직전 행동은 마지막 기록이며 이탈 이유는 알 수 없습니다. 버튼별 결제는 해당 버튼을 누른 방문 중 결제한 방문 수입니다.</p>
       <section className="acard" id="paths">

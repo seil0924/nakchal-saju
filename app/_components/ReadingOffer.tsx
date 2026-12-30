@@ -14,7 +14,7 @@ import './reading-offer.css';
 const offers = {
   owner: {
     cat: 'daepyo', title: '내 사업에서 더 키울 일과 남에게 맡길 일은 뭘까요?',
-    points: ['내 기질에 맞는 업종과 닮은 사업가', '돈이 움직이는 해와 3년의 사업 흐름', '계약과 동업에서 주의할 인연, 전체 풀이 PDF'],
+    points: ['내 기질에 맞는 업종과 닮은 사업가', '일곱 고민과 첫 3년의 사업 흐름, 이후 7년의 재물운', '12개월 사업 수첩과 견적 계산기, 전체 풀이 PDF'],
   },
   newyear: {
     cat:'newyear', title:'내 사주로 본 2027년, 언제 무엇을 살필까요?',
@@ -61,7 +61,8 @@ export default function ReadingOffer(props: Props) {
       {story && <p><b>{story.dayName} 일주</b> · {story.story}</p>}
       <p><b>구매 후</b> {kind==='newyear'?'3~12월의 개인 사업운과 분기별 흐름을 읽고 계약·수금 시기를 비교해요.':offer.points.join(' · ')}</p>
       {props.kind==='newyear' && props.children}
-      {kind==='annual' && <p>다음 절기월에 다시 열면 분석 기간도 한 달 이동해요. 2027년 1~12월 기본 운세는 계속 무료입니다.</p>}
+      {kind==='annual' && <p>처음 풀이한 절기월부터 열두 달과 양력 2027년 신년 풀이를 함께 읽어요.</p>}
+      {kind==='owner' && !order?.gender && <p>태어난 해의 음양과 성별에 따라 대운을 읽는 방향이 달라져요. 10년 풀이를 주문할 때 성별을 선택해 주세요.</p>}
       {kind==='pair' && <p>동업에 관한 풀이입니다. 상대가 유료 풀이에 생년월일을 쓰는 데 동의한 경우에만 주문해 주세요.</p>}
       <ReadingHistory cat={offer.cat} />
       {order ? <DirectOrder journey={journey} key={JSON.stringify([order,partner,kind])} cat={offer.cat} input={order} partner={partner}

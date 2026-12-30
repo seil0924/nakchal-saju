@@ -7,6 +7,7 @@ import {ownerTurn} from './owner-turn';
 import {pastMonths,bridgeFor} from './concern-bridge';
 import {comparisonMonths} from './concern-months';
 import { concernStory } from './concern-story';
+import {personalReading} from './concern-personal';
 import { demoOwner,type DemoPassages, ownerConcerns, concernQuestion, type Consultation, type ConcernPreview, type ConcernPreviews, type OwnerConcern } from './owner-concern';
 
 function compose(chart:Chart, rhythm:OwnerCycle, today:string, stage:OwnerStage|undefined, id:OwnerConcern,history:ReturnType<typeof pastMonths>) {
@@ -17,7 +18,8 @@ function compose(chart:Chart, rhythm:OwnerCycle, today:string, stage:OwnerStage|
   const months=comparisonMonths(chart,today,id);
   const bridge=bridgeFor(history,months,id,turn.natal,stage);
   const preview:ConcernPreview={id,excerpt:story.paid[0],question:concernQuestion(id,stage),
-    opening:turn.intro??opening,lead:turn.lead,bridge:bridge?.preview,dates:months.map(({from,term,star})=>({from,term,star})),basis,past,now,clue,paidTitle};
+    personal:personalReading(chart,rhythm,id,stage),
+    opening:id==='relief'?opening:turn.intro??opening,lead:turn.lead,bridge:bridge?.preview,dates:months.map(({from,term,star})=>({from,term,star})),basis,past,now,clue,paidTitle};
   return { preview, answer:story.paid, depth:turn.depth,reply:bridge?.reply };
 }
 

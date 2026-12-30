@@ -21,11 +21,12 @@ type Order = { reportId: string; token: string; label: string; key: string };
 type Props = {
   cat: 'daepyo'|'newyear'|'annual'|'duo'|'calendar'; input: OrderInput; partner?:string; boss?:boolean;
   journey?: Journey | null; focusId?: keyof typeof ENTRY_QUESTIONS; adviceQuestion?: string; onEdit?:()=>void;
+  onGenderChange?:(gender:'M'|'F')=>void;
   children:(openOrder:()=>void,pending:boolean)=>React.ReactNode;
 };
 
 // 무료 결과와 주문 확인은 기기 안에서 처리한다. 동의 후 결제창을 요청할 때만 리포트를 생성한다.
-export default function DirectOrder({journey=null,input,cat,partner,boss,focusId,adviceQuestion,onEdit,children}: Props) {
+export default function DirectOrder({journey=null,input,cat,partner,boss,focusId,adviceQuestion,onEdit,onGenderChange,children}: Props) {
   const product = CAT_INFO[cat];
   const [buyer,setBuyer] = useState<BuyerState>({name:'',phone:'',agree:false});
   const [consent,setConsent] = useState(false);
@@ -34,11 +35,13 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
   const [error,setError] = useState('');
   const [pending,setPending] = useState(false);
   const [directQuote,setDirectQuote]=useState<CheckoutQuote>();
+  // 주문서를 닫아도 같은 무료 풀이에서 선택한 성별은 남긴다. 동의는 다시 받는다.
+  const [orderGender,setOrderGender]=useState<'M'|'F'>();
   const submitting = useRef(false);
   const saved = useRef<Order|null>(null);
   const question = focusId && ENTRY_QUESTIONS[focusId];
   const subject = [input.ownerStage && stageNames[input.ownerStage],boss ? '우리 대표님' : '', displayBirth(input.birth,input.cal,input.leap),input.time,input.city,
-    input.gender==='M'?'남성':input.gender==='F'?'여성':''].filter(Boolean).join(' · ') + (partner ? ' / 동업 상대 '+displayBirth(partner,'solar',false) : '');
+    orderGender?'':input.gender==='M'?'남성':input.gender==='F'?'여성':''].filter(Boolean).join(' · ') + (partner ? ' / 동업 상대 '+displayBirth(partner,'solar',false) : '');
   useEffect(()=>{ if(journey?.source!=='tool')trackFunnel(journey,'free_result'); },[journey]);
   useEffect(()=>{
     // When the mobile card page returns through browser history, check the old order first.
@@ -61,7 +64,7 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
     let navigating=false;
     try {
       const name=boss ? '우리 회사' : buyer.name.trim();
-      const target={...input,gender:input.gender??gender};
+      const target={...input,gender:gender??input.gender};
       const key=JSON.stringify([name,focusId,cat,target,partner]);
       let order=saved.current;
       if(!order || order.key!==key){
@@ -114,7 +117,9 @@ export default function DirectOrder({journey=null,input,cat,partner,boss,focusId
   return <>
     {children(openOrder,pending)}
       {open && <Checkout journey={journey} adviceQuestion={adviceQuestion} name={product.name} price={product.price} subject={subject} details={product.gives}
-        cat={cat} deferred directQuote={directQuote} needsGender={cat==='daepyo'&&!input.gender} onGenderChange={()=>setDirectQuote(undefined)}
+        cat={cat} deferred directQuote={directQuote} needsGender={cat==='daepyo'&&(!input.gender||!!orderGender)}
+        initialGender={orderGender} onGenderChange={g=>{setDirectQuote(undefined);setOrderGender(g);onGenderChange?.(g);}}
+        ownerStage={input.ownerStage} selectedConcern={input.concern?concernQuestion(input.concern,input.ownerStage):undefined}
         focus={question && focusId ? {...question,question:input.concern?concernQuestion(input.concern,input.ownerStage):stageQuestion(input.ownerStage,focusId,question.question),id:focusId,open:false} : null} buyer={buyer} setBuyer={v=>{if(v.name!==undefined||v.phone!==undefined)setDirectQuote(undefined);setBuyer(b=>({...b,...v}));}}
         consent={consent} setConsent={setConsent} busy={busy} error={error} recovery={pending} reportId={saved.current?.reportId}
         onPay={pay} onClose={()=>setOpen(false)} onCheck={()=>{if(saved.current)view(saved.current);}}

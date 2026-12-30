@@ -1,6 +1,7 @@
 // 실제 결제나 외부 접속 없이 구매 복귀·저장 차단·동일 조건 재주문·날짜 변경을 확인한다.
 // CHROMIUM_PATH=/usr/bin/chromium node scripts/audit-report-return.mjs http://127.0.0.1:3086
 import {createRequire} from 'node:module';
+import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const base=new URL(process.argv[2]||'http://127.0.0.1:3086');
@@ -11,9 +12,9 @@ assert(check.status===400 && (await check.json()).error==='order_not_found','격
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
 const person={birth:'1974-05-16',name:'모의대표',time:'09:20',city:'안양',gender:'M'};
 const owner={...person,cat:'daepyo',ownerStage:'running',focusId:'card-money'};
-const buyer={buyerName:'시연구매',buyerPhone:'01000000003',agree:true,sku:'full'};
 const reportUrl=r=>'/report/'+encodeURIComponent(r.reportId)+'?paid=1&t='+encodeURIComponent(r.token);
 async function run(width,blocked){
+  const buyer={buyerName:'시연'+width+Date.now().toString(36),buyerPhone:'01000000003',agree:true,sku:'full'};
   const context=await browser.newContext({baseURL:base.origin,locale:'ko-KR',timezoneId:'Asia/Seoul',
     viewport:{width,height:780},serviceWorkers:'block',reducedMotion:'reduce'});
   context.setDefaultTimeout(60000);
@@ -29,7 +30,7 @@ async function run(width,blocked){
   await context.route('**/*',route=>{
     const req=route.request(),url=new URL(req.url());
     if(url.origin!==base.origin)return route.abort();
-    if(url.pathname.startsWith('/api/payment/')){errors.push('화면에서 재주문 시도');return route.abort();}
+    if(url.pathname.startsWith('/api/payment/')&&url.pathname!=='/api/payment/strategy-quote'){errors.push('화면에서 재주문 시도');return route.abort();}
     if(url.pathname==='/api/report/get' && fail) return route.fulfill({status:503,json:{error:'report_unavailable'}});
     return route.continue();
   });
@@ -52,7 +53,7 @@ async function run(width,blocked){
     await status.getByRole('button',{name:'결제 상태 다시 확인'}).waitFor();
     await page.waitForTimeout(250);
     assert.equal(await page.locator('.paid-book,.prp-open,button.paygo').count(),0);
-    await buy(r,3900);
+    await buy(r,4900);
     await status.getByRole('button',{name:'결제 상태 다시 확인'}).click();
     await page.waitForSelector('.paid-book');
     assert.equal(new URL(page.url()).searchParams.has('paid'),false);
@@ -63,7 +64,17 @@ async function run(width,blocked){
     await page.click('.bk-top .bk-download');
     const pdf=await download;
     assert.equal(await pdf.failure(),null);
-    assert.match(pdf.suggestedFilename(),/대표사주-상세|daepyo-paid/);
+    assert.match(pdf.suggestedFilename(),/대표사주10년-상세|daepyo-paid/);
+    const output=await readFile(await pdf.path());
+    assert.equal(output.subarray(0,5).toString(),'%PDF-');
+    assert(output.length>20000 && output.subarray(-32).toString().includes('%%EOF'));
+    await page.getByRole('button',{name:'저장·부록',exact:true}).click();
+    await page.click('.bk-feedback > summary');
+    assert.equal(await page.inputValue('.bk-feedback select[name=checkPurchase]'),'');
+    assert.equal(await page.locator('.bk-feedback select option[value="publish:daepyo"]').count(),1);
+    await page.click('.bk-feedback form details > summary');
+    assert.equal(await page.locator('.bk-feedback select:visible').count(),7);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await page.click('.bk-help summary');
     assert(await page.isVisible('.bk-help .bk-inline'));
     assert.equal(await page.locator('.bk-help form').getAttribute('target'),'_blank');
@@ -74,6 +85,15 @@ async function run(width,blocked){
     const prevented=await post('/api/payment/prepare',{...buyer,reportId:duplicate.reportId,t:duplicate.token},409);
     assert.deepEqual(prevented,{error:'matching_purchase'});
     if(!blocked){
+      await page.goto('/vault',{waitUntil:'domcontentloaded'});
+      const saved=page.locator('.recent-book');
+      await saved.waitFor();
+      assert.match(await saved.innerText(),/대표 사주 10년/);
+      assert.equal(await saved.getAttribute('href'),'/report/'+encodeURIComponent(r.reportId));
+      await saved.click();
+      await page.waitForSelector('.paid-book');
+      assert.equal(await page.locator('.checkout-panel,.prp-open').count(),0);
+      assert.equal(new URL(page.url()).searchParams.has('t'),false);
       const comparison=await post('/api/report',{...person,cat:'gunghap',partner:'1971-02-11'});
       await buy(comparison,990);
       fail=true;
@@ -120,7 +140,16 @@ async function run(width,blocked){
     assert.equal(new URL(page.url()).searchParams.has('t'),blocked);
     assert.equal(await tags.count(),blocked?0:2);
     assert.deepEqual(errors,[]);
-    console.log('복귀·구매 중복·PDF 검증 통과',width,blocked?'저장 차단':'저장 허용 및 조회 실패 복구');
+    await page.goto('/refund',{waitUntil:'domcontentloaded'});
+    await page.locator('.support-actions a[href="/contact?topic=refund#write"]').click();
+    await page.waitForSelector('input[name=support-topic][value=refund]:checked');
+    assert.match(await page.inputValue('#support-body'),/열람 여부/);
+    const contact=new URL(await page.locator('#write .ct-go').getAttribute('href'));
+    assert.equal(contact.protocol,'mailto:');
+    assert.match(contact.searchParams.get('subject'),/환불/);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    assert.deepEqual(errors,[]);
+    console.log('복귀·구매 중복·PDF·선택 후기·환불 문의 검증 통과',width,blocked?'저장 차단':'보관함 재열람 및 조회 실패 복구');
   } finally {await context.close();}
 }
-try{await run(390,false);await run(320,true);} finally{await browser.close();}
+try{await run(390,false);await run(320,true);await run(1366,false);} finally{await browser.close();}

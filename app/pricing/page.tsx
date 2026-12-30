@@ -1,6 +1,7 @@
 import StrategyPrice from '@/app/_components/StrategyPrice';
 import TopicPanels from '../product/TopicPanels';
 import GuideDetails from './GuideDetails';
+import ProductFinder from './ProductFinder';
 import { listings, soloStart, partnerStart, type ListingKey } from '@/lib/offer-menu';
 import ReportCover from '@/app/_components/ReportCover';
 import Link from 'next/link';
@@ -22,6 +23,43 @@ export const metadata = {
   alternates: { canonical: '/pricing' },
   openGraph: { url: 'https://nakchalsaju.com/pricing', type: 'website', locale: 'ko_KR', siteName: '낙찰사주', images: ogCard({ seal: '案', k: '처음 이용 가이드', t: '이용안내 · 요금', s: '무료 시작부터 결제한 사주 다시 보기까지' }) },
 };
+
+const core = [listings.daepyo,listings.annual,listings.solo];
+const comparison = [
+  ['추천 대상','사업 방향을 고민하는 분','월별 계획을 세우는 분','두 가지가 모두 필요한 분'],
+  ['분석 기간','올해부터 10년','2027년과 지금부터 12개월','두 기간 모두'],
+  ['사업운','강점과 운영 방식','확장·중단 기준','성향과 월별 계획'],
+  ['금전운','재물이 남는 조건','월별 자금 흐름','장기 흐름과 월별 자금'],
+  ['계약운','잘 맞는 약속과 책임','신규 거래와 재계약','성향과 시기'],
+  ['동업운','내 역할과 맞는 사람','월별 역할 분담 질문','내 성향과 월별 질문'],
+  ['월별 풀이','월별 요점과 두 달 비교','거래 사례와 분기별 점검','수첩과 상세 풀이'],
+  ['10년 대운','첫 3년과 이후 7년','미포함','첫 3년과 이후 7년'],
+  ['사업 수첩','12개월','미포함','12개월'],
+  ['거래 사례와 질문','고민별 사례와 견적 계산기','월별 사례 12개와 질문 48개','두 상품 모두'],
+  ['90일 자금 계산표','미포함','미포함','30·60·90일 잔액 비교'],
+  ['PDF 저장','가능','가능','가능'],
+];
+
+function CoreComparison(){
+  return <section id="compare" aria-labelledby="compare-title">
+    <h2 id="compare-title">대표 사주와 한 해 사업운, 어떤 차이가 있나요?</h2>
+    <p>대표 사주는 나의 성향과 10년 흐름을 짚고, 한 해 사업운은 달마다 거래 사례를 놓고 네 가지 질문을 던집니다. 1인 세트는 두 풀이에 90일 자금 계산표를 더해요.</p>
+    <table aria-label="대표 사주 10년, 한 해 사업운, 대표 세트 1인 비교">
+      <thead><tr><th scope="col">비교 항목</th>{core.map(({name})=><th scope="col" key={name}>{name}</th>)}</tr></thead>
+      <tbody>
+        <tr><th scope="row">가격</th>{core.map(({name,price})=><td key={name}><b>{won(price)}</b></td>)}</tr>
+        {comparison.map(([title,...values])=><tr key={title}>
+          <th scope="row">{title}</th>{values.map((value,i)=><td key={core[i].name}>{value}</td>)}
+        </tr>)}
+      </tbody>
+    </table>
+    <p>사업 수첩과 월별 거래 사례는 절기 기준으로 달을 나눕니다. 한 해 사업운에는 양력 2027년 신년 풀이도 포함돼요. 두 사람의 생년월일을 비교하려면 동업 심층 또는 동업자 포함 세트를 고르세요.</p>
+    <p className="compare-credit"><b>같은 대표가 1인 세트로 바꿀 때</b><br/>
+      {listings.daepyo.name}을 {won(listings.daepyo.price)}에 샀다면 추가 <b>{won(listings.solo.price-listings.daepyo.price)}</b>, {listings.annual.name}을 {won(listings.annual.price)}에 샀다면 추가 <b>{won(listings.solo.price-listings.annual.price)}</b>입니다.
+      두 상품을 이 가격에 모두 샀다면 추가 결제는 없고 한도 초과분은 돌려드리지 않습니다. 주문 화면에서 실제 차감액을 확인하세요. <a href="#prices-deep">세트별 차감 조건 보기 →</a>
+    </p>
+  </section>;
+}
 
 const GROUPS: {key:string; title:string; intro:string; items:ListingKey[]}[] = [
   {key:'owner',title:'나와 회사',intro:'나의 긴 흐름, 한 해의 계획, 회사의 성장 중 무엇이 궁금하세요?',items:['daepyo','annual','daeun']},
@@ -56,8 +94,15 @@ export default function Pricing() {
     <div id="help-top" />
     <GuideDetails />
     <h1 id="paid-services">유료 풀이 가격표</h1>
-    <p className="support-lead">고민별 풀이 8가지와 대표 세트 중에서 골라보세요. 금액은 부가세 포함이며 한 번 결제하면 자동 갱신되지 않아요.</p>
+    <p className="support-lead">금액은 부가세 포함이며 한 번 결제하면 자동 갱신되지 않아요.</p>
+    <nav className="price-jumps" aria-label="가격표 바로가기">
+      <a href="#compare">핵심 상품 3종 비교 ↓</a><a href="#prices">전체 상품과 예시 ↓</a><Link href="/vault">구매한 풀이 보기 →</Link>
+    </nav>
+    <ProductFinder/>
+    <CoreComparison/>
     <section id="prices" aria-label="상품별 요금과 구매 범위">
+      <h2>전체 상품과 예시</h2>
+      <nav className="price-jumps" aria-label="고민과 상품 비교"><a href="#finder">고민별 상품 찾기 ↑</a><a href="#compare">핵심 상품 3종 비교 ↑</a></nav>
       <TopicPanels label="상품 종류" panels={GROUPS.map(g=>({
         id:'prices-'+g.key,label:g.title,content:<div className="guide-group">
           <p>{g.intro}</p>

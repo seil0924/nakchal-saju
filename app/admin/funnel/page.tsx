@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 import Review, { SOURCE, percent } from './Review';
 const STAGES = [
+  ['birth_start','생일 입력 시작'], ['trait_open','상세 기질'], ['offer_jump','가격 안내 클릭'], ['sample_view','예시 노출'], ['sample_open','예시 열람'], ['buyer_start','주문자 입력'], ['card_window','카드창 호출'],
   ['entry_result','유입 결과'], ['bridge_click','이어 보기'], ['input_view','정보 확인'], ['free_result','무료 결과'],
   ['preview_view','유료 안내 노출'], ['checkout_open','구매 확인창'], ['order_submit','주문 제출'], ['payment_start','결제 준비 요청'], ['paid','결제 완료'], ['paid_open','유료 풀이 열림'],
 ] as const;
@@ -37,16 +38,16 @@ export default async function FunnelPage({searchParams}:{searchParams:{days?:str
         <h2>구매 화면 개편 전후 · 최근 {days}일</h2>
         <p>무료 결과를 본 같은 여정에서 주문창과 완료까지 확인된 수입니다. 두 화면의 노출 기간과 유입 구성이 달라질 수 있습니다.</p>
         <table><thead><tr><th>상품</th><th>화면</th><th>무료 결과</th><th>주문창</th><th>완료</th><th>무료 → 완료</th></tr></thead>
-          <tbody>{products.flatMap(cat=>(['before','after'] as const).map(period=>{
-            const group=active.filter(r=>r.cat===cat).map(r=>r[period]);
+          <tbody>{products.flatMap(cat=>(['before','after','personal'] as const).filter(period=>period!=='personal'||cat==='daepyo').map(period=>{
+            const group=active.filter(r=>r.cat===cat && (cat!=='daepyo'||r.source==='home')).map(r=>r[period]);
             const sum=(name:'free'|'checkout'|'paid')=>group.reduce((n,g)=>n+g[name],0);
             const free=sum('free');
-            return <tr key={cat+period}><th scope="row">{productName(cat)}</th><td>{period==='before'?'기존':'개편'}</td>
+            return <tr key={cat+period}><th scope="row">{productName(cat)}</th><td>{period==='before'?'초기':period==='after'?'기존':'개인화'}</td>
               <td>{free||'—'}</td><td>{free?sum('checkout'):'—'}</td><td>{free&&s.paidReady?sum('paid'):'—'}</td>
               <td><b>{percent(s.paidReady?sum('paid'):null,free)}</b></td></tr>;
           }))}</tbody>
         </table>
-        <p>기존 화면은 대표 사주와 투찰 택일만 기록했습니다. ‘—’는 비교 자료가 없습니다. 표본이 적거나 구매까지 시간이 걸리면 전환율이 크게 변합니다.</p>
+        <p>초기 화면은 대표 사주와 투찰 택일만 기록했습니다. 대표 사주는 홈 경로로 분류된 여정끼리 비교합니다. 개인화는 새 고민별 무료 풀이에서 시작한 여정입니다. ‘—’는 비교 자료가 없습니다. 표본이 적거나 구매까지 시간이 걸리면 전환율이 크게 변합니다.</p>
       </section>}
       {s.ready && active.length>0 && <section className="acard" style={{padding:16,overflowX:'auto'}}>
         <h2>주문·결제 중 확인할 항목</h2>

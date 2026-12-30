@@ -12,6 +12,7 @@ create table if not exists public.reviews (
   biz        text,                           -- 업종(선택) — 전기공사·건설 등
   rating     smallint    not null check (rating between 1 and 5),
   body       text        not null,
+  source     text,                          -- 구매 확인·상품 게시 동의 구분. 기존 표는 reviews-source.sql 적용
   approved   boolean     not null default false,
   created_at timestamptz not null default now()
 );

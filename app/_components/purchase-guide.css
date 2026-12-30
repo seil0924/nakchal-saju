@@ -48,6 +48,7 @@ html body .unlock-box .prp-open:active,html body .checkout-panel button:active,h
 .app .unlock-guide .unlock-box h3{margin:10px 0 6px;font-size:var(--krds-mobile-font-size-heading-small);line-height:1.4}
 .app .unlock-guide .unlock-box p{margin:6px 0 10px;line-height:1.55}
 .app .unlock-guide .unlock-box .prp-open{margin-top:8px}
+.app .unlock-guide .unlock-box .prp-open span {white-space:nowrap}
 .app .basic-reading .concern-answer{padding:0;margin:10px 0 0}
 .app .basic-reading .concern-answer h4{margin-top:12px}
 .app .basic-reading .concern-answer p{margin:6px 0 12px;line-height:1.65}

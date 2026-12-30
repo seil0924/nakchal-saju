@@ -6,19 +6,19 @@
 // 스크롤은 CSS 만으로 한다(scroll-snap). 홈에 자바스크립트를 더 얹을 이유가 없다.
 import Link from 'next/link';
 import { listPublicReviews } from '@/lib/reviews-db';
-import { stars, averageRating,type Review } from '@/lib/reviews';
+import { stars, averageRating, reviewBadge, type Review, type ReviewProduct } from '@/lib/reviews';
 import './review-strip.css';
 
-export default async function ReviewStrip({rows:provided}:{rows?:Review[]}) {
-  const rows=provided??(await listPublicReviews(12)).rows;
+export default async function ReviewStrip(props:{rows?:Review[];products?:never}|{products:ReviewProduct[];rows?:never}) {
+  const rows=props.rows??(await listPublicReviews(12,!!props.products,props.products)).rows;
   if (!rows.length) return null;
 
-  const avg = averageRating(rows);
+  const avg = props.products ? null : averageRating(rows);
 
   return (
     <div className="rstrip" data-reveal>
       <div className="rshd">
-        <b>써 본 대표들의 말</b>
+        <b>{props.products?'이 상품을 구매한 분들의 후기':'써 본 대표들의 말'}</b>
         {avg !== null && <span className="rsavg">{stars(Math.round(avg))} {avg}</span>}
         <Link href="/review" className="rsall">전체 보기 →</Link>
       </div>
@@ -30,7 +30,7 @@ export default async function ReviewStrip({rows:provided}:{rows?:Review[]}) {
             <p className="rstx">{r.body}</p>
             <div className="rswho">
               <b>{r.nickname}</b>
-              {r.verifiedBuyer ? <em>{r.verifiedOwner?'대표 사주':'리포트'} 구매 확인</em> : r.biz && <em>{r.biz}</em>}
+              <em>{reviewBadge(r)}</em>
             </div>
           </article>
         ))}

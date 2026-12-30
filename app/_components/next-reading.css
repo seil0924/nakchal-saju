@@ -41,3 +41,8 @@
 .after-book input:focus-visible {outline:3px solid #1d6098;outline-offset:3px;}
 @media (max-width:420px) { .after-book .after-options span {width:100%;} }
 @media print { .paid-book .after-book {display:none!important;} }
+.after-book .owner-options {margin-top:18px;padding-top:16px;border-top:1px solid var(--bk-line)}
+.after-book .owner-options>button,.after-book .owner-options>a {display:flex;width:100%;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:3px 14px;padding:12px 0;text-align:left;text-decoration:none;border-bottom:1px solid var(--bk-line);font-size:17px}
+.after-book .owner-options :is(button,a)>b {text-decoration:underline;text-underline-offset:4px}
+.after-book .owner-options p {font-size:16px;line-height:1.6;color:#40546c}
+.after-book .owner-options p a {display:inline;min-height:0}
