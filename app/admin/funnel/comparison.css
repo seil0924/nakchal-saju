@@ -1,0 +1,14 @@
+.adminroot .owner-compare { padding:clamp(14px,2vw,24px);line-height:1.65;margin-bottom:18px }
+.adminroot .owner-compare h2 {font-size:21px;margin:0 0 12px}
+.adminroot .owner-compare nav {display:flex;gap:6px;flex-wrap:wrap}
+.adminroot .owner-compare nav a {padding:7px 10px;border-radius:7px;border:1px solid #bac7cd;text-decoration:none;font-size:15px}
+.adminroot .owner-compare nav a[aria-current] {color:white;background:#203f57}
+.adminroot .owner-compare p {margin:12px 0;word-break:keep-all}
+.adminroot .owner-compare summary {font-weight:700;cursor:pointer;padding:9px 0}
+.adminroot .compare-scroll {max-width:100%;overflow:auto}
+.adminroot .owner-compare table {min-width:855px;font-variant-numeric:tabular-nums}
+.adminroot .owner-compare table :is(td,th) {font-size:15px;text-align:right;padding:10px;white-space:normal;word-break:keep-all}
+.adminroot .owner-compare th:first-child {text-align:left;white-space:nowrap}
+.adminroot .owner-compare .compare-group {background:#ebf2f4;color:#173c51}
+.adminroot .compare-group span {font-weight:500;margin-inline-start:20px}
+.adminroot .compare-status {background:#fbf4e2;padding:10px 14px;color:#674300;border-radius:6px}

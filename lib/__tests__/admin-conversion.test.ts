@@ -12,19 +12,18 @@ it('개편 전후 승인 비율은 원장의 유상 승인만 사용하고, 명�
   const staff:Journey={...j,id:'c'.repeat(32)};
   const events=[j,top,staff].map(who=>({slug:encodeEvent(who,'free_result'),created_at:'2026-12-21'}));
   events.push({slug:orderLink('p2',top),created_at:'2026-12-21'});
-  const payments=[{payment_id:'tip',report_id:'r2',item:'복채'},{payment_id:'p1',report_id:'r1'},{payment_id:'p2',report_id:null},{payment_id:'p3',report_id:'r2',user_id:'u'}];
+  const payments=[{payment_id:'cancel',report_id:'r1',status:'cancelled'},{payment_id:'tip',report_id:'r2',item:'복채'},{payment_id:'p1',report_id:'r1'},{payment_id:'p2',report_id:null},{payment_id:'p3',report_id:'r2',user_id:'u'}].map(p=>({amount:4900,paid_at:new Date().toISOString(),...p,status:p.status??'paid'}));
   const reports=[{id:'r1',journey:j},{id:'r2',journey:staff}];
   const eq=vi.fn().mockReturnThis(),gt=vi.fn().mockReturnThis();
   db.from.mockImplementation((table:string)=>({
-    select(){return this;},eq,gt,gte(){return this;},order(){return this;},
-    range:async()=>({data:table==='page_views'?events:payments}),
+    select(){return this;},eq,gt,or(){return this;},gte(){return this;},order(){return this;},
+    range:async()=>({data:table==='page_views'?events:table==='profiles'?[{id:'u',role:'admin'}]:payments}),
     in:async()=>({data:table==='profiles'?[{id:'u',role:'admin'}]:reports}),
   }));
   const s=await getFunnelStats(28);
   expect(s.paidReady).toBe(true);
-  expect(eq).toHaveBeenCalledWith('status','paid');
-  expect(gt).toHaveBeenCalledWith('amount',0);
-  expect(s.rows.find(r=>r.source==='tool'&&r.cat==='newyear')?.after).toMatchObject({free:2,paid:1});
+  expect(eq).toHaveBeenCalledWith('kind','funnel_v1');
+  expect(s.rows.find(r=>r.source==='tool'&&r.cat==='newyear')?.after).toMatchObject({free:1,paid:1});
   expect(s.rows.find(r=>r.source==='tool'&&r.cat==='myeongdangTop')?.after).toMatchObject({free:1,paid:1});
   db.from.mockImplementationOnce(()=>({select(){return this;},eq,gte(){return this;},order(){return this;},range:async()=>({data:events})}))
     .mockImplementationOnce(()=>{throw Error('unavailable');});

@@ -4,7 +4,10 @@ import { getFunnelStats } from '@/lib/admin-funnel';
 import { kstStamp } from '@/lib/admin-format';
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
-import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { authEnabled, isAdmin } from '@/lib/supabase/server';
+import { getOwnerComparison } from '@/lib/admin-owner-comparison';
+import OwnerComparison from './OwnerComparison';
 import Review, { SOURCE, percent } from './Review';
 const STAGES = [
   ['birth_start','생일 입력 시작'], ['trait_open','상세 기질'], ['offer_jump','가격 안내 클릭'], ['sample_view','예시 노출'], ['sample_open','예시 열람'], ['buyer_start','주문자 입력'], ['card_window','카드창 호출'],
@@ -12,9 +15,11 @@ const STAGES = [
   ['preview_view','유료 안내 노출'], ['checkout_open','구매 확인창'], ['order_submit','주문 제출'], ['payment_start','결제 준비 요청'], ['paid','결제 완료'], ['paid_open','유료 풀이 열림'],
 ] as const;
 const LABEL: Record<string,string> = Object.fromEntries(STAGES);
-export default async function FunnelPage({searchParams}:{searchParams:{days?:string}}) {
+export default async function FunnelPage({searchParams}:{searchParams:{days?:string;compare?:string}}) {
+  if (authEnabled() && !(await isAdmin())) redirect('/');
+  const period = searchParams.compare==='day'||searchParams.compare==='week'?searchParams.compare:'release';
   const days=searchParams.days==='28'?28:7;
-  const s = await getFunnelStats(days);
+  const [s,comparison] = await Promise.all([getFunnelStats(days),getOwnerComparison(period)]);
   const active=s.rows.filter(r=>Object.values(r.counts).some(Boolean));
   const products=PRODUCTS.filter(cat=>cat!=='bokchae' && active.some(r=>r.cat===cat));
   const problems=[
@@ -23,11 +28,13 @@ export default async function FunnelPage({searchParams}:{searchParams:{days?:str
     ['approval_error','승인 응답 미확인'],['payment_cancel','취소'],['payment_pending','승인 확인 중'],
     ['payment_error','결제 오류'],['checkout_close','주문창 닫음'],['covered','0원 열람'],
   ];
-  return <><div className="atop"><div><h1>구매 전환 흐름</h1><div className="sub">최근 {days}일 · 같은 풀이 여정의 같은 단계는 한 번만 집계</div></div>
-    <nav className="funnel-period" aria-label="전환 집계 기간">{([7,28] as const).map(n=>
-      <Link key={n} href={'/admin/funnel?days='+n} prefetch={false} aria-current={n===days?'page':undefined}>최근 {n}일</Link>
+  return <><div className="atop"><div><h1>구매 전환 흐름</h1><div className="sub">첫 방문 비교와 상품별 집계 · 한국시간</div></div>
+    <nav className="funnel-period" aria-label="상품별 전환 집계 기간">{([7,28] as const).map(n=>
+      <a key={n} href={'/admin/funnel?days='+n+'&compare='+period} aria-current={n===days?'page':undefined}>상품별 {n}일</a>
     )}</nav></div>
     <div className="abody">
+      <OwnerComparison days={days} result={comparison}/>
+      <h2>상품별 전환 · 최근 {days}일</h2>
       <div className="acard" style={{padding:20,lineHeight:1.8}}>
         <p>전체 유료 풀이와 명당·발주처 이용권을 상품별로 봅니다. 복채는 별도 집계합니다. <a href="/admin/payments">결제 원장 확인 →</a></p>
         <p>익명 여정 기준입니다. 유료 안내는 화면에 보인 경우만, 결제 준비 요청은 카드 승인 전 주문을 요청한 경우를 셉니다. 완료는 원장에 연결된 0원 초과 결제 중 점검용으로 확인된 건과 환불을 제외합니다.</p>
