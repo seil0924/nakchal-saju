@@ -17,6 +17,9 @@ import '../contact/support.css';
 import '../faq/help.css';
 import './pricing.css';
 
+// 상품별 후기 승인·비공개 시 이 경로도 갱신하며, 정기적으로 다시 확인한다.
+export const revalidate = 300;
+
 export const metadata = {
   title: '이용안내·요금 · 무료 시작부터 리포트 다시 보기까지',
   description: '고민 선택과 생년월일 입력부터 무료 결과 확인, 선택 구매, 결제한 사주 다시 보기까지 안내합니다. 상품별 요금과 무료·유료 범위도 확인하세요.',

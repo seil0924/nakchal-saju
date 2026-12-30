@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import {useRef,useState,type FormEvent} from 'react';
-import {BODY_MAX,BODY_MIN,NICK_MAX} from '@/lib/reviews';
+import {BODY_MAX,BODY_MIN,NICK_MAX,DIFFERENCE_MIN,DIFFERENCE_MAX,publicChapter} from '@/lib/reviews';
 import ReviewQuestions from './ReviewQuestions';
 import './book-review.css';
 
-export default function BookReview({id,product}:{id:string;product:string}){
+export default function BookReview({id,product,chapters=[]}:{id:string;product:string;chapters?:string[]}){
+  const [named,setNamed]=useState(false);
+  const [publishCase,setPublishCase]=useState(false);
   const [busy,setBusy]=useState(false);
   const [sent,setSent]=useState(false);
   const [error,setError]=useState('');
@@ -39,7 +41,27 @@ export default function BookReview({id,product}:{id:string;product:string}){
         <label>도움이 된 점이나 아쉬웠던 점
           <textarea name="body" minLength={BODY_MIN} maxLength={BODY_MAX} rows={4} required placeholder={BODY_MIN+'자 이상 · 이름과 연락처는 빼 주세요'}/>
         </label>
-        <ReviewQuestions book={product}/>
+        <ReviewQuestions book={product} onProductChange={selected=>{setNamed(selected);setPublishCase(false);}}>
+          {named && chapters.some(Boolean) && <>
+            <label className="bk-publish-case">
+              <input type="checkbox" name="publishCase" value="yes" checked={publishCase} onChange={e=>setPublishCase(e.target.checked)}/>
+              <span>{product} 구매 안내에 별명, 별점, 직접 읽은 장과 무료 풀이와의 차이를 함께 공개하는 데 동의합니다. (선택)</span>
+            </label>
+            {publishCase && <>
+              <label>직접 읽어 본 장을 골라 주세요.
+                <select required name="readChapter" defaultValue="">
+                  <option value="">읽은 장 선택</option>
+                  {chapters.map((title,i)=>title && <option key={i} value={publicChapter(i,title)}>{i+1}장 · {title}</option>)}
+                </select>
+              </label>
+              <p>장 번호와 공통 목차명만 공개해요. 개인별 제목은 공개하지 않아요.</p>
+              <label>그 장에서 무료 풀이와 달랐던 점은 무엇인가요?
+                <textarea name="freeDifference" rows={3} minLength={DIFFERENCE_MIN} maxLength={DIFFERENCE_MAX} required placeholder="아쉬운 점도 좋아요. 이름과 연락처는 빼 주세요."/>
+              </label>
+              <p>{DIFFERENCE_MIN}~{DIFFERENCE_MAX}자로 적어 주세요. 두 답변은 공개 후기에도 함께 실려요.</p>
+            </>}
+          </>}
+        </ReviewQuestions>
         <p>별명, 별점, 후기, 작성일은 검토 후 공개돼요. 구매 표시를 선택하면 이 브라우저의 구매 기록을 대조해요. 주문 정보와 생년월일은 후기에 남기지 않아요.</p>
         {error && <p role="alert">{error}</p>}
         <button type="submit" disabled={busy}>{busy?'접수 중…':'공개 후기 보내기'}</button>

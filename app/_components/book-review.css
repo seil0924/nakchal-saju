@@ -6,6 +6,8 @@
 .bk-feedback fieldset {display:flex;flex-wrap:wrap;min-width:0;margin:0;padding:0;border:0}
 .bk-feedback fieldset label {display:flex;align-items:center;gap:4px;min-height:44px;flex:1;min-width:51px}
 .bk-feedback input[type=radio] {flex:none;width:20px;height:20px;margin:0;accent-color:#143b63}
+.bk-feedback label.bk-publish-case {display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:12px;background:#eef4fa;border-radius:8px}
+.bk-feedback .bk-publish-case input {flex:none;width:22px;height:22px;margin:2px 0;accent-color:#143b63}
 .bk-feedback form button {font:inherit;font-weight:700;background:#143b63;color:#fff;padding:12px;border:none;border-radius:10px;cursor:pointer}
 .bk-feedback form button:disabled {opacity:.65}
 .paid-book .bk-feedback form p {font:400 16px/1.6 var(--sans);color:#495b70;margin:0}

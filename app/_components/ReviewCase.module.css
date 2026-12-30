@@ -1,0 +1,19 @@
+.review {
+  min-width:0;
+  margin:16px 0;
+  padding:16px;
+  border:1px solid #cddae6;
+  border-radius:12px;
+  color:#162f4c;
+  background:#f3f7fb;
+  text-align:left;
+  font:400 16px/1.65 var(--sans);
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+.review strong,.review dt {color:#163b60;font-weight:700}
+.review dl,.review dd {margin:0}
+.review dt {margin-top:10px}
+.review dd {font:400 17px/1.65 var(--sans)}
+.review footer {display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:10px;color:#395472}
+.review footer a {display:inline-flex;align-items:center;min-height:44px;margin-left:auto;color:#163b60;text-decoration:underline;text-underline-offset:4px}

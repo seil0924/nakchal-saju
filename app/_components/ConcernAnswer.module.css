@@ -64,6 +64,14 @@
 .flow h4 span {display:inline-block;color:var(--muted);font-size:16px}
 .flow p strong {font-weight:800;color:var(--gold)}
 .reading .flow p+p, .reading .work p+p {padding-top:8px}
+.reading .common, .reading .commonTitle {
+  display:block;
+  font-size:16px;
+  line-height:1.6;
+  color:var(--muted);
+}
+.reading .common {margin-top:6px}
+.reading .commonTitle {margin-bottom:4px}
 .reading .work {
   background:#fff8e8;
   border-inline-start:3px solid #b8863d;

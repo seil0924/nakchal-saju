@@ -53,7 +53,12 @@ describe('생년월일로 읽은 성향부터 실제 사업 점검까지',()=>{
       return result.concerns.income as ConcernPreview;
     }));
     const [a,b]=results;
-    expect(a.bridge!.ask).toBe(b.bridge!.ask);
+    expect(a.dates[0].star).toBe('편재');
+    expect(b.dates[0].star).toBe('편재');
+    expect(a.bridge!.ask).toMatch(/당일.*입금 전.*급행 운송비/);
+    expect(a.bridge!.hint).toMatch(/급행 운송비.*입금일.*사장님 몫/);
+    expect(b.bridge!.ask).toMatch(/예전 단가.*재료.*오른 값/);
+    expect(b.bridge!.hint).toMatch(/재료.*입금 전.*단가/);
     expect(a.personal!.trait).toMatch(/경오 일주.*편관/);
     expect(b.personal!.trait).toMatch(/임자 일주.*정재/);
     expect(a.personal!.question).toMatch(/급한.*추가 비용/);
@@ -79,7 +84,8 @@ describe('생년월일로 읽은 성향부터 실제 사업 점검까지',()=>{
       expect(html.split(row.personal!.habit)).toHaveLength(2);
       const visible=html.replace(/<details[\s\S]*?<\/details>/g,'').replace(/<[^>]*>/g,'');
       const order=[row.personal!.question,row.personal!.trait,row.personal!.habit,row.bridge!.when,
-        row.now,row.clue,row.personal!.action,row.bridge!.hint].map(line=>visible.indexOf(line));
+        row.bridge!.ask,row.bridge!.sharedBasis!,row.now,row.clue,row.personal!.action,
+        '비용 습관과 돈의 흐름에 따른 공통 해석',row.bridge!.issue,row.bridge!.hint].map(line=>visible.indexOf(line));
       expect(order.every((n,i)=>n>=0 && (!i||n>order[i-1]))).toBe(true);
     }
   });
@@ -94,6 +100,26 @@ describe('생년월일로 읽은 성향부터 실제 사업 점검까지',()=>{
     expect(count(row=>row.current.personal!.habit)).toBe(10);
     expect(count(row=>row.current.personal!.action)).toBe(10);
     expect(count(row=>row.current.personal!.nextQuestion)).toBeGreaterThanOrEqual(10);
+    // 월지의 본기와 먼저 돌아오는 십성이 같으면 일주나 날짜가 달라도 같은 질문과 설명을 유지한다.
+    for(const [size,expected] of [[20,16],[30,18]] as const){
+      const sample=rows.slice(0,size);
+      const groups=new Map<string,string[]>();
+      for(const {month,current} of sample){
+        const {ask,hint,issue,sharedBasis}=current.bridge!;
+        const phase=current.dates[0].star;
+        const key=month+'-'+phase;
+        expect(sharedBasis).toContain(month);
+        expect(sharedBasis).toContain(phase);
+        expect(sharedBasis).toContain('공통 해석');
+        if(groups.has(key))expect([ask,hint,issue]).toEqual(groups.get(key));
+        groups.set(key,[ask,hint,issue]);
+      }
+      expect(groups.size).toBe(expected);
+      for(const field of ['ask','hint','issue'] as const){
+        const lines=sample.map(({current})=>current.bridge![field].replace(/\d+|비견|겁재|식신|상관|정재|편재|정관|편관|정인|편인/g,''));
+        expect(new Set(lines).size).toBe(expected);
+      }
+    }
     for(const key of ['past','now','clue','paidTitle','excerpt'] as const){
       expect(count(row=>row.current[key])).toBeGreaterThanOrEqual(5);
     }
@@ -115,6 +141,32 @@ describe('생년월일로 읽은 성향부터 실제 사업 점검까지',()=>{
       signatures.set(signature,key);
     }
     expect(signatures.size).toBeGreaterThanOrEqual(20);
+  });
+
+  it('비용 습관 10가지와 먼저 오는 달 2가지 모두, 창업 전후에 맞춰 같은 비용을 짚는다',()=>{
+    const subject={
+      비견:/혼자|직접 일|품삯/,겁재:/함께|나누|나눌|뒷정리/,
+      식신:/덤|더 드|한 개|하나씩|단골/,상관:/고쳐|고칠|손보|개선안|추가 작업/,
+      정재:/단가|재료/,편재:/다음 주문|두 건|다음 재료비|다음 건/,
+      정관:/자료|납기|밤에/,편관:/급행|서둘러|급히|급한|품삯/,
+      정인:/쓰는 법|설명|알려 드/,편인:/원인/,
+    };
+    const seen=new Set<string>();
+    // 고정 30건에 없던 겁재·정재와 정재·정재 조합을 보충한다.
+    for(const birth of [...births,'1981-05-01','1981-05-15']){
+      const {chart,rhythm,month,current}=fixture(birth);
+      const preparing=ownerConsult(chart,rhythm,day,'starting','income',false).current;
+      const flow=current.dates[0].star;
+      seen.add(month+'-'+flow);
+      expect(preparing.dates).toEqual(current.dates);
+      expect(preparing.bridge!.ask).not.toBe(current.bridge!.ask);
+      expect(preparing.bridge!.ask).not.toMatch(/단골|오랜 거래처|재계약/);
+      expect(preparing.bridge!.hint).toBe(current.bridge!.hint);
+      for(const line of [current.bridge!.ask,preparing.bridge!.ask,current.bridge!.hint]){
+        expect(line).toMatch(subject[month]);
+      }
+    }
+    expect(seen.size).toBe(20);
   });
 
   it('30명 × 일곱 고민에서 일지와 월지의 용도를 지키고, 예비창업자에게 맞춰 질문한다',()=>{
@@ -164,7 +216,9 @@ describe('생년월일로 읽은 성향부터 실제 사업 점검까지',()=>{
     const timed=computeReport({...input,time:'14:00'},2).consultation!.current.personal!;
     expect(timed.basis).toContain('여덟');
     expect(timed.cycle).not.toContain('대략');
-    const old={...fixture(input.birth).current,personal:undefined};
+    const current=fixture(input.birth).current;
+    const old={...current,personal:undefined,bridge:{...current.bridge!,sharedBasis:undefined}};
     for(const text of [old.question,old.opening,old.basis,old.bridge!.hint])expect(markup(old)).toContain(text);
+    expect(markup(old)).not.toContain('공통 해석');
   });
 });

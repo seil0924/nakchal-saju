@@ -3,6 +3,7 @@ import {stageNames} from '@/lib/owner-stage';
 import { getFunnelStats } from '@/lib/admin-funnel';
 import { kstStamp } from '@/lib/admin-format';
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 import Link from 'next/link';
 import Review, { SOURCE, percent } from './Review';
 const STAGES = [
@@ -28,26 +29,26 @@ export default async function FunnelPage({searchParams}:{searchParams:{days?:str
     )}</nav></div>
     <div className="abody">
       <div className="acard" style={{padding:20,lineHeight:1.8}}>
-        <p>전체 유료 풀이와 명당·발주처 이용권을 상품별로 봅니다. 복채는 별도 집계합니다. <Link href="/admin/payments">결제 원장 확인 →</Link></p>
+        <p>전체 유료 풀이와 명당·발주처 이용권을 상품별로 봅니다. 복채는 별도 집계합니다. <a href="/admin/payments">결제 원장 확인 →</a></p>
         <p>익명 여정 기준입니다. 유료 안내는 화면에 보인 경우만, 결제 준비 요청은 카드 승인 전 주문을 요청한 경우를 셉니다. 완료는 원장에 연결된 0원 초과 결제 중 점검용으로 확인된 건과 환불을 제외합니다.</p>
         <p>{s.first ? `현재 조회 기간의 첫 기록: ${kstStamp(s.first)}` : s.ready?'아직 관측된 여정이 없습니다.':''}</p>
         {!s.ready && <p role="alert">전환 기록을 읽지 못했습니다. 데이터 연결 상태를 확인해주세요.</p>}
         {!s.paidReady && s.ready && <p role="alert">결제 원장을 읽지 못해 완료 수를 표시하지 않습니다. 0건을 뜻하지 않습니다.</p>}
       </div>
       {s.ready && products.length>0 && <section className="acard" style={{padding:16,overflowX:'auto'}}>
-        <h2>구매 화면 개편 전후 · 최근 {days}일</h2>
+        <h2>화면별 누적 기록 · 최근 {days}일</h2>
         <p>무료 결과를 본 같은 여정에서 주문창과 완료까지 확인된 수입니다. 두 화면의 노출 기간과 유입 구성이 달라질 수 있습니다.</p>
         <table><thead><tr><th>상품</th><th>화면</th><th>무료 결과</th><th>주문창</th><th>완료</th><th>무료 → 완료</th></tr></thead>
-          <tbody>{products.flatMap(cat=>(['before','after','personal'] as const).filter(period=>period!=='personal'||cat==='daepyo').map(period=>{
+          <tbody>{products.flatMap(cat=>(['before','after','personal','connected'] as const).filter(period=>!['personal','connected'].includes(period)||cat==='daepyo').map(period=>{
             const group=active.filter(r=>r.cat===cat && (cat!=='daepyo'||r.source==='home')).map(r=>r[period]);
             const sum=(name:'free'|'checkout'|'paid')=>group.reduce((n,g)=>n+g[name],0);
             const free=sum('free');
-            return <tr key={cat+period}><th scope="row">{productName(cat)}</th><td>{period==='before'?'초기':period==='after'?'기존':'개인화'}</td>
+            return <tr key={cat+period}><th scope="row">{productName(cat)}</th><td>{period==='before'?'초기':period==='after'?'기존':period==='personal'?'개인화':'비용 습관 연결'}</td>
               <td>{free||'—'}</td><td>{free?sum('checkout'):'—'}</td><td>{free&&s.paidReady?sum('paid'):'—'}</td>
               <td><b>{percent(s.paidReady?sum('paid'):null,free)}</b></td></tr>;
           }))}</tbody>
         </table>
-        <p>초기 화면은 대표 사주와 투찰 택일만 기록했습니다. 대표 사주는 홈 경로로 분류된 여정끼리 비교합니다. 개인화는 새 고민별 무료 풀이에서 시작한 여정입니다. ‘—’는 비교 자료가 없습니다. 표본이 적거나 구매까지 시간이 걸리면 전환율이 크게 변합니다.</p>
+        <p>초기 화면은 대표 사주와 투찰 택일만 기록했습니다. 대표 사주는 홈 경로로 분류된 여정끼리 비교합니다. 개인화와 비용 습관 연결은 각각 변경 전후 홈 화면입니다. 이 표는 노출 기간을 맞추기 전의 누적 기록입니다. ‘—’는 비교 자료가 없습니다. 표본이 적거나 구매까지 시간이 걸리면 전환율이 크게 변합니다.</p>
       </section>}
       {s.ready && active.length>0 && <section className="acard" style={{padding:16,overflowX:'auto'}}>
         <h2>주문·결제 중 확인할 항목</h2>

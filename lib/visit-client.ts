@@ -7,7 +7,7 @@ import { channelOf, IDLE, LIFE, parseVisit, type Screen, type Visit } from './vi
 export const VISIT_KEY = 'nv:visit-v1';
 export const OPT_OUT = 'nv:visit-off';
 // 실제 노출한 화면에 버전을 고정한다. 이전 탭이 남아도 새 버전에 합치지 않는다.
-export const HOME_RELEASE = 'v3' as const;
+export const HOME_RELEASE = 'v4' as const;
 type Stored = Visit & { born: number; last: number };
 const id = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
 let entered = false;

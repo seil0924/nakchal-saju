@@ -1,9 +1,9 @@
 import {it,expect,vi,beforeEach} from 'vitest';
-const mocks=vi.hoisted(()=>({buyer:vi.fn(),list:vi.fn(),insert:vi.fn()}));
+const mocks=vi.hoisted(()=>({buyer:vi.fn(),list:vi.fn(),insert:vi.fn(),public:vi.fn()}));
 vi.mock('@/lib/buyer',()=>({buyerKeyFromCookie:mocks.buyer}));
 vi.mock('@/lib/store',()=>({purchasesOf:mocks.list}));
-vi.mock('@/lib/reviews-db',()=>({insertReview:mocks.insert}));
-import {POST} from '@/app/api/review/route';
+vi.mock('@/lib/reviews-db',()=>({insertReview:mocks.insert,listPublicReviews:mocks.public}));
+import {GET,POST} from '@/app/api/review/route';
 import {reviewProducts} from '../reviews';
 import {listings} from '../offer-menu';
 beforeEach(()=>{vi.resetAllMocks();mocks.insert.mockResolvedValue({ok:true});mocks.buyer.mockReturnValue('test');});
@@ -57,11 +57,12 @@ it('다른 책을 샀거나 결제 확인이 안 되면 동의한 표시를 몰�
   expect(mocks.insert).not.toHaveBeenCalled();
 });
 
-function submitChoices(choice:string, inline=true) {
+function submitChoices(choice:string, inline=true,extra:Record<string,string>={}) {
   const body = new URLSearchParams({
     nickname:'시험',rating:'1',body:'상품 게시 동의 검증을 위한 테스트 입력입니다.',checkPurchase:choice,
     reportId:'private-report',source:'site_buyer_daepyo_v2',product:'daepyo',buyerPhone:'private-phone',
     biz:'전기공사',concern:'private-text',recommend:'추천하지 않아요',difference:'차이가 크지 않았어요',
+    ...extra,
   });
   return POST(new Request('https://example.org/api/review',{method:'POST',body,headers:inline ? {accept:'application/json'} : {}}));
 }
@@ -104,4 +105,47 @@ it('구매 확인만 동의하거나 허용하지 않은 상품을 보내도 상
   await submitChoices('');
   expect(mocks.list).toHaveBeenCalledTimes(1);
   expect(mocks.insert.mock.calls.map(([,verified,,product])=>[verified,product])).toEqual([[true,undefined],[false,undefined],[false,undefined]]);
+});
+
+const form={readChapter:'3장 · 금전운',freeDifference:'두 번째 답변을 점검하는 시험 입력입니다.',source:'site_buyer_daepyo_v3'};
+
+it('같은 유료 책을 구매하고 별도 공개 동의를 선택한 경우에만 두 답을 함께 보낸다',async()=>{
+  mocks.list.mockResolvedValue([{reportId:'private-report',amount:4900,item:listings.daepyo.name}]);
+  expect((await submitChoices('publish:daepyo',true,form)).status).toBe(200);
+  expect(mocks.insert.mock.calls[0][4]).toBeUndefined();
+  expect(JSON.stringify(mocks.insert.mock.calls[0])).not.toContain(form.freeDifference);
+  expect((await submitChoices('publish:daepyo',true,{...form,publishCase:'yes'})).status).toBe(200);
+  const call=mocks.insert.mock.calls[1];
+  expect(call.slice(1)).toEqual([true,false,'daepyo',{chapter:form.readChapter,difference:form.freeDifference}]);
+  expect(JSON.stringify(call)).not.toMatch(/private-|site_buyer|reportId|buyerPhone/);
+});
+
+it('별도 공개 요청에 필요한 구매 확인, 두 답, 책이나 상품이 빠지면 접수하지 않는다',async()=>{
+  const consent={...form,publishCase:'yes'};
+  mocks.list.mockResolvedValue([{reportId:'private-report',amount:4900,item:listings.daepyo.name}]);
+  for(const extra of [{readChapter:''},{readChapter:'3장 · 개인별 제목'},{readChapter:'0장'},{freeDifference:'  '},
+    {freeDifference:'검증용 https://example.org'},{freeDifference:'테'.repeat(181)},{reportId:''}])
+    expect((await submitChoices('publish:daepyo',true,{...consent,...extra})).status).toBe(400);
+  for(const opt of ['yes','','publish:unknown'])expect((await submitChoices(opt,true,consent)).status).toBe(400);
+  expect((await submitChoices('publish:daepyo',false,consent)).headers.get('location')).toContain('err=');
+  expect((await submitChoices('publish:daepyo',true,{...consent,reportId:'another'})).status).toBe(409);
+  expect((await submitChoices('publish:solo',true,consent)).status).toBe(409);
+  expect(mocks.insert).not.toHaveBeenCalled();
+});
+
+it('공개 조회는 해당 상품의 동의한 답 두 개와 별명·별점·구매 배지만 전달한다',async()=>{
+  const request=()=>GET(new Request('https://example.org/api/review?product=daepyo'));
+  expect((await GET(new Request('https://example.org/api/review?product=unknown'))).status).toBe(400);
+  expect(mocks.public).not.toHaveBeenCalled();
+  const approved={product:'daepyo',verifiedBuyer:true,nickname:'시험',rating:2,caseAnswers:{chapter:form.readChapter,difference:form.freeDifference}};
+  for(const rows of [[],[{...approved,product:'solo'}],[{...approved,verifiedBuyer:false}],[{...approved,caseAnswers:undefined}]]){
+    mocks.public.mockResolvedValue({rows});
+    expect(await (await request()).json()).toEqual({review:null});
+  }
+  mocks.public.mockResolvedValue({rows:[{...approved,id:1,source:'private-source',biz:'private-biz',body:'private-text'}]});
+  const response=await request();
+  expect(mocks.public).toHaveBeenCalledWith(1,true,['daepyo']);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(await response.json()).toEqual({review:approved});
+  expect(mocks.buyer).not.toHaveBeenCalled();
 });

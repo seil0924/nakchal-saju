@@ -7,6 +7,7 @@ import {ReadingDates} from './ReadingPath';
 import ReadingHistory from './ReadingHistory';
 import ReadingClue from './ReadingClue';
 import type {Review} from '@/lib/reviews';
+import ReviewCase from './ReviewCase';
 import './owner-offer.css';
 import Link from 'next/link';
 import FunnelObserver from './FunnelObserver';
@@ -89,11 +90,7 @@ export default function HomePurchase({ typeName,onGenderChange,review,reading,fo
           {pending?'결제 상태 확인하기':<>{offer?.[1]??'상세 풀이 주문 확인하기'} <strong>{price}</strong></>}
         </button>
         <small>주문 확인 후 결제 · 자동결제 없음<br/><Link href="/vault">내 사주 보관함</Link>에서 다시 읽을 수 있어요.</small>
-        {review?.verifiedOwner && review.product==='daepyo' && <aside className="verified-note">
-          <b>대표 사주 구매 확인 · {review.nickname}</b>
-          <p>{review.body}</p>
-          <Link href="/review">전체 이용 후기 보기 →</Link>
-        </aside>}
+        <ReviewCase product="daepyo" review={review}/>
         <Link className="simple-find" href="/find">이미 결제한 사주 다시 찾기</Link>
       </div>
       </FunnelObserver>

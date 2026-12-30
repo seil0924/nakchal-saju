@@ -7,12 +7,12 @@ import { listAllReviews, setApproved, insertAdminReview, deleteReview, SOURCES, 
 import { reviewBadge, looksPromotional, stars, validateReview, BIZ, NICK_MAX, BODY_MAX } from '@/lib/reviews';
 import { authEnabled, isAdmin } from '@/lib/supabase/server';
 
-const touch = () => { revalidatePath('/admin/reviews'); revalidatePath('/review'); revalidatePath('/'); revalidatePath('/product/[slug]', 'page'); };
+const touch = () => { revalidatePath('/admin/reviews'); revalidatePath('/review'); revalidatePath('/'); revalidatePath('/pricing'); revalidatePath('/product/[slug]', 'page'); };
 
 function Source({source}:{source?:string|null}) {
   const proof=reviewProof(source);
   const label=source && !proof.verifiedBuyer ? source+'로 받음' : reviewBadge(proof);
-  return <span>{label}{proof.product && ' · 상품 화면 게시 동의'}</span>;
+  return <span>{label}{proof.caseConsent ? ' · 구매 안내에 두 답변 공개 동의' : proof.product && ' · 상품명 공개'}</span>;
 }
 
 // 서버 액션은 레이아웃의 관리자 확인을 거치지 않는다 — 액션 주소만 알면 누구나 POST 할 수 있다.
@@ -134,6 +134,7 @@ export default async function AdminReviews() {
                   <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
                     <b>{r.nickname}</b>
                     <Source source={r.source}/>
+                    {reviewProof(r.source).caseConsent && <b>승인 전에 해당 상품의 장과 무료 풀이와의 차이가 구체적으로 적혀 있고 개인정보가 없는지 확인해 주세요.</b>}
                     {r.biz && <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{r.biz}</span>}
                     <span style={{ color: 'var(--krds-color-light-secondary-60)', fontSize: 'var(--krds-pc-font-size-body-xsmall)' }}>{stars(r.rating)}</span>
                     <span style={{ fontSize: 'var(--krds-pc-font-size-body-xsmall)', color: 'var(--krds-color-light-gray-60)' }}>{(r.created_at || '').slice(0, 16).replace('T', ' ')}</span>

@@ -1,0 +1,30 @@
+.cash-sample {
+  margin:18px 0 10px;
+  padding:clamp(10px,3vw,18px);
+  border:1px solid #cdd8df;
+  border-radius:14px;
+  background:#fff;
+  color:#193b61;
+  font:16px/1.5 var(--sans);
+  text-align:left;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  break-inside:avoid;
+  container-type:inline-size;
+}
+.cash-sample figcaption {display:flex;flex-direction:column;gap:3px}
+.cash-sample figcaption span {font-weight:600;color:#40546c}
+.cash-sample figcaption b {font-size:21px}
+.cash-sample table {width:100%;margin:4px 0 10px;table-layout:fixed;border-collapse:collapse;font:inherit;font-variant-numeric:tabular-nums}
+.cash-sample table caption {text-align:left;padding:0 0 10px;color:#40546c}
+.cash-sample caption span {display:inline-block;float:right}
+.cash-sample table :is(td,th) {padding:7px 2px;text-align:center;line-height:1.4;border-bottom:1px solid #d8e0e6}
+.cash-sample table th:first-child {width:34%;text-align:left;padding-left:6px}
+.cash-sample thead {background:#edf3f6}
+.cash-sample .cs-balance {background:#edf7f3;color:#125249;font-weight:700}
+.cash-sample .cs-short {background:#fcebe8;color:#9e2f20}
+.cash-sample>div b {color:#9e2f20;white-space:nowrap}
+@container (max-width:225px) {
+  .cash-sample table th:first-child {padding-left:1px}
+  .cash-sample caption span {display:block;float:none}
+}

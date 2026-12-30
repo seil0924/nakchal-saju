@@ -113,7 +113,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
         <div className="product-help-links"><Link href="/vault">내 사주 보관함</Link><Link href="/find">구매 기록 찾기</Link><Link href="/refund">환불 기준</Link><Link href="/contact?topic=pay#write">결제 문의</Link></div>
       </section>}
     ]} />
-    <ReviewStrip products={canonicalKey==='strategy' ? ['solo','strategy'] : [canonicalKey]}/>
+    {canonicalKey!=='strategy' && <ReviewStrip products={[canonicalKey]}/>}
     <div className="product-actions">
       <Link className="product-primary" href={p.href}>{guide.startLabel} →</Link>
       {p.key==='strategy' && <Link className="product-secondary" href="/reading?cat=strategy">동업자 포함 무료로 시작 →</Link>}

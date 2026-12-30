@@ -33,6 +33,7 @@ export default function ConcernAnswer({reading,sample=false,onTraitOpen}:{
       <div>
         <h4>{bridge?.when??'지난해'} <span>돌아보기</span></h4>
         <Dated text={bridge?.ask??reading.past}/>
+        {bridge?.sharedBasis && <small className={styles.common}>{bridge.sharedBasis}</small>}
       </div>
       <div>
         <h4>지금의 흐름</h4>
@@ -59,6 +60,7 @@ export default function ConcernAnswer({reading,sample=false,onTraitOpen}:{
       {reading.id==='relief' && <p>{reading.opening}</p>}
     </section>}
     {!sample && reading.excerpt && <div className="personal-excerpt">
+      {bridge?.sharedBasis && <small className={styles.commonTitle}>비용 습관과 돈의 흐름에 따른 공통 해석</small>}
       <h4>{bridge?.issue??reading.paidTitle}</h4>
       <p>{bridge?.hint??reading.excerpt}</p>
       {bridge && <details className="basic-note">

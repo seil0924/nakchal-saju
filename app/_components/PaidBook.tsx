@@ -2,6 +2,7 @@
 import {consultChapters} from '@/lib/consult-chapters';
 import {concernRecap,type Consultation} from '@/lib/owner-concern';
 import BookReview from './BookReview';
+import {publicPartTitles as partTitles} from '@/lib/reviews';
 import BookPages from './BookPages';
 import BookContents,{BookReturn} from './BookContents';
 import {jumpTo} from './ContinueBook';
@@ -67,11 +68,6 @@ const ChapterBody=memo(function ChapterBody({html}:{html:string}){
 });
 
 // 진입 경로에 따라 첫 장이 달라지므로, 실제로 열린 장의 번호로 연결한다.
-const partTitles:Record<string,string>={
-  '財序':'10년 재물운','年序':'열두 절기월','丁序':'2027년 신년 풀이','策':'90일 자금 계획',
-  '同點':'기본 궁합','伴序':'동업 심층','率':'30일 투찰','曆':'30일 계약 일정',
-  '曆年要':'연간 일정표','較':'후보일 비교',
-};
 function IncludedChapters({chapters,offset}:{chapters:Section[];offset:number}){
   const links=offset?[{index:0,text:'대표 사주'}]:[];
   chapters.forEach((chapter,i)=>{
@@ -115,7 +111,8 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
   }
   const product=data.productLabel??(isCatKey(cat) ? CAT_INFO[cat].name : '사주 리포트');
   const {chapters,more}=bookOrder(active?.sections ?? data.sections,level,!!book);
-  const chapterNames=[...(book?.chapters.map(c=>c.label)??[]),...chapters.map(s=>s.t)];
+  // 무료 참고 자료는 선택지에서 빼되, 뒤에 오는 유료 장의 실제 번호는 그대로 둔다.
+  const chapterNames=[...(book?.chapters.map(c=>c.label)??[]),...chapters.map(s=>s.free?'':partTitles[s.mk]??s.t)];
   const annual=cat==='newyear' && level>=2;
   const combinedDates=level>=2 && chapters.some(s=>s.mk==='曆年') && chapters.some(s=>s.mk==='擇');
   const hasMenu=!annual && (chapterNames.length>=4 || !!included?.length);
@@ -237,7 +234,7 @@ export default function PaidBook({data,cat,level,justPaid,busy,switchYear,notice
         </details>)}
       </section>}
       <div data-book-block="" aria-label="저장과 부록">
-      {!data.admin && level>0 && <BookReview key={id} id={id} product={product}/>}
+      {!data.admin && level>0 && <BookReview key={id} id={id} product={product} chapters={chapterNames}/>}
       <InviteShare place="finish" invite={data.invite}/>
       <div className="bk-save no-print">
         <ReportDownload {...pdf} />

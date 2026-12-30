@@ -2,6 +2,7 @@ import 'server-only';
 import type {Chart} from './engine';
 import {decisionMonths,type DecisionMonths} from './decision-months';
 import {family} from './concern-years';
+import {costScenes} from './concern-cost';
 import {josa} from './josa';
 import type {OwnerStage} from './owner-stage';
 import type {OwnerConcern} from './owner-concern';
@@ -17,7 +18,21 @@ export function pastMonths(c:Chart,today:string) {
 
 type Pair = {hint:string;ask:string; prep:string; issue:string; advice:string; before:string};
 type Lens=Partial<Record<Star,Pair>>;
-const lenses:Record<OwnerConcern,Lens>={
+function incomeLens(natal:Star):Lens{
+  return {
+    편재:{
+      ...costScenes[natal].편재,
+      advice:'새 주문을 받은 날부터 첫 입금일까지 먼저 나간 돈만 모아 보세요. 입금 뒤 잔액이 회복되면 선금의 문제일 수 있어요. 회복되지 않으면 덤으로 한 일과 외주비부터 견적에 다시 넣어 보세요.',
+      before:'한 건에 열 개를 파는 경우와 한 개씩 열 번 파는 경우를 나눠 보세요. 처음에 필요한 돈은 재료를 사는 단위와 첫 입금 시점에 따라 달라집니다.',
+    },
+    정재:{
+      ...costScenes[natal].정재,
+      advice:'대금을 다 받은 한 건에서 내가 한 추가 작업 시간을 따로 세어 보세요. 시간이 가장 많이 든 일이 견적에 빠졌다면 다음번에는 무료로 수정해 줄 횟수부터 정해 두세요.',
+      before:'첫 손님에게 약속할 값에서 재료값과 이동 비용을 빼고, 남은 돈을 준비부터 정리까지 걸리는 시간으로 나눠 보세요. 그 값으로 두 번째 주문도 받고 싶은지가 기준이에요.',
+    },
+  };
+}
+const lenses:Record<Exclude<OwnerConcern,'income'>,Lens>={
   contracts:{
     정재:{
       hint:'내 사주에 수금의 기운이 먼저 오는 흐름이라면, 새 계약을 재촉하기 전에 돈을 받을 조건부터 살펴보세요. “납품 후 며칠”과 “검수 후 며칠”은 같은 잔금도 받는 날이 달라집니다.',
@@ -34,24 +49,6 @@ const lenses:Record<OwnerConcern,Lens>={
       issue:'견적을 고쳐야 할 때와 결재를 기다릴 때',
       advice:'마지막 회신을 떠올려 보세요. “이 사양으로 되나요?”에서 멈췄다면 수정할 항목 하나를 확인해 주세요. “위에 올렸어요”에서 멈췄다면 견적을 낮추기 전에 언제 다시 연락하면 좋을지 물어볼 차례입니다.',
       before:'첫 제안에 관심을 보인 분께 “시작하려면 누구의 확인까지 받으면 될까요?”라고 물어보세요. 그분이 결정할 수 있다면 작은 주문의 범위를, 다른 분이 결정한다면 전달할 자료 한 장을 먼저 정해 보세요.',
-    },
-  },
-  income:{
-    편재:{
-      hint:'큰 주문의 반가움은 계약한 날에 오지만 그 일을 치를 돈은 입금 전에 필요할 수 있어요. 매출이 늘 때마다 잔액이 줄어든다면 두 날짜 사이를 먼저 보세요.',
-      ask:'새 주문을 받자마자 통장에서 재료비나 외주비가 먼저 빠져나간 적 있나요?',
-      prep:'큰 주문을 가정해 보니 손님에게 받기 전에 먼저 낼 돈이 예상보다 컸나요?',
-      issue:'주문이 늘수록 통장이 가벼워지는 이유',
-      advice:'새 주문을 받은 날부터 첫 입금일까지 먼저 나간 돈만 모아 보세요. 입금 뒤 잔액이 회복되면 선금의 문제일 수 있어요. 회복되지 않으면 덤으로 한 일과 외주비부터 견적에 다시 넣어 보세요.',
-      before:'한 건에 열 개를 파는 경우와 한 개씩 열 번 파는 경우를 나눠 보세요. 처음에 필요한 돈은 재료를 사는 단위와 첫 입금 시점에 따라 달라집니다.',
-    },
-    정재:{
-      hint:'정해진 돈을 제때 받는 일과 제값을 받는 일은 달라요. 비용을 다 빼고도 남는 게 적다면 견적에 쓰지 않은 내 시간부터 셈해 보세요.',
-      ask:'받기로 한 돈이 다 들어왔는데도 내 인건비를 떼기 어려웠던 일이 있나요?',
-      prep:'처음 정한 값에 준비하고 정리하는 시간까지 넣어 보셨나요?',
-      issue:'받을 돈과 실제로 남는 돈의 차이',
-      advice:'대금을 다 받은 한 건에서 내가 한 추가 작업 시간을 따로 세어 보세요. 시간이 가장 많이 든 일이 견적에 빠졌다면 다음번에는 무료로 수정해 줄 횟수부터 정해 두세요.',
-      before:'첫 손님에게 약속할 값에서 재료값과 이동 비용을 빼고, 남은 돈을 준비부터 정리까지 걸리는 시간으로 나눠 보세요. 그 값으로 두 번째 주문도 받고 싶은지가 기준이에요.',
     },
   },
   continue:{
@@ -176,7 +173,7 @@ const short=(s:string)=>s.slice(0,4)+'년 '+Number(s.slice(5,7))+'월';
 export function bridgeFor(history:DecisionMonths,upcoming:DecisionMonths,topic:OwnerConcern,natal:Star,stage?:OwnerStage){
   const [first,second]=upcoming;
   const prior=history.find(m=>m.star===first.star);
-  const lens=lenses[topic][first.star];
+  const lens=(topic==='income'?incomeLens(natal):lenses[topic])[first.star];
   if(!prior||!lens)return;
   const when=prior.from.slice(0,4)+'년 '+date(prior.from)+'~'+(prior.to.slice(0,4)!==prior.from.slice(0,4)?prior.to.slice(0,4)+'년 ':'')+date(prior.to);
   const preparing=stage==='starting';
@@ -191,7 +188,11 @@ export function bridgeFor(history:DecisionMonths,upcoming:DecisionMonths,topic:O
   const hint=preparing && topic==='contracts' && first.star==='정재'
     ? '첫 주문은 가격에 합의하는 순간부터 돈이 나갈 수 있어요. 선금 없이 시작할 수 있는 범위와 재료를 마련해야만 할 수 있는 일을 나눠 보세요.'
     : lens.hint;
-  const preview={when,ask,issue,order,hint,echo:first.day+first.dayBranch+' 일주에 그때 들어왔던 '+first.star+josa(first.star,'이')+' '+short(first.from)+'에 돌아와요. '+focus[first.star]+josa(focus[first.star],'을')+' 살피는 기운이에요.'};
+  const preview={
+    when,ask,issue,order,hint,
+    ...(topic==='income'&&{sharedBasis:'태어난 달에서 읽은 '+natal+'의 습관과 먼저 오는 '+first.star+'의 흐름이 같은 분께 드리는 공통 해석이에요.'}),
+    echo:first.day+first.dayBranch+' 일주에 그때 들어왔던 '+first.star+josa(first.star,'이')+' '+short(first.from)+'에 돌아와요. '+focus[first.star]+josa(focus[first.star],'을')+' 살피는 기운이에요.',
+  };
   const then=focus[prior.branch],now=focus[first.branch];
   const contrast=prior.branch===first.branch
     ? '아래 글자의 중심도 '+first.branch+josa(first.branch,'으로')+' 같아요. ‘'+now+'’에서 같은 고민이 되풀이된다면 그때 무엇이 도움이 됐는지 먼저 떠올려 보세요.'

@@ -8,6 +8,7 @@
 
 import {listings, type ListingKey} from './offer-menu';
 import {ownerConcerns} from './owner-concern';
+import {ownerContents} from './owner-topics';
 
 export const BIZ = [
   '건설·토목', '전기공사', '정보통신공사', '소방시설', '기계설비',
@@ -18,11 +19,37 @@ export type ReviewInput = { nickname: string; biz: string; rating: number; body:
 // 보고서별 결제 내역으로 대조할 수 있는 현행 상품만 선택할 수 있다.
 export const reviewProducts = ['daepyo','annual','solo','strategy','calendar','daeun','ijeon','balju','gunghap','duo'] as const satisfies readonly ListingKey[];
 export type ReviewProduct = typeof reviewProducts[number];
+export type CaseAnswers = {chapter:string; difference:string};
 export type Review = ReviewInput & {
   id:number; created_at:string; verifiedBuyer?:boolean; verifiedOwner?:boolean;
-  /** 현재 상품의 구매를 대조하고 상품별 게시에 따로 동의한 경우에만 설정한다. */
+  /** 현재 상품의 구매를 대조하고 상품명 표시에 동의한 경우에만 설정한다. */
   product?:ReviewProduct;
+  /** 작성자가 별도 공개에 동의하고 관리자가 승인한 두 답변. */
+  caseAnswers?:CaseAnswers;
 };
+
+export const DIFFERENCE_MIN=10;
+export const DIFFERENCE_MAX=180;
+
+export const publicPartTitles:Record<string,string>={
+  '財序':'10년 재물운','年序':'열두 절기월','丁序':'2027년 신년 풀이','策':'90일 자금 계획',
+  '同點':'기본 궁합','伴序':'동업 심층','率':'30일 투찰','曆':'30일 계약 일정',
+  '曆年要':'연간 일정표','較':'후보일 비교',
+};
+const publicTitles=new Set<string>([...ownerContents,...Object.values(publicPartTitles)]);
+// 책의 목차에는 개인화한 제목이 섞여 있다. 장 번호와 고정된 공개 목차명만 보낸다.
+export function publicChapter(index:number, title:string) {
+  return (index+1)+'장'+(publicTitles.has(title)?' · '+title:'');
+}
+
+export function caseAnswers(chapter:unknown, comparison:unknown):CaseAnswers|undefined {
+  if(typeof chapter!=='string'||typeof comparison!=='string')return;
+  const n=Number(/^([1-9]\d?)장/.exec(chapter)?.[1]);
+  if(!n || chapter!==publicChapter(n-1,chapter.split(' · ')[1]))return;
+  const difference=comparison.trim().replace(/\s+/g,' ');
+  if(difference.length<DIFFERENCE_MIN||difference.length>DIFFERENCE_MAX||looksPromotional(difference))return;
+  return {chapter,difference};
+}
 
 export function reviewBadge(review:Pick<Review,'verifiedBuyer'|'verifiedOwner'|'product'>) {
   if (!review.verifiedBuyer) return '일반 이용 후기';

@@ -202,7 +202,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
 
   function startJourney(){
     const j=newJourney('home','daepyo');
-    draftJourney.current=j && {...j,edition:3};
+    draftJourney.current=j && {...j,edition:4};
     recordAction('owner_v3');
     trackFunnel(draftJourney.current,'input_view');
   }
@@ -239,7 +239,7 @@ export default function BossCard({ total, place = 'home', head, passages,landing
       setResultStage(ownerStage); setExpanded(false); setSample(example); setResultId(id); setRes(j);
       if (example) return;
       const currentJourney=draftJourney.current ?? newJourney('home','daepyo');
-      const resultJourney=currentJourney && {...currentJourney,ownerStage};
+      const resultJourney=currentJourney && {...currentJourney,edition:4 as const,ownerStage};
       draftJourney.current=null;
       setJourney(resultJourney);
       trackFunnel(resultJourney,'entry_result');

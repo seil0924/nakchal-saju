@@ -1,6 +1,7 @@
 import { it, expect, vi, afterEach } from 'vitest';
 import { webcrypto } from 'node:crypto';
 import { parseScreen } from '../visit';
+import { encodeEvent, decodeEvent, aggregateFunnel } from '../funnel';
 
 const send = vi.fn().mockResolvedValue({ok:true});
 function browser(search='') {
@@ -42,4 +43,13 @@ it.each(['?qa=1','?test=1','?utm_source=test'])('점검 유입 %s 는 탭 안에
   window.location.search='';
   trackFunnel(j,'free_result');
   expect(orderVisit()).toBeUndefined();expect(send).not.toHaveBeenCalled();
+});
+
+it('비용 습관을 연결한 화면에서 시작한 주문은 이전 화면과 분리한다',()=>{
+  const journey = {...j,edition:4 as const};
+  const slug=encodeEvent(journey,'free_result');
+  expect(decodeEvent(slug)?.journey).toEqual(journey);
+  const s=aggregateFunnel([{slug,created_at:'2026-12-30'}],[journey]).find(r=>r.source==='home'&&r.cat==='daepyo')!;
+  expect(s.personal.free).toBe(0);
+  expect(s.connected).toEqual({free:1,checkout:0,paid:1});
 });

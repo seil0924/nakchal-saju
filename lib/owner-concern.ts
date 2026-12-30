@@ -47,7 +47,7 @@ export type ConcernPreview = {
   paidTitle:string;
   excerpt:string;
   lead:string;
-  bridge?:{when:string;ask:string;issue:string;order:string;hint:string;echo:string};
+  bridge?:{when:string;ask:string;issue:string;order:string;hint:string;echo:string;sharedBasis?:string};
   dates:{from:string;term:string;star:string}[];
 };
 export type ConcernPreviews = Record<OwnerConcern,ConcernPreview>;

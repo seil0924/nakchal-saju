@@ -5,6 +5,7 @@ import Pricing from '@/app/pricing/page';
 import {choiceLabels,productChoice,type ChoiceKey} from '../product-choice';
 import {won} from '../constants';
 
+vi.mock('@/app/_components/ReviewStrip',()=>({default:()=>null}));
 beforeEach(()=>{vi.stubGlobal('React',React);});
 afterEach(()=>{vi.unstubAllGlobals();});
 

@@ -6,7 +6,7 @@
 // 그래서 이제 why 를 같이 돌려주고, 관리자 화면이 그걸 그대로 띄운다.
 import 'server-only';
 import { adminEnabled, supabaseAdmin } from '@/lib/supabase/admin';
-import {reviewProducts, type Review, type ReviewInput, type ReviewProduct} from '@/lib/reviews';
+import {caseAnswers,reviewProducts, type CaseAnswers, type Review, type ReviewInput, type ReviewProduct} from '@/lib/reviews';
 
 export type ReviewRow = Review & { approved: boolean; source?: string | null };
 
@@ -15,16 +15,30 @@ export const SOURCES = ['전화', '카카오톡', '문자', '이메일', '방문
 
 const VERIFIED_OWNER='site_buyer_daepyo_v1';
 const VERIFIED='site_buyer_v1';
-// 기존 구매 확인 표시는 유지한다. v1 후기로부터 새 상품 노출 동의를 추정하지 않는다.
+// 이전 후기의 구매 표시는 유지한다. 본문의 문구나 v1/v2 구매 표시에서 사례 공개 동의를 추정하지 않는다.
 const productSource=(key:ReviewProduct)=>'site_buyer_'+key+'_v2';
-const buyerSources=[VERIFIED_OWNER,VERIFIED,...reviewProducts.map(productSource)];
+const caseSource=(key:ReviewProduct)=>'site_buyer_'+key+'_v3';
+const buyerSources=[VERIFIED_OWNER,VERIFIED,...reviewProducts.map(productSource),...reviewProducts.map(caseSource)];
 export function reviewProof(source?:string|null) {
-  const product=reviewProducts.find(key=>productSource(key)===source);
+  const consent=reviewProducts.find(key=>caseSource(key)===source);
+  const product=consent??reviewProducts.find(key=>productSource(key)===source);
   return {
     verifiedBuyer:buyerSources.includes(source),
     verifiedOwner:source===VERIFIED_OWNER || product==='daepyo',
+    caseConsent:!!consent,
     ...(product && {product}),
   };
+}
+
+// 두 답을 본문과 함께 검수·비공개·삭제한다. 서버가 맨 끝에 붙인 두 줄만 읽는다.
+function caseSuffix(answers:CaseAnswers) {
+  return '\n\n직접 읽은 장 · '+answers.chapter+'\n무료와 달랐던 점 · '+answers.difference;
+}
+function readCase(body:string) {
+  const suffix=body.slice(body.lastIndexOf('\n\n'));
+  const parts=/^\n\n직접 읽은 장 · (.+)\n무료와 달랐던 점 · (.+)$/.exec(suffix);
+  const answers=parts && caseAnswers(parts[1],parts[2]);
+  return answers && caseSuffix(answers)===suffix ? answers : undefined;
 }
 const NO_KEY = 'Supabase 서비스 키가 이 환경에 없습니다 (SUPABASE_SERVICE_ROLE_KEY).';
 
@@ -34,15 +48,23 @@ export async function listPublicReviews(limit = 50, buyersOnly=false, products?:
   try {
     const query=(fields:string)=>{
       const approved=supabaseAdmin().from('reviews').select(fields).eq('approved',true);
-      const rows=products ? approved.in('source',products.map(productSource)) : buyersOnly ? approved.in('source',buyerSources) : approved;
+      const rows=products ? approved.in('source',products.map(caseSource)) : buyersOnly ? approved.in('source',buyerSources) : approved;
       return rows.order('created_at',{ascending:false}).limit(limit);
     };
-    const cols='id,nickname,biz,rating,body,created_at';
+    const cols='id,nickname,biz,rating,body,created_at,approved';
     let response=await query(cols+',source');
     if(response.error&&!buyersOnly&&!products)response=await query(cols);
     if(response.error)return {ready:false,rows:[],why:response.error.message};
     const rows=(response.data??[]) as unknown as ReviewRow[];
-    return {ready:true,rows:rows.map(({source,...row})=>({...row,...reviewProof(source)})),why:''};
+    const visible:Review[]=[];
+    for(const {source,approved,...row} of rows) {
+      const {caseConsent,...proof}=reviewProof(source);
+      if(approved!==true || (buyersOnly && !proof.verifiedBuyer))continue;
+      const answers=caseConsent ? readCase(row.body) : undefined;
+      if(products && (!answers || !products.includes(proof.product)))continue;
+      visible.push({...row,...proof,...(answers && {caseAnswers:answers})});
+    }
+    return {ready:true,rows:visible,why:''};
   } catch (e: any) { return { ready: false, rows: [], why: String(e?.message || e) }; }
 }
 
@@ -68,12 +90,15 @@ export async function listAllReviews(limit = 200): Promise<{ ready: boolean; row
 }
 
 /** 후기 접수. 기본은 숨김(approved=false): 관리자가 올려야 보인다. */
-export async function insertReview(v: ReviewInput, verified=false, owner=false, product?:ReviewProduct): Promise<{ ok: boolean; why: string }> {
+export async function insertReview(v: ReviewInput, verified=false, owner=false, product?:ReviewProduct, answers?:CaseAnswers): Promise<{ ok: boolean; why: string }> {
   if (!adminEnabled()) return { ok: false, why: NO_KEY };
   try {
-    const row={nickname:v.nickname,biz:v.biz||null,rating:v.rating,body:v.body,approved:false};
+    const checked=answers && caseAnswers(answers.chapter,answers.difference);
+    if(answers && (!verified || !product || !checked))return {ok:false,why:'상품 후기 확인이 필요합니다.'};
+    const body=v.body+(checked?caseSuffix(checked):'');
+    const row={nickname:v.nickname,biz:v.biz||null,rating:v.rating,body,approved:false};
     const db=supabaseAdmin();
-    const source=product ? productSource(product) : owner ? VERIFIED_OWNER : VERIFIED;
+    const source=checked ? caseSource(product) : product ? productSource(product) : owner ? VERIFIED_OWNER : VERIFIED;
     let {error}=await db.from('reviews').insert(verified?{...row,source}:row);
     if(verified && !product && error && ['42703','PGRST204'].includes(error.code))
       ({error}=await db.from('reviews').insert(row));

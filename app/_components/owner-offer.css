@@ -25,7 +25,6 @@
 .bc .bc-out .simple-owner .owner-offer .tiger-follow:hover {background:#244e78}
 .bc .bc-out .simple-owner .owner-offer .tiger-follow strong {color:#ffdf9d;white-space:nowrap;font-weight:750}
 .bc .bc-out .simple-owner .owner-offer small {display:block;margin:14px auto;line-height:1.6;font-size:16px;text-align:center;color:#374b62}
-.bc .owner-offer .verified-note p {white-space:pre-line}
 :is(.bc .owner-offer,.unlock-guide .unlock-box) .owner-sample {background:#fcfaf5;border:1px solid #e1d5bd;border-radius:12px;padding:clamp(12px,3vw,24px);margin:26px 0;color:#1b304b;text-align:left}
 .owner-sample .os-index {display:grid;grid-template-columns:minmax(74px,25%) 1fr;gap:clamp(10px,3vw,24px);align-items:center}
 .owner-sample .os-index img {display:block;width:100%;height:auto;box-shadow:0 3px 9px #132b4833}

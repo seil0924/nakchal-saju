@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import {useEffect,useRef,useState} from 'react';
+import {Fragment,useEffect,useRef,useState} from 'react';
 import {CAT_INFO,type CatKey} from '@/lib/report-categories';
 import {nextChoices,nextOffer,nextTurningPoint,type NextProduct,type NextTip} from '@/lib/next-reading';
 import type {OwnerCycle} from '@/lib/owner-cycle';
@@ -14,15 +14,32 @@ import {birthDateError,readNumericBirth} from '@/lib/reading-input';
 import {kstYmd} from '@/lib/kst';
 import {useReports} from './ReadingHistory';
 import {productChoice} from '@/lib/product-choice';
-import {listings} from '@/lib/offer-menu';
+import {coverKey,listings} from '@/lib/offer-menu';
+import type {ReviewProduct} from '@/lib/reviews';
+import ReviewCase from './ReviewCase';
 import {useStrategyQuote} from './useStrategyQuote';
 import type {VaultItem} from '@/lib/vault';
 import {useOwnerStage} from './OwnerStagePicker';
 import {TigerBusy} from './TigerMotion';
+import CashRunwaySample from './CashRunwaySample';
 import './next-reading.css';
 
 type Props={solo?:boolean;catalogVersion?:2;dates?:ConcernPreview["dates"];id:string;source:CatKey;token?:string;focus?:string;tip?:NextTip;rhythm?:OwnerCycle;chosenGender?:'M'|'F';concern?:OwnerConcern;continuedFrom?:CatKey};
 type Issue={message:string;field?:'partner'|'gender'|'consent';recover?:'owned'|'access'|'input'};
+
+function NextReview({product}:{product:ReviewProduct}) {
+  const [review,setReview]=useState<React.ComponentProps<typeof ReviewCase>['review']>();
+  useEffect(()=>{
+    const controller=new AbortController();
+    // 공개된 후기만 요청한다. 현재 리포트 주소와 구매자 쿠키는 보내지 않는다.
+    fetch('/api/review?product='+product,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})
+      .then(response=>response.ok?response.json():null)
+      .then(data=>{if(!controller.signal.aborted)setReview(data?.review);})
+      .catch(()=>{});
+    return ()=>controller.abort();
+  },[product]);
+  return <ReviewCase product={product} review={review}/>;
+}
 
 function OwnerOptions({items,id,token,current,choices,choose,busy}:{
   items:VaultItem[];id:string;token?:string;current?:NextProduct;choices:NextProduct[];choose:(k:NextProduct)=>void;busy:boolean;
@@ -47,7 +64,10 @@ function OwnerOptions({items,id,token,current,choices,choose,busy}:{
       if(!reopen && next!=='balju'&&next!=='solo'&&choices.includes(next)){
         return <button key={key} type="button" disabled={busy} onClick={()=>choose(next)}>{content}</button>;
       }
-      return <Link key={key} prefetch={false} href={reopen??href}>{content}</Link>;
+      return <Fragment key={key}>
+        {key==='solo' && (!reopen || (quote && quote.price>0)) && <><CashRunwaySample/><NextReview product="solo"/></>}
+        <Link prefetch={false} href={reopen??href}>{content}</Link>
+      </Fragment>;
     })}
     {solo.reopen && !!quote?.credit && quote.price>0 && <p aria-live="polite">
       보관함의 세트가 다른 분의 것이라면 <Link href={solo.href}>이 대표의 1인 세트</Link>는 {won(quote.base)}에서 {won(quote.credit)}을 뺀 추가 {won(quote.price)}입니다. 주문 확인에서 최종 금액을 확인하세요.
@@ -193,6 +213,7 @@ export default function NextReading({dates,source,id,token,focus,tip,rhythm,chos
     {sample && <blockquote><strong>{sample.label}</strong>{sample.body}</blockquote>}
     <div className="after-title"><strong>{product.name}</strong><span>무료 미리보기</span></div>
     <p className="after-scope">{offer.difference}</p>
+    <NextReview product={coverKey(cat)}/>
     {!issue?.recover && <form className="after-start" method="post" autoComplete="off"
       aria-busy={busy} onSubmit={event=>{event.preventDefault();void read(cat);}}>
       <h3>이 책에 입력한 생년월일로 볼까요?</h3>

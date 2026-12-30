@@ -63,7 +63,8 @@ describe('주문하는 상품과 소개하는 상품이 같은지 확인한다',
     expect(PRODUCT_GUIDES[key].prepare.join(' ')).toMatch(/성함.*생년월일/);
     expect(catPrice(key)).toBe(price);
     const html = renderToStaticMarkup(createElement(Product,{params:{slug:page.slug}}));
-    expect(html).toContain('data-review-products="'+(key==='strategy'?'solo,strategy':coverKey(key))+'"');
+    for(const product of key==='strategy'?['solo','strategy']:[coverKey(key)])
+      expect(html).toContain('data-review-products="'+product+'"');
     expect(html).toContain('href="'+page.href.replace('&','&amp;')+'"');
     expect(html).toContain(PRODUCT_GUIDES[key].startLabel);
     if(key!=='strategy') expect(html).toContain(purchaseGuide[key].benefit);

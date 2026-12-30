@@ -20,10 +20,7 @@
   display:block;font-size:15px;line-height:1.5;color:#495b70;margin:0 0 12px;text-align:left;
 }
 .bc .bc-out[data-personal] .personal-excerpt p+h4 {margin-top:16px}
-.bc .simple-paid .verified-note {margin:16px 0;padding:14px 0 0;border-top:1px solid #d6dfe6;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
-.bc .simple-paid .verified-note p {margin:6px 0;font-size:17px}
-.bc .simple-paid .verified-note a,.bk-feedback a {text-decoration:underline;text-underline-offset:4px}
-.bk-feedback a {display:inline-block;line-height:1.6;padding-block:12px}
+.bk-feedback a {display:inline-block;line-height:1.6;padding-block:12px;text-decoration:underline;text-underline-offset:4px}
 @media(max-height:500px),(max-width:335px){.bc .reading-path,.basic-reading .reading-path{position:static}}
 .h6-picker details.return-month {margin:10px 0 14px;background:#fff;border:1px solid #b8cbdf;border-radius:14px;color:#152e50;text-align:left;overflow-wrap:anywhere}
 .h6-picker .return-month>summary {display:flex;align-items:center;flex-wrap:wrap;gap:6px;cursor:pointer;min-height:54px;padding:10px 14px;font-size:17px;font-weight:700;list-style:none}

@@ -1,9 +1,8 @@
 'use client';
 import {useState} from 'react';
-import { cashRunway } from '@/lib/cash-runway';
+import { cashRunway, cashRunwayExample as preset } from '@/lib/cash-runway';
 import './cash-runway.css';
 
-const preset=['3000000','6000000','4500000','2500000','3000000','5000000','4000000'];
 const labels=['시작 잔액','1~30일 입금','1~30일 지출','31~60일 입금','31~60일 지출','61~90일 입금','61~90일 지출'];
 const won=(n:number)=>n.toLocaleString('ko-KR')+'원';
 export default function CashRunway(){

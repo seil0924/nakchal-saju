@@ -1,14 +1,26 @@
 // 일반 후기 폼은 303으로 돌아가고, 리포트 안에서는 작성 위치를 그대로 유지한다.
 import { NextResponse } from 'next/server';
-import {reviewBody, reviewProducts, validateReview} from '@/lib/reviews';
+import {caseAnswers, DIFFERENCE_MIN, DIFFERENCE_MAX, reviewBody, reviewProducts, validateReview} from '@/lib/reviews';
 import {listings} from '@/lib/offer-menu';
 import { purchasesOf } from '@/lib/store';
 import { buyerKeyFromCookie } from '@/lib/buyer';
-import { insertReview } from '@/lib/reviews-db';
+import { insertReview, listPublicReviews } from '@/lib/reviews-db';
 import { CAT_INFO } from '@/lib/report-categories';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+
+// 이미 구매한 책 안의 다음 상품 안내용. 주문·쿠키 없이 공개된 두 답만 내려준다.
+export async function GET(req:Request) {
+  const key=new URL(req.url).searchParams.get('product');
+  const product=reviewProducts.find(p=>p===key);
+  if(!product)return NextResponse.json({review:null},{status:400});
+  const {rows:[row]}=await listPublicReviews(1,true,[product]);
+  const review=row?.verifiedBuyer && row.product===product && row.caseAnswers
+    ? {product,verifiedBuyer:true,nickname:row.nickname,rating:row.rating,caseAnswers:row.caseAnswers} : null;
+  return NextResponse.json({review},{headers:{'Cache-Control':'no-store'}});
+}
 
 export async function POST(req: Request) {
   const inline=req.headers.get('accept')==='application/json';
@@ -30,6 +42,12 @@ export async function POST(req: Request) {
     // 검증 여부와 상품별 게시 동의를 구분한다. 폼이 보낸 상품명이나 배지는 신뢰하지 않는다.
     const proof=f.get('checkPurchase');
     const product=reviewProducts.find(key=>proof==='publish:'+key);
+    const publishCase=f.get('publishCase')==='yes';
+    const answers=publishCase ? caseAnswers(f.get('readChapter'),f.get('freeDifference')) : undefined;
+    if(publishCase && (!inline || !product || !f.get('reportId')))
+      return finish('구매한 책에서 상품명 공개를 선택해 주세요.');
+    if(publishCase && !answers)
+      return finish(`직접 읽은 장을 고르고 무료와 달랐던 점을 ${DIFFERENCE_MIN}~${DIFFERENCE_MAX}자로 적어 주세요. 연락처와 링크는 빼 주세요.`);
     let verified=false, owner=false;
     if(proof==='yes'||product){
       const id=inline?String(f.get('reportId')||''):'';
@@ -46,7 +64,7 @@ export async function POST(req: Request) {
       if((inline||product) && !verified) return finish('이 브라우저에서 선택한 상품의 결제를 확인할 수 없어요. 구매 기록을 찾거나 일반 이용 후기를 선택해 주세요.',409);
     }
     // 주문·리포트 식별자와 구매자 정보는 후기에 저장하지 않는다.
-    const { ok } = await insertReview({...v.value,body:reviewBody(v.value.body,f)},verified,owner,product);
+    const { ok } = await insertReview({...v.value,body:reviewBody(v.value.body,f)},verified,owner,product,answers);
     return ok?finish():finish('지금은 접수가 안 됩니다. 잠시 후 다시 시도해 주세요.',503);
   } catch {
     return finish('접수 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.',500);
